@@ -32,12 +32,26 @@ const STOPWORDS = new Set([
   "go", "jump", "flip", "scroll", "looking", "want", "there", "here", "talks", "talk",
   "talking", "says", "say", "saying", "mentions", "mention", "shows", "show", "gives",
   "has", "have", "had", "gets", "get", "makes", "make", "explains", "explain", "one",
-  // Vietnamese function words & query glue
+  // Vietnamese query glue typed without accents
   "trang", "phan", "noi", "ve", "cua", "trong", "cai", "cho", "la", "co", "ma",
   "nhu", "khi", "thi", "den", "tu", "mot", "nhung", "cac", "vao", "ra", "o", "toi",
-  "minh", "ban", "nay", "kia", "do", "tim", "xem", "mo", "luot", "cho", "giup",
-  "kieu", "hinh", "nho", "mang", "mang", "bai", "tai", "lieu", "sach",
+  "minh", "ban", "nay", "kia", "tim", "xem", "mo", "luot", "giup", "bai", "tai",
+  "lieu", "sach",
 ]);
+
+// Vietnamese query glue as written with accents. Folded, many of these collide with content
+// words (có/co, thì/thị, đó/đồ, phần/phân, bạn/bàn), so an accented word is only checked here.
+const VI_ACCENTED_STOPWORDS = new Set([
+  "trang", "phần", "nói", "về", "của", "trong", "cái", "cho", "là", "có", "mà", "như",
+  "khi", "thì", "đến", "từ", "một", "những", "các", "vào", "ra", "ở", "tôi", "mình",
+  "bạn", "này", "kia", "đó", "tìm", "xem", "mở", "lướt", "giúp", "bài", "tài", "liệu",
+  "sách", "nhé", "nhỉ", "đâu", "nào",
+]);
+
+/** `raw` is the word lowercased with its accents; `folded` is the same word with them removed. */
+function isStopword(raw: string, folded: string): boolean {
+  return raw === folded ? STOPWORDS.has(folded) : VI_ACCENTED_STOPWORDS.has(raw);
+}
 
 /** Lightweight Porter-inspired stemmer tailored for academic & technical English */
 function stemToken(raw: string): string {
@@ -156,10 +170,12 @@ const CJK_RUNS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[^\p{S
  */
 function tokenize(text: string): string[] {
   const out: string[] = [];
-  for (const word of normalize(text).normalize("NFC").split(/[^\p{L}\p{N}]+/u)) {
+  for (const raw of text.normalize("NFC").toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u)) {
+    if (!raw) continue;
+    const word = normalize(raw).normalize("NFC");
     if (!word) continue;
     if (!CJK_CHAR.test(word)) {
-      if (word.length >= 2 && !STOPWORDS.has(word)) out.push(word);
+      if (word.length >= 2 && !isStopword(raw, word)) out.push(word);
       continue;
     }
     for (const run of word.match(CJK_RUNS) || []) {
