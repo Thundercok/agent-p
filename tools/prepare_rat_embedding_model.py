@@ -1,4 +1,4 @@
-"""Copy the pinned multilingual embedding model into rat/assets/embedding for bundling.
+"""Copy the pinned multilingual embedding model into agent_p/assets/embedding for bundling.
 
 Never downloads: it copies an existing fastembed cache (default: the system temp
 fastembed_cache) into a symlink-free Hugging Face cache layout and checks every
@@ -17,7 +17,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = 'models--qdrant--paraphrase-multilingual-MiniLM-L12-v2-onnx-Q'
-DEST = ROOT / 'rat/assets/embedding'
+DEST = ROOT / 'agent_p/assets/embedding'
 LOCK = ROOT / 'tools/rat_embedding_model.lock.json'
 
 

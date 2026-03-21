@@ -15,12 +15,12 @@ from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtQuick import QQuickItem, QQuickView
 from PyQt6.QtTest import QTest
 
-from rat.engine.agent_types import AgentResponse, AgentStep
-from rat.engine.assistant_runtime import AssistantRuntime
-from rat.kernel.contracts import Artifact
-from rat.ui.answer_presentation import format_process_steps
-from rat.ui.quick_app import bind_desk_window
-from rat.ui.quick_pdf_controller import QuickPDFController, is_multistep_query
+from agent_p.engine.agent_types import AgentResponse, AgentStep
+from agent_p.engine.assistant_runtime import AssistantRuntime
+from agent_p.kernel.contracts import Artifact
+from agent_p.ui.answer_presentation import format_process_steps
+from agent_p.ui.quick_app import bind_desk_window
+from agent_p.ui.quick_pdf_controller import QuickPDFController, is_multistep_query
 
 
 _APP = None
@@ -98,8 +98,8 @@ class _FakeSignalWorker(QObject):
 
 
 def test_submit_multistep_bypasses_instant_loads_packs_and_streams_steps(app):
-    from rat.kernel.registry import Capability, OperationDefinition
-    from rat.plugins import ToolPack, ToolPackManifest, get_plugin_manager
+    from agent_p.kernel.registry import Capability, OperationDefinition
+    from agent_p.plugins import ToolPack, ToolPackManifest, get_plugin_manager
 
     class _DemoPack(ToolPack):
         manifest = ToolPackManifest(
@@ -135,7 +135,7 @@ def test_submit_multistep_bypasses_instant_loads_packs_and_streams_steps(app):
 
     try:
         assert not runtime.is_tool_pack_loaded("demo_schedule_pack")
-        with patch("rat.ui.quick_pdf_controller.create_execution_worker", return_value=fake_worker) as mock_factory:
+        with patch("agent_p.ui.quick_pdf_controller.create_execution_worker", return_value=fake_worker) as mock_factory:
             ok = ctrl.submit("chạy demo_trigger rồi tóm tắt https://example.com")
 
         assert ok is True
@@ -193,7 +193,7 @@ def test_qml_live_process_steps_row_renders_without_warnings(app):
     view.engine().warnings.connect(lambda errs: warnings.extend(e.toString() for e in errs))
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({"liveController": ctrl, "reduceMotion": True})
-    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / "rat/ui/quick/PDFDesk.qml")))
+    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready, [e.toString() for e in view.errors()]
     root = view.rootObject()
     view.resize(620, 560)
@@ -201,7 +201,7 @@ def test_qml_live_process_steps_row_renders_without_warnings(app):
     view.show()
 
     try:
-        with patch("rat.ui.quick_pdf_controller.create_execution_worker", return_value=fake_worker):
+        with patch("agent_p.ui.quick_pdf_controller.create_execution_worker", return_value=fake_worker):
             assert ctrl.submit("đọc https://example.com rồi dịch sang tiếng Việt")
 
         ctrl._on_execution_step(
@@ -244,7 +244,7 @@ def test_multistep_artifact_card_mounted_in_answer_view_without_warnings(app):
     view.engine().warnings.connect(lambda errs: warnings.extend(e.toString() for e in errs))
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({"liveController": ctrl, "reduceMotion": True})
-    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / "rat/ui/quick/PDFDesk.qml")))
+    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready, [e.toString() for e in view.errors()]
     root = view.rootObject()
     view.resize(620, 560)

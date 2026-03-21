@@ -6,13 +6,13 @@ from pathlib import Path
 from PyQt6.QtCore import QSize
 from PyQt6.QtGui import QGuiApplication
 
-from rat.engine.contradiction_auditor import (
+from agent_p.engine.contradiction_auditor import (
     ContradictionAuditor,
     ContradictionType,
     ContradictionReport,
 )
-from rat.kernel.contracts import SourceEvidence
-from rat.ui.icon_provider import RatIconProvider
+from agent_p.kernel.contracts import SourceEvidence
+from agent_p.ui.icon_provider import RatIconProvider
 
 
 def get_or_create_app():

@@ -4,9 +4,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AssistantRuntime
-from rat.engine.selected_document_qa import answer_selected_document, MAX_READ_CHARS
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AssistantRuntime
+from agent_p.engine.selected_document_qa import answer_selected_document, MAX_READ_CHARS
 
 
 @pytest.fixture

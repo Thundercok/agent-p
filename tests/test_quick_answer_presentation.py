@@ -12,11 +12,11 @@ from PyQt6.QtGui import QFont, QGuiApplication, QTextDocument
 from PyQt6.QtQuick import QQuickView
 from PyQt6.QtTest import QTest
 from PyQt6.QtGui import QGuiApplication
-from rat.ui.answer_presentation import answer_html, source_rows
-from rat.ui.chat_session import ConversationHistory
-from rat.ui.quick_pdf_controller import QuickPDFController
-from rat.ui.quick_app import bind_desk_window
-from rat.engine.assistant_runtime import AgentResponse
+from agent_p.ui.answer_presentation import answer_html, source_rows
+from agent_p.ui.chat_session import ConversationHistory
+from agent_p.ui.quick_pdf_controller import QuickPDFController
+from agent_p.ui.quick_app import bind_desk_window
+from agent_p.engine.assistant_runtime import AgentResponse
 from tests.test_quick_pdf import click, wait_for, find_item
 from tests.test_selected_pdf import write_pdf
 
@@ -146,7 +146,7 @@ def test_pdf_source_reference_labels_with_section_and_missing_pages(tmp_path):
 def test_qml_source_reference_button_text_and_disabled_state(app, tmp_path):
     from PyQt6.QtQuick import QQuickItem, QQuickView
     from PyQt6.QtCore import QUrl
-    from rat.ui.quick_app import bind_desk_window
+    from agent_p.ui.quick_app import bind_desk_window
     
     path = write_pdf(tmp_path / 'Doc.pdf', ['Page 1', 'Page 2'])
     controller = QuickPDFController(auto_init_finder=False)
@@ -160,7 +160,7 @@ def test_qml_source_reference_button_text_and_disabled_state(app, tmp_path):
     view = QQuickView()
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({'liveController': controller, 'reduceMotion': True})
-    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / 'rat/ui/quick/PDFDesk.qml')))
+    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / 'agent_p/ui/quick/PDFDesk.qml')))
     assert view.status() == QQuickView.Status.Ready
     root = view.rootObject()
     view.resize(600, 550)
@@ -293,7 +293,7 @@ def test_answer_copy_and_source_page_journey(app, tmp_path, width, dark):
     view.engine().warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({'liveController': controller, 'reduceMotion': True})
-    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / 'rat/ui/quick/PDFDesk.qml')))
+    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / 'agent_p/ui/quick/PDFDesk.qml')))
     assert view.status() == QQuickView.Status.Ready, [e.toString() for e in view.errors()]
     root = view.rootObject()
     view.resize(width, 550)
@@ -418,7 +418,7 @@ def test_long_answer_question_and_reading_position_survive_fold(app, tmp_path, w
     view.engine().warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({'liveController': controller, 'reduceMotion': True})
-    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / 'rat/ui/quick/PDFDesk.qml')))
+    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / 'agent_p/ui/quick/PDFDesk.qml')))
     assert view.status() == QQuickView.Status.Ready
     root = view.rootObject()
     view.resize(width, 550)

@@ -3,7 +3,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtQuick import QQuickItem
 from PyQt6.QtTest import QTest
 
-from rat.ui.quick_app import create_quick_desk
+from agent_p.ui.quick_app import create_quick_desk
 from tests.test_quick_unified_flow import app, quick_env, wait_for  # noqa: F401
 
 DRAFT = "chữ đang gõ dở"
@@ -60,7 +60,7 @@ def test_page_goes_back_to_search_results(quick_env):
 
 
 def test_expanded_plugin_view_closes_instead_of_folding(quick_env):
-    from rat.plugins import ToolPack, ToolPackManifest, get_plugin_manager
+    from agent_p.plugins import ToolPack, ToolPackManifest, get_plugin_manager
 
     class _EscPlugin(ToolPack):
         manifest = ToolPackManifest(id="esc_plugin", name="Esc Plugin", description="Test")

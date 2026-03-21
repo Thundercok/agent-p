@@ -5,10 +5,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
-from rat.engine.verification import (CalculationVerifier, ExecutionEvidence,
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.engine.verification import (CalculationVerifier, ExecutionEvidence,
     VerificationReport, VerificationSession, VerificationStatus, evaluate_expression)
-from rat.kernel.registry import OperationDefinition
+from agent_p.kernel.registry import OperationDefinition
 
 
 @pytest.fixture

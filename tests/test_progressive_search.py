@@ -6,9 +6,9 @@ import threading
 
 import pytest
 
-from rat.crawler.db import Database
-from rat.engine.app_resolver import ApplicationCatalog
-from rat.engine.progressive_search import ProgressiveSearch, SearchCoordinator, SearchFilters, SearchRequest
+from agent_p.crawler.db import Database
+from agent_p.engine.app_resolver import ApplicationCatalog
+from agent_p.engine.progressive_search import ProgressiveSearch, SearchCoordinator, SearchFilters, SearchRequest
 
 
 def app_bundle(root, name, bundle_id='com.example.league', *, executable=True):
@@ -107,7 +107,7 @@ def test_plain_file_search_strips_only_command_prefix(finder):
         assert snap.intent.resource_kind == 'file'
     assert not engine.initial(SearchRequest(2, 'tìm file')).hits
     # Subject words in an ordinary query are not globally removed.
-    from rat.engine.finder_intent import parse_finder_intent
+    from agent_p.engine.finder_intent import parse_finder_intent
     assert parse_finder_intent('cách tìm đường').query_terms == 'cách tìm đường'
 
 
@@ -296,8 +296,8 @@ def test_search_needs_no_inference_gui_numpy_network_or_subprocess(finder):
     engine, _, _, _, app = finder
     program = r'''
 import importlib.abc, json, sys
-blocked = ('numpy', 'PyQt6', 'rat.ui', 'mlx', 'mlx_lm', 'torch', 'onnxruntime',
-           'fastembed', 'rat.engine.embedder', 'rat.engine.slm', 'rat.engine.hybrid_search')
+blocked = ('numpy', 'PyQt6', 'agent_p.ui', 'mlx', 'mlx_lm', 'torch', 'onnxruntime',
+           'fastembed', 'agent_p.engine.embedder', 'agent_p.engine.slm', 'agent_p.engine.hybrid_search')
 class Guard(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
         if any(fullname == name or fullname.startswith(name+'.') for name in blocked):
@@ -307,8 +307,8 @@ def guard(event, args):
     if event in ('socket.connect', 'subprocess.Popen'):
         raise AssertionError('Finder attempted '+event)
 sys.addaudithook(guard)
-from rat.engine.app_resolver import ApplicationCatalog
-from rat.engine.progressive_search import ProgressiveSearch, SearchRequest
+from agent_p.engine.app_resolver import ApplicationCatalog
+from agent_p.engine.progressive_search import ProgressiveSearch, SearchRequest
 catalog = ApplicationCatalog.scan([sys.argv[2]])
 engine = ProgressiveSearch(sys.argv[1], catalog=catalog)
 try:
@@ -529,9 +529,9 @@ def test_natural_finder_ambiguity_negation_and_conflict_handling(tmp_path):
 
 def test_open_application_capability_revalidation_disambiguation_and_honest_status(tmp_path, monkeypatch):
     import sys
-    from rat.kernel.contracts import ArtifactStore
-    from rat.kernel.capabilities import build_default_registry
-    from rat.kernel.dispatcher import ActionDispatcher
+    from agent_p.kernel.contracts import ArtifactStore
+    from agent_p.kernel.capabilities import build_default_registry
+    from agent_p.kernel.dispatcher import ActionDispatcher
 
     monkeypatch.setattr(sys, 'platform', 'darwin')
 
@@ -672,7 +672,7 @@ def test_purpose_query_meaning_search_in_refine_with_fake_embedder(tmp_path):
 
 def test_real_semantic_index_with_empty_main_db_surfaces_file_via_stat(tmp_path):
     import numpy as np
-    from rat.engine.semantic_index import SemanticIndex
+    from agent_p.engine.semantic_index import SemanticIndex
 
     doc = tmp_path / "paper.pdf"
     doc.write_text("machine learning paper content")
@@ -963,7 +963,7 @@ def test_refine_with_real_semantic_index_and_uninitialized_main_db(tmp_path):
     """
     import sqlite3
     import numpy as np
-    from rat.engine.semantic_index import SemanticIndex
+    from agent_p.engine.semantic_index import SemanticIndex
 
     class FakeEmbedder:
         def embed_query(self, query):

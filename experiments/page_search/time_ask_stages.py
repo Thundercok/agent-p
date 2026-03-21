@@ -7,9 +7,9 @@ from pathlib import Path
 repo = Path(__file__).resolve().parents[2]; slides = sys.argv[1]; rounds = int(sys.argv[2]) if len(sys.argv) > 2 else 2
 sys.path.insert(0, str(repo)); sys.path.insert(0, str(repo / 'experiments/page_search'))
 import dry_run_ask
-from rat.engine.assistant_runtime import AssistantRuntime
-from rat.engine.selected_document_qa import answer_selected_document
-from rat.engine import slm, page_keywords, page_match
+from agent_p.engine.assistant_runtime import AssistantRuntime
+from agent_p.engine.selected_document_qa import answer_selected_document
+from agent_p.engine import slm, page_keywords, page_match
 
 events = []
 T0 = [0.0]

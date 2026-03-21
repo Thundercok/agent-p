@@ -6,8 +6,8 @@ import sqlite3
 import numpy as np
 import pytest
 
-from rat.crawler.db import Database
-from rat.engine.vector_cache import VectorCache
+from agent_p.crawler.db import Database
+from agent_p.engine.vector_cache import VectorCache
 
 
 def vector(axis=0):

@@ -6,11 +6,11 @@ import sys
 import unittest
 from pathlib import Path
 
-from rat.config import config
-from rat.crawler.db import Database
-from rat.crawler.extractors import extract_document_content
-from rat.engine.context_parser import ContextParser
-from rat.engine.hybrid_search import SearchEngine
+from agent_p.config import config
+from agent_p.crawler.db import Database
+from agent_p.crawler.extractors import extract_document_content
+from agent_p.engine.context_parser import ContextParser
+from agent_p.engine.hybrid_search import SearchEngine
 
 
 class TestRatAssistant(unittest.TestCase):
@@ -90,7 +90,7 @@ class TestRatAssistant(unittest.TestCase):
         self.assertIn("/tmp/random_doc_xyz_99.pdf", top_paths)
 
     def test_vision_taxonomy_expansion(self) -> None:
-        from rat.crawler.vision_taxonomy import expand_taxonomy_labels
+        from agent_p.crawler.vision_taxonomy import expand_taxonomy_labels
         en_tags, vi_tags = expand_taxonomy_labels(["sunset", "dog", "receipt"])
         self.assertIn("sunset", en_tags)
         self.assertIn("hoàng hôn", vi_tags)
@@ -148,7 +148,7 @@ class TestRatAssistant(unittest.TestCase):
         self.assertEqual(top.file_name, "Paper_Draft.pdf")
 
     def test_deduplication_and_version_trees(self) -> None:
-        from rat.crawler.dedup import SmartDeduplicationEngine, normalize_stem_for_versioning
+        from agent_p.crawler.dedup import SmartDeduplicationEngine, normalize_stem_for_versioning
         stem = normalize_stem_for_versioning("Bao_cao_final_v2(1).docx")
         self.assertEqual(stem, "bao cao")
 
@@ -193,7 +193,7 @@ class TestRatAssistant(unittest.TestCase):
         self.assertTrue(v_info["is_latest"])
 
     def test_document_qa_engine(self) -> None:
-        from rat.engine.qa_engine import qa_engine
+        from agent_p.engine.qa_engine import qa_engine
         doc_text = (
             "Dự án NAMI triển khai nghiên cứu về tối ưu hóa lộ trình xe tự hành.\n"
             "Tổng ngân sách phê duyệt cho năm 2026 là 500.000.000 VNĐ.\n"
@@ -210,8 +210,8 @@ class TestRatAssistant(unittest.TestCase):
         self.assertTrue(len(res["snippets"]) > 0)
 
     def test_os_integration(self) -> None:
-        from rat.os.shell_integration import generate_shell_init_script
-        from rat.os.daemon import generate_plist_dict
+        from agent_p.os.shell_integration import generate_shell_init_script
+        from agent_p.os.daemon import generate_plist_dict
 
         script = generate_shell_init_script()
         self.assertIn("function p()", script)
@@ -222,7 +222,7 @@ class TestRatAssistant(unittest.TestCase):
         self.assertTrue(plist["RunAtLoad"])
 
     def test_semantic_chunker(self) -> None:
-        from rat.crawler.chunker import SemanticChunker
+        from agent_p.crawler.chunker import SemanticChunker
 
         chunker = SemanticChunker(chunk_size=10, chunk_overlap=2)
         # Empty text
@@ -246,7 +246,7 @@ class TestRatAssistant(unittest.TestCase):
         self.assertEqual(chunks[1].chunk_index, 1)
 
     def test_context_engine_ontology(self) -> None:
-        from rat.engine.context_engine import ContextEngine
+        from agent_p.engine.context_engine import ContextEngine
 
         # Test DSA query
         enriched_dsa = ContextEngine.enrich_query("bài tập dsa cây nhị phân")
@@ -277,7 +277,7 @@ class TestRatAssistant(unittest.TestCase):
 
     def test_vector_cache_operations(self) -> None:
         import numpy as np
-        from rat.engine.vector_cache import VectorCache
+        from agent_p.engine.vector_cache import VectorCache
 
         cache = VectorCache(self.db)
         cache.preload()
@@ -287,7 +287,7 @@ class TestRatAssistant(unittest.TestCase):
         self.assertIsInstance(empty_res, list)
 
     def test_natural_alphabetical_and_recency_sorting(self) -> None:
-        from rat.engine.reranker import SearchResultItem, sort_search_results
+        from agent_p.engine.reranker import SearchResultItem, sort_search_results
 
         items = [
             SearchResultItem(

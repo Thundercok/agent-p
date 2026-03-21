@@ -2,8 +2,8 @@
 import os
 from pathlib import Path
 
-from rat.engine import semantic_index
-from rat.engine.semantic_index import candidate_files
+from agent_p.engine import semantic_index
+from agent_p.engine.semantic_index import candidate_files
 
 
 def write(path, text='nội dung', mtime=None):

@@ -24,9 +24,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AgentStep, AssistantRuntime, ModelDecision
-from rat.kernel.contracts import (
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AgentStep, AssistantRuntime, ModelDecision
+from agent_p.kernel.contracts import (
     Artifact,
     ArtifactAction,
     ArtifactStore,
@@ -35,23 +35,23 @@ from rat.kernel.contracts import (
     ExecutionState,
     InputRequest,
 )
-from rat.kernel.dispatcher import (
+from agent_p.kernel.dispatcher import (
     ActionDispatcher,
     AmbiguousArtifactError,
     StaleRevisionError,
 )
-from rat.kernel.registry import (
+from agent_p.kernel.registry import (
     Capability,
     CapabilityRegistry,
     OperationDefinition,
 )
-from rat.kernel.view_spec import (
+from agent_p.kernel.view_spec import (
     StandardViewProvider,
     ViewBlock,
     ViewSpec,
     validate_view_spec,
 )
-from rat.kernel.capabilities import build_default_registry
+from agent_p.kernel.capabilities import build_default_registry
 
 
 # =============================================================================
@@ -62,7 +62,7 @@ def test_scenario_9_headless_contracts_independent_of_qt():
     """Check a fresh process; importing Qt earlier cannot make this test pass accidentally."""
     import subprocess
     result = subprocess.run([sys.executable, '-c',
-        "import sys; import rat.kernel; assert not any(n.startswith('PyQt6') for n in sys.modules)"],
+        "import sys; import agent_p.kernel; assert not any(n.startswith('PyQt6') for n in sys.modules)"],
         capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
 

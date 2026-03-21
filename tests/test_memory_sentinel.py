@@ -6,8 +6,8 @@ import time
 import unittest
 from unittest.mock import MagicMock, patch
 
-from rat.engine.embedder import LocalEmbedder
-from rat.os.memory_sentinel import (
+from agent_p.engine.embedder import LocalEmbedder
+from agent_p.os.memory_sentinel import (
     PRESSURE_CRITICAL,
     PRESSURE_NAMES,
     PRESSURE_NORMAL,
@@ -73,22 +73,22 @@ class TestMemorySentinel(unittest.TestCase):
         calls = []
         self.sentinel.register_eviction_callback(lambda r: calls.append(r))
 
-        with patch("rat.os.memory_sentinel.get_darwin_memory_pressure_level", return_value=PRESSURE_WARN):
+        with patch("agent_p.os.memory_sentinel.get_darwin_memory_pressure_level", return_value=PRESSURE_WARN):
             evicted = self.sentinel.check_memory_pressure_and_evict()
             self.assertTrue(evicted)
             self.assertEqual(calls, ["memory_pressure_WARN"])
 
         calls.clear()
-        with patch("rat.os.memory_sentinel.get_darwin_memory_pressure_level", return_value=PRESSURE_CRITICAL):
+        with patch("agent_p.os.memory_sentinel.get_darwin_memory_pressure_level", return_value=PRESSURE_CRITICAL):
             evicted = self.sentinel.check_memory_pressure_and_evict()
             self.assertTrue(evicted)
             self.assertEqual(calls, ["memory_pressure_CRITICAL"])
 
         calls.clear()
         # Normal pressure must not depend on this machine's live RAM or low-memory notifications.
-        with patch("rat.os.memory_sentinel.get_darwin_memory_pressure_level", return_value=PRESSURE_NORMAL), \
+        with patch("agent_p.os.memory_sentinel.get_darwin_memory_pressure_level", return_value=PRESSURE_NORMAL), \
                 patch.object(self.sentinel, "_check_darwin_low_memory", return_value=False), \
-                patch("rat.os.memory_sentinel.psutil", None):
+                patch("agent_p.os.memory_sentinel.psutil", None):
             evicted = self.sentinel.check_memory_pressure_and_evict()
             self.assertFalse(evicted)
             self.assertEqual(len(calls), 0)
@@ -103,7 +103,7 @@ class TestMemorySentinel(unittest.TestCase):
         mock_embedder.is_loaded = True
         mock_embedder.last_accessed = time.time() - 200.0  # Inactive for 200s (> 100s)
 
-        with patch("rat.engine.embedder.embedder", mock_embedder):
+        with patch("agent_p.engine.embedder.embedder", mock_embedder):
             evicted = self.sentinel.check_idle_and_evict()
             self.assertTrue(evicted)
             self.assertEqual(len(calls), 1)
@@ -112,7 +112,7 @@ class TestMemorySentinel(unittest.TestCase):
         # Model active recently (< timeout)
         calls.clear()
         mock_embedder.last_accessed = time.time() - 10.0
-        with patch("rat.engine.embedder.embedder", mock_embedder):
+        with patch("agent_p.engine.embedder.embedder", mock_embedder):
             evicted = self.sentinel.check_idle_and_evict()
             self.assertFalse(evicted)
             self.assertEqual(len(calls), 0)
@@ -120,7 +120,7 @@ class TestMemorySentinel(unittest.TestCase):
         # Model not loaded (cold)
         mock_embedder.is_loaded = False
         mock_embedder.last_accessed = time.time() - 5000.0
-        with patch("rat.engine.embedder.embedder", mock_embedder):
+        with patch("agent_p.engine.embedder.embedder", mock_embedder):
             evicted = self.sentinel.check_idle_and_evict()
             self.assertFalse(evicted)
             self.assertEqual(len(calls), 0)

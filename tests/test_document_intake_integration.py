@@ -32,7 +32,7 @@ def _make_pdf(path, texts=("First page contents", "Second page contents"), passw
 
 
 def test_rat_digital_fallback_keeps_page_markers(tmp_path, monkeypatch):
-    from rat.crawler import extractors
+    from agent_p.crawler import extractors
 
     path = tmp_path / "test.pdf"
     _make_pdf(path)
@@ -45,7 +45,7 @@ def test_rat_digital_fallback_keeps_page_markers(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("data", [b"", b"not a PDF", b"%PDF-1.7\ntruncated"])
 def test_rat_returns_empty_on_corrupt_pdf(tmp_path, monkeypatch, data):
-    from rat.crawler import extractors
+    from agent_p.crawler import extractors
 
     monkeypatch.setattr(extractors.platform, "system", lambda: "Linux")
     path = tmp_path / "bad.pdf"
@@ -54,7 +54,7 @@ def test_rat_returns_empty_on_corrupt_pdf(tmp_path, monkeypatch, data):
 
 
 def test_rat_returns_empty_on_encrypted_or_blank_pdf(tmp_path, monkeypatch):
-    from rat.crawler import extractors
+    from agent_p.crawler import extractors
 
     monkeypatch.setattr(extractors.platform, "system", lambda: "Linux")
     locked = tmp_path / "locked.pdf"
@@ -67,7 +67,7 @@ def test_rat_returns_empty_on_encrypted_or_blank_pdf(tmp_path, monkeypatch):
 
 
 def test_rat_pdf_output_limit_includes_metadata_and_markers(tmp_path, monkeypatch):
-    from rat.crawler import extractors
+    from agent_p.crawler import extractors
 
     path = tmp_path / "digital.pdf"
     _make_pdf(path)

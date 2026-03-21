@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 
 def test_quick_controller_construction_does_not_block_or_load_heavy_models():
-    from rat.ui.quick_pdf_controller import QuickPDFController
+    from agent_p.ui.quick_pdf_controller import QuickPDFController
     runtime = Mock()
     controller = QuickPDFController(assistant_runtime=runtime, auto_init_finder=False)
     assert controller.assistant_runtime is runtime
@@ -12,7 +12,7 @@ def test_quick_controller_construction_does_not_block_or_load_heavy_models():
 
 def test_permission_menu_refreshes_after_grant(monkeypatch):
     from PyQt6.QtGui import QGuiApplication
-    from rat.os import hotkey, menu_bar
+    from agent_p.os import hotkey, menu_bar
     app = QGuiApplication.instance() or QGuiApplication([])
     database = Mock()
     database.get_stats.return_value = {'total_files': 0, 'total_chunks': 0, 'total_size_bytes': 0}

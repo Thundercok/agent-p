@@ -5,10 +5,10 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from rat.engine.assistant_runtime import AssistantRuntime
-from rat.kernel.capabilities import build_core_registry
-from rat.kernel.registry import Capability, OperationDefinition
-from rat.plugins import PluginManager, ToolPack, ToolPackManifest, get_plugin_manager
+from agent_p.engine.assistant_runtime import AssistantRuntime
+from agent_p.kernel.capabilities import build_core_registry
+from agent_p.kernel.registry import Capability, OperationDefinition
+from agent_p.plugins import PluginManager, ToolPack, ToolPackManifest, get_plugin_manager
 
 
 class _DummyExternalPack(ToolPack):
@@ -126,7 +126,7 @@ def test_assistant_runtime_core_mode_and_dynamic_load():
 
 def test_quick_pdf_controller_opens_external_plugin_view_and_instant_dispatch():
     """Verify QuickPDFController opens dynamic plugin views and dispatches plugin instant handlers."""
-    from rat.ui.quick_pdf_controller import QuickPDFController
+    from agent_p.ui.quick_pdf_controller import QuickPDFController
 
     manager = get_plugin_manager()
     manager.register_pack(_DummyExternalPack())

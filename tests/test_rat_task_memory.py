@@ -3,9 +3,9 @@ import copy
 import json
 from unittest.mock import patch
 import pytest
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
-from rat.engine.task_state import validate_task_state
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.engine.task_state import validate_task_state
 
 STATE = dict(goal='Explain the exercise', constraints=['20 minutes', 'Skip IP routing'],
              success_criteria=['Read source and explain timeout backoff'], known_facts=[],
@@ -51,7 +51,7 @@ def test_initial_schema_plan_is_a_real_counted_call_even_if_actor_skips_updates(
     replies = [dict(message={'content': json.dumps(STATE)}, prompt_tokens=100, completion_tokens=20,
                     request={'format': 'fixture_schema'}),
                dict(message={'content': 'I still need to read the source.'}, prompt_tokens=200, completion_tokens=30)]
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as calls:
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as calls:
         response = runtime.run('Explain the exercise')
     assert calls.call_count == 2
     assert calls.call_args_list[0].kwargs['response_format']['required']
@@ -62,7 +62,7 @@ def test_initial_schema_plan_is_a_real_counted_call_even_if_actor_skips_updates(
 
 def test_bad_initial_plan_is_preserved_as_failure_without_rule_fallback(runtime):
     runtime.use_live_model = runtime.plan_tasks = True
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', return_value={
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', return_value={
         'message': {'content': 'This is not JSON'}, 'prompt_tokens': 50, 'completion_tokens': 7}):
         result = runtime.run('Prepare the next class')
     assert result.error.startswith('task_plan_failed:')
@@ -72,7 +72,7 @@ def test_bad_initial_plan_is_preserved_as_failure_without_rule_fallback(runtime)
 
 def test_internal_state_json_is_neither_a_final_answer_nor_an_invented_tool_call(runtime):
     runtime.use_live_model = True
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', return_value={
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', return_value={
         'message': {'content': json.dumps(STATE)}, 'prompt_tokens': 50, 'completion_tokens': 70}):
         result = runtime.run('Prepare the next class')
     assert result.error == 'internal_task_state_in_final_answer' and not result.answer

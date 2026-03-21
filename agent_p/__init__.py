@@ -1,5 +1,5 @@
-"""Agent-P-era name for :mod:`rat` (Dec 11-14 2026); see :mod:`rat_core.legacy_imports`."""
+"""
+Agent-P — personal AI assistant: file search, reasoning, and bounded execution.
+"""
 
-from rat_core import legacy_imports as _legacy_imports
-
-_legacy_imports.install("agent_p", "rat")
+__version__ = "1.0.0"

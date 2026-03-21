@@ -1,5 +1,5 @@
-from rat.engine import page_keywords
-from rat.engine.page_keywords import keyword_query, parse_keywords
+from agent_p.engine import page_keywords
+from agent_p.engine.page_keywords import keyword_query, parse_keywords
 
 
 class FakeClient:

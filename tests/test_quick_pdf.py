@@ -14,8 +14,8 @@ from PyQt6.QtGui import QFont, QGuiApplication
 from PyQt6.QtQuick import QQuickItem, QQuickView
 from PyQt6.QtTest import QTest
 
-from rat.ui.quick_pdf_controller import QuickPDFController
-from rat.ui.quick_app import bind_desk_window
+from agent_p.ui.quick_pdf_controller import QuickPDFController
+from agent_p.ui.quick_app import bind_desk_window
 from tests.test_selected_pdf import write_pdf
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -97,8 +97,8 @@ def test_real_qml_search_read_copy_back_error_and_draft(app, controller, tmp_pat
     view.engine().warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({"liveController": controller, "reduceMotion": True,
-                               "mascotSource": QUrl.fromLocalFile(str(PROJECT / "rat/assets/rat_mascot_cutout.png"))})
-    view.setSource(QUrl.fromLocalFile(str(PROJECT / "rat/ui/quick/PDFDesk.qml")))
+                               "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/rat_mascot_cutout.png"))})
+    view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready, [e.toString() for e in view.errors()]
     root = view.rootObject()
     view.resize(720, round(root.property("preferredWindowHeight")))
@@ -114,7 +114,7 @@ def test_real_qml_search_read_copy_back_error_and_draft(app, controller, tmp_pat
         assert root.property("color").alpha() == 0 and view.color().alpha() == 0
         send_text = root.findChild(QQuickItem, "sendButton").property("contentItem")
         assert send_text.property("color").name() == "#fafcf5"
-        capture = os.environ.get("RAT_QUICK_CAPTURE_DIR")
+        capture = os.environ.get("AGENT_P_QUICK_CAPTURE_DIR")
         if capture:
             Path(capture).mkdir(parents=True, exist_ok=True)
             assert view.grabWindow().save(str(Path(capture) / "pdf-simple.png"))
@@ -143,7 +143,7 @@ def test_real_qml_search_read_copy_back_error_and_draft(app, controller, tmp_pat
         assert snap_card is not None and snap_card.isVisible()
         wait_for(lambda: bool(snap_card.property("snapshotReady")))
         assert snap_card.height() >= 58
-        capture = os.environ.get("RAT_QUICK_CAPTURE_DIR")
+        capture = os.environ.get("AGENT_P_QUICK_CAPTURE_DIR")
         if capture:
             Path(capture).mkdir(parents=True, exist_ok=True)
             assert view.grabWindow().save(str(Path(capture) / "pdf-search.png"))
@@ -225,7 +225,7 @@ def test_real_qml_search_read_copy_back_error_and_draft(app, controller, tmp_pat
 
 
 def test_compact_surface_startup_busy_and_error(app, tmp_path, monkeypatch):
-    from rat.ui import quick_pdf_controller as module
+    from agent_p.ui import quick_pdf_controller as module
     original = module.select_pdf
     entered, release = threading.Event(), threading.Event()
     path = write_pdf(tmp_path / "Đề cương nghiên cứu dài.pdf", ["Example text."])
@@ -243,14 +243,14 @@ def test_compact_surface_startup_busy_and_error(app, tmp_path, monkeypatch):
     view.engine().warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({"liveController": control, "reduceMotion": True,
-                               "mascotSource": QUrl.fromLocalFile(str(PROJECT / "rat/assets/rat_mascot_cutout.png"))})
-    view.setSource(QUrl.fromLocalFile(str(PROJECT / "rat/ui/quick/PDFDesk.qml")))
+                               "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/rat_mascot_cutout.png"))})
+    view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready
     root = view.rootObject()
     view.resize(520, round(root.property("preferredWindowHeight")))
     resize_timer = bind_desk_window(view)
     view.show()
-    capture = os.environ.get("RAT_QUICK_CAPTURE_DIR")
+    capture = os.environ.get("AGENT_P_QUICK_CAPTURE_DIR")
 
     def screenshot(name):
         QCoreApplication.processEvents()
@@ -297,7 +297,7 @@ def test_compact_surface_startup_busy_and_error(app, tmp_path, monkeypatch):
 
 
 def test_latest_selection_replaces_pending_and_stale_callbacks_are_ignored(controller, tmp_path, monkeypatch):
-    from rat.ui import quick_pdf_controller as module
+    from agent_p.ui import quick_pdf_controller as module
     original = module.select_pdf
     paths = [write_pdf(tmp_path / f"{name}.pdf", [name]) for name in ("a", "b", "c")]
     entered, release = threading.Event(), threading.Event()
@@ -327,7 +327,7 @@ def test_latest_selection_replaces_pending_and_stale_callbacks_are_ignored(contr
 
 
 def test_cancel_and_close_withdraw_results_without_claiming_thread_termination(app, tmp_path, monkeypatch):
-    from rat.ui import quick_pdf_controller as module
+    from agent_p.ui import quick_pdf_controller as module
     original = module.select_pdf
     path = write_pdf(tmp_path / "held.pdf", ["Text"])
     entered, release = threading.Event(), threading.Event()
@@ -381,7 +381,7 @@ def test_copy_rechecks_changed_source(controller, tmp_path):
 
 def test_pure_chatbox_enter_asks_pdf_and_renders_citation_snapshot(app, tmp_path):
     """Build 2026.10.24.8: Enter in composer asks Chuột directly even when a PDF is attached."""
-    from rat.engine.assistant_runtime import AgentResponse, AssistantRuntime
+    from agent_p.engine.assistant_runtime import AgentResponse, AssistantRuntime
 
     dispatched = []
 
@@ -408,7 +408,7 @@ def test_pure_chatbox_enter_asks_pdf_and_renders_citation_snapshot(app, tmp_path
     view.engine().warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({"liveController": control, "reduceMotion": True})
-    view.setSource(QUrl.fromLocalFile(str(PROJECT / "rat/ui/quick/PDFDesk.qml")))
+    view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready
     root = view.rootObject()
     view.resize(640, 520)
@@ -463,7 +463,7 @@ def test_pure_chatbox_enter_asks_pdf_and_renders_citation_snapshot(app, tmp_path
         assert control.pageSnapshot(str(other_pdf), 1, "Secret", "Secret") == ""
 
         # Accent-insensitive recovery check: unaccented query recovers accented span from snippet
-        from rat.ui.pdf_snapshot_provider import _candidate_phrases_and_words
+        from agent_p.ui.pdf_snapshot_provider import _candidate_phrases_and_words
         phrases, words = _candidate_phrases_and_words("quy che", "Điều 5: Quy chế học vụ tối đa 24 tín chỉ.")
         assert phrases[0] == "Quy chế"
         assert "Quy" in words and "chế" in words
@@ -542,7 +542,7 @@ def test_header_controls_bounds_and_mode_instructions(app, controller, tmp_path)
     view.engine().warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({"liveController": controller, "reduceMotion": True})
-    view.setSource(QUrl.fromLocalFile(str(PROJECT / "rat/ui/quick/PDFDesk.qml")))
+    view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready
     root = view.rootObject()
     view.resize(520, round(root.property("preferredWindowHeight")))
@@ -598,7 +598,7 @@ def test_source_metadata_title_and_composer_footer_presentation(app, controller,
     view.setColor(Qt.GlobalColor.transparent)
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({"liveController": controller, "reduceMotion": True})
-    view.setSource(QUrl.fromLocalFile(str(PROJECT / "rat/ui/quick/PDFDesk.qml")))
+    view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready
     root = view.rootObject()
     view.resize(520, round(root.property("preferredWindowHeight")))
@@ -649,7 +649,7 @@ def test_search_hit_opens_matched_excerpt_mode_suite(app, controller, tmp_path):
     view.setColor(Qt.GlobalColor.transparent)
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({"liveController": controller, "reduceMotion": True})
-    view.setSource(QUrl.fromLocalFile(str(PROJECT / "rat/ui/quick/PDFDesk.qml")))
+    view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready
     root = view.rootObject()
     view.resize(520, round(root.property("preferredWindowHeight")))
@@ -789,8 +789,8 @@ def test_shortcut_order_live_selection_first_fresh_clipboard_fallback(controller
     monkeypatch.setattr(controller, "translateText", lambda t, **k: translated_calls.append(t))
 
     # Case 1: Live selection available and accessibility trusted -> live selection translates first
-    monkeypatch.setattr("rat.os.permissions.is_accessibility_trusted", lambda: True)
-    monkeypatch.setattr("rat.os.selected_text.read_selected_text", lambda: "Live selected phrase")
+    monkeypatch.setattr("agent_p.os.permissions.is_accessibility_trusted", lambda: True)
+    monkeypatch.setattr("agent_p.os.selected_text.read_selected_text", lambda: "Live selected phrase")
     controller._clipboard_change_time = time.monotonic() - 30.0
     controller._consumed_clipboard_change = 0
     monkeypatch.setattr(controller, "_get_clipboard_change_count", lambda: 5)
@@ -801,7 +801,7 @@ def test_shortcut_order_live_selection_first_fresh_clipboard_fallback(controller
     assert translated_calls[-1] == "Live selected phrase"
 
     # Case 2: Live selection not available / untrusted, fresh clipboard within 120s -> clipboard translates
-    monkeypatch.setattr("rat.os.permissions.is_accessibility_trusted", lambda: False)
+    monkeypatch.setattr("agent_p.os.permissions.is_accessibility_trusted", lambda: False)
     controller._clipboard_change_time = time.monotonic() - 30.0
     controller._consumed_clipboard_change = 4
     monkeypatch.setattr(controller, "_get_clipboard_change_count", lambda: 5)
@@ -859,7 +859,7 @@ def test_translate_text_worker_delivery_and_reuse(controller, monkeypatch):
                 raise RuntimeError("Service unavailable")
             return {"text": f"Dịch: {text}", "source_language": "en"}
 
-    monkeypatch.setattr("rat.engine.snippet_translation.SnippetTranslator", DummyTranslator)
+    monkeypatch.setattr("agent_p.engine.snippet_translation.SnippetTranslator", DummyTranslator)
 
     # 1. Normal translation: worker runs, delivers via signal, reuses single translator
     assert controller._translator is None
@@ -894,9 +894,9 @@ def test_translate_text_worker_delivery_and_reuse(controller, monkeypatch):
 
 
 def test_quick_pdf_startup_indexing_retries_when_busy(tmp_path, monkeypatch):
-    monkeypatch.setenv("RAT_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("AGENT_P_STATE_DIR", str(tmp_path))
     from PyQt6.QtCore import QCoreApplication, QTimer
-    from rat.ui.quick_pdf_controller import QuickPDFController
+    from agent_p.ui.quick_pdf_controller import QuickPDFController
 
     app = QCoreApplication.instance() or QCoreApplication([])
     controller = QuickPDFController()
@@ -925,14 +925,14 @@ def test_quick_pdf_startup_indexing_retries_when_busy(tmp_path, monkeypatch):
 
 def test_desk_shortcut_label_follows_the_configured_chord(app, controller, monkeypatch):
     # The hint used to be the literal "⌥Space", which stopped matching once the default became ⌥⇧Space.
-    from rat.config import config
+    from agent_p.config import config
 
     monkeypatch.setattr(config, "global_hotkey", "control_shift_space")
     assert controller.snapshot["shortcutLabel"] == "⌃⇧Space"
 
     view = QQuickView()
     view.setInitialProperties({"liveController": controller, "reduceMotion": True})
-    view.setSource(QUrl.fromLocalFile(str(PROJECT / "rat/ui/quick/PDFDesk.qml")))
+    view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready, [e.toString() for e in view.errors()]
     try:
         texts, pending = [], [view.rootObject()]
