@@ -1,5 +1,5 @@
 """
-agent_p.main — Primary entry point for RAT (GUI & CLI).
+agent_p.main — Primary entry point for Agent-P (GUI & CLI).
 """
 
 from __future__ import annotations

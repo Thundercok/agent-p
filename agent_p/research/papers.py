@@ -1,6 +1,6 @@
 """Paper desk: a folder of arXiv PDFs, indexed and questioned with page citations.
 
-No parallel stack: PDFs go into RAT's own index (``Indexer.index_single_file``) so
+No parallel stack: PDFs go into Agent-P's own index (``Indexer.index_single_file``) so
 the hybrid search finds them; pages come from ``document_intake.pdf.read_pdf``; page
 passages are ranked with ``qa_engine.extract_relevant_paragraphs`` and answered by
 ``qa_engine.answer_question`` with the cloud turned off. Citations are the extracted
@@ -19,7 +19,7 @@ def papers_dir() -> Path:
 
 
 def add_papers(paths: Iterable[str], folder: Optional[Path] = None, *, index_file=None) -> List[Dict]:
-    """Copy PDFs into the paper folder and index each one in RAT's database."""
+    """Copy PDFs into the paper folder and index each one in Agent-P's database."""
     folder = folder or papers_dir()
     folder.mkdir(parents=True, exist_ok=True)
     if index_file is None:

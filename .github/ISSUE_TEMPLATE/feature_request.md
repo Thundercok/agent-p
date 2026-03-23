@@ -15,7 +15,5 @@ labels: enhancement
 
 ## Affected area
 
-- [ ] Web Desk
-- [ ] `rat_core`
 - [ ] Native macOS Desktop / CLI
 - [ ] CI/CD or docs

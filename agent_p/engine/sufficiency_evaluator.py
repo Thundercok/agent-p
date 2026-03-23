@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Set
 
 from agent_p.engine.query_decomposer import RetrievalPlan
 
-logger = logging.getLogger("rat.evaluator")
+logger = logging.getLogger("agent_p.evaluator")
 
 
 @dataclass

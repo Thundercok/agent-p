@@ -1,4 +1,4 @@
-"""RAT's unified Qt Quick Desk for AI reasoning and explicitly selected PDFs."""
+"""Agent-P's unified Qt Quick Desk for AI reasoning and explicitly selected PDFs."""
 from __future__ import annotations
 
 import argparse
@@ -105,7 +105,7 @@ def create_quick_desk(
     doc_target=None,
     quit_on_close: bool = True,
 ):
-    """Construct and configure the unified QQuickView RAT Desk window."""
+    """Construct and configure the unified QQuickView Agent-P Desk window."""
     os.environ["QT_QUICK_CONTROLS_STYLE"] = "Basic"
     from PyQt6.QtCore import QEvent, QTimer, QUrl, Qt
     from PyQt6.QtGui import QFont, QGuiApplication
@@ -114,7 +114,7 @@ def create_quick_desk(
     from agent_p.ui.quick_pdf_controller import QuickPDFController
 
     app = QGuiApplication.instance() or QGuiApplication([sys.argv[0]])
-    app.setApplicationName("RAT")
+    app.setApplicationName("Agent-P")
     if sys.platform == "darwin":
         app.setFont(QFont("Helvetica Neue", 13))
 
@@ -136,7 +136,7 @@ def create_quick_desk(
     surface_format = view.format()
     surface_format.setAlphaBufferSize(8)
     view.setFormat(surface_format)
-    view.setTitle("RAT · Trợ lý thông minh & PDF")
+    view.setTitle("Agent-P · Trợ lý thông minh & PDF")
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setMinimumWidth(520)
     view.setMinimumHeight(200)
@@ -187,7 +187,7 @@ def main(
     assistant_runtime=None,
     conversation=None,
 ):
-    parser = argparse.ArgumentParser(description="RAT — macOS AI Assistant & PDF Desk")
+    parser = argparse.ArgumentParser(description="Agent-P — macOS AI Assistant & PDF Desk")
     parser.add_argument("--document", type=Path, help="Open one explicitly selected PDF")
     parser.add_argument("document_pos", nargs="?", type=Path, help="Optional document path")
     parser.add_argument("--dark", action="store_true")
@@ -229,7 +229,7 @@ def main(
         controller.runCliView(args.cli)
 
     view.show()
-    logging.getLogger(__name__).info("RAT Qt Quick Desk is ready.")
+    logging.getLogger(__name__).info("Agent-P Qt Quick Desk is ready.")
     try:
         return app.exec()
     finally:

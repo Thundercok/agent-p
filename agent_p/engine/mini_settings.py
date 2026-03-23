@@ -13,7 +13,7 @@ import tempfile
 
 def state_directory():
     return Path(os.environ.get('AGENT_P_MINI_STATE_DIR') or
-                Path.home() / 'Library/Application Support/RAT Mini').expanduser()
+                Path.home() / 'Library/Application Support/Agent-P Mini').expanduser()
 
 
 DEFAULTS = {'roots': [str(Path.home()/name) for name in ('Documents','Desktop','Downloads')], 'provider': 'openai', 'model': 'gpt-4.1-mini',

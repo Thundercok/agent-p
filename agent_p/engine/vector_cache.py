@@ -14,7 +14,7 @@ import numpy as np
 from agent_p.config import config
 from agent_p.crawler.db import Database
 
-logger = logging.getLogger("rat.vector_cache")
+logger = logging.getLogger("agent_p.vector_cache")
 
 
 class VectorCache:

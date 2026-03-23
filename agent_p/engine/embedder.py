@@ -11,7 +11,7 @@ from typing import List, Optional, Union
 
 import numpy as np
 
-logger = logging.getLogger("rat.embedder")
+logger = logging.getLogger("agent_p.embedder")
 
 DEFAULT_EMBED_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 

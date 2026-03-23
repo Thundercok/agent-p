@@ -1,5 +1,5 @@
 """
-agent_p.engine.execution_service — Headless unified execution coordinator for all RAT capabilities.
+agent_p.engine.execution_service — Headless unified execution coordinator for all Agent-P capabilities.
 
 Implements the single agentic execution entry point according to the immutable rule:
 "TẤT CẢ CHỨC NĂNG ĐỀU ĐI THEO REASONING AGENTIC."

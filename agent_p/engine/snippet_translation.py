@@ -1,4 +1,4 @@
-"""Text capture and translation providers, independent of the RAT UI."""
+"""Text capture and translation providers, independent of the Agent-P UI."""
 from __future__ import annotations
 
 import hashlib
@@ -92,7 +92,7 @@ def capture_text(mode, should_cancel=lambda: False, clipboard_text=None, image_b
         if not Quartz.CGPreflightScreenCaptureAccess():
             if not Quartz.CGRequestScreenCaptureAccess():
                 logger.warning('screen_capture_permission_denied')
-                raise ValueError('screen_capture_denied: Cần cấp quyền Ghi màn hình cho RAT Mini.')
+                raise ValueError('screen_capture_denied: Cần cấp quyền Ghi màn hình cho Agent-P Mini.')
         with tempfile.TemporaryDirectory(prefix='rat-mini-ocr-') as directory:
             image = Path(directory) / 'capture.png'
             logger.info('screen_capture_started')

@@ -77,7 +77,7 @@ class CloudModelClient:
         message = raw['choices'][0]['message']
         if raw['choices'][0].get('finish_reason') == 'length':
             raise ValueError('model_output_truncated')
-        # Normalize native tool arguments to RAT's existing adapter protocol.
+        # Normalize native tool arguments to Agent-P's existing adapter protocol.
         for call in message.get('tool_calls') or []:
             args = call['function'].get('arguments', '{}')
             if isinstance(args, str):

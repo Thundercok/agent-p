@@ -14,7 +14,7 @@ from agent_p.config import config
 from agent_p.engine.embedder import embedder
 from agent_p.engine.slm import slm_engine
 
-logger = logging.getLogger("rat.hyde")
+logger = logging.getLogger("agent_p.hyde")
 
 HYDE_SYSTEM_PROMPT = """Bạn là trợ lý Context Engineering chuyên tạo văn bản giả lập (Hypothetical Document).
 Nhiệm vụ: Dựa vào câu mô tả tìm file ngắn gọn hoặc mơ hồ của người dùng, hãy viết một đoạn văn bản ngắn (khoảng 3-4 câu) mô phỏng chính xác nội dung thực tế mà tệp tin đó sẽ chứa trên máy tính.

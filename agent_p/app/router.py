@@ -97,7 +97,7 @@ def route_request(args: Sequence[str] | None = None) -> None:
         elif cmd == "install-shell":
             from agent_p.os.shell_integration import install_to_user_zshrc
             ok = install_to_user_zshrc()
-            print("✓ Đã cài đặt tích hợp lệnh 'RAT' vào ~/.zshrc!" if ok else "⚠️ Không thể ghi vào ~/.zshrc")
+            print("✓ Đã cài đặt tích hợp lệnh Agent-P vào ~/.zshrc!" if ok else "⚠️ Không thể ghi vào ~/.zshrc")
             return
         elif cmd in ("install-daemon", "install-service"):
             from agent_p.os.daemon import install_launch_agent
@@ -163,6 +163,6 @@ def route_request(args: Sequence[str] | None = None) -> None:
             run_cli_handler()
             return
 
-    # Primary unified entry point: summon unified RAT Qt Quick Desk
+    # Primary unified entry point: summon unified Agent-P Qt Quick Desk
     from agent_p.ui.quick_app import main as quick_main
     raise SystemExit(quick_main(list(args)))

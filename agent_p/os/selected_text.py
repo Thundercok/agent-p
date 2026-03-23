@@ -12,7 +12,7 @@ def read_selected_text(source_pid=None, should_cancel=lambda: False, on_geometry
     from ApplicationServices import (AXIsProcessTrusted, AXUIElementCreateApplication,
         AXUIElementCopyAttributeValue, AXUIElementSetMessagingTimeout)
     if not AXIsProcessTrusted():
-        raise ValueError('selection_accessibility_required: Cấp quyền Trợ năng cho RAT rồi bấm lại phím tắt.')
+        raise ValueError('selection_accessibility_required: Cấp quyền Trợ năng cho Agent-P rồi bấm lại phím tắt.')
 
     def front_pid():
         app = NSWorkspace.sharedWorkspace().frontmostApplication()
@@ -51,7 +51,7 @@ def read_selected_text(source_pid=None, should_cancel=lambda: False, on_geometry
             if should_cancel():
                 raise ValueError('cancelled:selection')
             if front_pid() != pid:
-                raise ValueError('selection_source_changed: App nguồn đã đổi. Bôi đen và gọi lại RAT.')
+                raise ValueError('selection_source_changed: App nguồn đã đổi. Bôi đen và gọi lại Agent-P.')
             if len(text) > 8000:
                 raise ValueError('snippet_too_long: Hãy chọn đoạn dưới 8.000 ký tự.')
             if callable(on_geometry):

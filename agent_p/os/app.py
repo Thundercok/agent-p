@@ -1,7 +1,7 @@
 """
 agent_p.os.app — Unified macOS Resident Application Controller.
 Coordinates the Global Hotkey, Menu Bar Status Item, and the unified hardware-accelerated
-QtQuick RAT Desk in a zero-overhead resident loop.
+QtQuick Agent-P Desk in a zero-overhead resident loop.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ def activate_macos_app() -> None:
 
 class InitialIndexWorker(QObject):
     """Background index of the watched folders. Unchanged files are skipped by mtime and size,
-    so after the first run it only picks up what changed while RAT was closed."""
+    so after the first run it only picks up what changed while Agent-P was closed."""
     progress = pyqtSignal(int, int, str)  # (completed, total, current_file_name)
     finished = pyqtSignal(int, int)       # (indexed_count, total)
 
@@ -88,7 +88,7 @@ class ResidentApplication(QObject):
             install_reasoning_engine(self.app, reasoning_engine,
                                      allow_synthetic_policy=allow_synthetic_policy)
         self.mode = mode
-        self.app.setApplicationName("RAT · Trợ lý thông minh & PDF Desk")
+        self.app.setApplicationName("Agent-P · Trợ lý thông minh & PDF Desk")
         self.app.setQuitOnLastWindowClosed(False)  # Keep running resident in menu bar
 
         # Lifecycle State Machine: "idle" -> "quitting" -> ("waiting_past_timeout") -> "terminated"
@@ -477,7 +477,7 @@ class ResidentApplication(QObject):
             if controller is not None and hasattr(controller, "quickLookSelection"):
                 controller.quickLookSelection()
         except Exception as e:
-            logger.error(f"Error triggering quickLookSelection on RAT Desk: {e}", exc_info=True)
+            logger.error(f"Error triggering quickLookSelection on Agent-P Desk: {e}", exc_info=True)
 
     @pyqtSlot(str)
     def _do_open_plugin_view(self, view_id: str) -> None:
@@ -495,11 +495,11 @@ class ResidentApplication(QObject):
             if controller is not None and hasattr(controller, "openPluginView"):
                 controller.openPluginView(view_id)
         except Exception as e:
-            logger.error(f"Error opening plugin view '{view_id}' on RAT Desk: {e}", exc_info=True)
+            logger.error(f"Error opening plugin view '{view_id}' on Agent-P Desk: {e}", exc_info=True)
 
     @pyqtSlot()
     def _do_toggle_spotlight(self) -> None:
-        """Toggle or summon the unified QtQuick RAT Desk."""
+        """Toggle or summon the unified QtQuick Agent-P Desk."""
         if self.is_quitting:
             return
         try:
@@ -515,7 +515,7 @@ class ResidentApplication(QObject):
                 view.requestActivate()
                 activate_macos_app()
         except Exception as e:
-            logger.error(f"Error toggling RAT Desk: {e}", exc_info=True)
+            logger.error(f"Error toggling Agent-P Desk: {e}", exc_info=True)
 
     @pyqtSlot()
     def _do_open_finder(self) -> None:
@@ -533,11 +533,11 @@ class ResidentApplication(QObject):
             if controller is not None:
                 controller.setExpanded(True)
         except Exception as e:
-            logger.error(f"Error opening RAT Desk Finder: {e}", exc_info=True)
+            logger.error(f"Error opening Agent-P Desk Finder: {e}", exc_info=True)
 
     @pyqtSlot()
     def _do_open_settings(self) -> None:
-        """Ensure RAT Desk is visible and present configuration status (dedicated QtQuick card pending)."""
+        """Ensure Agent-P Desk is visible and present configuration status (dedicated QtQuick card pending)."""
         if self.is_quitting:
             return
         try:
@@ -555,11 +555,11 @@ class ResidentApplication(QObject):
                     controller._status = "Tùy chọn: Giao diện cấu hình QtQuick chuyên biệt đang được phát triển."
                     controller.changed.emit()
         except Exception as e:
-            logger.error(f"Error opening settings on RAT Desk: {e}", exc_info=True)
+            logger.error(f"Error opening settings on Agent-P Desk: {e}", exc_info=True)
 
     @pyqtSlot()
     def _do_open_schedule(self) -> None:
-        """Ensure RAT Desk is visible for schedule queries (dedicated QtQuick card pending)."""
+        """Ensure Agent-P Desk is visible for schedule queries (dedicated QtQuick card pending)."""
         if self.is_quitting:
             return
         try:
@@ -578,11 +578,11 @@ class ResidentApplication(QObject):
                     controller._status = "Thời khóa biểu: Thẻ sắp xếp lịch CoT trên Desk đang được phát triển."
                     controller.changed.emit()
         except Exception as e:
-            logger.error(f"Error opening schedule on RAT Desk: {e}", exc_info=True)
+            logger.error(f"Error opening schedule on Agent-P Desk: {e}", exc_info=True)
 
     @pyqtSlot()
     def _do_open_widget(self) -> None:
-        """Ensure RAT Desk is visible in compact mode."""
+        """Ensure Agent-P Desk is visible in compact mode."""
         if self.is_quitting:
             return
         try:
@@ -601,7 +601,7 @@ class ResidentApplication(QObject):
     def _start_initial_index(self, *, announce: bool = True) -> None:
         """Index the watched folders in the background.
 
-        The watcher only sees changes while RAT runs; this catches up on the rest.
+        The watcher only sees changes while Agent-P runs; this catches up on the rest.
         announce=False keeps the routine launch-time catch-up silent.
         """
         if getattr(self.app, "_is_quitting", False) or not config.indexed_directories:
@@ -617,7 +617,7 @@ class ResidentApplication(QObject):
         def _on_progress(completed: int, total: int, name: str) -> None:
             if self.tray_manager and completed % 100 == 0:
                 self.tray_manager.tray_icon.setToolTip(
-                    f"RAT — Đang quét lần đầu: {completed}/{total} tệp..."
+                    f"Agent-P — Đang quét lần đầu: {completed}/{total} tệp..."
                 )
 
         def _on_finished(indexed: int, total: int) -> None:
@@ -626,11 +626,11 @@ class ResidentApplication(QObject):
                 config.first_run_completed = True
                 config.save()
             if self.tray_manager:
-                self.tray_manager.tray_icon.setToolTip("RAT — Sẵn sàng")
+                self.tray_manager.tray_icon.setToolTip("Agent-P — Sẵn sàng")
             if self.tray_manager and announce:
                 self.tray_manager.tray_icon.showMessage(
-                    "RAT — Quét xong! ✅",
-                    f"Đã lập chỉ mục {total} tệp tin. Bấm {config.get_hotkey_display()} để mở RAT Desk!",
+                    "Agent-P — Quét xong! ✅",
+                    f"Đã lập chỉ mục {total} tệp tin. Bấm {config.get_hotkey_display()} để mở Agent-P Desk!",
                     self.tray_manager.tray_icon.MessageIcon.Information,
                     5000,
                 )
@@ -667,7 +667,7 @@ class ResidentApplication(QObject):
 
     @pyqtSlot(str)
     def _on_single_instance_command(self, cmd: str) -> None:
-        """Handle command relayed from a subsequent RAT launch attempt."""
+        """Handle command relayed from a subsequent Agent-P launch attempt."""
         logger.info(f"ResidentApplication received remote single-instance command: '{cmd}'")
         activate_macos_app()
         if cmd in ("quit", "exit", "--quit", "stop"):
@@ -718,8 +718,8 @@ class ResidentApplication(QObject):
             QTimer.singleShot(
                 1200,
                 lambda: self.tray_manager.tray_icon.showMessage(
-                    "RAT — Phím tắt toàn cầu (Global Hotkey)",
-                    f"Để dùng phím tắt {config.get_hotkey_display()} trên mọi app, hãy click icon RAT trên Menu Bar và chọn 'Cấp quyền Phím tắt (Accessibility)'.",
+                    "Agent-P — Phím tắt toàn cầu (Global Hotkey)",
+                    f"Để dùng phím tắt {config.get_hotkey_display()} trên mọi app, hãy click icon Agent-P trên Menu Bar và chọn 'Cấp quyền Phím tắt (Accessibility)'.",
                     self.tray_manager.tray_icon.MessageIcon.Information,
                     6000,
                 )
@@ -749,7 +749,7 @@ class ResidentApplication(QObject):
         # 4.5. Background Semester Document Warmup (QoS Background)
         if config.auto_watch and config.indexed_directories:
             QTimer.singleShot(2500, self._start_semester_warmup)
-            # 4.6. Catch up on files changed while RAT was closed. The watcher is already running,
+            # 4.6. Catch up on files changed while Agent-P was closed. The watcher is already running,
             # so nothing is missed in between; a file seen by both is indexed once (mtime check).
             QTimer.singleShot(8000, lambda: self._start_initial_index(announce=not config.first_run_completed))
 
@@ -770,13 +770,13 @@ def run_resident_app(mode: str = "finder", *, reasoning_engine=None, allow_synth
 
     # 1. Attempt to delegate to existing running instance
     if try_activate_existing_instance(command=mode):
-        logger.info(f"RAT: Primary resident instance activated with '{mode}'. Exiting.")
+        logger.info(f"Agent-P: Primary resident instance activated with '{mode}'. Exiting.")
         sys.exit(0)
 
     # 2. Clean up any stale zombie instances if server was not reachable
     killed = kill_stale_orphan_instances()
     if killed > 0:
-        logger.info(f"Cleaned up {killed} stale orphan RAT process(es).")
+        logger.info(f"Cleaned up {killed} stale orphan Agent-P process(es).")
 
     # 3. Launch the single resident application
     if reasoning_engine is None:

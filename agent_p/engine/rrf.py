@@ -7,7 +7,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, List, Tuple
 
-logger = logging.getLogger("rat.rrf")
+logger = logging.getLogger("agent_p.rrf")
 
 
 class ReciprocalRankFusion:

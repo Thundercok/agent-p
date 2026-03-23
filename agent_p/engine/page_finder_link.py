@@ -1,4 +1,4 @@
-"""Optional link to the page-finder repo. RAT runs without it.
+"""Optional link to the page-finder repo. Agent-P runs without it.
 
 AGENT_P_PAGE_FINDER names its src directory, or "off" to run without it.
 """

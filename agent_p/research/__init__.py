@@ -1,6 +1,6 @@
 """Read-only helpers for the NCKH research repo (run logs, intervention files).
 
-RAT reads files from the research repo and never writes into it. Everything RAT
+Agent-P reads files from the research repo and never writes into it. Everything Agent-P
 produces for research (labels, paper index copies) lives under ``AGENT_P_DIR``.
 """
 from __future__ import annotations

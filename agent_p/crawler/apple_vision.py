@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from agent_p.crawler.vision_taxonomy import expand_taxonomy_labels
 
-logger = logging.getLogger("rat.apple_vision")
+logger = logging.getLogger("agent_p.apple_vision")
 
 _VISION_LOADED = False
 _VISION_LOCK = threading.Lock()

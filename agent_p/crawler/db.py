@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 if TYPE_CHECKING:
     import numpy as np
 
-logger = logging.getLogger("RAT.db")
+logger = logging.getLogger("agent_p.db")
 
 
 def remove_vietnamese_accents(text: str) -> str:

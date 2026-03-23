@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
-logger = logging.getLogger("rat.provenance")
+logger = logging.getLogger("agent_p.provenance")
 
 
 class FileProvenanceExtractor:

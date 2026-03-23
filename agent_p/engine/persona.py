@@ -1,4 +1,4 @@
-"""RAT's app persona; research strategy prompts remain independent."""
+"""Agent-P's app persona; research strategy prompts remain independent."""
 
 COMPANION_PERSONA = (
     "You are Chuot, a calm, friendly companion who takes notes and helps finish the user's work. "

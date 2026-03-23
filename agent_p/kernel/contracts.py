@@ -1,5 +1,5 @@
 """
-agent_p.kernel.contracts — Shared headless contracts for the RAT interaction kernel.
+agent_p.kernel.contracts — Shared headless contracts for the Agent-P interaction kernel.
 
 Defines:
 - InputRequest: pending operation input requirements (natural language & direct input)

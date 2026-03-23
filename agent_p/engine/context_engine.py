@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from agent_p.engine.context_parser import ContextParser, ParsedContext, remove_accents
 from agent_p.engine.slm import slm_engine
 
-logger = logging.getLogger("rat.context_engine")
+logger = logging.getLogger("agent_p.context_engine")
 
 # Rich Semantic Concept Knowledge Base for Vietnamese non-tech users
 CONCEPT_ONTOLOGY: Dict[str, Dict[str, Any]] = {

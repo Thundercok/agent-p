@@ -227,7 +227,7 @@ def view_labels(args) -> Result:
         "latest": [{"key": k, "label": v} for k, v in latest.items()], "entries": entries}
 
 
-# ---- registered operations (RAT's existing actions) -------------------------------
+# ---- registered operations (Agent-P's existing actions) -------------------------------
 
 def view_tool(args) -> Result:
     from agent_p.kernel.capabilities import build_core_registry, build_default_registry
@@ -235,7 +235,7 @@ def view_tool(args) -> Result:
     if args.action == "list" or not args.operation:
         rows = [[cap.name, op.name, op.description.split(". ")[0][:120]]
                 for cap in registry.list_capabilities() for op in cap.operations.values()]
-        return _spec("tool", "Thao tác của RAT", [
+        return _spec("tool", "Thao tác của Agent-P", [
             ViewBlock("summary", {"title": "Thao tác đã đăng ký",
                                   "text": f"{len(rows)} thao tác. Chạy: rat tool run <tên> --args '{{...}}'"}),
             ViewBlock("table", {"headers": ["Nhóm", "Thao tác", "Mô tả"], "rows": rows})]), {
@@ -288,7 +288,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("labels", help="Cho agent: liệt kê run, xuất nhãn, báo cáo κ")
     p.add_argument("action", nargs="?", default="list", choices=("list", "export", "report"))
     p.add_argument("run", nargs="?")
-    p = sub.add_parser("tool", help="Chạy một thao tác đã đăng ký của RAT")
+    p = sub.add_parser("tool", help="Chạy một thao tác đã đăng ký của Agent-P")
     p.add_argument("action", nargs="?", default="list", choices=("list", "run"))
     p.add_argument("operation", nargs="?")
     p.add_argument("--args", help="Tham số JSON")
@@ -311,7 +311,7 @@ def run_command(argv: Sequence[str]) -> Tuple[ViewSpec, Any, int]:
     try:
         args = build_parser().parse_args(argv)
     except SystemExit:
-        text = "RAT " + shlex.join(argv) + "\nDùng: " + ", ".join(VIEW_COMMANDS)
+        text = "Agent-P " + shlex.join(argv) + "\nDùng: " + ", ".join(VIEW_COMMANDS)
         return _failure("error", "Lệnh không hợp lệ", text), {"error": text}, EXIT_USAGE
     try:
         spec, data = BUILDERS[args.command](args)
@@ -349,10 +349,10 @@ def render_console(spec: ViewSpec, console=None) -> None:
                           markup=False)
         elif block.type == "actions" and data.get("commands"):
             for command in data["commands"]:
-                console.print(f"  → {command['label']}: RAT {shlex.join(command['argv'])}", markup=False,
+                console.print(f"  → {command['label']}: Agent-P {shlex.join(command['argv'])}", markup=False,
                               soft_wrap=True)
             if data.get("drop_argv"):
-                console.print(f"  → thả tệp: RAT {shlex.join(data['drop_argv'])} <tệp...>", markup=False)
+                console.print(f"  → thả tệp: Agent-P {shlex.join(data['drop_argv'])} <tệp...>", markup=False)
 
 
 def main(argv: Sequence[str]) -> int:

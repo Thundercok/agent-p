@@ -1,4 +1,4 @@
-"""Progressive Finder Reasoning Capability for RAT (RAT-FIND-01).
+"""Progressive Finder Reasoning Capability for Agent-P (RAT-FIND-01).
 
 Implements agentic reasoning tools for retrieving local files and macOS applications
 when the user cannot recall exact names (fuzzy purpose, approximate date, partial terms).

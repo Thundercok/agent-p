@@ -28,7 +28,7 @@ from agent_p.crawler.db import Database
 from agent_p.crawler.extractors import extract_document_content
 from agent_p.engine.embedder import embedder
 
-logger = logging.getLogger("rat.indexer")
+logger = logging.getLogger("agent_p.indexer")
 
 TEXT_INSPECT_EXTENSIONS = {
     ".txt", ".md", ".markdown", ".rst", ".csv", ".log",
