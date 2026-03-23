@@ -38,7 +38,7 @@ jobs:
       - name: Run each test file on its own
         shell: bash
         run: |
-          set -uo pipefail
+          set +e -uo pipefail   # GitHub starts bash with -e; keep going after a failing file
           fail=0
           for f in tests/test_*.py; do
             uv run --python 3.12 python -m pytest -q -p no:cacheprovider "$f"
