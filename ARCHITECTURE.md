@@ -1,3 +1,7 @@
+> **Out of date.** Written before the RAT / Agent-P split (2026-12-15). The harness (`rat_core`) and Web Desk now live in
+> `Thundercok/recursive-agentic-tasking`. Here the package is `agent_p/` and the state dir is `~/.agent-p`
+> (`AGENT_P_STATE_DIR`). Sections about `rat_core`, the Web Desk, `bun` and `rat` as the harness command no longer apply.
+
 # Architecture
 
 How the repository is split, where each program starts, and what CI runs for which change.

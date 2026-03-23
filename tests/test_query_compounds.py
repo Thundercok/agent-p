@@ -2,8 +2,8 @@ import unicodedata
 
 import pytest
 
-from rat.engine.context_parser import ContextParser
-from rat.engine.reranker import Reranker
+from agent_p.engine.context_parser import ContextParser
+from agent_p.engine.reranker import Reranker
 
 
 @pytest.mark.parametrize("query", ["slides giải tích", "slides giai tich", "slides GIẢI TÍCH", "slides giải\t  tích", unicodedata.normalize("NFD", "slides giải tích")])

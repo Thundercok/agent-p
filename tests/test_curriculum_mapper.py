@@ -3,9 +3,9 @@ tests/test_curriculum_mapper.py — Unit tests for Curriculum Code & Course Alia
 """
 
 import unittest
-from rat.engine.curriculum_mapper import curriculum_mapper
-from rat.engine.context_parser import ContextParser
-from rat.engine.reranker import Reranker
+from agent_p.engine.curriculum_mapper import curriculum_mapper
+from agent_p.engine.context_parser import ContextParser
+from agent_p.engine.reranker import Reranker
 
 
 class TestCurriculumMapper(unittest.TestCase):
@@ -54,7 +54,7 @@ class TestCurriculumMapper(unittest.TestCase):
 
     def test_generate_acronym(self) -> None:
         """Verify acronym generator creates accurate initials."""
-        from rat.engine.curriculum_mapper import generate_acronym
+        from agent_p.engine.curriculum_mapper import generate_acronym
         self.assertEqual(generate_acronym("Phân tích thiết kế hệ thống"), "pttkht")
         self.assertEqual(generate_acronym("Kỹ thuật lập trình"), "ktlt")
         self.assertEqual(generate_acronym("Xác suất thống kê"), "xstk")
@@ -94,7 +94,7 @@ class TestCurriculumMapper(unittest.TestCase):
 
     def test_damerau_levenshtein_le_1(self) -> None:
         """Verify Damerau-Levenshtein <= 1 detector handles adjacent swaps and single-char typos."""
-        from rat.engine.curriculum_mapper import damerau_levenshtein_le_1
+        from agent_p.engine.curriculum_mapper import damerau_levenshtein_le_1
         self.assertTrue(damerau_levenshtein_le_1("pttkth", "pttkht"))  # transposition
         self.assertTrue(damerau_levenshtein_le_1("kttl", "ktlt"))      # transposition
         self.assertTrue(damerau_levenshtein_le_1("ptkht", "pttkht"))   # deletion

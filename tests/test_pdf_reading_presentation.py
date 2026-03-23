@@ -1,8 +1,8 @@
 """Whitespace presentation/quote contracts, no PDF fixtures or model calls."""
 import pytest
 
-from rat.ui.answer_presentation import page_reading_text
-from rat.engine.selected_pdf import selected_source_text, SelectedPDFError
+from agent_p.ui.answer_presentation import page_reading_text
+from agent_p.engine.selected_pdf import selected_source_text, SelectedPDFError
 
 
 def test_prose_wrap_joins_but_next_paragraph_and_bullet_remain():

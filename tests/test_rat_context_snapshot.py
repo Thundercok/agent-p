@@ -1,4 +1,4 @@
-"""Tests for rat.engine.context_snapshot — Headless context projection compiler.
+"""Tests for agent_p.engine.context_snapshot — Headless context projection compiler.
 
 Validates:
 - Provisional progress evaluation (global matched evidence, no manufactured outcome-to-receipt map).
@@ -15,13 +15,13 @@ import copy
 import json
 import pytest
 
-from rat.engine.completion import (
+from agent_p.engine.completion import (
     ExecutionJournal,
     OutcomeSpec,
     ReceiptEnvelope,
     TurnContract,
 )
-from rat.engine.context_snapshot import (
+from agent_p.engine.context_snapshot import (
     ALLOWED_VALUE_REF_SLOTS,
     VALID_VIEWS,
     compile_context_snapshot,
@@ -34,7 +34,7 @@ from rat.engine.context_snapshot import (
     validate_context_snapshot,
     validate_value_refs,
 )
-from rat.kernel.contracts import Artifact
+from agent_p.kernel.contracts import Artifact
 
 
 def test_provisional_progress_eligible_contract_evaluation():

@@ -9,15 +9,15 @@ from pathlib import Path
 from PyQt6.QtCore import QSize
 from PyQt6.QtGui import QGuiApplication
 
-from rat.engine.app_resolver import Application, ApplicationCatalog
-from rat.engine.contradiction_auditor import (
+from agent_p.engine.app_resolver import Application, ApplicationCatalog
+from agent_p.engine.contradiction_auditor import (
     ContradictionAuditor,
     ContradictionType,
 )
-from rat.kernel.contracts import SourceEvidence
-from rat.ui.quick_pdf_controller import QuickPDFController
-from rat.engine.assistant_runtime import AgentResponse
-from rat.engine.execution import ExecutionRequest
+from agent_p.kernel.contracts import SourceEvidence
+from agent_p.ui.quick_pdf_controller import QuickPDFController
+from agent_p.engine.assistant_runtime import AgentResponse
+from agent_p.engine.execution import ExecutionRequest
 
 
 def get_or_create_app():

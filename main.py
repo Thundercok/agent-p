@@ -12,7 +12,7 @@ import os
 import sys
 
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
-from rat.main import main
+from agent_p.main import main
 
 if __name__ == "__main__":
     main()

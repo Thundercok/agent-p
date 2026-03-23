@@ -17,8 +17,8 @@ Covers:
 from unittest.mock import MagicMock
 import pytest
 
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
-from rat.engine.completion import (
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.engine.completion import (
     ExecutionJournal,
     OutcomeKind,
     OutcomeSpec,
@@ -27,8 +27,8 @@ from rat.engine.completion import (
     TurnReconciliation,
     reconcile_turn,
 )
-from rat.kernel.contracts import Artifact, InputRequest
-from rat.ui.chat_session import ConversationHistory
+from agent_p.kernel.contracts import Artifact, InputRequest
+from agent_p.ui.chat_session import ConversationHistory
 
 
 def runtime_fixture():

@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from rat.ui.chat_session import (
+from agent_p.ui.chat_session import (
     ConversationHistory,
     build_chat_prompt,
     extract_arithmetic_request,

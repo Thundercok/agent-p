@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 PROGRAM = r'''
 import contextlib, importlib.abc, io, json, runpy, sys, threading
-blocked = ('PyQt6', 'rat.ui', 'rat.os.app', 'numpy', 'fastembed', 'onnxruntime',
-           'torch', 'mlx', 'mlx_lm', 'rat.engine.hybrid_search', 'rat.crawler.indexer')
+blocked = ('PyQt6', 'agent_p.ui', 'agent_p.os.app', 'numpy', 'fastembed', 'onnxruntime',
+           'torch', 'mlx', 'mlx_lm', 'agent_p.engine.hybrid_search', 'agent_p.crawler.indexer')
 class NoHeavyDependencies(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
         if any(fullname == p or fullname.startswith(p+'.') for p in blocked):
@@ -32,7 +32,7 @@ with contextlib.redirect_stdout(output):
         if case['kind'] == 'file':
             runpy.run_path('main.py', run_name='__main__')
         elif case['kind'] == 'import':
-            import rat.main
+            import agent_p.main
         else:
             runpy.run_module(case['module'], run_name='__main__')
     except SystemExit as exc:
@@ -44,21 +44,21 @@ print(json.dumps({'exit_code': code, 'stdout': output.getvalue()}))
 
 
 @pytest.mark.parametrize('case,expected', [
-    ({'kind': 'import', 'argv': ['rat.main']}, ''),
-    ({'kind': 'module', 'module': 'rat.main', 'argv': ['rat.main', '--help']}, 'usage:'),
-    ({'kind': 'module', 'module': 'rat.cli', 'argv': ['rat.cli', '--help']}, 'usage:'),
+    ({'kind': 'import', 'argv': ['agent_p.main']}, ''),
+    ({'kind': 'module', 'module': 'agent_p.main', 'argv': ['agent_p.main', '--help']}, 'usage:'),
+    ({'kind': 'module', 'module': 'agent_p.cli', 'argv': ['agent_p.cli', '--help']}, 'usage:'),
     ({'kind': 'file', 'argv': ['main.py', '--help']}, 'usage:'),
-    *[({'kind': 'module', 'module': 'rat.main', 'argv': ['rat.main', command, '--help']}, 'usage:')
+    *[({'kind': 'module', 'module': 'agent_p.main', 'argv': ['agent_p.main', command, '--help']}, 'usage:')
       for command in ('search', 'index', 'ask', 'ask-file', 'dedup', 'status')],
-    ({'kind': 'module', 'module': 'rat.main', 'argv': ['rat.main', 'init-shell']}, 'p()'),
-    ({'kind': 'module', 'module': 'rat.main', 'argv': ['rat.main', '2+2']}, '4'),
+    ({'kind': 'module', 'module': 'agent_p.main', 'argv': ['agent_p.main', 'init-shell']}, 'p()'),
+    ({'kind': 'module', 'module': 'agent_p.main', 'argv': ['agent_p.main', '2+2']}, '4'),
 ])
 def test_lightweight_command_needs_no_gui_model_or_service(tmp_path, case, expected):
     # A sentinel database must not be opened, migrated or replaced by help and
     # direct commands, even when configured at the normal application boundary.
     database = tmp_path / 'unused.db'
     database.write_bytes(b'preserve this uninitialized database')
-    environment = dict(os.environ, RAT_DB_PATH=str(database), PYTHONDONTWRITEBYTECODE='1')
+    environment = dict(os.environ, AGENT_P_DB_PATH=str(database), PYTHONDONTWRITEBYTECODE='1')
     result = subprocess.run([sys.executable, '-c', PROGRAM, json.dumps(case)],
                             cwd=ROOT, env=environment, capture_output=True, text=True, timeout=20)
     assert result.returncode == 0, result.stderr
@@ -72,14 +72,14 @@ def test_lightweight_command_needs_no_gui_model_or_service(tmp_path, case, expec
                                          ('finder', 'finder'), ('widget', 'widget')])
 def test_gui_route_keeps_exception_hooks_before_launch(monkeypatch, command, mode):
     from types import ModuleType
-    from rat import main as entry
-    from rat.os import crash_shield
+    from agent_p import main as entry
+    from agent_p.os import crash_shield
 
     events = []
     monkeypatch.setattr(crash_shield, 'install_crash_shield', lambda: events.append('shield'))
-    backend = ModuleType('rat.os.app')
+    backend = ModuleType('agent_p.os.app')
     backend.run_resident_app = lambda mode: events.append(('launch', mode))
-    monkeypatch.setitem(sys.modules, 'rat.os.app', backend)
-    monkeypatch.setattr(sys, 'argv', ['rat.main', command])
+    monkeypatch.setitem(sys.modules, 'agent_p.os.app', backend)
+    monkeypatch.setattr(sys, 'argv', ['agent_p.main', command])
     entry.main()
     assert events == ['shield', ('launch', mode)]

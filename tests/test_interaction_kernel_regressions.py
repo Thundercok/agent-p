@@ -6,10 +6,10 @@ from unittest.mock import patch
 import pytest
 pytest.skip("Astrology capability removed from core distribution", allow_module_level=True)
 
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
-from rat.kernel import Artifact, ArtifactAction, ArtifactStore, ActionDispatcher, CapabilityRegistry, OperationDefinition
-from rat.kernel.view_spec import StandardViewProvider, ViewBlock, ViewSpec, validate_view_spec
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.kernel import Artifact, ArtifactAction, ArtifactStore, ActionDispatcher, CapabilityRegistry, OperationDefinition
+from agent_p.kernel.view_spec import StandardViewProvider, ViewBlock, ViewSpec, validate_view_spec
 
 
 @pytest.fixture

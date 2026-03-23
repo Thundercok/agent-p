@@ -1,5 +1,5 @@
 """QuickNavigationStack: push the view you leave, pop it to go back."""
-from rat.ui.quick_navigation_stack import QuickNavigationStack
+from agent_p.ui.quick_navigation_stack import QuickNavigationStack
 
 
 def test_pop_returns_the_view_pushed_last():

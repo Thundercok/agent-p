@@ -12,7 +12,7 @@ from PyQt6.QtQuick import QQuickItem, QQuickView
 from PyQt6.QtTest import QTest
 
 app = QGuiApplication.instance() or QGuiApplication([])
-QUICK_DIR = Path(__file__).resolve().parents[1] / 'rat' / 'ui' / 'quick'
+QUICK_DIR = Path(__file__).resolve().parents[1] / 'agent_p' / 'ui' / 'quick'
 HOST = '''
 import QtQuick
 import "%s"

@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 
-from rat.engine.quiz_generator import key_supported_by_quote  # noqa: E402
+from agent_p.engine.quiz_generator import key_supported_by_quote  # noqa: E402
 
 FLOW = HERE.parent / "study_flow"
 

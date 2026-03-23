@@ -4,13 +4,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AssistantRuntime
-from rat.engine.completion import ExecutionJournal, TurnContract
-from rat.engine.context_snapshot import validate_context_snapshot
-from rat.engine.runtime_context import collect_runtime_context, compact_model_context, ContextBuildError
-from rat.kernel.contracts import Artifact
-from rat.ui.chat_session import ConversationHistory
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AssistantRuntime
+from agent_p.engine.completion import ExecutionJournal, TurnContract
+from agent_p.engine.context_snapshot import validate_context_snapshot
+from agent_p.engine.runtime_context import collect_runtime_context, compact_model_context, ContextBuildError
+from agent_p.kernel.contracts import Artifact
+from agent_p.ui.chat_session import ConversationHistory
 
 
 @pytest.fixture
@@ -234,7 +234,7 @@ def test_native_tool_catalog_follows_declared_operations_without_domain_keywords
 
 
 def test_unexecuted_parallel_call_does_not_consume_completion_feedback(runtime):
-    from rat.engine.assistant_runtime import AgentStep
+    from agent_p.engine.assistant_runtime import AgentStep
     calls = [{'id': 'a', 'function': {'name': 'get_schedule', 'arguments': {'target_date': 'T2'}}},
              {'id': 'b', 'function': {'name': 'search_documents', 'arguments': {'query': 'x'}}}]
     steps = [AgentStep(1, '', tool_name='get_schedule', tool_args={'target_date': 'T2'}, tool_result=[],
@@ -281,7 +281,7 @@ def test_coherence_failure_stops_instead_of_using_mixed_boundary(runtime, monkey
 
 
 def test_receipt_dedup_uses_exact_artifact_pin_and_keeps_raw_wrappers_literal(runtime):
-    from rat.engine.context_snapshot import expand_value_refs, is_value_ref
+    from agent_p.engine.context_snapshot import expand_value_refs, is_value_ref
     runtime.notebook.begin_request('x', execution_id='exec-x')
     ctx = runtime.notebook.current_context()
     raw = {'$value_ref': {'entity_ref': {'kind': 'artifact', 'conversation_id': ctx.turn_ref.conversation_id,

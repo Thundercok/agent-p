@@ -4,9 +4,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
-from rat.engine.completion import ExecutionJournal, OutcomeSpec, TurnContract, reconcile_turn
-from rat.kernel.contracts import Artifact
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.engine.completion import ExecutionJournal, OutcomeSpec, TurnContract, reconcile_turn
+from agent_p.kernel.contracts import Artifact
 
 
 def runtime():
