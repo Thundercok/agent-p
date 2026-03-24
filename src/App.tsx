@@ -1623,7 +1623,7 @@ export default function App() {
           } else if (looksScanned) {
             waitingForIndexRef.current = null;
             setSearchError(
-              t("This PDF appears to be scanned images without an embedded text layer — text & semantic search require selectable text.")
+              t("This PDF looks like scanned pictures of pages, so it has no text to search. Search works on PDFs whose text you can select.")
             );
           } else if (lmState.phase === "loading" || lmState.phase === "embedding") {
             waitingForIndexRef.current = cleanQuery;
@@ -2129,7 +2129,7 @@ export default function App() {
                     title={t("Reading the PDF's text so you can search it")}
                     className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]"
                   >
-                    {t("Indexing {done}/{total}", { done: indexedProgress.done, total: indexedProgress.total })}
+                    {t("Reading {done}/{total}", { done: indexedProgress.done, total: indexedProgress.total })}
                   </span>
                 ) : lmState.phase === "loading" ? (
                   <span className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">

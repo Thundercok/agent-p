@@ -38,6 +38,19 @@ function checkLink(rawUrl: string): URL {
   return parsed;
 }
 
+/** What a failed download means for the reader, by HTTP status. */
+export function httpFailureMessage(status: number): string {
+  if (status === 404 || status === 410) {
+    return t("There's no PDF at that link anymore (error {status}). Check the link, or find a newer one.", { status });
+  }
+  if (status === 401 || status === 403) {
+    return t("That site only lets signed-in visitors download this PDF (error {status}). Download it in your browser, then open it with the Open PDF button.", { status });
+  }
+  if (status === 429) return t("That site is getting too many requests right now. Wait a minute, then try again.");
+  if (status >= 500) return t("That site had a problem sending the PDF (error {status}). Try again later.", { status });
+  return t("Could not fetch the PDF (HTTP {status}).", { status });
+}
+
 async function fetchDirect(rawUrl: string, opts: RemotePdfOptions): Promise<Response> {
   const doFetch = opts.fetchImpl ?? fetch;
   let res: Response;
@@ -53,7 +66,7 @@ async function fetchDirect(rawUrl: string, opts: RemotePdfOptions): Promise<Resp
     // Browsers report a CORS refusal as a bare network TypeError.
     throw new Error(t(DIRECT_DOWNLOAD_BLOCKED));
   }
-  if (!res.ok) throw new Error(t("Could not fetch the PDF (HTTP {status}).", { status: res.status }));
+  if (!res.ok) throw new Error(httpFailureMessage(res.status));
   return res;
 }
 
@@ -69,7 +82,7 @@ export async function fetchRemotePdf(rawUrl: string, opts: RemotePdfOptions): Pr
   }
   if (!res.ok) {
     const errData = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(errData.error || t("Could not fetch the PDF (HTTP {status}).", { status: res.status }));
+    throw new Error(errData.error || httpFailureMessage(res.status));
   }
   return res;
 }
