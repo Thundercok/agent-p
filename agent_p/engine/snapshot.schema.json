@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "rat.context/1"
+      "const": "agent-p.context/1"
     },
     "view": {
       "enum": [

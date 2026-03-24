@@ -97,7 +97,7 @@ def test_paused_state_is_read_from_the_job_process():
     assert runs.job_tree([p for p in TABLE if p.pid != 102]) == []
 
 
-def test_rat_refuses_its_own_mlx_model_while_a_research_job_exists(tmp_path, monkeypatch):
+def test_agent_p_refuses_its_own_mlx_model_while_a_research_job_exists(tmp_path, monkeypatch):
     with pytest.raises(runs.ResearchJobRunning, match="research_mlx_job_running"):
         runs.ensure_no_research_mlx(TABLE)
     runs.ensure_no_research_mlx(TABLE[:2])
@@ -336,7 +336,7 @@ def test_main_entry_routes_view_commands(tmp_path):
                           capture_output=True, text=True, timeout=60)
     assert proc.returncode == 0, proc.stderr
     envelope = json.loads(proc.stdout)
-    assert envelope["schema"] == "rat.cli/1" and envelope["view"]["title"] == "Các run"
+    assert envelope["schema"] == "agent-p.cli/1" and envelope["view"]["title"] == "Các run"
 
 
 def test_desk_command_text_is_parsed_into_argv():

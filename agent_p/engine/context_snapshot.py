@@ -30,7 +30,7 @@ from agent_p.engine.completion import (
     reconcile_turn,
 )
 
-SCHEMA_VERSION = "rat.context/1"
+SCHEMA_VERSION = "agent-p.context/1"
 VALID_VIEWS = ("planner", "actor", "repair", "finish")
 
 # Exact structural paths authorized for $value_ref expansion.

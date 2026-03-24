@@ -367,7 +367,7 @@ def test_document_read_observation_pack_runtime_integration(tmp_path):
     from agent_p.kernel.capabilities.documents import create_documents_capability
 
     # 1. Create a dummy db and index a long document
-    db_file = tmp_path / "test_rat.db"
+    db_file = tmp_path / "test_agent_p.db"
     db = Database(str(db_file))
     doc_file = tmp_path / "research_paper.txt"
     full_text = "BEGIN RESEARCH PAPER:\n" + ("Distributed Systems and Structured Reasoning Evidence. " * 50) + "\nEND RESEARCH PAPER."

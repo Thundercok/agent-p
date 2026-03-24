@@ -59,7 +59,7 @@ def main():
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
 
-    os.environ["AGENT_P_STATE_DIR"] = tempfile.mkdtemp(prefix="rat_language_")
+    os.environ["AGENT_P_STATE_DIR"] = tempfile.mkdtemp(prefix="agent_p_language_")
     os.environ["AGENT_P_DB_PATH"] = str(Path(os.environ["AGENT_P_STATE_DIR"]) / "index.db")
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from agent_p.engine.assistant_runtime import AssistantRuntime

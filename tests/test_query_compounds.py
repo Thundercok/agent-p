@@ -44,7 +44,7 @@ def test_semantic_only_candidate_can_still_have_filename_points():
 
 
 def _deck(name, content, **extra):
-    return dict(file_name=name, file_path="/tmp/rat-test/" + name, file_ext=".pptx", file_size=1, modified_at=1,
+    return dict(file_name=name, file_path="/tmp/agent-p-test/" + name, file_ext=".pptx", file_size=1, modified_at=1,
                 content_text=content, matched_facets=["lexical"], **extra)
 
 

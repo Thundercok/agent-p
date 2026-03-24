@@ -110,7 +110,7 @@ def create_quick_desk(
     from PyQt6.QtCore import QEvent, QTimer, QUrl, Qt
     from PyQt6.QtGui import QFont, QGuiApplication
     from PyQt6.QtQuick import QQuickView, QQuickWindow
-    from agent_p.ui.icon_provider import RatIconProvider
+    from agent_p.ui.icon_provider import IconProvider
     from agent_p.ui.quick_pdf_controller import QuickPDFController
 
     app = QGuiApplication.instance() or QGuiApplication([sys.argv[0]])
@@ -132,7 +132,7 @@ def create_quick_desk(
 
     QQuickWindow.setDefaultAlphaBuffer(True)
     view = QQuickView()
-    RatIconProvider.register(view.engine(), "icon")
+    IconProvider.register(view.engine(), "icon")
     surface_format = view.format()
     surface_format.setAlphaBufferSize(8)
     view.setFormat(surface_format)

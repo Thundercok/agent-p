@@ -20,7 +20,7 @@ import time
 
 import numpy as np
 
-logger = logging.getLogger('rat.semantic_index')
+logger = logging.getLogger('agent_p.semantic_index')
 
 MODEL_NAME = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
 DOCUMENT_EXTENSIONS = {'.pdf', '.docx', '.pptx'}

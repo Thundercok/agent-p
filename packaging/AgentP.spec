@@ -14,8 +14,8 @@ datas = [
     (str(ROOT / "agent_p/ui/quick"), "agent_p/ui/quick"),
     (str(ROOT / "agent_p/assets"), "agent_p/assets"),
     (str(ROOT / "agent_p/engine/snapshot.schema.json"), "agent_p/engine"),
-    (str(ROOT / "tools/rat_translation_models.lock.json"), "tools"),
-    (str(ROOT / "tools/rat_embedding_model.lock.json"), "tools"),
+    (str(ROOT / "tools/translation_models.lock.json"), "tools"),
+    (str(ROOT / "tools/embedding_model.lock.json"), "tools"),
 ]
 datas += collect_data_files("mlx")          # mlx.metallib: Metal kernels, loaded at runtime
 datas += collect_data_files("mlx_lm")

@@ -15,7 +15,7 @@ from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 
 logger = logging.getLogger("agent_p.os.single_instance")
 
-SINGLE_INSTANCE_SERVER_NAME = f"rat_instance_{os.getuid()}"
+SINGLE_INSTANCE_SERVER_NAME = f"agent_p_instance_{os.getuid()}"
 
 
 def try_activate_existing_instance(command: str = "spotlight", timeout_ms: int = 600) -> bool:

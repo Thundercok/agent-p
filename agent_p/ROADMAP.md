@@ -1,6 +1,6 @@
-# Lộ trình RAT bản chính
+# Lộ trình Agent-P bản chính
 
-RAT phải vui khi dùng, vui khi táy máy, và nhanh hơn Persona 5. Lấy cái P5 làm hay (mỗi lệnh một nút, không lục menu,
+Agent-P phải vui khi dùng, vui khi táy máy, và nhanh hơn Persona 5. Lấy cái P5 làm hay (mỗi lệnh một nút, không lục menu,
 chi tiết nhỏ nào cũng có hồn), bỏ chỗ nó bắt người chơi chờ.
 
 ## Luật cho mỗi bước
@@ -45,7 +45,7 @@ Bước 1 đã xong. Đo bằng `tools/measure_desk_latency.py`, số nền ở 
 | 2.1 | Công cụ tìm của Chuột dùng index theo nghĩa | "tiền cọc phòng trọ là bao nhiêu?" trả lời từ file có sẵn và chỉ rõ file |
 | 2.2 | Ngăn tiếng Trung từ gốc, thử lại chỉ là lưới an toàn | Bộ câu tiếng Việt không còn kích hoạt thử lại |
 | 2.3 | Dán đoạn văn vào ô nhập rồi nhấn Enter là dịch, dùng lại nhận diện đoạn văn của `goal_routing`. Chưa nối: không nơi nào gọi `goal_routing`, đã xóa 2026-12-11 | Đoạn tiếng Anh dài ra bản dịch, không qua model |
-| 2.4 | Thả hoặc dán ảnh chụp để OCR rồi dịch, lấy `rat/ui/image_*.py` từ tag `rat-lite-0.6.0`. Đã xong | Ảnh chụp đoạn PDF ra bản dịch |
+| 2.4 | Thả hoặc dán ảnh chụp để OCR rồi dịch, lấy `agent_p/ui/image_*.py` từ tag `rat-lite-0.6.0`. Đã xong | Ảnh chụp đoạn PDF ra bản dịch |
 | 2.6 | Chỉ câu nói rõ "app", "mở" hoặc đúng tên app mới đưa app lên đầu; còn lại file trước. Đã xong | "chỉnh ảnh" có file thì ⌘1 mở file; "app chỉnh ảnh" và "mở word" vẫn ra app |
 | 2.7 | Đo độ đúng của tìm theo nghĩa trên file thật, rồi mới chỉnh ngưỡng và cách xếp hạng. Đã xong | Có bộ câu hỏi mẫu và tỉ lệ file đúng nằm trong 3 kết quả đầu. Công cụ: `tools/measure_search_quality.py`. Đo 2026-11-09 trên 23 câu nháp: tách điểm tên file (`FILENAME_KEYWORD_WEIGHT = 0.10`), điểm nội dung (`KEYWORD_WEIGHT = 0.10`), nới `spread = 0.18` và chống nghẽn ngưỡng cắt bằng `raw_cutoff`: Top 1 tăng từ 3 lên 9, không ra giảm từ 9 xuống 3, MRR tăng từ 0.296 lên 0.473 |
 | 2.8 | Thẻ bản dịch có hướng dịch và phần nguồn thu gọn được, lấy logic từ `MiniDesk.qml` ở tag `rat-lite-0.6.0`. Đã xong | Bản dịch ghi rõ Anh → Việt, mở được đoạn gốc ngay trên thẻ |
@@ -64,7 +64,7 @@ Bước 1 đã xong. Đo bằng `tools/measure_desk_latency.py`, số nền ở 
 
 ## Gộp UI Lite
 
-Lấy luồng thao tác của Lite (cái gì hiện ra, lúc nào, bấm gì), giữ chất liệu của bản chính (giấy, xấp giấy, độ lún, chuột có hồn). Không chép thẻ phẳng của Lite. Mỗi màn chỉ có một việc chính. Nguồn: `rat/ui/quick/MiniDesk.qml` và ảnh `audit/rat_lite_ui_polish_20261102/` ở tag `rat-lite-0.6.0`. Làm theo thứ tự bảng này; thẻ bản dịch là bước 2.8.
+Lấy luồng thao tác của Lite (cái gì hiện ra, lúc nào, bấm gì), giữ chất liệu của bản chính (giấy, xấp giấy, độ lún, chuột có hồn). Không chép thẻ phẳng của Lite. Mỗi màn chỉ có một việc chính. Nguồn: `agent_p/ui/quick/MiniDesk.qml` và ảnh `audit/rat_lite_ui_polish_20261102/` ở tag `rat-lite-0.6.0`. Làm theo thứ tự bảng này; thẻ bản dịch là bước 2.8.
 
 | # | Bước | Xong khi |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Lấy luồng thao tác của Lite (cái gì hiện ra, lúc nào, bấm gì), g
 
 ## 4. Táy máy
 
-Đã xong cả bước 4: 4.1, 4.2 và 4.3 trong `rat/ui/quick/PDFDesk.qml`, kiểm thử tại `tests/test_paper_and_mascot_interactions.py`.
+Đã xong cả bước 4: 4.1, 4.2 và 4.3 trong `agent_p/ui/quick/PDFDesk.qml`, kiểm thử tại `tests/test_paper_and_mascot_interactions.py`.
 
 | # | Bước | Xong khi |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ Lấy luồng thao tác của Lite (cái gì hiện ra, lúc nào, bấm gì), g
 
 - Chuột đổi tư thế theo việc đang làm: chờ sprite vẽ xong. `MascotPose.qml` và `SpeechSurface.qml` còn ở tag `rat-lite-0.6.0`.
 - Dọn các gói `astrology`, `divination`, `timetable` khỏi lúc khởi động.
-- Đưa `structured_llm` vào RAT: khai báo trong `tests/test_repo_boundaries.py` khi tới lúc.
+- Đưa `structured_llm` vào Agent-P: khai báo trong `tests/test_repo_boundaries.py` khi tới lúc.
 - Đồng thuận với độ sâu (làm sau này): Xử lý trọn gói bài tập lớn / tiểu luận kỹ thuật kèm biểu mẫu (độ sâu tương đương tác vụ thực tế):
   - Đọc đề PDF nhiều câu + trích cấu trúc, lề, font, logo từ mẫu `.docx` của Khoa.
   - Sinh mã nguồn tuân thủ danh sách thư viện cho phép (kiểm tra bằng AST) và đối chiếu kết quả với số mẫu tham chiếu trong đề.

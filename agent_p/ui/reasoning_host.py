@@ -6,7 +6,7 @@ from __future__ import annotations
 
 
 def install_reasoning_engine(app, engine, *, allow_synthetic_policy=False):
-    from reasoning.bundle import validate_policy_bundle
+    from agent_p.reasoning.bundle import validate_policy_bundle
 
     controller = getattr(engine, "_controller", None)
     if controller is None or controller.bundle is None:

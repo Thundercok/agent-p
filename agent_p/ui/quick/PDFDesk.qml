@@ -444,9 +444,9 @@ Rectangle {
         return command === "/apps" || command === "ứng dụng" || command === "mở ứng dụng"
     }
     function isCliCommand(value) {
-        // CLI-to-UI: "/rat runs", "/rat label <run>", "/rat papers ask ..." (also "/p ...") render as desk views.
+        // CLI-to-UI: "/agent-p runs", "/agent-p label <run>", "/agent-p papers ask ..." (also "/p ...") render as desk views.
         var v = value.trim().toLowerCase()
-        return v.indexOf("/rat ") === 0 || v.indexOf("/p ") === 0
+        return v.indexOf("/agent-p ") === 0 || v.indexOf("/p ") === 0
     }
     function isSettingsCommand(value) {
         const command = value.trim().toLowerCase()

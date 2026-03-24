@@ -58,8 +58,8 @@ def test_reset_stale_accessibility_entry(monkeypatch):
         return SimpleNamespace(returncode=0, stderr='')
     monkeypatch.setattr(permissions.sys, 'platform', 'darwin')
     monkeypatch.setattr(permissions.subprocess, 'run', fake_run)
-    assert permissions.reset_stale_accessibility_entry('vn.rat.mini') is True
-    assert calls == [['/usr/bin/tccutil', 'reset', 'Accessibility', 'vn.rat.mini']]
+    assert permissions.reset_stale_accessibility_entry('io.github.thundercok.agent-p') is True
+    assert calls == [['/usr/bin/tccutil', 'reset', 'Accessibility', 'io.github.thundercok.agent-p']]
 
 
 def test_open_accessibility_settings_resets_stale_when_untrusted(api, monkeypatch):
@@ -70,7 +70,7 @@ def test_open_accessibility_settings_resets_stale_when_untrusted(api, monkeypatc
     monkeypatch.setattr(permissions, 'is_accessibility_trusted', lambda: False)
     monkeypatch.setattr(permissions.subprocess, 'run', fake_run)
     assert permissions.open_accessibility_settings() is True
-    assert ['/usr/bin/tccutil', 'reset', 'Accessibility', 'vn.rat.mini'] in calls
+    assert ['/usr/bin/tccutil', 'reset', 'Accessibility', 'io.github.thundercok.agent-p'] in calls
     assert ['open', 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility'] in calls
 
 

@@ -27,8 +27,8 @@ Rectangle {
     property real panelWidth: 580
     property real lookPlacedHeight: 300
     property bool mascotOnRight: false
-    property real ratX: 6
-    property real ratY: 0
+    property real mascotX: 6
+    property real mascotY: 0
     property bool animatePlacement: false
     property bool showAllFinderHits: false
     property int selectedFinderIndex: -1
@@ -161,8 +161,8 @@ Rectangle {
     function openMoreMenu() {
         var mw = Math.max(216, moreMenu.implicitWidth || 216)
         var mh = Math.max(220, moreMenu.implicitHeight || 220)
-        var targetX = Math.max(8, Math.min(desk.ratX - mw - 6, desk.width - mw - 8))
-        var targetY = Math.max(8, Math.min(desk.ratY + desk.floatingHeadSize - mh, desk.height - mh - 8))
+        var targetX = Math.max(8, Math.min(desk.mascotX - mw - 6, desk.width - mw - 8))
+        var targetY = Math.max(8, Math.min(desk.mascotY + desk.floatingHeadSize - mh, desk.height - mh - 8))
         moreMenu.popup(targetX, targetY)
     }
     function openReaderMenu(x, y) {
@@ -264,7 +264,7 @@ Rectangle {
             anchors.fill: parent
             cornerRadius: 14; padding: 12
             paperColor: desk.paperColor; edgeColor: desk.edge
-            anchorPoint: Qt.point(desk.ratX + headPose.speechAnchor.x - panel.x, desk.ratY + headPose.speechAnchor.y - panel.y)
+            anchorPoint: Qt.point(desk.mascotX + headPose.speechAnchor.x - panel.x, desk.mascotY + headPose.speechAnchor.y - panel.y)
         }
         Rectangle {
             id: resultSheet
@@ -727,8 +727,8 @@ Rectangle {
             cornerRadius: 18; padding: 14
             paperColor: "transparent"; edgeColor: "transparent"
             tailEnabled: false
-            anchorPoint: Qt.point(desk.ratX + headPose.speechAnchor.x - panel.x - x,
-                                 desk.ratY + headPose.speechAnchor.y - panel.y - y)
+            anchorPoint: Qt.point(desk.mascotX + headPose.speechAnchor.x - panel.x - x,
+                                 desk.mascotY + headPose.speechAnchor.y - panel.y - y)
             TextMetrics { id: composerMeasure; text: editor.text; font: editor.font }
             ColumnLayout {
                 id: composerColumn
@@ -797,7 +797,7 @@ Rectangle {
     Item {
         id: mascotItem; objectName: "mascotCrop"
         visible: true
-        x: desk.ratX; y: desk.ratY; width: desk.floatingHeadSize; height: desk.floatingHeadSize
+        x: desk.mascotX; y: desk.mascotY; width: desk.floatingHeadSize; height: desk.floatingHeadSize
         MascotPose {
             id: headPose; anchors.fill: parent; source: desk.mascotSource
             bottomPadding: 4; opticalHeight: desk.floatingHeadOpticalHeight
@@ -845,8 +845,8 @@ Rectangle {
     }
     Rectangle {
         visible: Boolean(desk.liveSnapshot.dropActive)
-        x: panel.height > 0 ? panel.x : (desk.ratX + desk.floatingHeadSize + 8)
-        y: panel.height > 0 ? panel.y : (desk.ratY + (desk.floatingHeadSize - 44) / 2)
+        x: panel.height > 0 ? panel.x : (desk.mascotX + desk.floatingHeadSize + 8)
+        y: panel.height > 0 ? panel.y : (desk.mascotY + (desk.floatingHeadSize - 44) / 2)
         width: panel.height > 0 ? panel.width : 160
         height: panel.height > 0 ? panel.height : 44
         radius: 12

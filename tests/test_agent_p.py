@@ -1,5 +1,5 @@
 """
-tests/test_rat.py — Automated verification tests for rat search assistant.
+tests/test_agent_p.py — Automated verification tests for Agent-P search assistant.
 """
 
 import sys
@@ -13,10 +13,10 @@ from agent_p.engine.context_parser import ContextParser
 from agent_p.engine.hybrid_search import SearchEngine
 
 
-class TestRatAssistant(unittest.TestCase):
+class TestAgentPAssistant(unittest.TestCase):
 
     def setUp(self) -> None:
-        self.test_db_path = "/tmp/test_rat.db"
+        self.test_db_path = "/tmp/test_agent_p.db"
         p = Path(self.test_db_path)
         if p.exists():
             try:
@@ -218,7 +218,7 @@ class TestRatAssistant(unittest.TestCase):
         self.assertIn("smart cd", script.lower())
 
         plist = generate_plist_dict()
-        self.assertEqual(plist["Label"], "com.antigravity.rat.daemon")
+        self.assertEqual(plist["Label"], "io.github.thundercok.agent-p.daemon")
         self.assertTrue(plist["RunAtLoad"])
 
     def test_semantic_chunker(self) -> None:

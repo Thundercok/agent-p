@@ -63,11 +63,10 @@ uv run python main.py review       # multi-lens review of a local diff or GitHub
 With `--json`, supported commands print one envelope to stdout:
 
 ```json
-{"schema": "rat.cli/1", "command": "...", "argv": [], "ok": true, "exit_code": 0, "data": {}, "view": {}}
+{"schema": "agent-p.cli/1", "command": "...", "argv": [], "ok": true, "exit_code": 0, "data": {}, "view": {}}
 ```
 
 Exit codes: `0` ok, `1` failed, `2` invalid, `3` refused by guardrail.
-The schema id still reads `rat.cli/1`.
 
 ### MCP server
 
@@ -101,8 +100,7 @@ Builds `dist/Agent-P.app`, ad-hoc signed. macOS may ask for Accessibility and ot
 ## Layout
 
 ```text
-agent_p/        app, crawler, engine, kernel, os, plugins, research, ui, cli, mcp_server
-reasoning/      reasoning runtime
+agent_p/        app, crawler, engine, kernel, os, plugins, reasoning, research, ui, cli, mcp_server
 packaging/      AgentP.spec (PyInstaller)
 tools/          build, model prep, latency and quality scripts
 tests/          unit, guardrail and desktop tests
@@ -110,7 +108,7 @@ docs/           plans, audit, backlog, images
 main.py         entry point
 ```
 
-More in [ARCHITECTURE.md](ARCHITECTURE.md) (still partly about the old layout).
+More in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Tests
 

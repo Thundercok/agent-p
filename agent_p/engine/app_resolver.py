@@ -23,13 +23,13 @@ def _default_catalog_cache_path() -> Path:
     state_dir = os.environ.get("AGENT_P_STATE_DIR")
     if state_dir:
         return Path(state_dir).expanduser() / "app_catalog_cache.json"
-    rat_dir = Path.home() / ".agent-p"
+    state_dir = Path.home() / ".agent-p"
     try:
-        if rat_dir.is_dir() and os.access(str(rat_dir), os.W_OK):
-            return rat_dir / "app_catalog_cache.json"
+        if state_dir.is_dir() and os.access(str(state_dir), os.W_OK):
+            return state_dir / "app_catalog_cache.json"
     except Exception:
         pass
-    return Path("/tmp/rat_app_catalog_cache.json")
+    return Path("/tmp/agent_p_app_catalog_cache.json")
 
 
 def name_key(text):

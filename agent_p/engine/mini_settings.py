@@ -84,7 +84,8 @@ def keychain_key(provider, value=None):
         raise ValueError('unknown_provider')
     sec = ctypes.CDLL(ctypes.util.find_library('Security'))
     u32, ptr = ctypes.c_uint32, ctypes.c_void_p
-    service, account = b'vn.rat.mini.api', provider.encode()
+    service, account = b'io.github.thundercok.agent-p.api', provider.encode()
+    legacy_service = b'vn.rat.mini.api'
     sec.SecKeychainFindGenericPassword.argtypes = [ptr, u32, ctypes.c_char_p, u32, ctypes.c_char_p,
                                                   ctypes.POINTER(u32), ctypes.POINTER(ptr), ctypes.POINTER(ptr)]
     sec.SecKeychainFindGenericPassword.restype = ctypes.c_int32
@@ -96,6 +97,10 @@ def keychain_key(provider, value=None):
     length, content, item = u32(), ptr(), ptr()
     status = sec.SecKeychainFindGenericPassword(None, len(service), service, len(account), account,
                                                ctypes.byref(length), ctypes.byref(content), ctypes.byref(item))
+    if status == -25300 and value is None:
+        # Key saved before the rename: read it from the old service name.
+        status = sec.SecKeychainFindGenericPassword(None, len(legacy_service), legacy_service, len(account), account,
+                                                   ctypes.byref(length), ctypes.byref(content), ctypes.byref(item))
     try:
         if value is None:
             if status == -25300:

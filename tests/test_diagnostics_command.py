@@ -1,5 +1,5 @@
 """
-tests/test_diagnostics_command.py — Verification of RAT doctor diagnostic checks.
+tests/test_diagnostics_command.py — Verification of Agent-P doctor diagnostic checks.
 """
 from __future__ import annotations
 
@@ -51,8 +51,8 @@ def test_model_asset_problems_names_each_missing_asset():
     from agent_p.os.diagnostics import model_asset_problems
 
     problems = " ".join(model_asset_problems({**READY, "translation_ready": False, "embedding_bundled": False}))
-    assert "prepare_rat_translation_models.py" in problems
-    assert "prepare_rat_embedding_model.py" in problems
+    assert "prepare_translation_models.py" in problems
+    assert "prepare_embedding_model.py" in problems
 
 
 def test_missing_translation_models_turn_doctor_to_warn(monkeypatch):

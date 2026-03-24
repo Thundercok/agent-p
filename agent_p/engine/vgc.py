@@ -14,7 +14,7 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from agent_p.engine.context_parser import remove_accents
-from reasoning.reasoning_strategies import run_python_sandboxed, safe_calculate
+from agent_p.reasoning.reasoning_strategies import run_python_sandboxed, safe_calculate
 
 logger = logging.getLogger("agent_p.engine.vgc")
 

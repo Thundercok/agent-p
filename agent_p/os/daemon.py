@@ -15,9 +15,18 @@ from typing import Any, Dict, Optional
 
 logger = logging.getLogger("agent_p.os.daemon")
 
-LAUNCH_AGENT_LABEL = "com.antigravity.rat.daemon"
+LAUNCH_AGENT_LABEL = "io.github.thundercok.agent-p.daemon"
 LAUNCH_AGENT_DIR = Path.home() / "Library" / "LaunchAgents"
 LAUNCH_AGENT_PLIST = LAUNCH_AGENT_DIR / f"{LAUNCH_AGENT_LABEL}.plist"
+LEGACY_LAUNCH_AGENT_PLIST = LAUNCH_AGENT_DIR / "com.antigravity.rat.daemon.plist"
+
+
+def _remove_legacy_launch_agent() -> None:
+    """Unload and delete the pre-rename LaunchAgent so two daemons never run."""
+    if not LEGACY_LAUNCH_AGENT_PLIST.exists():
+        return
+    subprocess.run(["launchctl", "unload", str(LEGACY_LAUNCH_AGENT_PLIST)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    LEGACY_LAUNCH_AGENT_PLIST.unlink(missing_ok=True)
 
 
 def generate_plist_dict() -> Dict[str, Any]:
@@ -48,6 +57,7 @@ def install_launch_agent() -> bool:
     """Install and load macOS LaunchAgent for persistent background execution."""
     try:
         LAUNCH_AGENT_DIR.mkdir(parents=True, exist_ok=True)
+        _remove_legacy_launch_agent()
         plist_data = generate_plist_dict()
 
         with open(LAUNCH_AGENT_PLIST, "wb") as f:

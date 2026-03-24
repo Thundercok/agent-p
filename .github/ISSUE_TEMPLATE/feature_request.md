@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement or new capability for RAT
+about: Suggest an improvement or new capability for Agent-P
 title: "[Feature]: "
 labels: enhancement
 ---

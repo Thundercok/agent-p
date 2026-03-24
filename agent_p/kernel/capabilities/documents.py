@@ -121,13 +121,13 @@ def create_documents_capability(db: Optional[Database] = None, semantic=None) ->
             key = name_key(literal_name)
             if key:
                 connection = database.get_connection()
-                connection.create_function('rat_filename_key', 1, name_key, deterministic=True)
+                connection.create_function('filename_key', 1, name_key, deterministic=True)
                 rows = connection.execute('''
                     SELECT file_path, file_name, file_ext, file_size, modified_at, summary, -100.0 AS rank
                     FROM documents
                     WHERE LOWER(file_ext) = ? AND
-                          (rat_filename_key(file_name) = ? OR rat_filename_key(file_name) LIKE ?)
-                    ORDER BY CASE WHEN rat_filename_key(file_name) = ? THEN 0 ELSE 1 END, modified_at DESC
+                          (filename_key(file_name) = ? OR filename_key(file_name) LIKE ?)
+                    ORDER BY CASE WHEN filename_key(file_name) = ? THEN 0 ELSE 1 END, modified_at DESC
                     LIMIT ?''', (Path(literal_name).suffix.casefold(), key, '%' + key + '%', key, limit * 4)).fetchall()
                 candidates = [dict(row) for row in rows if Path(row['file_path']).is_file()]
         if not candidates and not filename_query:

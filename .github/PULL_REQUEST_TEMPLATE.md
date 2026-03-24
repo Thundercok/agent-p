@@ -4,7 +4,7 @@
 
 ## Area
 
-- [ ] Native macOS Desktop / CLI (`rat/`, `packaging/`, `tools/`)
+- [ ] Native macOS Desktop / CLI (`agent_p/`, `packaging/`, `tools/`)
 - [ ] CI/CD & Documentation (`.github/`, `README.md`, `docs/`)
 
 ## Verification

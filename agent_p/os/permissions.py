@@ -62,7 +62,7 @@ def is_accessibility_trusted():
 def reset_stale_accessibility_entry(bundle_id: str | None = None) -> bool:
     if sys.platform != "darwin":
         return False
-    target = bundle_id or runtime_identity().get("bundle_id") or "vn.rat.mini"
+    target = bundle_id or runtime_identity().get("bundle_id") or "io.github.thundercok.agent-p"
     try:
         res = subprocess.run(
             ["/usr/bin/tccutil", "reset", "Accessibility", target],

@@ -1,5 +1,5 @@
 """
-tests/test_vgc_cascade.py — Verification tests for Verified Generation Cascade (VGC) in RAT.
+tests/test_vgc_cascade.py — Verification tests for Verified Generation Cascade (VGC) in Agent-P.
 """
 
 import unittest

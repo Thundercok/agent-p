@@ -1,4 +1,4 @@
-"""Unified RAT-CoT flow acceptance tests on the real Qt Quick QML interface (PDFDesk.qml).
+"""Unified Agent-P reasoning flow acceptance tests on the real Qt Quick QML interface (PDFDesk.qml).
 
 Validates all multi-turn DSA scenarios, optimistic artifact revisioning,
 draft preservation on lookback, cancellation, quotas, and PDF regression directly
@@ -124,7 +124,7 @@ def quick_env(app, tmp_path, monkeypatch):
     view.setInitialProperties({
         "liveController": controller,
         "reduceMotion": True,
-        "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/rat_mascot_cutout.png")),
+        "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/mascot_cutout.png")),
     })
     view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready, [e.toString() for e in view.errors()]

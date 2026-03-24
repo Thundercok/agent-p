@@ -1,136 +1,83 @@
-> **Out of date.** Written before the RAT / Agent-P split (2026-12-15). The harness (`rat_core`) and Web Desk now live in
-> `Thundercok/recursive-agentic-tasking`. Here the package is `agent_p/` and the state dir is `~/.agent-p`
-> (`AGENT_P_STATE_DIR`). Sections about `rat_core`, the Web Desk, `bun` and `rat` as the harness command no longer apply.
-
 # Architecture
 
-How the repository is split, where each program starts, and what CI runs for which change.
-Written against `main` on 2026-12-13 from the code itself. Lines marked *(inferred)* are a reading of the code,
-not something the code or a test states.
+Agent-P is one Python program with several front doors. This file says where each door starts,
+what lives in each package, and what CI runs.
+For the product overview see [README.md](README.md). For open work see [docs/BACKLOG.md](docs/BACKLOG.md).
 
-For the product overview see [README.md](README.md). For open risks between the parts see
-[docs/ARCHITECTURE_AUDIT_2026-12.md](docs/ARCHITECTURE_AUDIT_2026-12.md).
-
-## The three parts
-
-| Part | Directory | Language | What it is |
-|------|-----------|----------|------------|
-| Native desktop and CLI | `rat/`, `reasoning/`, `main.py` | Python, PyQt6 / Qt Quick | The original macOS app: file crawling and indexing, search, document Q&A, translation, the Qt Quick desk, tray/hotkey daemon, an MCP server. |
-| Core | `rat_core/` | Python | The multi-agent harness: routes a prompt to an agent CLI (Claude Code, Antigravity, Gemini, Ollama, Codex adapters), runs the turn, verifies, and keeps chats, quotas and run logs. Has its own terminal shell (`rat` / `wakeup`). |
-| Web Desk | `server.ts`, `server/`, `src/` | TypeScript, React, Express 5 | Browser UI plus a local Express server. It runs Core and the desktop CLI as Python subprocesses. |
-
-### `rat/` vs `rat_core/`
-
-The names are close but the packages are separate programs that share a repository:
-
-- `rat_core` never imports `rat` (no `from rat` / `import rat` anywhere under `rat_core/`).
-- `rat` imports `rat_core` in two places only: `rat/__init__.py` (a bare `import rat_core`) and
-  `rat/main.py` (the bootstrap, below).
-- So the dependency points one way: desktop → Core, and only for startup. Core has no knowledge of the desktop.
-
-`rat/` subpackages, from their own docstrings:
-
-| Subpackage | Role |
-|------------|------|
-| `app/` | Routing and lifecycle; `router.route_request` picks the mode from argv. |
-| `crawler/` | File crawling, extraction, indexing, watching. |
-| `engine/` | Context engineering, query parsing, search, document Q&A. |
-| `kernel/` | Shared interaction kernel (capabilities, dispatcher, contracts). |
-| `os/` | macOS integration: app, daemon, hotkeys, menu bar, diagnostics. |
-| `plugins/` | Tool packs and plugin manifests. |
-| `research/` | Read-only helpers for the NCKH research repo. |
-| `ui/` | Qt Quick desk and assistant views (`ui/quick/*.qml`). |
-
-`reasoning/` (reasoning runtime and strategies) is used by the desktop only: it is imported from
-`rat/app/router.py`, `rat/ui/` and `rat/engine/`, and not from `rat_core/`.
-
-`rat_core/` layout:
-
-| Area | Files |
-|------|-------|
-| Entry points | `cli.py` (`rat` / `wakeup`), `application.py` (process adapter for the Express server), `jobs.py` (`rat job …`), `bootstrap.py` |
-| Engine and execution | `engine.py` (`WakeupEngine`: route, run, record), `runtime.py` (`ExecutionManager`, concurrent sessions), `execution_contracts.py`, `outcomes.py` |
-| Agents | `adapters/` (one module per agent CLI), `lanes.py`, `probe.py`, `models.py`, `warm_pool.py` |
-| Routing | `resource_policy.py` (task tier, quota trust), `learned_router.py` (bandit over lanes, `/router`), `routing_log.py` |
-| GitHub | `github_ctx.py` (repo, CI and workspace context for GitHub prompts, `/gh`) |
-| State | `store.py`, `session.py`, `ledger.py`, `runlog.py`, `quota_store.py`, `jsonio.py` |
-| Shell UI | `shell.py`, `ui/`, `commands/` (slash-command registry and handlers), `picker.py`, `style.py` |
-| Checks | `verifier.py`, `vitals.py`, `health.py`, `budget_guard.py`, `secret_guard.py` |
-| Compatibility | `legacy.py` (Agent-P-era `AGENT_P_*` env names and state directories) |
+> The multi-agent harness and the Web Desk were split out on 2026-12-15 into
+> [`Thundercok/recursive-agentic-tasking`](https://github.com/Thundercok/recursive-agentic-tasking).
+> Nothing here imports them.
 
 ## Entry points
 
-| Command | Code | Bootstrap |
-|---------|------|-----------|
-| `python main.py [args]` | `main.py` → `rat.main.main()` → `rat.app.router.route_request(argv)` | `rat.main.main()` calls `initialize_core()` first |
-| `python -m rat.main [args]` | same as above (the Express server uses this for desktop CLI commands, `server/ratCoreExecutors.ts`) | same |
-| `rat`, `rat shell`, `rat run …`, `rat status`, … | `tools/rat-launcher.sh` → `python -m rat_core.cli` | `rat_core.cli.main()` calls `initialize_core()` first |
-| `rat job run -- <cmd>` | `rat_core.cli.main()` hands `job` to `rat_core.jobs.main()` | covered by the `cli.main()` call above |
-| Web Desk execution (single run or race) | Express spawns `python -u -c "from rat_core.application import main; …"` (`buildRatCoreRunScript` in `server/ratCoreExecutors.ts`) | `rat_core.application.main()` calls `initialize_core()` first |
-| Web Desk diagnostics (`/api/rat-core/status` and similar) | Express spawns short `python -c` scripts that import Core modules directly (`server/ratCoreDiagnosticsRoutes.ts`) | none: they do not call `initialize` |
-| Web Desk server | `server.ts` | `server/legacyEnv.ts` copies `AGENT_P_*` to `RAT_*` in the Node process before other modules load |
+`main.py` calls `agent_p.main.main()`, which calls `agent_p.app.router.route_request(argv)`.
+The router picks one door by the first argument:
 
-`route_request` modes (from `rat/app/router.py`): `--diagnostics`, `quick-pdf` or a `.pdf` path, CLI commands
-(`search`, `index`, `status`, `ask`, `ask-file`, `dedup`, `review`, `doctor`), `mcp` (`rat/mcp_server.py`),
-resident modes such as `--daemon`, and with no arguments the unified Qt Quick desk.
+| Door | Trigger | Code |
+|------|---------|------|
+| Desk (Qt Quick) | no argument, `quick-pdf`, a `.pdf` path | `agent_p/ui/quick_app.py` |
+| CLI | `search`, `index`, `ask`, `ask-file`, `pages`, `dedup`, `status`, `doctor`, `review` | `agent_p/cli.py` |
+| View commands | `runs`, `papers`, `label`, `labels`, `tool`, `ui` | `agent_p/cli_views.py` |
+| MCP server | `mcp` | `agent_p/mcp_server.py` |
+| Native bridge | `native-sync` | `agent_p/native_bridge.py` |
+| Background daemon | `--daemon`, `install-daemon`, `uninstall-daemon` | `agent_p/os/daemon.py`, `agent_p/os/app.py` |
+| Shell integration | `init-shell`, `install-shell` | `agent_p/os/shell_integration.py` |
 
-`pyproject.toml` sets `[tool.uv] package = false` and defines no console scripts, so every entry point above runs
-from the repository root (or with it on `PYTHONPATH`, as `rat-launcher.sh` does).
+Every door ends in the same engine and kernel, so a feature built once shows up in the desk, the CLI and MCP.
 
-## Startup bootstrap
+## Packages
 
-Importing `rat_core` does nothing. Process start-up work lives in one function:
+| Path | Role |
+|------|------|
+| `agent_p/app/` | `router.py`: argument routing and resident-app launch. |
+| `agent_p/crawler/` | Scans folders, extracts text (PDF, Office, source), chunks it, writes the SQLite index, watches for changes, dedups. |
+| `agent_p/engine/` | Search (FTS5 + vectors + rerank), page finder (`book_pages.py`), Q&A, translation, quizzes, notes, verification, completion. |
+| `agent_p/kernel/` | The capability layer: `contracts.py`, `registry.py`, `dispatcher.py`, `view_spec.py`, plus one module per capability in `capabilities/` (documents, finder, translation, quiz, smart notes, web, code review, ...). |
+| `agent_p/ui/` | PyQt6 controllers and the QML in `ui/quick/`. |
+| `agent_p/os/` | macOS glue: hotkeys, menu bar, permissions, single instance, daemon, diagnostics, crash shield. |
+| `agent_p/plugins/` | External tool packs and their manifest. |
+| `agent_p/research/` | Run, paper and label desks behind the view commands. |
+| `agent_p/reasoning/` | Reasoning runtime, strategies and the policy bundle used by the desk. |
+| `agent_p/assets/`, `agent_p/bin/` | Mascot, icons, bundled translation models; native helpers (`agent-p-hotkey`, `apple_translate`). |
+| `tools/` | Developer scripts: build the app and helpers, fetch pinned models, measure latency and search quality, UI screenshots. |
+| `packaging/` | `AgentP.spec` (PyInstaller). |
+| `tests/` | One file per area, run one process per file (see CI). |
+| `experiments/` | Research scripts and their logged output. Not shipped. |
+| `docs/` | Plans, audits and design notes. |
 
-```python
-# rat_core/bootstrap.py
-def initialize(*, home: Path | None = None) -> list[str]:
-    bridge_legacy_env()                       # copy AGENT_P_* to RAT_* when the RAT name is unset
-    return run_startup_migrations(home=home)  # ~/.agent-p -> ~/.rat, ~/.local/state/agent-p -> .../rat
-```
+## The capability layer
 
-- Each entry point imports it as `initialize_core` and calls it before loading config: `rat/main.py`,
-  `rat_core/cli.py`, `rat_core/application.py`.
-- `run_startup_migrations` skips a directory when its override (`RAT_STATE_DIR`, `WAKEUP_STATE_DIR`) is set,
-  renames the old directory and leaves a symlink, reports instead of merging when both are real directories, and
-  does nothing under pytest (`PYTEST_CURRENT_TEST`).
-- This came from the explicit-bootstrap work (PR #8, branch `architecture/explicit-core-bootstrap`). Its changes are
-  on `main`; the last two are 5fbb04c (Express execution path) and 9afde78 (tests).
-- Tests: `tests/test_legacy_migration.py`, including
-  `test_package_import_is_passive_and_does_not_touch_legacy_state` and
-  `test_explicit_bootstrap_bridges_environment_and_migrates_state`.
+`agent_p/kernel` is the seam between front doors and the engine.
+A capability registers named operations with a JSON schema in a `CapabilityRegistry`.
+The MCP server lists those operations as tools, the CLI view commands call them, and the desk's assistant dispatches to them.
+Page citations come from one place, `engine/book_pages.py`, so `agent-p pages`, search hits and answers agree.
 
-Notes:
+## State
 
-- The diagnostics scripts the Express server runs do not call `initialize`. The `AGENT_P_*` → `RAT_*` copy still
-  reaches them, because `server/legacyEnv.ts` changes the Node environment they inherit. State-directory migration
-  happens the next time one of the bootstrapped entry points runs *(inferred)*.
-- Finding 1 in `docs/ARCHITECTURE_AUDIT_2026-12.md` ("Import-time initialization and migration") describes the code
-  before this change.
+| What | Where |
+|------|-------|
+| State dir | `~/.agent-p`, or `AGENT_P_STATE_DIR` |
+| Index | `<state dir>/agent_p_index.db` (an old `rat_index.db` is renamed on first start) |
+| Config | `<state dir>/config.json` |
+| API keys | macOS Keychain, service `io.github.thundercok.agent-p.api` (an old `vn.rat.mini.api` entry is still read) |
+| App bundle id | `io.github.thundercok.agent-p` |
+| LaunchAgent | `io.github.thundercok.agent-p.daemon` (the old `com.antigravity.rat.daemon` is removed on install) |
+
+## Data leaving the machine
+
+Only on an explicit opt-in: online translation fallback, a cloud agent, web reading, or a cloud API key.
+Indexing, search and local Q&A stay on the Mac.
 
 ## CI
 
-One workflow, `.github/workflows/ci.yml`, on pushes and pull requests to `main` and on manual dispatch.
+`.github/workflows/ci.yml` runs on `macos-latest` with Python 3.12 and Qt offscreen.
+It runs each `tests/test_*.py` as its own `pytest` process, because several Qt tests crash when they share a process.
+Exit code 5 (a module that skips itself) counts as a pass.
+Run one file locally with `uv run python -m pytest tests/test_book_pages.py`.
 
-| Job | Runner | What it runs | When |
-|-----|--------|--------------|------|
-| `web` | ubuntu-latest | `bun install --frozen-lockfile`, `bun run lint`, `bun run test`, `bun run build`, then starts `node server.ts` in production mode and checks `/api/health` and the SPA root | always |
-| `python-core` | ubuntu-latest | Python 3.12 venv with only `pytest rich prompt-toolkit jsonschema httpx`; runs a fixed list of 31 test files with `--noconftest` and a small plugin that stubs `claude`, `agy`, `ollama` on `PATH` | always |
-| `detect-changes` | ubuntu-latest | decides whether the macOS job runs | always |
-| `python-desktop` | macos-latest | `uv sync --group dev` (full dependencies, PyQt6 offscreen), then `python -m pytest -q` over all of `tests/` | when `detect-changes` says so |
+## Build
 
-Why two Python jobs: the Core tests in the fixed list need none of the desktop dependencies (PyQt6, MLX, pyobjc,
-…), so they run cheaply on Linux on every change. Everything else, including the desktop tests and the Core tests not
-in that list (jobs, legacy migration, subchat, …), needs the full macOS environment.
-
-`detect-changes` turns the macOS job on when:
-
-- the run is a manual dispatch, or the push has no usable `before` commit;
-- any changed path matches `rat/`, `rat_core/`, `reasoning/`, `main.py`, `packaging/`, `pyproject.toml`,
-  `uv.lock`, `tools/`, `pytest.ini`, `tests/conftest.py` or `.github/workflows/`;
-- a `tests/test_*.py` file outside the Linux fixed list changed.
-
-So a change that touches only the Web Desk, docs, or a test in the Linux list skips the macOS job. `rat_core/` is in
-the trigger list because the Linux job covers only part of the Core tests (70bcd95).
-
-When you add a Core test that runs without desktop dependencies, add it to both the `python-core` file list and the
-exclusion list in `detect-changes`, or it will run only on macOS.
+`tools/build_app.sh` builds the `.app` with PyInstaller using `packaging/AgentP.spec`.
+Before it, fetch the pinned models with `tools/prepare_translation_models.py` and `tools/prepare_embedding_model.py`;
+their hashes live in `tools/translation_models.lock.json` and `tools/embedding_model.lock.json`.
+`tools/build_hotkey.sh` rebuilds `agent_p/bin/agent-p-hotkey` from `tools/hotkey.c`.

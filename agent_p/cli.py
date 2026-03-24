@@ -105,7 +105,7 @@ def cmd_search(
     console.print(Panel(header, title="True Hybrid Search (RRF + HyDE)", border_style="blue"))
 
     if not results:
-        console.print("[yellow]Không tìm thấy tệp nào khớp với mô tả của bạn. Hãy thử quét lại (`rat index`) hoặc mô tả khác.[/yellow]")
+        console.print("[yellow]Không tìm thấy tệp nào khớp với mô tả của bạn. Hãy thử quét lại (`agent-p index`) hoặc mô tả khác.[/yellow]")
         return
 
     table = Table(show_header=True, header_style="bold cyan", border_style="dim")
@@ -485,10 +485,10 @@ def main() -> None:
         from agent_p.cli_views import main as view_main
         raise SystemExit(view_main(sys.argv[1:]))
     parser = argparse.ArgumentParser(
-        prog="rat",
+        prog="agent-p",
         description="Agent-P — Smart Local File Finder with Context Engineering & SLM",
-        epilog="Lệnh có view (in ra terminal, --json, hoặc mở trên desk bằng `rat ui <lệnh>`): "
-               "runs, papers, label, labels, tool (thêm --json cho agent). Ví dụ: rat runs; rat papers ask \"...\"; rat label <run>; rat ui runs",
+        epilog="Lệnh có view (in ra terminal, --json, hoặc mở trên desk bằng `agent-p ui <lệnh>`): "
+               "runs, papers, label, labels, tool (thêm --json cho agent). Ví dụ: agent-p runs; agent-p papers ask \"...\"; agent-p label <run>; agent-p ui runs",
     )
     subparsers = parser.add_subparsers(dest="command")
 

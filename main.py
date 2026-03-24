@@ -1,5 +1,5 @@
 """
-main.py — Launch RAT (Smart File Finder, AI Assistant & PDF Desk).
+main.py — Launch Agent-P (Smart File Finder, AI Assistant & PDF Desk).
 Run GUI: python main.py                       (Unified Qt Quick Desk)
          python main.py quick-pdf             (Quick PDF mode)
          python main.py --daemon              (Resident app: tray + global hotkeys)
