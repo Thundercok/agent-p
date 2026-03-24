@@ -20,6 +20,7 @@
 ## What it does
 
 - **Hybrid search**: SQLite FTS5 plus vector embeddings over local folders. Reads PDF, Word, PowerPoint, Excel and source files. Hits cite the page.
+- **Page finder**: `python main.py pages book.pdf "binary search"` lists PDF pages containing every query word, accent-insensitive.
 - **Local Q&A**: asks questions about a file or folder with local MLX or Ollama models.
 - **Translation**: offline En–Vi models (OPUS-MT / Argos).
 - **Study quizzes**: questions grounded in quotes from your documents.

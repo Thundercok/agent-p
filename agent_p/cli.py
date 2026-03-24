@@ -517,6 +517,11 @@ def main() -> None:
     file_parser.add_argument("-q", "--question", action="append", help="Repeat for batch questions; omit for interactive chat")
     file_parser.add_argument("--max-context-tokens", type=int, default=4096)
 
+    pages_parser = subparsers.add_parser("pages", help="Find PDF pages containing every word of a query")
+    pages_parser.add_argument("pdf", help="Path to a PDF")
+    pages_parser.add_argument("query", help="Words that must all appear on the page")
+    pages_parser.add_argument("-n", "--limit", type=int, default=5, help="Max pages")
+
     # Dedup & Version Tree command
     subparsers.add_parser("dedup", help="Find duplicate files and document revision trees")
 
@@ -545,6 +550,8 @@ def main() -> None:
     elif args.command == "ask-file":
         raise SystemExit(cmd_ask_file(args.file_path, args.model_path, db_path=args.db,
             questions=args.question, max_context_tokens=args.max_context_tokens))
+    elif args.command == "pages":
+        raise SystemExit(cmd_pages(args.pdf, args.query, limit=args.limit))
     elif args.command == "dedup":
         cmd_dedup()
     elif args.command == "status":
@@ -555,6 +562,22 @@ def main() -> None:
         raise SystemExit(cmd_doctor(as_json=args.json))
     else:
         parser.print_help()
+
+
+def cmd_pages(pdf, query, limit=5):
+    from pathlib import Path
+    from agent_p.engine.book_pages import BookPageError, search_pages
+    try:
+        result = search_pages(Path(pdf), query, limit=limit)
+    except (BookPageError, ValueError, OSError) as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    for item in result["items"]:
+        snippet = " ".join(item["snippet"].split())[:120]
+        print(f"page {item['page']} ({item['page_label']}): {snippet}")
+    if not result["items"]:
+        print("no page contains all those words")
+    return 0
 
 
 if __name__ == "__main__":
