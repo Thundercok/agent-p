@@ -115,7 +115,7 @@ More in [ARCHITECTURE.md](ARCHITECTURE.md) (still partly about the old layout).
 ## Tests
 
 ```bash
-QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software uv run --python 3.12 pytest -q
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software uv run --python 3.12 python -m pytest -q
 ```
 
 CI (`.github/workflows/ci.yml`) runs on macOS and runs each `tests/test_*.py` in its own process.

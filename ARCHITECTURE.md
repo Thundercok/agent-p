@@ -116,7 +116,7 @@ One workflow, `.github/workflows/ci.yml`, on pushes and pull requests to `main` 
 | `web` | ubuntu-latest | `bun install --frozen-lockfile`, `bun run lint`, `bun run test`, `bun run build`, then starts `node server.ts` in production mode and checks `/api/health` and the SPA root | always |
 | `python-core` | ubuntu-latest | Python 3.12 venv with only `pytest rich prompt-toolkit jsonschema httpx`; runs a fixed list of 31 test files with `--noconftest` and a small plugin that stubs `claude`, `agy`, `ollama` on `PATH` | always |
 | `detect-changes` | ubuntu-latest | decides whether the macOS job runs | always |
-| `python-desktop` | macos-latest | `uv sync --group dev` (full dependencies, PyQt6 offscreen), then `pytest -q` over all of `tests/` | when `detect-changes` says so |
+| `python-desktop` | macos-latest | `uv sync --group dev` (full dependencies, PyQt6 offscreen), then `python -m pytest -q` over all of `tests/` | when `detect-changes` says so |
 
 Why two Python jobs: the Core tests in the fixed list need none of the desktop dependencies (PyQt6, MLX, pyobjc,
 …), so they run cheaply on Linux on every change. Everything else, including the desktop tests and the Core tests not
