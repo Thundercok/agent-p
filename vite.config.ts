@@ -10,7 +10,10 @@ export default defineConfig({
     allowedHosts: true,
     hmr: false,
   },
+  worker: {
+    format: "es",
+  },
   optimizeDeps: {
-    exclude: ["pdfjs-dist"],
+    exclude: ["pdfjs-dist", "@huggingface/transformers"],
   },
 });

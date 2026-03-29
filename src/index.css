@@ -32,6 +32,11 @@
     0 10px 28px rgba(0, 0, 0, 0.45);
 }
 
+/* Soft eye-friendly night paper inversion for dark mode PDF reading */
+.pdf-night-canvas {
+  filter: invert(0.89) hue-rotate(180deg) contrast(0.95);
+}
+
 /* Native PDF.js v4 TextLayer alignment & selection */
 .textLayer {
   position: absolute;
@@ -58,8 +63,53 @@
 }
 
 .textLayer .pdf-match-span {
-  background-color: rgba(250, 204, 21, 0.45);
+  background-color: rgba(250, 204, 21, 0.52);
   border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.35);
+}
+
+.dark .textLayer .pdf-match-span {
+  background-color: rgba(250, 204, 21, 0.36);
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.4);
+}
+
+.textLayer .pdf-hl-yellow {
+  background-color: rgba(253, 224, 71, 0.42);
+  border-radius: 2px;
+}
+.dark .textLayer .pdf-hl-yellow {
+  background-color: rgba(250, 204, 21, 0.28);
+}
+
+.textLayer .pdf-hl-green {
+  background-color: rgba(74, 222, 128, 0.36);
+  border-radius: 2px;
+}
+.dark .textLayer .pdf-hl-green {
+  background-color: rgba(74, 222, 128, 0.26);
+}
+
+.textLayer .pdf-hl-blue {
+  background-color: rgba(96, 165, 250, 0.36);
+  border-radius: 2px;
+}
+.dark .textLayer .pdf-hl-blue {
+  background-color: rgba(96, 165, 250, 0.28);
+}
+
+.textLayer .pdf-hl-rose {
+  background-color: rgba(251, 113, 133, 0.36);
+  border-radius: 2px;
+}
+.dark .textLayer .pdf-hl-rose {
+  background-color: rgba(251, 113, 133, 0.28);
+}
+
+.textLayer span[data-hl-id] {
+  cursor: pointer;
+}
+.textLayer span[data-hl-id]:hover {
+  filter: brightness(0.92);
 }
 
 ::-webkit-scrollbar {

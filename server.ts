@@ -9,7 +9,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
-const MAX_REMOTE_PDF_BYTES = 45 * 1024 * 1024;
+const MAX_REMOTE_PDF_BYTES = 60 * 1024 * 1024;
 
 function isPrivateOrReservedIp(ip: string): boolean {
   if (net.isIPv4(ip)) {
@@ -86,7 +86,7 @@ async function startServer() {
 
       for (let hops = 0; hops < 4; hops++) {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 15000);
+        const timer = setTimeout(() => controller.abort(), 45000);
         try {
           upstream = await fetch(currentUrl.toString(), {
             redirect: "manual",
@@ -121,30 +121,94 @@ async function startServer() {
 
       const contentLen = Number(upstream.headers.get("content-length") || 0);
       if (contentLen > MAX_REMOTE_PDF_BYTES) {
-        res.status(413).json({ error: "Remote PDF exceeds 45 MB limit." });
+        res.status(413).json({ error: "Remote PDF exceeds 60 MB limit." });
         return;
       }
 
-      const arrayBuf = await upstream.arrayBuffer();
-      if (arrayBuf.byteLength > MAX_REMOTE_PDF_BYTES) {
-        res.status(413).json({ error: "Remote PDF exceeds 45 MB limit." });
+      const bodyStream = upstream.body;
+      if (!bodyStream) {
+        res.status(502).json({ error: "Upstream PDF returned an empty body." });
         return;
       }
 
-      const bytes = new Uint8Array(arrayBuf);
-      // Verify %PDF- magic header within first 1024 bytes
-      const head = Buffer.from(bytes.slice(0, 1024)).toString("latin1");
-      if (!head.includes("%PDF-")) {
-        res.status(422).json({ error: "That URL did not return a valid PDF document." });
-        return;
-      }
+      const reader = bodyStream.getReader();
+      let totalReceived = 0;
+      let headersSent = false;
+      let firstChunkBuffer = new Uint8Array(0);
 
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Cache-Control", "public, max-age=1800");
-      res.send(Buffer.from(bytes));
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!value || value.byteLength === 0) continue;
+
+          totalReceived += value.byteLength;
+          if (totalReceived > MAX_REMOTE_PDF_BYTES) {
+            await reader.cancel();
+            if (!headersSent) {
+              res.status(413).json({ error: "Remote PDF exceeds 60 MB limit." });
+            } else {
+              res.end();
+            }
+            return;
+          }
+
+          if (!headersSent) {
+            const combined = new Uint8Array(firstChunkBuffer.byteLength + value.byteLength);
+            combined.set(firstChunkBuffer, 0);
+            combined.set(value, firstChunkBuffer.byteLength);
+            firstChunkBuffer = combined;
+
+            if (firstChunkBuffer.byteLength < 1024 && contentLen > 1024) {
+              continue;
+            }
+
+            const head = Buffer.from(firstChunkBuffer.slice(0, 1024)).toString("latin1");
+            if (!head.includes("%PDF-")) {
+              await reader.cancel();
+              res.status(422).json({ error: "That URL did not return a valid PDF document." });
+              return;
+            }
+
+            res.setHeader("Content-Type", "application/pdf");
+            res.setHeader("Cache-Control", "public, max-age=1800");
+            if (contentLen > 0) {
+              res.setHeader("Content-Length", String(contentLen));
+            }
+            headersSent = true;
+            res.write(Buffer.from(firstChunkBuffer));
+            firstChunkBuffer = new Uint8Array(0);
+          } else {
+            res.write(Buffer.from(value));
+          }
+        }
+
+        if (!headersSent) {
+          const head = Buffer.from(firstChunkBuffer.slice(0, 1024)).toString("latin1");
+          if (!head.includes("%PDF-")) {
+            res.status(422).json({ error: "That URL did not return a valid PDF document." });
+            return;
+          }
+          res.setHeader("Content-Type", "application/pdf");
+          res.setHeader("Cache-Control", "public, max-age=1800");
+          res.setHeader("Content-Length", String(firstChunkBuffer.byteLength));
+          res.end(Buffer.from(firstChunkBuffer));
+        } else {
+          res.end();
+        }
+      } catch (streamErr) {
+        if (!headersSent) {
+          const msg = streamErr instanceof Error ? streamErr.message : "Failed to stream PDF.";
+          res.status(502).json({ error: msg });
+        } else {
+          res.end();
+        }
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to fetch remote PDF.";
-      res.status(400).json({ error: msg });
+      if (!res.headersSent) {
+        res.status(400).json({ error: msg });
+      }
     }
   });
 
@@ -157,9 +221,58 @@ async function startServer() {
   } else {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: "spa",
     });
+
+    // HMR is disabled in this environment; serve a zero-WebSocket Vite client shim
+    // so CSS injection works normally without Vite's client throwing WebSocket errors.
+    app.get("/@vite/client", (_req: Request, res: Response) => {
+      res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+      res.send(`
+const sheetsMap = new Map();
+export function updateStyle(id, content) {
+  if (typeof document === "undefined") return;
+  let style = sheetsMap.get(id);
+  if (!style) {
+    style = document.createElement("style");
+    style.setAttribute("type", "text/css");
+    style.setAttribute("data-vite-dev-id", id);
+    style.textContent = content;
+    document.head.appendChild(style);
+    sheetsMap.set(id, style);
+  } else {
+    style.textContent = content;
+  }
+}
+export function removeStyle(id) {
+  if (typeof document === "undefined") return;
+  const style = sheetsMap.get(id);
+  if (style) {
+    document.head.removeChild(style);
+    sheetsMap.delete(id);
+  }
+}
+export function createHotContext() {
+  return {
+    data: {},
+    accept() {},
+    acceptExports() {},
+    dispose() {},
+    prune() {},
+    decline() {},
+    invalidate() {},
+    on() {},
+    off() {},
+    send() {},
+  };
+}
+export function injectQuery(url) { return url; }
+const BaseElement = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
+export class ErrorOverlay extends BaseElement {}
+`);
+    });
+
     app.use(vite.middlewares);
   }
 

@@ -1,0 +1,483 @@
+import { jsPDF } from "jspdf";
+import type {
+  HighlightColor,
+  IndexedPage,
+  OutlineItem,
+  PageNote,
+  SavedHighlight,
+  StoredPdfMeta,
+} from "../types";
+
+export interface ExportOptions {
+  includePinned: boolean;
+  includeHighlights: boolean;
+  includeNotes: boolean;
+  includePageExcerpts: boolean;
+  pageFrom?: number;
+  pageTo?: number;
+  colorFilter?: HighlightColor | "all";
+}
+
+interface PageStudyBundle {
+  page: number;
+  printedLabel: string;
+  sectionTitle: string;
+  pinned: boolean;
+  excerpt: string;
+  highlights: SavedHighlight[];
+  notes: PageNote[];
+}
+
+const COLOR_LABELS: Record<HighlightColor, string> = {
+  yellow: "Yellow",
+  green: "Green",
+  blue: "Blue",
+  rose: "Rose",
+};
+
+const COLOR_RGB: Record<HighlightColor, [number, number, number]> = {
+  yellow: [217, 158, 12],
+  green: [22, 163, 74],
+  blue: [37, 99, 235],
+  rose: [225, 29, 72],
+};
+
+function resolveSectionTitle(
+  page: number,
+  sortedOutline: OutlineItem[],
+  indexedPages: IndexedPage[]
+): string {
+  let section = "";
+  for (let i = 0; i < sortedOutline.length; i++) {
+    if (sortedOutline[i].page <= page) section = sortedOutline[i].title;
+    else break;
+  }
+  if (section) return section;
+  return indexedPages[page - 1]?.headings[0] || "";
+}
+
+function getPageExcerpt(pageObj: IndexedPage | undefined): string {
+  if (!pageObj?.text) return "";
+  const clean = pageObj.text.replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  return clean.length > 260 ? clean.slice(0, 257).trimEnd() + "..." : clean;
+}
+
+function buildBundles(
+  meta: StoredPdfMeta,
+  outline: OutlineItem[],
+  indexedPages: IndexedPage[],
+  pageLabels: string[],
+  options: ExportOptions
+): {
+  bundles: PageStudyBundle[];
+  pinCount: number;
+  hlCount: number;
+  noteCount: number;
+} {
+  const minP = Math.max(1, options.pageFrom ?? 1);
+  const maxP = Math.min(meta.pageCount, options.pageTo ?? meta.pageCount);
+  const inRange = (p: number) => p >= minP && p <= maxP;
+
+  const sortedOutline = [...outline].sort((a, b) => a.page - b.page);
+  const filteredPins = options.includePinned ? meta.pinnedPages.filter(inRange) : [];
+  const pinnedSet = new Set(filteredPins);
+  const allHighlights = options.includeHighlights
+    ? (meta.highlights || []).filter(
+        (h) =>
+          inRange(h.page) &&
+          (!options.colorFilter || options.colorFilter === "all" || h.color === options.colorFilter)
+      )
+    : [];
+  const allNotes = options.includeNotes ? (meta.notes || []).filter((n) => inRange(n.page)) : [];
+
+  const pageNumbers = new Set<number>();
+  pinnedSet.forEach((p) => pageNumbers.add(p));
+  allHighlights.forEach((h) => pageNumbers.add(h.page));
+  allNotes.forEach((n) => pageNumbers.add(n.page));
+
+  const sortedPages = Array.from(pageNumbers).sort((a, b) => a - b);
+
+  const bundles = sortedPages.map((page) => {
+    const printed = pageLabels[page - 1] || "";
+    const printedLabel = printed && printed !== String(page) ? printed : "";
+    const pageObj = indexedPages[page - 1];
+    return {
+      page,
+      printedLabel,
+      sectionTitle: resolveSectionTitle(page, sortedOutline, indexedPages),
+      pinned: pinnedSet.has(page),
+      excerpt: options.includePageExcerpts ? getPageExcerpt(pageObj) : "",
+      highlights: allHighlights
+        .filter((h) => h.page === page)
+        .sort((a, b) => a.createdAt - b.createdAt),
+      notes: allNotes
+        .filter((n) => n.page === page)
+        .sort((a, b) => a.createdAt - b.createdAt),
+    };
+  });
+
+  return {
+    bundles,
+    pinCount: filteredPins.length,
+    hlCount: allHighlights.length,
+    noteCount: allNotes.length,
+  };
+}
+
+function cleanFileSlug(fileName: string): string {
+  return (
+    fileName
+      .replace(/\.pdf$/i, "")
+      .replace(/[^a-zA-Z0-9._-]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 64) || "study_summary"
+  );
+}
+
+/**
+ * Replaces smart typography & symbols outside WinAnsi so jsPDF's built-in Helvetica
+ * renders cleanly without garbled glyphs.
+ */
+function pdfSafeText(input: string): string {
+  return input
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\u2026/g, "...")
+    .replace(/\u2022/g, "*")
+    .replace(/\u00A0/g, " ")
+    .replace(/\u2192/g, "->")
+    .replace(/\u2190/g, "<-")
+    .replace(/\u2264/g, "<=")
+    .replace(/\u2265/g, ">=")
+    .replace(/\u2260/g, "!=")
+    .replace(/\u2248/g, "~=")
+    .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, (ch) => {
+      const stripped = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      return /^[\x20-\x7E]+$/.test(stripped) ? stripped : "";
+    });
+}
+
+export function buildStudyMarkdown(
+  meta: StoredPdfMeta,
+  outline: OutlineItem[],
+  indexedPages: IndexedPage[],
+  pageLabels: string[],
+  options: ExportOptions
+): string {
+  const { bundles, pinCount, hlCount, noteCount } = buildBundles(
+    meta,
+    outline,
+    indexedPages,
+    pageLabels,
+    options
+  );
+  const title = meta.fileName.replace(/\.pdf$/i, "");
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const hasRange =
+    (options.pageFrom && options.pageFrom > 1) ||
+    (options.pageTo && options.pageTo < meta.pageCount);
+  const scopeNote = hasRange
+    ? ` · Pages ${options.pageFrom ?? 1}–${options.pageTo ?? meta.pageCount}`
+    : "";
+
+  const lines: string[] = [
+    `# ${title} — Study Summary`,
+    "",
+    `- **Source:** ${meta.fileName} (${meta.pageCount} pages${scopeNote})`,
+    `- **Exported:** ${dateStr}`,
+    `- **Contents:** ${pinCount} pinned page${pinCount === 1 ? "" : "s"} · ${hlCount} highlight${hlCount === 1 ? "" : "s"} · ${noteCount} note${noteCount === 1 ? "" : "s"}`,
+    "",
+    "---",
+    "",
+  ];
+
+  if (bundles.length === 0) {
+    lines.push("_No pinned pages, highlights, or notes selected for export._");
+    return lines.join("\n");
+  }
+
+  let lastSection = "";
+
+  for (const b of bundles) {
+    if (b.sectionTitle && b.sectionTitle !== lastSection) {
+      lines.push(`## ${b.sectionTitle}`);
+      lines.push("");
+      lastSection = b.sectionTitle;
+    }
+
+    const pageTag = b.printedLabel
+      ? `Page ${b.page} (Book p.${b.printedLabel})`
+      : `Page ${b.page}`;
+    const pinBadge = b.pinned ? " · Pinned" : "";
+    lines.push(`### ${pageTag}${pinBadge}`);
+    lines.push("");
+
+    if (b.pinned && b.excerpt) {
+      lines.push(`*Page excerpt:* ${b.excerpt}`);
+      lines.push("");
+    }
+
+    if (b.highlights.length > 0) {
+      for (const hl of b.highlights) {
+        lines.push(`> ${hl.text.replace(/\n+/g, " ")}`);
+        lines.push(`> — *${COLOR_LABELS[hl.color]} highlight*`);
+        if (hl.note && hl.note.trim()) {
+          lines.push("");
+          lines.push(`  - Note: ${hl.note.trim()}`);
+        }
+        lines.push("");
+      }
+    }
+
+    if (b.notes.length > 0) {
+      for (const note of b.notes) {
+        const prefix = note.source === "lm" ? "**Local LM summary:** " : "**Note:** ";
+        lines.push(`- ${prefix}${note.content.trim().replace(/\n+/g, "\n  ")}`);
+      }
+      lines.push("");
+    }
+  }
+
+  lines.push("---");
+  lines.push(`*Exported from PDF Reader · Huynh Nhat Huy*`);
+
+  return lines.join("\n");
+}
+
+export function downloadStudyMarkdown(
+  meta: StoredPdfMeta,
+  outline: OutlineItem[],
+  indexedPages: IndexedPage[],
+  pageLabels: string[],
+  options: ExportOptions
+): void {
+  const md = buildStudyMarkdown(meta, outline, indexedPages, pageLabels, options);
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${cleanFileSlug(meta.fileName)}-summary.md`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function downloadStudyPdf(
+  meta: StoredPdfMeta,
+  outline: OutlineItem[],
+  indexedPages: IndexedPage[],
+  pageLabels: string[],
+  options: ExportOptions
+): void {
+  const { bundles, pinCount, hlCount, noteCount } = buildBundles(
+    meta,
+    outline,
+    indexedPages,
+    pageLabels,
+    options
+  );
+  const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const marginX = 48;
+  const maxWidth = pageWidth - marginX * 2;
+  const bottomLimit = pageHeight - 54;
+  let y = 54;
+
+  const ensureSpace = (neededHeight: number) => {
+    if (y + neededHeight > bottomLimit) {
+      doc.addPage();
+      y = 54;
+    }
+  };
+
+  // Document Header
+  const title = pdfSafeText(meta.fileName.replace(/\.pdf$/i, ""));
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(17);
+  doc.setTextColor(23, 23, 23);
+  const titleLines = doc.splitTextToSize(title, maxWidth) as string[];
+  doc.text(titleLines, marginX, y);
+  y += titleLines.length * 21 + 4;
+
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const hasRange =
+    (options.pageFrom && options.pageFrom > 1) ||
+    (options.pageTo && options.pageTo < meta.pageCount);
+  const scopePart = hasRange
+    ? `pp.${options.pageFrom ?? 1}-${options.pageTo ?? meta.pageCount}  |  `
+    : "";
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9.5);
+  doc.setTextColor(110, 110, 110);
+  doc.text(
+    pdfSafeText(
+      `Study Summary  |  ${scopePart}${pinCount} pinned  |  ${hlCount} highlights  |  ${noteCount} notes  |  ${dateStr}`
+    ),
+    marginX,
+    y
+  );
+  y += 14;
+
+  doc.setDrawColor(220, 220, 220);
+  doc.setLineWidth(0.75);
+  doc.line(marginX, y, pageWidth - marginX, y);
+  y += 20;
+
+  if (bundles.length === 0) {
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(10.5);
+    doc.setTextColor(120, 120, 120);
+    doc.text("No pinned pages, highlights, or notes selected for export.", marginX, y);
+  }
+
+  let lastSection = "";
+
+  for (const b of bundles) {
+    // Chapter / Section header when section changes
+    if (b.sectionTitle && b.sectionTitle !== lastSection) {
+      ensureSpace(34);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12.5);
+      doc.setTextColor(37, 99, 235);
+      const secLines = doc.splitTextToSize(pdfSafeText(b.sectionTitle), maxWidth) as string[];
+      doc.text(secLines, marginX, y);
+      y += secLines.length * 16 + 6;
+      lastSection = b.sectionTitle;
+    }
+
+    // Page sub-header
+    ensureSpace(24);
+    const pageHeading = b.printedLabel
+      ? `Page ${b.page} (Book p.${b.printedLabel})`
+      : `Page ${b.page}`;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10.5);
+    doc.setTextColor(23, 23, 23);
+    doc.text(pdfSafeText(b.pinned ? `${pageHeading}  [Pinned]` : pageHeading), marginX, y);
+    y += 15;
+
+    // Optional page excerpt for pinned pages
+    if (b.pinned && b.excerpt) {
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(9.2);
+      doc.setTextColor(95, 95, 95);
+      const exLines = doc.splitTextToSize(pdfSafeText(b.excerpt), maxWidth - 8) as string[];
+      ensureSpace(exLines.length * 12.5 + 8);
+      doc.text(exLines, marginX + 4, y);
+      y += exLines.length * 12.5 + 8;
+    }
+
+    // Highlights with colored vertical accent stripe (paginates safely even for long multi-paragraph highlights)
+    for (const hl of b.highlights) {
+      const textLines = doc.splitTextToSize(
+        pdfSafeText(`"${hl.text.replace(/\s+/g, " ")}"`),
+        maxWidth - 20
+      ) as string[];
+      const noteLines = hl.note?.trim()
+        ? (doc.splitTextToSize(pdfSafeText(`Note: ${hl.note.trim()}`), maxWidth - 20) as string[])
+        : [];
+      const [r, g, bl] = COLOR_RGB[hl.color];
+
+      // Draw highlight text chunk-by-chunk across page breaks if needed
+      let tIdx = 0;
+      while (tIdx < textLines.length) {
+        if (y + 22 > bottomLimit) {
+          doc.addPage();
+          y = 54;
+        }
+        const availLines = Math.max(1, Math.floor((bottomLimit - y) / 13.5));
+        const chunk = textLines.slice(tIdx, tIdx + availLines);
+        const chunkH = chunk.length * 13.5;
+
+        doc.setFillColor(r, g, bl);
+        doc.rect(marginX + 2, y - 9, 3, chunkH + 2, "F");
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.setTextColor(32, 32, 32);
+        doc.text(chunk, marginX + 14, y);
+        y += chunkH + 2;
+        tIdx += chunk.length;
+      }
+
+      if (noteLines.length > 0) {
+        let nIdx = 0;
+        while (nIdx < noteLines.length) {
+          if (y + 18 > bottomLimit) {
+            doc.addPage();
+            y = 54;
+          }
+          const availLines = Math.max(1, Math.floor((bottomLimit - y) / 12.5));
+          const chunk = noteLines.slice(nIdx, nIdx + availLines);
+          const chunkH = chunk.length * 12.5;
+
+          doc.setFillColor(r, g, bl);
+          doc.rect(marginX + 2, y - 8, 3, chunkH + 1, "F");
+
+          doc.setFont("helvetica", "italic");
+          doc.setFontSize(9.2);
+          doc.setTextColor(85, 85, 85);
+          doc.text(chunk, marginX + 14, y);
+          y += chunkH + 2;
+          nIdx += chunk.length;
+        }
+      }
+      y += 6;
+    }
+
+    // Page Notes (User & Saved Local LM notes — safely splits very long notes across pages)
+    for (const note of b.notes) {
+      const label = note.source === "lm" ? "[Local LM] " : "Note: ";
+      const noteLines = doc.splitTextToSize(
+        pdfSafeText(`${label}${note.content.trim()}`),
+        maxWidth - 20
+      ) as string[];
+
+      let nIdx = 0;
+      while (nIdx < noteLines.length) {
+        if (y + 30 > bottomLimit) {
+          doc.addPage();
+          y = 54;
+        }
+        const availLines = Math.max(1, Math.floor((bottomLimit - y - 14) / 13.5));
+        const chunk = noteLines.slice(nIdx, nIdx + availLines);
+        const boxHeight = chunk.length * 13.5 + 12;
+
+        doc.setFillColor(246, 247, 249);
+        doc.roundedRect(marginX, y - 10, maxWidth, boxHeight, 3, 3, "F");
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.6);
+        doc.setTextColor(35, 35, 35);
+        doc.text(chunk, marginX + 10, y + 2);
+        y += boxHeight + 6;
+        nIdx += chunk.length;
+      }
+    }
+
+    y += 6;
+  }
+
+  // Add subtle page footers across all generated pages
+  const totalOutPages = doc.getNumberOfPages();
+  for (let i = 1; i <= totalOutPages; i++) {
+    doc.setPage(i);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(145, 145, 145);
+    doc.text("PDF Reader · Huynh Nhat Huy", marginX, pageHeight - 26);
+    doc.text(`Page ${i} of ${totalOutPages}`, pageWidth - marginX, pageHeight - 26, {
+      align: "right",
+    });
+  }
+
+  doc.save(`${cleanFileSlug(meta.fileName)}-summary.pdf`);
+}

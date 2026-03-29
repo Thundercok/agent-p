@@ -1,13 +1,23 @@
-import type { IndexedPage, StoredPdfMeta, StoredPdfRecord } from "../types";
+import type {
+  IndexedPage,
+  PageVectorEntry,
+  StoredPdfMeta,
+  StoredPdfRecord,
+} from "../types";
 
 const DB_NAME = "pdf_reader_hnh_v2";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_META = "meta";
 const STORE_FILES = "files";
 const STORE_INDEX = "page_index_v2";
+const STORE_VECTORS = "page_vectors_v1";
+
+let cachedDbPromise: Promise<IDBDatabase> | null = null;
 
 function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  if (cachedDbPromise) return cachedDbPromise;
+
+  cachedDbPromise = new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
@@ -20,10 +30,28 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORE_INDEX)) {
         db.createObjectStore(STORE_INDEX);
       }
+      if (!db.objectStoreNames.contains(STORE_VECTORS)) {
+        db.createObjectStore(STORE_VECTORS);
+      }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onclose = () => {
+        cachedDbPromise = null;
+      };
+      db.onversionchange = () => {
+        db.close();
+        cachedDbPromise = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      cachedDbPromise = null;
+      reject(req.error);
+    };
   });
+
+  return cachedDbPromise;
 }
 
 export async function listStoredPdfs(): Promise<StoredPdfMeta[]> {
@@ -89,24 +117,46 @@ export async function saveStoredPageIndex(
   }
 }
 
+export async function saveStoredVectors(
+  id: string,
+  vectors: PageVectorEntry[]
+): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_VECTORS, "readwrite");
+      tx.objectStore(STORE_VECTORS).put(vectors, id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // Ignore cache write errors
+  }
+}
+
 export async function loadStoredPdf(id: string): Promise<StoredPdfRecord | null> {
   try {
     const db = await openDb();
     return await new Promise((resolve, reject) => {
-      const tx = db.transaction([STORE_META, STORE_FILES, STORE_INDEX], "readonly");
+      const tx = db.transaction(
+        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS],
+        "readonly"
+      );
       const metaReq = tx.objectStore(STORE_META).get(id);
       const fileReq = tx.objectStore(STORE_FILES).get(id);
       const indexReq = tx.objectStore(STORE_INDEX).get(id);
+      const vecReq = tx.objectStore(STORE_VECTORS).get(id);
       tx.oncomplete = () => {
         const meta = metaReq.result as StoredPdfMeta | undefined;
         const rawBytes = fileReq.result as Uint8Array | ArrayBuffer | undefined;
         const indexedPages = indexReq.result as IndexedPage[] | undefined;
+        const vectors = vecReq.result as PageVectorEntry[] | undefined;
         if (!meta || !rawBytes) {
           resolve(null);
           return;
         }
         const bytes = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes);
-        resolve({ meta, bytes, indexedPages });
+        resolve({ meta, bytes, indexedPages, vectors });
       };
       tx.onerror = () => reject(tx.error);
     });
@@ -119,10 +169,14 @@ export async function deleteStoredPdf(id: string): Promise<void> {
   try {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction([STORE_META, STORE_FILES, STORE_INDEX], "readwrite");
+      const tx = db.transaction(
+        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS],
+        "readwrite"
+      );
       tx.objectStore(STORE_META).delete(id);
       tx.objectStore(STORE_FILES).delete(id);
       tx.objectStore(STORE_INDEX).delete(id);
+      tx.objectStore(STORE_VECTORS).delete(id);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
