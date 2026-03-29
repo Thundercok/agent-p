@@ -17,7 +17,7 @@ from agent_p.engine.llm_client import LLMClient
 from agent_p.engine.slm import slm_engine
 from agent_p.engine.slm_prompts import DOCUMENT_QA_SYSTEM_PROMPT
 
-logger = logging.getLogger("rat.qa_engine")
+logger = logging.getLogger("agent_p.qa_engine")
 
 
 class DocumentQAEngine:

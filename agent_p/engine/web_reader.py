@@ -1,5 +1,5 @@
 """
-agent_p.engine.web_reader — Unified native web reader & summarizer for RAT.
+agent_p.engine.web_reader — Unified native web reader & summarizer for Agent-P.
 Zero external browser/crawler binaries; pure Python with per-hop SSRF validation,
 bounded cancellable DNS resolution, connections pinned to the checked IP,
 response size caps, and httpx streaming.
@@ -43,7 +43,7 @@ _REQUEST_HEADERS = {
 
 
 class WebReaderError(RuntimeError):
-    """Base exception for RAT native web reader."""
+    """Base exception for Agent-P native web reader."""
 
 
 class WebSSRFBlockedError(WebReaderError):
@@ -78,7 +78,7 @@ class WebPageResult:
     links: List[str] = field(default_factory=list)
     headers: Dict[str, Any] = field(default_factory=dict)
     fetched_at: float = field(default_factory=time.time)
-    engine: str = "rat.web_reader"
+    engine: str = "agent-p.web_reader"
     engine_version: str = "1.0"
 
     def to_dict(self) -> Dict[str, Any]:

@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 if TYPE_CHECKING:
     import numpy as np
 
-logger = logging.getLogger("RAT.db")
+logger = logging.getLogger("agent_p.db")
 
 
 def remove_vietnamese_accents(text: str) -> str:
@@ -76,7 +76,7 @@ _GLOBAL_DB_LOCK = threading.RLock()
 
 
 class Database:
-    """Thread-safe SQLite database manager for rat search index."""
+    """Thread-safe SQLite database manager for Agent-P search index."""
 
     def __init__(self, db_path: str, read_only: bool = False) -> None:
         self.db_path = db_path

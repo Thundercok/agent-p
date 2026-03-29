@@ -12,7 +12,7 @@ import pytest
 from agent_p.crawler.db import Database
 from agent_p.crawler.indexer import Indexer
 from agent_p.crawler.provenance import provenance_extractor
-from agent_p.crawler.watcher import RatFileEventHandler
+from agent_p.crawler.watcher import FileEventHandler
 from agent_p.engine.vector_cache import VectorCache
 
 
@@ -192,7 +192,7 @@ def test_move_and_delete_events_refresh_existing_cache(setup, monkeypatch):
     original = setup.cache.search(vector())[0]
     destination = setup.path.with_name("renamed.txt")
     setup.path.rename(destination)
-    handler = RatFileEventHandler(setup.indexer, autostart=False)
+    handler = FileEventHandler(setup.indexer, autostart=False)
     handler._poll_interval = 60
     handler.start()
     try:

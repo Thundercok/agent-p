@@ -53,8 +53,8 @@ def find_translation_directory(custom: Path | str | None = None) -> Path:
         candidates.append(exe.parent.parent / 'Frameworks/agent_p/assets/translation')
         candidates.append(exe.parent / 'agent_p/assets/translation')
     candidates.append(Path(__file__).resolve().parents[2] / 'agent_p/assets/translation')
-    candidates.append(Path.home() / 'Library/Application Support/vn.rat.mini/translation')
-    candidates.append(Path.home() / 'Library/Application Support/RAT/translation')
+    candidates.append(Path.home() / 'Library/Application Support/io.github.thundercok.agent-p/translation')
+    candidates.append(Path.home() / 'Library/Application Support/Agent-P/translation')
     for c in candidates:
         if is_local_models_ready(c):
             return c
@@ -87,19 +87,19 @@ def ensure_local_translation_models(destination: Path | str | None = None, cance
                     return True
             except Exception as exc:
                 logger.warning("Copying translation models from %s failed: %s", cand, exc)
-    lock_file = Path(__file__).resolve().parents[2] / 'tools/rat_translation_models.lock.json'
+    lock_file = Path(__file__).resolve().parents[2] / 'tools/translation_models.lock.json'
     if not lock_file.is_file():
         for candidate_root in [
             meipass and Path(meipass),
             getattr(sys, 'frozen', False) and Path(sys.executable).resolve().parent.parent / 'Resources',
         ]:
-            if candidate_root and (candidate_root / 'tools/rat_translation_models.lock.json').is_file():
-                lock_file = candidate_root / 'tools/rat_translation_models.lock.json'
+            if candidate_root and (candidate_root / 'tools/translation_models.lock.json').is_file():
+                lock_file = candidate_root / 'tools/translation_models.lock.json'
                 break
     if lock_file.is_file():
         try:
-            from tools.prepare_rat_translation_models import prepare
-            archive_dir = Path.home() / 'Library/Caches/vn.rat.mini/models'
+            from tools.prepare_translation_models import prepare
+            archive_dir = Path.home() / 'Library/Caches/io.github.thundercok.agent-p/models'
             prepare(archive_dir, dest, download=True)
             return is_local_models_ready(dest)
         except Exception as exc:

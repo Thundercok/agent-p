@@ -24,7 +24,7 @@ class ToolPackManifest:
     description: str
     version: str = "1.0.0"
     category: str = "vertical"  # "vertical" | "domain" | "utility"
-    author: str = "RAT Team"
+    author: str = "Agent-P Team"
     enabled_by_default: bool = False
     dependencies: List[str] = field(default_factory=list)
     tags: List[str] = field(default_factory=list)

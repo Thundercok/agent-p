@@ -1,8 +1,8 @@
 """
-tests/test_agent_execution_service.py — Verification for AgentExecutionService & rat.agent_request/v1.
+tests/test_agent_execution_service.py — Verification for AgentExecutionService & agent-p.agent_request/v1.
 
 Verifies:
-1. Unified envelope rat.agent_request/v1 and immutable snapshot hashing.
+1. Unified envelope agent-p.agent_request/v1 and immutable snapshot hashing.
 2. The 6-phase lifecycle: accepted -> planning -> dispatching -> observing -> checking -> deciding -> turn_completed.
 3. Pre-checks: rejecting stale file/hash resource bindings before IO.
 4. Pre-checks: budget exhaustion and deadline enforcement.
@@ -48,7 +48,7 @@ def test_agent_request_envelope_serialization():
         idempotency_key="idemp-abc",
     )
     data = req.to_agent_request_dict()
-    assert data["schema_version"] == "rat.agent_request/v1"
+    assert data["schema_version"] == "agent-p.agent_request/v1"
     assert data["execution_id"] == "exec-123"
     assert data["origin"] == "chat"
     assert data["goal"] == "Kiểm tra hợp đồng"

@@ -106,10 +106,10 @@ def test_checked_in_helper_matches_the_current_build_id():
     import sys
     from pathlib import Path
     from agent_p.engine.mini_version import BUILD
-    helper = Path(__file__).resolve().parents[1] / 'agent_p/bin/rat-hotkey'
+    helper = Path(__file__).resolve().parents[1] / 'agent_p/bin/agent-p-hotkey'
     if sys.platform != 'darwin' or not helper.is_file():
         pytest.skip('native helper is macOS only')
-    assert BUILD.encode() in helper.read_bytes(), 'rebuild with: zsh tools/build_rat_hotkey.sh'
+    assert BUILD.encode() in helper.read_bytes(), 'rebuild with: zsh tools/build_hotkey.sh'
 
 
 def test_displayed_shortcut_is_the_registered_chord_when_config_holds_an_old_string(registrations, monkeypatch, tmp_path):

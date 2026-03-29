@@ -6,7 +6,7 @@ import tempfile
 
 import pytest
 
-_state = tempfile.mkdtemp(prefix="rat_tests_")
+_state = tempfile.mkdtemp(prefix="agent_p_tests_")
 atexit.register(shutil.rmtree, _state, ignore_errors=True)
 os.environ.setdefault("AGENT_P_STATE_DIR", _state)
 

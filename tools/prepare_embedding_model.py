@@ -2,10 +2,10 @@
 
 Never downloads: it copies an existing fastembed cache (default: the system temp
 fastembed_cache) into a symlink-free Hugging Face cache layout and checks every
-file against tools/rat_embedding_model.lock.json. Pass --write-lock once to pin a
+file against tools/embedding_model.lock.json. Pass --write-lock once to pin a
 newly reviewed copy.
 
-    python tools/prepare_rat_embedding_model.py [--cache DIR] [--write-lock]
+    python tools/prepare_embedding_model.py [--cache DIR] [--write-lock]
 """
 import argparse
 import hashlib
@@ -18,7 +18,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = 'models--qdrant--paraphrase-multilingual-MiniLM-L12-v2-onnx-Q'
 DEST = ROOT / 'agent_p/assets/embedding'
-LOCK = ROOT / 'tools/rat_embedding_model.lock.json'
+LOCK = ROOT / 'tools/embedding_model.lock.json'
 
 
 def sha256(path):
@@ -107,7 +107,7 @@ def main():
         pinned = json.loads(LOCK.read_text())['files']
         if pinned != files:
             shutil.rmtree(target)
-            sys.exit('Copied model does not match tools/rat_embedding_model.lock.json; nothing kept.')
+            sys.exit('Copied model does not match tools/embedding_model.lock.json; nothing kept.')
     size = sum(p.stat().st_size for p in target.rglob('*') if p.is_file())
     print(f'Prepared {target} ({size / 1e6:.0f} MB, revision {revision[:8]})')
 

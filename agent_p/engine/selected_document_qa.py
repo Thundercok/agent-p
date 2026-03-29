@@ -67,7 +67,7 @@ def selected_document_messages(question, data, fallback_filename, history=None):
 
 
 def unlocated_reply(located, filename, page_marked=True):
-    """What RAT says, without a model call, when the expanded window may not hold the topic.
+    """What Agent-P says, without a model call, when the expanded window may not hold the topic.
 
     ``located`` is how expand_document_context chose its window: "page" (page_match picked a
     page), "excerpt", "phrase" (the whole question appears verbatim), "word" (one >=4-char

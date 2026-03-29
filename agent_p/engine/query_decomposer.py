@@ -17,7 +17,7 @@ from agent_p.engine.context_engine import ContextEngine, context_engine as defau
 from agent_p.engine.context_parser import ContextParser, ParsedContext, remove_accents
 from agent_p.engine.slm import SLMEngine, slm_engine as default_slm_engine
 
-logger = logging.getLogger("rat.decomposer")
+logger = logging.getLogger("agent_p.decomposer")
 
 
 @dataclass

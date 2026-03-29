@@ -1,6 +1,6 @@
 """
 reasoning — Core structured reasoning, optimal stopping, and strategy execution.
-Canonical implementation package for the RAT-CoT system.
+Canonical implementation package for the Agent-P reasoning system.
 """
 
 __all__ = [

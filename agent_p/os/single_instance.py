@@ -15,12 +15,12 @@ from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 
 logger = logging.getLogger("agent_p.os.single_instance")
 
-SINGLE_INSTANCE_SERVER_NAME = f"rat_instance_{os.getuid()}"
+SINGLE_INSTANCE_SERVER_NAME = f"agent_p_instance_{os.getuid()}"
 
 
 def try_activate_existing_instance(command: str = "spotlight", timeout_ms: int = 600) -> bool:
     """
-    Attempts to connect to an existing running RAT resident instance.
+    Attempts to connect to an existing running Agent-P resident instance.
     If an instance is already running, transmits the activation command and returns True.
     If no instance is running, returns False.
     """
@@ -32,10 +32,10 @@ def try_activate_existing_instance(command: str = "spotlight", timeout_ms: int =
             socket.write(payload)
             socket.waitForBytesWritten(1000)
             socket.disconnectFromServer()
-            logger.info(f"Delegated '{command}' command to running RAT instance.")
+            logger.info(f"Delegated '{command}' command to running Agent-P instance.")
             return True
         except Exception as e:
-            logger.warning(f"Failed to communicate with running RAT instance: {e}")
+            logger.warning(f"Failed to communicate with running Agent-P instance: {e}")
             return False
         finally:
             socket.close()
@@ -44,7 +44,7 @@ def try_activate_existing_instance(command: str = "spotlight", timeout_ms: int =
 
 def kill_stale_orphan_instances(current_pid: Optional[int] = None) -> int:
     """
-    Safely terminates any stale/zombie RAT resident processes if no instance is actively listening.
+    Safely terminates any stale/zombie Agent-P resident processes if no instance is actively listening.
     Excludes the current process PID and test runners.
     """
     try:
@@ -66,7 +66,7 @@ def kill_stale_orphan_instances(current_pid: Optional[int] = None) -> int:
                 # Double check this is not a pytest process
                 if "pytest" in cmd_str:
                     continue
-                logger.warning(f"Terminating stale orphan RAT instance PID {proc.info['pid']}")
+                logger.warning(f"Terminating stale orphan Agent-P instance PID {proc.info['pid']}")
                 proc.terminate()
                 try:
                     proc.wait(timeout=1.0)
@@ -83,7 +83,7 @@ def kill_stale_orphan_instances(current_pid: Optional[int] = None) -> int:
 
 class SingleInstanceServer(QObject):
     """
-    Resident QLocalServer that listens for commands from subsequent RAT invocations.
+    Resident QLocalServer that listens for commands from subsequent Agent-P invocations.
     """
 
     command_received = pyqtSignal(str)
@@ -115,7 +115,7 @@ class SingleInstanceServer(QObject):
         logger.info(f"SingleInstanceServer stopped and unlinked '{SINGLE_INSTANCE_SERVER_NAME}'")
 
     def _on_new_connection(self) -> None:
-        """Handles incoming socket connection from a subsequent RAT process."""
+        """Handles incoming socket connection from a subsequent Agent-P process."""
         while self._server.hasPendingConnections():
             client = self._server.nextPendingConnection()
             if not client:

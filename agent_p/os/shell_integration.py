@@ -9,7 +9,7 @@ import os
 import sys
 from pathlib import Path
 
-ZSH_SHELL_SCRIPT = """# === RAT macOS Intelligent Shell Integration ===
+ZSH_SHELL_SCRIPT = """# === Agent-P macOS Intelligent Shell Integration ===
 # Add this to your ~/.zshrc or ~/.bash_profile:
 # eval "$(p init-shell)"
 
@@ -75,9 +75,9 @@ if res['results']:
 }
 
 # Optional: Ctrl + G widget for terminal fuzzy search
-function _rat_fuzzy_widget() {
+function _agent_p_fuzzy_widget() {
     local query
-    read -r "query?🔍 Tìm kiếm với RAT: "
+    read -r "query?🔍 Tìm kiếm với Agent-P: "
     if [ -n "$query" ]; then
         local found=$("%PYTHON_BIN%" -c "
 from agent_p.crawler.db import Database
@@ -96,10 +96,10 @@ if res['results']:
 }
 
 if [[ -n "$ZSH_VERSION" ]]; then
-    zle -N _rat_fuzzy_widget
-    bindkey '^G' _rat_fuzzy_widget
+    zle -N _agent_p_fuzzy_widget
+    bindkey '^G' _agent_p_fuzzy_widget
 fi
-# === End of RAT Shell Integration ===
+# === End of Agent-P Shell Integration ===
 """
 
 
@@ -112,9 +112,9 @@ def generate_shell_init_script() -> str:
 
 
 def install_to_user_zshrc() -> bool:
-    """Safely append RAT shell integration to ~/.zshrc if not already present."""
+    """Safely append Agent-P shell integration to ~/.zshrc if not already present."""
     zshrc_path = Path.home() / ".zshrc"
-    marker = "# === RAT macOS Intelligent Shell Integration ==="
+    marker = "# === Agent-P macOS Intelligent Shell Integration ==="
 
     try:
         content = ""

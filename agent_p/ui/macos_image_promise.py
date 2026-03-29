@@ -59,10 +59,10 @@ class MacImagePromises(QObject):
 
     def receive(self, receivers, ready, failed):
         if len(receivers) != 1 or len(receivers[0].fileNames() or []) != 1:
-            raise ValueError('Hãy thả từng ảnh một để RAT dịch.')
+            raise ValueError('Hãy thả từng ảnh một để Agent-P dịch.')
         from Foundation import NSURL, NSOperationQueue
         key = uuid4().hex
-        temporary = tempfile.TemporaryDirectory(prefix='rat-mini-drop-')
+        temporary = tempfile.TemporaryDirectory(prefix='agent-p-drop-')
         queue = NSOperationQueue.alloc().init()
         queue.setMaxConcurrentOperationCount_(1)
         timer = QTimer(self)
@@ -111,7 +111,7 @@ class MacImagePromises(QObject):
         try:
             resolved = Path(path).resolve(strict=True)
             if not resolved.is_relative_to(Path(row['temporary'].name).resolve()):
-                raise ValueError('Ảnh nhận được không nằm trong thư mục chuyển ảnh của RAT.')
+                raise ValueError('Ảnh nhận được không nằm trong thư mục chuyển ảnh của Agent-P.')
             self._finish(key, path=resolved)
         except (OSError, ValueError):
             self._finish(key, error='Chưa đọc được ảnh macOS vừa chuyển. Hãy thả lại ảnh đã lưu.')

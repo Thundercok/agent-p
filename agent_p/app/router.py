@@ -86,7 +86,7 @@ def route_request(args: Sequence[str] | None = None) -> None:
             from agent_p.native_bridge import main as native_sync_main
             raise SystemExit(native_sync_main(list(args[1:])))
         elif cmd == "ui":
-            # CLI-to-UI: open the desk on a view command's ViewSpec, e.g. `rat ui runs`.
+            # CLI-to-UI: open the desk on a view command's ViewSpec, e.g. `agent-p ui runs`.
             import shlex
             from agent_p.ui.quick_app import main as quick_main
             raise SystemExit(quick_main(["--cli", shlex.join(args[1:]) or "runs"]))
@@ -97,7 +97,7 @@ def route_request(args: Sequence[str] | None = None) -> None:
         elif cmd == "install-shell":
             from agent_p.os.shell_integration import install_to_user_zshrc
             ok = install_to_user_zshrc()
-            print("✓ Đã cài đặt tích hợp lệnh 'RAT' vào ~/.zshrc!" if ok else "⚠️ Không thể ghi vào ~/.zshrc")
+            print("✓ Đã cài đặt tích hợp lệnh Agent-P vào ~/.zshrc!" if ok else "⚠️ Không thể ghi vào ~/.zshrc")
             return
         elif cmd in ("install-daemon", "install-service"):
             from agent_p.os.daemon import install_launch_agent
@@ -151,7 +151,7 @@ def route_request(args: Sequence[str] | None = None) -> None:
             calc_cand = re.sub(r"^(?:tính|tinh|calc|calculate|\=)\s*", "", query, flags=re.I).strip()
             if re.search(r"\d", calc_cand) and any(op in calc_cand for op in ["+", "*", "/", "%", "^", " - "]):
                 try:
-                    from reasoning.reasoning_strategies import safe_calculate
+                    from agent_p.reasoning.reasoning_strategies import safe_calculate
                     res = safe_calculate(calc_cand)
                     if res and "Lỗi" not in res and res != "None":
                         print(f"🧮 Kết quả tính toán: {res}")
@@ -163,6 +163,6 @@ def route_request(args: Sequence[str] | None = None) -> None:
             run_cli_handler()
             return
 
-    # Primary unified entry point: summon unified RAT Qt Quick Desk
+    # Primary unified entry point: summon unified Agent-P Qt Quick Desk
     from agent_p.ui.quick_app import main as quick_main
     raise SystemExit(quick_main(list(args)))

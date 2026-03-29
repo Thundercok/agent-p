@@ -65,7 +65,7 @@ def create_documents_capability(db: Optional[Database] = None, semantic=None) ->
     capability = Capability(
         name="documents",
         title="Tài liệu & Tệp tin",
-        description="Tìm kiếm tệp trong chỉ mục RAT và đọc trích xuất nội dung văn bản.",
+        description="Tìm kiếm tệp trong chỉ mục Agent-P và đọc trích xuất nội dung văn bản.",
     )
 
     def get_db(context: Dict[str, Any]) -> Database:
@@ -121,13 +121,13 @@ def create_documents_capability(db: Optional[Database] = None, semantic=None) ->
             key = name_key(literal_name)
             if key:
                 connection = database.get_connection()
-                connection.create_function('rat_filename_key', 1, name_key, deterministic=True)
+                connection.create_function('filename_key', 1, name_key, deterministic=True)
                 rows = connection.execute('''
                     SELECT file_path, file_name, file_ext, file_size, modified_at, summary, -100.0 AS rank
                     FROM documents
                     WHERE LOWER(file_ext) = ? AND
-                          (rat_filename_key(file_name) = ? OR rat_filename_key(file_name) LIKE ?)
-                    ORDER BY CASE WHEN rat_filename_key(file_name) = ? THEN 0 ELSE 1 END, modified_at DESC
+                          (filename_key(file_name) = ? OR filename_key(file_name) LIKE ?)
+                    ORDER BY CASE WHEN filename_key(file_name) = ? THEN 0 ELSE 1 END, modified_at DESC
                     LIMIT ?''', (Path(literal_name).suffix.casefold(), key, '%' + key + '%', key, limit * 4)).fetchall()
                 candidates = [dict(row) for row in rows if Path(row['file_path']).is_file()]
         if not candidates and not filename_query:
@@ -177,7 +177,7 @@ def create_documents_capability(db: Optional[Database] = None, semantic=None) ->
         database = get_db(context)
         selected = context.get("selected_document_path")
         if str(p) != selected and not database.get_document_by_path(str(p)) and not get_semantic().contains(p):
-            return {"found": False, "error": "Tệp chưa có trong chỉ mục RAT", "path": file_path}
+            return {"found": False, "error": "Tệp chưa có trong chỉ mục Agent-P", "path": file_path}
 
         try:
             content = extract_document_content(str(p))
@@ -218,7 +218,7 @@ def create_documents_capability(db: Optional[Database] = None, semantic=None) ->
         database = get_db(context)
         selected = context.get("selected_document_path")
         if str(p) != selected and not database.get_document_by_path(str(p)):
-            return {"found": False, "error": "Tệp chưa có trong chỉ mục RAT", "file_path": file_path}
+            return {"found": False, "error": "Tệp chưa có trong chỉ mục Agent-P", "file_path": file_path}
         try:
             content = extract_document_content(str(p))
             if not content.strip():
@@ -304,7 +304,7 @@ def create_documents_capability(db: Optional[Database] = None, semantic=None) ->
         import subprocess
         path = Path(args["file_path"]).absolute()
         if not path.is_file() or not get_db(context).get_document_by_path(str(path)):
-            raise ValueError("Tệp không tồn tại hoặc chưa có trong chỉ mục RAT.")
+            raise ValueError("Tệp không tồn tại hoặc chưa có trong chỉ mục Agent-P.")
         subprocess.run(["/usr/bin/open", str(path)], check=True, capture_output=True)
         return {"opened": True, "path": str(path)}
 
@@ -313,7 +313,7 @@ def create_documents_capability(db: Optional[Database] = None, semantic=None) ->
         import hashlib
         path = Path(args["file_path"]).absolute()
         if not path.is_file() or not get_db(context).get_document_by_path(str(path)):
-            raise ValueError("Tệp không tồn tại hoặc chưa có trong chỉ mục RAT; cần tìm lại tệp trước.")
+            raise ValueError("Tệp không tồn tại hoặc chưa có trong chỉ mục Agent-P; cần tìm lại tệp trước.")
         before = path.stat()
         digest = hashlib.sha256()
         with path.open("rb") as stream:
@@ -337,7 +337,7 @@ def create_documents_capability(db: Optional[Database] = None, semantic=None) ->
         if path.suffix.lower() != ".pdf" or not path.is_file():
             raise ValueError("Cần đường dẫn tới tệp PDF đang tồn tại.")
         if not get_db(context).get_document_by_path(str(path)):
-            raise ValueError("PDF chưa có trong chỉ mục RAT. Tìm sách bằng search_documents trước; không đoán đường dẫn.")
+            raise ValueError("PDF chưa có trong chỉ mục Agent-P. Tìm sách bằng search_documents trước; không đoán đường dẫn.")
         return path
 
     def handle_page_search(args, **context):

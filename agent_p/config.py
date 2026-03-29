@@ -1,5 +1,5 @@
 """
-agent_p.config — Configuration management for RAT assistant.
+agent_p.config — Configuration management for Agent-P assistant.
 """
 
 from __future__ import annotations
@@ -14,7 +14,24 @@ HOME_DIR = Path.home()
 AGENT_P_DIR = Path(os.environ.get("AGENT_P_STATE_DIR") or HOME_DIR / ".agent-p").expanduser()
 
 CONFIG_FILE = AGENT_P_DIR / "config.json"
-DEFAULT_DB_PATH = AGENT_P_DIR / "rat_index.db"
+DEFAULT_DB_PATH = AGENT_P_DIR / "agent_p_index.db"
+
+
+def _adopt_legacy_index(db_path: Path = DEFAULT_DB_PATH) -> None:
+    """Rename the pre-rename index (rat_index.db and its WAL files) so existing installs keep their index."""
+    legacy = db_path.with_name("rat_index.db")
+    if db_path.exists() or not legacy.is_file():
+        return
+    try:
+        for suffix in ("", "-wal", "-shm"):
+            source = legacy.with_name(legacy.name + suffix)
+            if source.exists():
+                os.replace(source, db_path.with_name(db_path.name + suffix))
+    except OSError:
+        pass
+
+
+_adopt_legacy_index()
 
 # Default directories to watch & index
 DEFAULT_WATCH_DIRS = [

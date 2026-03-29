@@ -1,4 +1,4 @@
-"""Run the RAT assistant outside the GUI thread; emit only observed progress."""
+"""Run the Agent-P assistant outside the GUI thread; emit only observed progress."""
 from __future__ import annotations
 
 from PyQt6.QtCore import QThread, pyqtSignal
@@ -174,7 +174,7 @@ def create_execution_worker(runtime, request: ExecutionRequest, *, reasoning_eng
             controller = getattr(reasoning_engine, "_controller", None)
             if controller is None or controller.bundle is None:
                 raise ValueError("reasoning_policy_unavailable")
-            from reasoning.bundle import validate_policy_bundle
+            from agent_p.reasoning.bundle import validate_policy_bundle
             validate_policy_bundle(controller.bundle, controller.policy, controller.backend,
                                    allow_synthetic=allow_synthetic_policy)
         except Exception as exc:

@@ -71,14 +71,14 @@ def _all_targets() -> list[dict]:
 
 
 def render_one(tree: Path, out: Path, spec: dict) -> int:
-    from agent_p.ui.icon_provider import RatIconProvider
+    from agent_p.ui.icon_provider import IconProvider
     from tools.ui_shot_fixtures import MiniStub, build_live_controller
 
     messages: list[str] = []
     qInstallMessageHandler(lambda mode, context, message: messages.append(message))
     app = QGuiApplication.instance() or QGuiApplication([sys.argv[0]])
     app.setFont(QFont("Helvetica Neue", 13))
-    mascot = QUrl.fromLocalFile(str(tree / "agent_p/assets/rat_mascot_cutout.png"))
+    mascot = QUrl.fromLocalFile(str(tree / "agent_p/assets/mascot_cutout.png"))
 
     qml = spec["qml"]
     dark = spec["dark"]
@@ -116,7 +116,7 @@ def render_one(tree: Path, out: Path, spec: dict) -> int:
 
         view = QQuickView()
         view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
-        provider = RatIconProvider()
+        provider = IconProvider()
         view.engine().addImageProvider("icon", provider)
         view.setInitialProperties(props)
         del messages[:]

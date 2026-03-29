@@ -27,8 +27,8 @@ Rectangle {
     property real panelWidth: 580
     property real lookPlacedHeight: 300
     property bool mascotOnRight: false
-    property real ratX: 6
-    property real ratY: 0
+    property real mascotX: 6
+    property real mascotY: 0
     property bool animatePlacement: false
     property bool showAllFinderHits: false
     property int selectedFinderIndex: -1
@@ -88,11 +88,11 @@ Rectangle {
     readonly property bool failed: liveSnapshot.phase === "error" || liveSnapshot.phase === "cancelled"
     readonly property bool recoveryVisible: failed || (liveSnapshot.phase === "partial" && (liveSnapshot.view !== "finder" || allFinderHits.length === 0))
     readonly property string recoveryAction: liveSnapshot.imageInputSuggested ? "image" : (liveSnapshot.finderSettingsSuggested || liveSnapshot.translationSettingsSuggested) ? "settings" : liveSnapshot.canRetryRequest ? "retry" : ""
-    readonly property string title: surface === "welcome" ? "Xin chào, mình là RAT" : surface === "help" ? "Thiết lập & trợ giúp" : surface === "settings" ? "Cài đặt" : surface === "ocr" ? "Sửa chữ trong ảnh" : surface === "image" ? "Ảnh nguồn" : surface === "source" ? "Chữ nhận ban đầu" : !paperVisible ? "RAT" : liveSnapshot.view === "finder" ? (allFinderHits.length ? allFinderHits.length + " kết quả" : "Không tìm thấy") : liveSnapshot.view === "translation" ? (liveSnapshot.translationDirection || "Bản dịch") : liveSnapshot.view === "analysis" ? liveSnapshot.status : failed ? "Chưa làm được" : ""
+    readonly property string title: surface === "welcome" ? "Xin chào, mình là Agent-P" : surface === "help" ? "Thiết lập & trợ giúp" : surface === "settings" ? "Cài đặt" : surface === "ocr" ? "Sửa chữ trong ảnh" : surface === "image" ? "Ảnh nguồn" : surface === "source" ? "Chữ nhận ban đầu" : !paperVisible ? "Agent-P" : liveSnapshot.view === "finder" ? (allFinderHits.length ? allFinderHits.length + " kết quả" : "Không tìm thấy") : liveSnapshot.view === "translation" ? (liveSnapshot.translationDirection || "Bản dịch") : liveSnapshot.view === "analysis" ? liveSnapshot.status : failed ? "Chưa làm được" : ""
     readonly property bool unsupportedLanguageStatus: Boolean(liveSnapshot.unsupportedLanguage) || (
         Boolean(liveSnapshot.status) && (
             liveSnapshot.status.indexOf("ngôn ngữ khác") >= 0 ||
-            liveSnapshot.status.indexOf("RAT dịch Anh ↔ Việt") >= 0
+            liveSnapshot.status.indexOf("Agent-P dịch Anh ↔ Việt") >= 0
         )
     )
     signal moveRequested()
@@ -161,8 +161,8 @@ Rectangle {
     function openMoreMenu() {
         var mw = Math.max(216, moreMenu.implicitWidth || 216)
         var mh = Math.max(220, moreMenu.implicitHeight || 220)
-        var targetX = Math.max(8, Math.min(desk.ratX - mw - 6, desk.width - mw - 8))
-        var targetY = Math.max(8, Math.min(desk.ratY + desk.floatingHeadSize - mh, desk.height - mh - 8))
+        var targetX = Math.max(8, Math.min(desk.mascotX - mw - 6, desk.width - mw - 8))
+        var targetY = Math.max(8, Math.min(desk.mascotY + desk.floatingHeadSize - mh, desk.height - mh - 8))
         moreMenu.popup(targetX, targetY)
     }
     function openReaderMenu(x, y) {
@@ -264,7 +264,7 @@ Rectangle {
             anchors.fill: parent
             cornerRadius: 14; padding: 12
             paperColor: desk.paperColor; edgeColor: desk.edge
-            anchorPoint: Qt.point(desk.ratX + headPose.speechAnchor.x - panel.x, desk.ratY + headPose.speechAnchor.y - panel.y)
+            anchorPoint: Qt.point(desk.mascotX + headPose.speechAnchor.x - panel.x, desk.mascotY + headPose.speechAnchor.y - panel.y)
         }
         Rectangle {
             id: resultSheet
@@ -344,7 +344,7 @@ Rectangle {
                         onClicked: desk.liveController.flipTargetLanguageAndRetranslate()
                     }
                     QuietButton { visible: desk.paperVisible && !desk.auxiliary && desk.liveSnapshot.view === "translation" && Boolean(desk.liveSnapshot.text); iconName: "copy"; text: "Sao chép"; onClicked: desk.liveController.copyResult() }
-                    QuietButton { visible: desk.auxiliary || !desk.composing; iconName: "close"; implicitWidth: 28; Accessible.name: "Ẩn RAT"; onClicked: (desk.compact && !desk.composing && desk.surface === "result") ? desk.liveController.collapseBubble() : desk.hideRequested() }
+                    QuietButton { visible: desk.auxiliary || !desk.composing; iconName: "close"; implicitWidth: 28; Accessible.name: "Ẩn Agent-P"; onClicked: (desk.compact && !desk.composing && desk.surface === "result") ? desk.liveController.collapseBubble() : desk.hideRequested() }
                 }
                 Rectangle {
                     visible: desk.bodyVisible && Boolean(desk.noticeVisible ? "Dịch nhanh" : desk.title)
@@ -727,8 +727,8 @@ Rectangle {
             cornerRadius: 18; padding: 14
             paperColor: "transparent"; edgeColor: "transparent"
             tailEnabled: false
-            anchorPoint: Qt.point(desk.ratX + headPose.speechAnchor.x - panel.x - x,
-                                 desk.ratY + headPose.speechAnchor.y - panel.y - y)
+            anchorPoint: Qt.point(desk.mascotX + headPose.speechAnchor.x - panel.x - x,
+                                 desk.mascotY + headPose.speechAnchor.y - panel.y - y)
             TextMetrics { id: composerMeasure; text: editor.text; font: editor.font }
             ColumnLayout {
                 id: composerColumn
@@ -762,7 +762,7 @@ Rectangle {
                                 placeholderText: desk.liveSnapshot.busy ? "Đang xử lý…" : desk.liveSnapshot.phase === "needs_input" ? "Trả lời Chuột…" : "Tìm file, app hoặc dịch…"
                                 color: desk.ink; placeholderTextColor: desk.muted; font.pixelSize: 14
                                 textFormat: TextEdit.PlainText; selectByMouse: true; wrapMode: TextEdit.Wrap; padding: 0; topPadding: 4; selectionColor: desk.accent; selectedTextColor: desk.accentText; background: null
-                                Accessible.name: "Yêu cầu RAT Mini"
+                                Accessible.name: "Yêu cầu Agent-P Mini"
                                 onActiveFocusChanged: { if (activeFocus) desk.keyboardOwner="composer" }
                                 onTextChanged: {
                                     if (!desk.syncingDraft) desk.liveController.setComposerDraft(text)
@@ -783,7 +783,7 @@ Rectangle {
                         }
                         QuietButton { id: sendControl; visible: Boolean(editor.text.trim() || desk.liveSnapshot.attachmentLabel); KeyNavigation.tab: moreControl; KeyNavigation.backtab: editor; objectName: "sendButton"; primary: true; iconName: "arrow-up"; implicitWidth: 28; implicitHeight: 28; enabled: !desk.liveSnapshot.busy && Boolean(editor.text.trim() || desk.liveSnapshot.attachmentLabel); Accessible.name: "Gửi yêu cầu"; onClicked: desk.liveController.submitDraft() }
                         QuietButton { id: moreControl; KeyNavigation.tab: closeControl; KeyNavigation.backtab: sendControl.visible ? sendControl : editor; visible: true; text: "⋯"; implicitWidth: 20; Accessible.name: "Thao tác khác"; onClicked: desk.openMoreMenu() }
-                        QuietButton { id: closeControl; KeyNavigation.tab: editor; KeyNavigation.backtab: moreControl; visible: true; iconName: "close"; implicitWidth: 20; Accessible.name: "Ẩn RAT"; onClicked: desk.hideRequested() }
+                        QuietButton { id: closeControl; KeyNavigation.tab: editor; KeyNavigation.backtab: moreControl; visible: true; iconName: "close"; implicitWidth: 20; Accessible.name: "Ẩn Agent-P"; onClicked: desk.hideRequested() }
                     }
                 }
                 Label {
@@ -797,7 +797,7 @@ Rectangle {
     Item {
         id: mascotItem; objectName: "mascotCrop"
         visible: true
-        x: desk.ratX; y: desk.ratY; width: desk.floatingHeadSize; height: desk.floatingHeadSize
+        x: desk.mascotX; y: desk.mascotY; width: desk.floatingHeadSize; height: desk.floatingHeadSize
         MascotPose {
             id: headPose; anchors.fill: parent; source: desk.mascotSource
             bottomPadding: 4; opticalHeight: desk.floatingHeadOpticalHeight
@@ -830,9 +830,9 @@ Rectangle {
         }
         ToolTip.visible: headMouse.containsMouse && !headMouse.pressed
         ToolTip.delay: 500
-        ToolTip.text: "Dịch nhanh · " + desk.liveSnapshot.shortcutLabel + " · RAT Lite " + desk.buildLabel
+        ToolTip.text: "Dịch nhanh · " + desk.liveSnapshot.shortcutLabel + " · Agent-P Lite " + desk.buildLabel
         Accessible.role: Accessible.Button
-        Accessible.name: "RAT Lite. Bấm mở hoặc đóng ô nhập; chuột phải mở menu; kéo để di chuyển."
+        Accessible.name: "Agent-P Lite. Bấm mở hoặc đóng ô nhập; chuột phải mở menu; kéo để di chuyển."
         Accessible.onPressAction: desk.liveController.toggleComposer()
         Rectangle {
             anchors.fill: parent
@@ -845,8 +845,8 @@ Rectangle {
     }
     Rectangle {
         visible: Boolean(desk.liveSnapshot.dropActive)
-        x: panel.height > 0 ? panel.x : (desk.ratX + desk.floatingHeadSize + 8)
-        y: panel.height > 0 ? panel.y : (desk.ratY + (desk.floatingHeadSize - 44) / 2)
+        x: panel.height > 0 ? panel.x : (desk.mascotX + desk.floatingHeadSize + 8)
+        y: panel.height > 0 ? panel.y : (desk.mascotY + (desk.floatingHeadSize - 44) / 2)
         width: panel.height > 0 ? panel.width : 160
         height: panel.height > 0 ? panel.height : 44
         radius: 12
@@ -869,7 +869,7 @@ Rectangle {
         MenuItem { implicitHeight: 30; topPadding: 5; bottomPadding: 5; font.pixelSize: 12; text: "Chọn ảnh để dịch…"; enabled: !desk.liveSnapshot.busy && !desk.auxiliary; onTriggered: imageDialog.open() }
         MenuSeparator { implicitHeight: 7; topPadding: 3; bottomPadding: 3 }
         MenuItem { implicitHeight: 30; topPadding: 5; bottomPadding: 5; font.pixelSize: 12; text: "Cài đặt…"; onTriggered: desk.openSettings() }
-        MenuItem { implicitHeight: 30; topPadding: 5; bottomPadding: 5; font.pixelSize: 12; text: "Thoát RAT"; onTriggered: desk.liveController.quit() }
+        MenuItem { implicitHeight: 30; topPadding: 5; bottomPadding: 5; font.pixelSize: 12; text: "Thoát Agent-P"; onTriggered: desk.liveController.quit() }
     }
     Menu {
         id: readerMenu
@@ -890,7 +890,7 @@ Rectangle {
     }
     FolderDialog {
         id: folderDialog
-        title: "Chọn thư mục cho RAT"
+        title: "Chọn thư mục cho Agent-P"
         onAccepted: {
             var path = desk.liveController.localFolderPath(selectedFolder)
             if (path) { var roots=folderList.model.slice(); if (roots.indexOf(path)<0) roots.push(path); folderList.model=roots }

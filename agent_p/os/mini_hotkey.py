@@ -29,9 +29,9 @@ class HotkeyRegistration:
         self.ready = False
         self.protocol_error = ''
         base = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[2]))
-        helper = base / 'agent_p/bin/rat-hotkey'
+        helper = base / 'agent_p/bin/agent-p-hotkey'
         if not helper.is_file():
-            raise OSError('Thiếu rat-hotkey; cần build native helper trước khi chạy Mini.')
+            raise OSError('Thiếu agent-p-hotkey; cần build native helper trước khi chạy Mini.')
         self.process = QProcess(QCoreApplication.instance())
         self._hold_timer = QTimer(self.process)
         self._hold_timer.setSingleShot(True)
@@ -134,7 +134,7 @@ class HotkeyRegistration:
         self.ready = False
         self._event('process_error', state='failed', reason=error.name)
         if self.on_error:
-            self.on_error('Bộ nhận phím tắt gặp lỗi. Chọn Đăng ký lại phím tắt trong menu RAT.')
+            self.on_error('Bộ nhận phím tắt gặp lỗi. Chọn Đăng ký lại phím tắt trong menu Agent-P.')
 
     def close(self, reason='shutdown'):
         self._hold_timer.stop()

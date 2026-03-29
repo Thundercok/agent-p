@@ -75,7 +75,7 @@ class LabelDesk:
         if not self.rows:
             raise LabelDeskError(f"audit/{run} không có tệp eval_*/*_interventions.jsonl.")
         order = sorted(self.rows)
-        random.Random(f"rat-blind:{run}").shuffle(order)
+        random.Random(f"agent-p-blind:{run}").shuffle(order)
         self.order = order
 
     def _load_rows(self) -> Dict[str, Row]:

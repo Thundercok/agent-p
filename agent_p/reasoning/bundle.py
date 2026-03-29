@@ -1,6 +1,6 @@
 """Fitted policy bundle provenance, schema, validation, and safe serialization.
 
-This module defines the provenance contract for fitted reasoning policies in RAT-CoT.
+This module defines the provenance contract for fitted reasoning policies in Agent-P reasoning.
 It enforces fail-closed validation: unreviewed bundles, mismatched dimensions, or
 incompatible stopping parameters are rejected before any backend execution begins.
 No arbitrary pickle or joblib loading is permitted.
@@ -14,14 +14,14 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
-from reasoning.entry_predictor import EntryChoice, EntryPredictor, EntryTrainingData, _ConstantClassifier
-from reasoning.optimal_stopping import (
+from agent_p.reasoning.entry_predictor import EntryChoice, EntryPredictor, EntryTrainingData, _ConstantClassifier
+from agent_p.reasoning.optimal_stopping import (
     CalibrationData,
     IsotonicCalibrator,
     OptimalStoppingPolicy,
     PlattCalibrator,
 )
-from reasoning.reasoning_env import LADDER, LLMBackend, ReasoningAction
+from agent_p.reasoning.reasoning_env import LADDER, LLMBackend, ReasoningAction
 
 
 class BundleValidationError(ValueError):
@@ -699,8 +699,8 @@ def create_synthetic_specimen_bundle(
         budget_token_semantics="generated_tokens_only",
         execution_mode="online_policy",
         source_hashes={
-            "reasoning/bundle.py": "canonical",
-            "reasoning/runtime.py": "canonical",
+            "agent_p/reasoning/bundle.py": "canonical",
+            "agent_p/reasoning/runtime.py": "canonical",
         },
         artifact_hashes={
             "train_provenance": "synthetic-rng-20261020",

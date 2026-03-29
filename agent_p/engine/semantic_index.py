@@ -3,7 +3,7 @@
 Reads the first pages of documents in the user's chosen folders, embeds a few
 chunks per file with the bundled multilingual model and answers "find the
 paper about attention" without the user remembering the file name. Content
-stays in the RAT state directory. Heavy imports (fastembed, PDF readers) load
+stays in the Agent-P state directory. Heavy imports (fastembed, PDF readers) load
 only in the indexing thread or on the first query.
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ import time
 
 import numpy as np
 
-logger = logging.getLogger('rat.semantic_index')
+logger = logging.getLogger('agent_p.semantic_index')
 
 MODEL_NAME = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
 DOCUMENT_EXTENSIONS = {'.pdf', '.docx', '.pptx'}
@@ -288,7 +288,7 @@ class SemanticIndex:
                 return False
             self._stop.clear()
             self._thread = threading.Thread(target=self._run, args=(tuple(map(str, roots)),),
-                                            name='rat-semantic-index', daemon=True)
+                                            name='agent-p-semantic-index', daemon=True)
             self._thread.start()
             return True
 

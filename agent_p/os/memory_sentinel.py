@@ -318,7 +318,7 @@ class MemorySentinel:
             self._setup_sleep_notification()
             self._worker_thread = threading.Thread(
                 target=self._run_worker,
-                name="rat-memory-sentinel",
+                name="agent-p-memory-sentinel",
                 daemon=True,
             )
             self._worker_thread.start()

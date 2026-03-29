@@ -52,7 +52,7 @@ Rectangle {
         spacing: 14
 
         Label {
-            text: "RAT Design System — Gallery"
+            text: "Agent-P Design System — Gallery"
             font.pixelSize: desk.textTitle
             font.weight: Font.Bold
             color: desk.ink

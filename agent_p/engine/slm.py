@@ -19,7 +19,7 @@ from agent_p.engine.slm_prompts import (
     RERANKER_SYSTEM_PROMPT,
 )
 
-logger = logging.getLogger("rat.slm")
+logger = logging.getLogger("agent_p.slm")
 
 DEFAULT_SLM_MODEL = "qwen2.5:1.5b"
 # Models seen to really call tools through the assistant. Ollama reports `tools` for qwen2.5:1.5b too, yet

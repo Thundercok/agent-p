@@ -62,7 +62,7 @@ Rectangle {
         spacing: 15
         RowLayout {
             Layout.fillWidth: true
-            Label { text: "RAT"; color: desk.accent; font.pixelSize: 13; font.weight: Font.Medium; Layout.fillWidth: true }
+            Label { text: "Agent-P"; color: desk.accent; font.pixelSize: 13; font.weight: Font.Medium; Layout.fillWidth: true }
             Label { text: "Đang mở bàn làm việc…"; color: desk.muted; font.pixelSize: 13 }
         }
         Loader {
@@ -547,7 +547,7 @@ Rectangle {
                 bottomPadding: 0
                 implicitWidth: 30
                 implicitHeight: 30
-                Accessible.name: "Đóng cửa sổ RAT"
+                Accessible.name: "Đóng cửa sổ Agent-P"
                 onClicked: desk.closeRequested()
             }
             Label { visible: desk.phase === "receiving"; text: "Đang nhận yêu cầu…"; color: desk.muted; font.pixelSize: 12 }
