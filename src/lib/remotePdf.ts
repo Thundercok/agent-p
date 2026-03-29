@@ -1,0 +1,73 @@
+/**
+ * Where "Open PDF from link" downloads from.
+ *
+ * With the bundled Node server (`npm run dev` / `npm start`) the app asks its own
+ * /api/fetch-pdf proxy, resolved against the page's base path so it also works when the app is
+ * served from a sub-path. A static build (GitHub Pages) has no server, so it downloads the PDF
+ * directly; that only works for hosts that allow cross-origin downloads (CORS).
+ */
+export interface RemotePdfOptions {
+  /** import.meta.env.BASE_URL, e.g. "/" or "/agent-p/" */
+  base: string;
+  /** false for static builds without the Node proxy */
+  useProxy: boolean;
+  fetchImpl?: typeof fetch;
+  signal?: AbortSignal;
+}
+
+export const DIRECT_DOWNLOAD_BLOCKED =
+  "This site doesn't let browsers download its PDFs directly. Download the file, then use Open file.";
+
+export function proxyRequestUrl(rawUrl: string, base: string): string {
+  const prefix = base.endsWith("/") ? base : `${base}/`;
+  return `${prefix}api/fetch-pdf?url=${encodeURIComponent(rawUrl)}`;
+}
+
+function checkLink(rawUrl: string): URL {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error("That doesn't look like a link.");
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error("Only https:// PDF links are supported.");
+  }
+  return parsed;
+}
+
+async function fetchDirect(rawUrl: string, opts: RemotePdfOptions): Promise<Response> {
+  const doFetch = opts.fetchImpl ?? fetch;
+  let res: Response;
+  try {
+    res = await doFetch(checkLink(rawUrl).toString(), {
+      signal: opts.signal,
+      mode: "cors",
+      credentials: "omit",
+      redirect: "follow",
+    });
+  } catch (err) {
+    if ((err as Error)?.name === "AbortError") throw err;
+    // Browsers report a CORS refusal as a bare network TypeError.
+    throw new Error(DIRECT_DOWNLOAD_BLOCKED);
+  }
+  if (!res.ok) throw new Error(`Could not fetch the PDF (HTTP ${res.status}).`);
+  return res;
+}
+
+export async function fetchRemotePdf(rawUrl: string, opts: RemotePdfOptions): Promise<Response> {
+  if (!opts.useProxy) return fetchDirect(rawUrl, opts);
+
+  const doFetch = opts.fetchImpl ?? fetch;
+  const res = await doFetch(proxyRequestUrl(rawUrl, opts.base), { signal: opts.signal });
+  const type = res.headers.get("content-type") || "";
+  // A static host answers a missing /api route with 404 or with the SPA's index.html.
+  if (res.status === 404 || res.status === 405 || type.includes("text/html")) {
+    return fetchDirect(rawUrl, opts);
+  }
+  if (!res.ok) {
+    const errData = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(errData.error || `Failed to fetch PDF (${res.status})`);
+  }
+  return res;
+}
