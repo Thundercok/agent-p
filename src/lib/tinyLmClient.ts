@@ -120,7 +120,7 @@ function pickPassageAnchor(passage: string, heading: string, query: string): {
   let best = sentences[0] || passage.slice(0, 110).trim();
   let bestScore = -1;
   for (const s of sentences) {
-    const low = foldKeepingLength(s);
+    const low = foldKeepingLength(s.normalize("NFC"));
     let sc = 0;
     for (const w of qWords) {
       if (low.includes(w)) sc += 2;
