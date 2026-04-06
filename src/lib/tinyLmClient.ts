@@ -45,18 +45,25 @@ async function fetchWithProgress(
     onBytes(buf.byteLength, buf.byteLength);
     return buf;
   }
+  // Content-Length is the compressed size when the host compresses the file, while the stream
+  // gives decompressed bytes, so collect chunks instead of trusting it as the final size.
   const reader = res.body.getReader();
-  const out = new Uint8Array(total);
+  const chunks: Uint8Array[] = [];
   let loaded = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    if (loaded + value.length > out.length) throw new Error(`Unexpected size for ${url}`);
-    out.set(value, loaded);
+    chunks.push(value);
     loaded += value.length;
-    onBytes(loaded, total);
+    onBytes(Math.min(loaded, total), total);
   }
-  return out.buffer.slice(0, loaded);
+  const out = new Uint8Array(loaded);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out.buffer;
 }
 
 /** Fetches the 2.2 MB static search model (same origin, cached by the browser). */

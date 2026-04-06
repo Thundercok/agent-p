@@ -36,7 +36,7 @@ export function parseStaticModel(bin: ArrayBuffer, vocabText: string): StaticMod
   if (dim === 0 || size === 0 || bin.byteLength !== expected) {
     throw new Error("Static model file is truncated or has the wrong size.");
   }
-  const tokens = vocabText.split("\n");
+  const tokens = vocabText.split(/\r?\n/);
   if (tokens.length > 0 && tokens[tokens.length - 1] === "") tokens.pop();
   if (tokens.length !== size) {
     throw new Error(`Vocabulary has ${tokens.length} tokens but the model has ${size} rows.`);
