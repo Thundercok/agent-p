@@ -125,11 +125,26 @@ export class TinyLmClient {
           }
         }
       });
-      this.worker.addEventListener("error", (err) => {
-        const message = err.message || "Tiny LM worker failed";
-        this.pending.forEach((req) => req.reject(new Error(message)));
+      const worker = this.worker;
+      const fail = (message: string) => {
+        // A worker that threw at load or ran out of memory never answers again: drop it so the
+        // next request spawns a fresh one instead of waiting forever on a dead one.
+        if (this.worker !== worker) return;
+        worker.terminate();
+        this.worker = null;
+        this.initPromise = null;
+        this.encoderReady = false;
+        this.rerankerReady = false;
+        this.generatorReady = false;
+        const pending = [...this.pending.values()];
         this.pending.clear();
+        pending.forEach((req) => req.reject(new Error(message)));
+      };
+      worker.addEventListener("error", (err) => {
+        (err as Event).preventDefault?.();
+        fail((err as ErrorEvent).message || "Tiny LM worker failed");
       });
+      worker.addEventListener("messageerror", () => fail("Tiny LM worker sent an unreadable message"));
     }
     return this.worker;
   }
