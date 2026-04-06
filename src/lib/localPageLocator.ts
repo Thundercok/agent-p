@@ -454,6 +454,20 @@ function extractBestAnchor(
   };
 }
 
+/**
+ * True when a heading or outline title *is* section `num` ("3 Methods", "3. Methods",
+ * "Chapter 3: …", "Chương 3"), not one that merely contains the digit ("1.3 Background",
+ * "Figure 3", "3.2 Setup" for chapter 3).
+ */
+export function titleStartsWithSectionNumber(normTitle: string, num: string): boolean {
+  const escaped = num.replace(/\./g, "\\.");
+  const re = new RegExp(
+    `^\\s*(?:(?:chapter|chuong|chap|section|sec|part|phan|muc|ch)\\.?\\s*)?${escaped}(?![\\d]|\\.\\d)`,
+    "i"
+  );
+  return re.test(normTitle);
+}
+
 interface CachedBm25Index {
   nonEmptyCount: number;
   N: number;
@@ -634,7 +648,7 @@ export function locatePagesLocally(
 
   // Detect explicit numbered references: "chapter 6", "section 3.2", "table 2", "figure 1"
   const chapterNums: string[] = [];
-  const chapRe = /(?:chuong|chapter|chap|ch|phan|part|muc|section|sec)\.?\s*(\d+(?:\.\d+)?)/gi;
+  const chapRe = /\b(?:chuong|chapter|chap|ch|phan|part|muc|section|sec)\.?\s*(\d+(?:\.\d+)?)(?![\d.]*\d)/gi;
   let cm: RegExpExecArray | null;
   while ((cm = chapRe.exec(normQ)) !== null) {
     if (cm[1]) chapterNums.push(cm[1]);
@@ -667,8 +681,7 @@ export function locatePagesLocally(
     let boost = 0;
 
     for (const num of chapterNums) {
-      const re = new RegExp(`(?:^|\\b)(?:chapter|chuong|section|part|ch)?\\s*${num.replace(".", "\\.")}(?:\\b|\\.)`, "i");
-      if (re.test(oNorm)) boost += 42;
+      if (titleStartsWithSectionNumber(oNorm, num)) boost += 42;
     }
     for (const st of queryStems) {
       if (oStems.has(st) || (st.length >= 4 && oNorm.includes(st))) {
@@ -759,8 +772,7 @@ export function locatePagesLocally(
       const hNorm = normalize(p.headings.join(" "));
       const hStems = new Set(stemmedTokens(hNorm));
       for (const num of chapterNums) {
-        const re = new RegExp(`(?:^|\\b)(?:chapter|chuong|section|ch)?\\s*${num.replace(".", "\\.")}(?:\\b|\\.)`, "i");
-        if (re.test(hNorm)) score += 36;
+        if (p.headings.some((h) => titleStartsWithSectionNumber(normalize(h), num))) score += 36;
       }
       for (const st of queryStems) {
         if (hStems.has(st)) {
