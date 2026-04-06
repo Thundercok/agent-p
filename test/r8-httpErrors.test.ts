@@ -14,3 +14,21 @@ test("a direct download that answers 404 reports the friendly message", async ()
   const fetchImpl = (async () => new Response("nope", { status: 404 })) as typeof fetch;
   await assert.rejects(fetchRemotePdf("https://example.com/a.pdf", { useProxy: false, base: "/", fetchImpl }), /no PDF at that link/);
 });
+
+test("opening a link while offline says so, instead of blaming the site", async () => {
+  const fetchImpl = (async () => {
+    throw new TypeError("Failed to fetch");
+  }) as typeof fetch;
+  await assert.rejects(
+    fetchRemotePdf("https://example.com/a.pdf", { useProxy: false, base: "/", fetchImpl, online: () => false }),
+    /You're offline/
+  );
+  await assert.rejects(
+    fetchRemotePdf("https://example.com/a.pdf", { useProxy: true, base: "/", fetchImpl, online: () => false }),
+    /You're offline/
+  );
+  await assert.rejects(
+    fetchRemotePdf("https://example.com/a.pdf", { useProxy: false, base: "/", fetchImpl, online: () => true }),
+    /doesn't let browsers download/
+  );
+});

@@ -14,6 +14,15 @@ export interface RemotePdfOptions {
   useProxy: boolean;
   fetchImpl?: typeof fetch;
   signal?: AbortSignal;
+  /** For tests; defaults to navigator.onLine. */
+  online?: () => boolean;
+}
+
+export const OFFLINE_LINK = tk("You're offline. Connect to the internet to open a PDF from a link. PDFs you opened before are under Resume reading.");
+
+function isOffline(opts: RemotePdfOptions): boolean {
+  if (opts.online) return !opts.online();
+  return typeof navigator !== "undefined" && navigator.onLine === false;
 }
 
 export const DIRECT_DOWNLOAD_BLOCKED = tk(
@@ -63,6 +72,7 @@ async function fetchDirect(rawUrl: string, opts: RemotePdfOptions): Promise<Resp
     });
   } catch (err) {
     if ((err as Error)?.name === "AbortError") throw err;
+    if (isOffline(opts)) throw new Error(t(OFFLINE_LINK));
     // Browsers report a CORS refusal as a bare network TypeError.
     throw new Error(t(DIRECT_DOWNLOAD_BLOCKED));
   }
@@ -74,7 +84,14 @@ export async function fetchRemotePdf(rawUrl: string, opts: RemotePdfOptions): Pr
   if (!opts.useProxy) return fetchDirect(rawUrl, opts);
 
   const doFetch = opts.fetchImpl ?? fetch;
-  const res = await doFetch(proxyRequestUrl(rawUrl, opts.base), { signal: opts.signal });
+  let res: Response;
+  try {
+    res = await doFetch(proxyRequestUrl(rawUrl, opts.base), { signal: opts.signal });
+  } catch (err) {
+    if ((err as Error)?.name === "AbortError") throw err;
+    if (isOffline(opts)) throw new Error(t(OFFLINE_LINK));
+    throw new Error(t("Couldn't reach the download helper. Check your connection, then try again."));
+  }
   const type = res.headers.get("content-type") || "";
   // A static host answers a missing /api route with 404 or with the SPA's index.html.
   if (res.status === 404 || res.status === 405 || type.includes("text/html")) {
