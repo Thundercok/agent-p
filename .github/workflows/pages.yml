@@ -32,7 +32,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p public/demo
-          curl -fsSL --retry 3 -o public/demo/mcs.pdf https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+          curl -fsSL --retry 2 --connect-timeout 20 --max-time 180 -o public/demo/mcs.pdf https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
           head -c 5 public/demo/mcs.pdf | grep -q '%PDF-'
           echo "path=demo/mcs.pdf" >> "$GITHUB_OUTPUT"
       - name: Build
