@@ -227,7 +227,7 @@ export function buildStudyMarkdown(
         lines.push(`> — *${COLOR_LABELS[hl.color]} highlight*`);
         if (hl.note && hl.note.trim()) {
           lines.push("");
-          lines.push(`  - Note: ${hl.note.trim()}`);
+          lines.push(`  - Note: ${hl.note.trim().replace(/\n+/g, "\n    ")}`);
         }
         lines.push("");
       }
