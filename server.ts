@@ -1,5 +1,6 @@
 import express from "express";
 import type { Request, Response } from "express";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleFetchPdf } from "./server/fetchPdf.ts";
@@ -15,8 +16,13 @@ async function startServer() {
   // Safe remote PDF proxy so users can open real public PDFs (e.g. arXiv papers, specs) by URL
   app.get("/api/fetch-pdf", handleFetchPdf);
 
-  if (process.env.NODE_ENV === "production") {
+  const production =
+    process.env.NODE_ENV === "production" || process.argv.includes("--production");
+  if (production) {
     const distDir = path.resolve(__dirname, "dist");
+    if (!fs.existsSync(path.join(distDir, "index.html"))) {
+      throw new Error("No production build in dist/. Run `npm run build` first.");
+    }
     app.use(express.static(distDir));
     app.get("*", (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, "index.html"));
