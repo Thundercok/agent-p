@@ -4,6 +4,7 @@ import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { IndexedPage, OutlineItem, PageSignals } from "../types";
 import { pdfDocumentParams } from "./pdfAssets";
 import { indexPagesProgressively } from "./pageIndexer";
+import { joinPageLines } from "./pageText";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -258,7 +259,7 @@ export async function extractIndexedPage(
     }
   }
 
-  const text = lines.map((l) => l.text).join("\n");
+  const text = joinPageLines(lines.map((l) => l.text));
   const signals = computePageSignals(headings, captions, text);
 
   return {
