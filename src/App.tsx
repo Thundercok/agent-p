@@ -413,14 +413,29 @@ export default function App() {
     };
   }, []);
 
-  const persistMeta = useCallback((meta: StoredPdfMeta) => {
-    updateStoredMeta(meta);
-    try {
-      metaChannelRef.current?.postMessage({ meta });
-    } catch {
-      // A closed channel only means other tabs won't hear about this save.
-    }
-  }, []);
+  const metaSaveFailedRef = useRef(false);
+  const persistMeta = useCallback(
+    (meta: StoredPdfMeta): Promise<boolean> => {
+      const saved = updateStoredMeta(meta).then((ok) => {
+        // Say it once per run of failures, not on every highlight.
+        if (!ok && !metaSaveFailedRef.current) {
+          showToast(
+            "Couldn't save your highlights and notes in this browser: its storage is full or blocked. Free some space, or make a backup from the start screen.",
+            { durationMs: 9000 }
+          );
+        }
+        metaSaveFailedRef.current = !ok;
+        return ok;
+      });
+      try {
+        metaChannelRef.current?.postMessage({ meta });
+      } catch {
+        // A closed channel only means other tabs won't hear about this save.
+      }
+      return saved;
+    },
+    [showToast]
+  );
 
   const flushPendingMetaSave = useCallback(() => {
     if (metaSaveTimerRef.current) {
@@ -482,7 +497,15 @@ export default function App() {
       try {
         const backup = parseBackup(await file.text());
         const result = mergeBackup(await listStoredPdfs(), backup);
-        for (const meta of result.updated) persistMeta(meta);
+        const warnedBefore = metaSaveFailedRef.current;
+        const saved = await Promise.all(result.updated.map((meta) => persistMeta(meta)));
+        if (saved.includes(false)) {
+          // persistMeta already said so unless an earlier failure had.
+          if (warnedBefore) showToast("Couldn't save the imported highlights and notes: this browser's storage is full or blocked.", {
+            durationMs: 9000,
+          });
+          return;
+        }
         const active = activeMetaRef.current;
         const updatedActive = active && result.updated.find((m) => m.id === active.id);
         if (updatedActive) {
