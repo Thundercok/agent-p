@@ -62,6 +62,29 @@ function openDb(): Promise<IDBDatabase> {
   return cachedDbPromise;
 }
 
+/**
+ * Writes `value` for PDF `id` only if that PDF's bytes are stored. A failed save (full quota)
+ * or a delete must not leave a Recent entry with no file, or an orphan index/vector record
+ * written by a late checkpoint.
+ */
+async function putForStoredFile(storeName: string, id: string, value: unknown, outOfLineKey: boolean): Promise<void> {
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([STORE_FILES, storeName], "readwrite");
+    const countReq = tx.objectStore(STORE_FILES).count(id);
+    countReq.onsuccess = () => {
+      if (countReq.result > 0) {
+        const store = tx.objectStore(storeName);
+        if (outOfLineKey) store.put(value, id);
+        else store.put(value);
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? abortError());
+  });
+}
+
 export async function listStoredPdfs(): Promise<StoredPdfMeta[]> {
   try {
     const db = await openDb();
@@ -97,14 +120,7 @@ export async function saveStoredPdf(
 
 export async function updateStoredMeta(meta: StoredPdfMeta): Promise<void> {
   try {
-    const db = await openDb();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_META, "readwrite");
-      tx.objectStore(STORE_META).put(meta);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error ?? abortError());
-    });
+    await putForStoredFile(STORE_META, meta.id, meta, false);
   } catch {
     // Ignore storage errors in restricted contexts
   }
@@ -115,14 +131,7 @@ export async function saveStoredPageIndex(
   indexedPages: IndexedPage[]
 ): Promise<void> {
   try {
-    const db = await openDb();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_INDEX, "readwrite");
-      tx.objectStore(STORE_INDEX).put(indexedPages, id);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error ?? abortError());
-    });
+    await putForStoredFile(STORE_INDEX, id, indexedPages, true);
   } catch {
     // Ignore cache write errors
   }
@@ -133,14 +142,7 @@ export async function saveStoredVectors(
   vectors: PageVectorEntry[]
 ): Promise<void> {
   try {
-    const db = await openDb();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_VECTORS, "readwrite");
-      tx.objectStore(STORE_VECTORS).put(vectors, id);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error ?? abortError());
-    });
+    await putForStoredFile(STORE_VECTORS, id, vectors, true);
   } catch {
     // Ignore cache write errors
   }
