@@ -53,7 +53,7 @@ import {
   saveStoredVectors,
   updateStoredMeta,
 } from "./lib/pdfStorage";
-import { fetchRemotePdf } from "./lib/remotePdf";
+import { fetchRemotePdf, fileNameFromUrl } from "./lib/remotePdf";
 import {
   ContinuousPdfViewer,
   type ContinuousPdfViewerHandle,
@@ -782,18 +782,7 @@ export default function App() {
     const abortCtrl = new AbortController();
     downloadAbortRef.current = abortCtrl;
 
-    let displayFileName = customFileName || "document.pdf";
-    if (!customFileName) {
-      try {
-        const urlObj = new URL(trimmed);
-        const baseName = urlObj.pathname.split("/").pop() || "document.pdf";
-        displayFileName = baseName.toLowerCase().endsWith(".pdf")
-          ? baseName
-          : `${baseName}.pdf`;
-      } catch {
-        displayFileName = "document.pdf";
-      }
-    }
+    const displayFileName = customFileName || fileNameFromUrl(trimmed);
 
     setLoadingPdf(true);
     setDownloadProgress({ loaded: 0, total: 0, fileName: displayFileName });
