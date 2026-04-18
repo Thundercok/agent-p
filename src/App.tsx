@@ -753,10 +753,16 @@ export default function App() {
   const handleOpenRecent = useCallback(
     async (id: string) => {
       const stored = await loadStoredPdf(id);
-      if (!stored) return;
+      if (!stored) {
+        showToast("That PDF is no longer saved in this browser. Open the file again to read it.", {
+          durationMs: 6000,
+        });
+        refreshRecentList();
+        return;
+      }
       await mountPdf(stored.meta, stored.bytes, stored.indexedPages, stored.vectors, false);
     },
-    [mountPdf]
+    [mountPdf, showToast, refreshRecentList]
   );
 
   const handleOpenRemoteUrl = async (rawUrl: string, customFileName?: string) => {
