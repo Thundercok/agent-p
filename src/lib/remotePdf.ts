@@ -90,3 +90,19 @@ export function fileNameFromUrl(rawUrl: string): string {
   if (!name) return "document.pdf";
   return name.toLowerCase().endsWith(".pdf") ? name : `${name}.pdf`;
 }
+
+export const ORIGINAL_DEMO_BOOK_URL = "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf";
+
+/**
+ * Where the demo book loads from, or null when it cannot load: a static build has no proxy and
+ * the original host does not allow cross-site downloads, so it needs its own mirrored copy.
+ */
+export function demoBookUrl(opts: {
+  demoPdf: string | undefined;
+  base: string;
+  pageHref: string;
+  useProxy: boolean;
+}): string | null {
+  if (opts.demoPdf) return new URL(`${opts.base}${opts.demoPdf}`, opts.pageHref).href;
+  return opts.useProxy ? ORIGINAL_DEMO_BOOK_URL : null;
+}

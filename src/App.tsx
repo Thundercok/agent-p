@@ -54,7 +54,7 @@ import {
   saveStoredVectors,
   updateStoredMeta,
 } from "./lib/pdfStorage";
-import { fetchRemotePdf, fileNameFromUrl } from "./lib/remotePdf";
+import { demoBookUrl, fetchRemotePdf, fileNameFromUrl } from "./lib/remotePdf";
 import {
   ContinuousPdfViewer,
   type ContinuousPdfViewerHandle,
@@ -75,9 +75,13 @@ const SPREAD_KEY = "pdf_reader_spread_v1";
 const LAST_OPEN_KEY = "pdf_reader_last_doc_v1";
 const RECENT_QUERIES_KEY = "pdf_reader_recent_queries_v1";
 // Static builds (GitHub Pages) have no download proxy, so they ship their own copy of the demo book.
-const DEMO_BOOK_URL = import.meta.env.VITE_DEMO_PDF
-  ? new URL(`${import.meta.env.BASE_URL}${import.meta.env.VITE_DEMO_PDF}`, window.location.href).href
-  : "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf";
+// When the mirror step failed, a static build hides the demo instead of offering a broken link.
+const DEMO_BOOK_URL = demoBookUrl({
+  demoPdf: import.meta.env.VITE_DEMO_PDF,
+  base: import.meta.env.BASE_URL,
+  pageHref: window.location.href,
+  useProxy: import.meta.env.VITE_PDF_PROXY !== "off",
+});
 const DEMO_BOOK_NAME = "Mathematics for Computer Science (MIT, 1048p).pdf";
 
 interface ToastState {
@@ -2085,10 +2089,14 @@ export default function App() {
             setSidebarOpen(false);
             handleOpenRemoteUrl(url);
           }}
-          onOpenDemoBook={() => {
-            setSidebarOpen(false);
-            handleOpenRemoteUrl(DEMO_BOOK_URL, DEMO_BOOK_NAME);
-          }}
+          onOpenDemoBook={
+            DEMO_BOOK_URL
+              ? () => {
+                  setSidebarOpen(false);
+                  handleOpenRemoteUrl(DEMO_BOOK_URL, DEMO_BOOK_NAME);
+                }
+              : undefined
+          }
         />
 
         {loadingPdf ? (
@@ -2207,14 +2215,18 @@ export default function App() {
                     <Link2 className="h-3.5 w-3.5" />
                     Open from URL
                   </button>
-                  <span aria-hidden="true">·</span>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenRemoteUrl(DEMO_BOOK_URL, DEMO_BOOK_NAME)}
-                    className="font-medium text-[#2563eb] hover:underline dark:text-[#60a5fa]"
-                  >
-                    Load 1,048-page MIT textbook (demo)
-                  </button>
+                  {DEMO_BOOK_URL && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenRemoteUrl(DEMO_BOOK_URL, DEMO_BOOK_NAME)}
+                        className="font-medium text-[#2563eb] hover:underline dark:text-[#60a5fa]"
+                      >
+                        Load 1,048-page MIT textbook (demo)
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
 
