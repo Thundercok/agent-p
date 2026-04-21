@@ -43,6 +43,7 @@ import {
   openPdfDocument,
 } from "./lib/pdfEngine";
 import { isPageExtracted } from "./lib/pageIndexer";
+import { definitionQuery } from "./lib/searchQueries";
 import { TinyLmClient } from "./lib/tinyLmClient";
 import {
   deleteStoredPdf,
@@ -1337,7 +1338,7 @@ export default function App() {
       const seq = ++searchSeqRef.current;
       setSearching(true);
       setSearchError(null);
-      const conceptQuery = `definition and introduction of ${selectedText.slice(0, 120)}`;
+      const conceptQuery = definitionQuery(selectedText);
       try {
         const found = await tinyLmRef.current.searchHybrid(
           conceptQuery,
