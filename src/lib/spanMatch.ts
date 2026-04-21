@@ -67,12 +67,26 @@ function bestCluster(normSpans: string[], words: string[], from: number): SpanRa
   return best;
 }
 
+const EDGE_WORDS = 8;
+
 export function findHighlightSpans(normSpans: string[], phrase: string): SpanRange | null {
   const words = phraseWords(phrase.trim());
   if (words.length === 0 || normSpans.length === 0) return null;
 
-  const hit = bestCluster(normSpans, words.slice(0, 14), 0);
-  if (hit) return hit;
+  if (words.length <= 14) {
+    const hit = bestCluster(normSpans, words, 0);
+    if (hit) return hit;
+  } else {
+    // Long highlight: anchor its first and last words and paint everything in between.
+    const head = bestCluster(normSpans, words.slice(0, EDGE_WORDS), 0);
+    if (head) {
+      const tail = bestCluster(normSpans, words.slice(-EDGE_WORDS), head.start);
+      if (tail && tail.end >= head.end && tail.end - head.start <= Math.max(40, words.length * 2)) {
+        return { start: head.start, end: tail.end };
+      }
+      return head;
+    }
+  }
 
   const primary = words[0];
   const minLen = CJK_CHAR.test(primary) ? 2 : 4;
