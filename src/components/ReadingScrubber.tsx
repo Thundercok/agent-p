@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import type { IndexedPage, OutlineItem, PageMatch } from "../types";
+import { scrubberKeyTarget } from "../lib/readerKeys";
 
 interface ReadingScrubberProps {
   totalPages: number;
@@ -69,6 +70,16 @@ export const ReadingScrubber: React.FC<ReadingScrubberProps> = ({
       aria-valuemin={1}
       aria-valuemax={totalPages}
       aria-valuenow={currentPage}
+      aria-valuetext={`Page ${currentPage} of ${totalPages}`}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        const target = scrubberKeyTarget(e.key, currentPage, totalPages);
+        if (target === null) return;
+        // Handled here, so the reader's own arrow-key shortcuts do not turn the page again.
+        e.preventDefault();
+        e.stopPropagation();
+        onScrubToPage(target, false);
+      }}
       onPointerDown={(e) => {
         e.preventDefault();
         (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
@@ -104,7 +115,7 @@ export const ReadingScrubber: React.FC<ReadingScrubberProps> = ({
       onPointerLeave={() => {
         if (!draggingRef.current) setHoverInfo(null);
       }}
-      className={`group relative z-20 w-full shrink-0 cursor-pointer select-none touch-none bg-[#eaeaea] transition-[height] duration-150 dark:bg-[#222222] ${
+      className={`group relative z-20 w-full shrink-0 cursor-pointer select-none touch-none bg-[#eaeaea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2563eb] transition-[height] duration-150 dark:bg-[#222222] ${
         isDragging ? "h-2.5" : "h-1.5 hover:h-2.5"
       }`}
     >
