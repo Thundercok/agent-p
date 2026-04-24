@@ -44,6 +44,7 @@ import {
 } from "./lib/pdfEngine";
 import { isPageExtracted } from "./lib/pageIndexer";
 import { definitionQuery } from "./lib/searchQueries";
+import { isTypingTarget, shouldHandleReaderShortcut } from "./lib/readerKeys";
 import { TinyLmClient } from "./lib/tinyLmClient";
 import {
   deleteStoredPdf,
@@ -1397,11 +1398,8 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      const inInput =
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable);
+      const inInput = isTypingTarget(target);
+      const dialogOpen = shortcutsOpen || exportOpen;
 
       if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === "k" || e.key.toLowerCase() === "f")) {
         if (pdfProxy) {
@@ -1412,7 +1410,7 @@ export default function App() {
         return;
       }
 
-      if (!inInput && e.key === "/" && pdfProxy) {
+      if (!inInput && !dialogOpen && e.key === "/" && pdfProxy) {
         e.preventDefault();
         searchInputRef.current?.focus();
         return;
@@ -1445,7 +1443,13 @@ export default function App() {
         return;
       }
 
-      if (inInput || !pdfProxy) return;
+      // "?" also closes the shortcuts dialog it opened.
+      if (e.key === "?" && shortcutsOpen && !inInput) {
+        e.preventDefault();
+        setShortcutsOpen(false);
+        return;
+      }
+      if (!shouldHandleReaderShortcut(target, { dialogOpen }) || !pdfProxy) return;
 
       if ((e.metaKey || e.ctrlKey) && (e.key === "=" || e.key === "+")) {
         e.preventDefault();
