@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { matchesStudyQuery } from "../lib/studyFilter";
 import {
   Bookmark,
   BookOpen,
@@ -360,12 +361,10 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
   const filteredPins = useMemo(() => {
     const q = studyFilter.trim().toLowerCase();
     if (!q) return pinnedPages;
-    return pinnedPages.filter(
-      (p) =>
-        String(p).includes(q) ||
-        getPageLabel(p).toLowerCase().includes(q)
+    return pinnedPages.filter((p) =>
+      matchesStudyQuery(q, { page: p, label: pageLabels[p - 1], texts: [getPageLabel(p)] })
     );
-  }, [pinnedPages, studyFilter, indexedPages, effectiveOutline]);
+  }, [pinnedPages, studyFilter, indexedPages, effectiveOutline, pageLabels]);
 
   const hasExpandableToc = useMemo(
     () => treeMeta.hasChildren.some(Boolean),
@@ -394,23 +393,23 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
       .filter((h) => studyColorFilter === "all" || h.color === studyColorFilter)
       .sort((a, b) => a.page - b.page || a.createdAt - b.createdAt);
     if (!q) return sorted;
-    return sorted.filter(
-      (h) =>
-        h.text.toLowerCase().includes(q) ||
-        (h.note || "").toLowerCase().includes(q) ||
-        h.color.includes(q) ||
-        String(h.page).includes(q)
+    return sorted.filter((h) =>
+      matchesStudyQuery(q, {
+        page: h.page,
+        label: pageLabels[h.page - 1],
+        texts: [h.text, h.note || "", h.color],
+      })
     );
-  }, [highlights, studyFilter, studyColorFilter]);
+  }, [highlights, studyFilter, studyColorFilter, pageLabels]);
 
   const filteredNotes = useMemo(() => {
     const q = studyFilter.trim().toLowerCase();
     const sorted = [...notes].sort((a, b) => a.page - b.page || a.createdAt - b.createdAt);
     if (!q) return sorted;
-    return sorted.filter(
-      (n) => n.content.toLowerCase().includes(q) || String(n.page).includes(q)
+    return sorted.filter((n) =>
+      matchesStudyQuery(q, { page: n.page, label: pageLabels[n.page - 1], texts: [n.content] })
     );
-  }, [notes, studyFilter]);
+  }, [notes, studyFilter, pageLabels]);
 
   if (!open) return null;
 
