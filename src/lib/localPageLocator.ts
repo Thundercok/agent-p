@@ -686,7 +686,7 @@ export function locatePagesLocally(
   }
 
   const figTableRefs: string[] = [];
-  const ftRe = /\b(table|tab|figure|fig|equation|eq|algorithm|bang|hinh)\.?\s*(\d+)\b/gi;
+  const ftRe = /\b(table|tab|figure|fig|equation|eq|algorithm|bang|hinh)\.?\s*(\d+(?:\.\d+)*)(?![.\d]*\d)/gi;
   let fm: RegExpExecArray | null;
   while ((fm = ftRe.exec(normQ)) !== null) {
     const kind = fm[1].startsWith("t") || fm[1].startsWith("b")
@@ -780,18 +780,20 @@ export function locatePagesLocally(
       const pNorm = normalize(p.text);
       const capNorm = normalize(p.captions.join(" "));
       for (const ref of figTableRefs) {
-        const [kind, num] = ref.split(" ");
+        const [kind, rawNum] = ref.split(" ");
+        // "3.2" must not match "3.21"; a dotted number is matched whole, not just its first part.
+        const num = rawNum.replace(/\./g, "\\.") + (rawNum.includes(".") ? "(?![.]?\\d)" : "\\b");
         const pat =
           kind === "table"
-            ? new RegExp(`\\b(?:table|tab\\.?|bang)\\s*${num}\\b`, "i")
+            ? new RegExp(`\\b(?:table|tab\\.?|bang)\\s*${num}`, "i")
             : kind === "figure"
-            ? new RegExp(`\\b(?:figure|fig\\.?|hinh)\\s*${num}\\b`, "i")
+            ? new RegExp(`\\b(?:figure|fig\\.?|hinh)\\s*${num}`, "i")
             : kind === "algorithm"
-            ? new RegExp(`\\b(?:algorithm|alg\\.?)\\s*${num}\\b`, "i")
+            ? new RegExp(`\\b(?:algorithm|alg\\.?)\\s*${num}`, "i")
             : new RegExp(`(?:\\(${num}\\)|equation\\s*${num})`, "i");
         if (pat.test(capNorm)) {
           score += 55;
-          reasons.push(`${kind[0].toUpperCase() + kind.slice(1)} ${num}`);
+          reasons.push(`${kind[0].toUpperCase() + kind.slice(1)} ${rawNum}`);
         } else if (pat.test(pNorm)) {
           score += 22;
         }
