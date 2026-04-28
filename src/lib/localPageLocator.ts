@@ -126,15 +126,24 @@ function stemToken(raw: string): string {
 
   const suffixes = [
     "ational", "tional", "ization", "ations", "ation", "ments", "ment",
-    "ities", "ity", "iveness", "ness", "ingly", "ingly", "ising", "izing",
+    "ities", "ity", "iveness", "ness", "ingly", "ising", "izing",
     "ated", "ates", "ating", "ions", "ion", "ing", "ied", "ies", "ed", "es", "s",
   ];
   for (const suf of suffixes) {
-    if (w.endsWith(suf) && w.length - suf.length >= 3) {
-      w = w.slice(0, -suf.length);
-      break;
-    }
+    if (!w.endsWith(suf) || w.length - suf.length < 3) continue;
+    // Plural -es only after s, x, z, ch, sh ("classes", "boxes"); elsewhere drop the "s" alone
+    // so "types" / "type" and "rules" / "rule" meet at the same stem.
+    if (suf === "es" && !/(?:s|x|z|ch|sh)es$/.test(w)) continue;
+    // A final "s" that belongs to the word stays ("class", "process", "loss", "status", "basis").
+    if (suf === "s" && /(?:ss|us|is)$/.test(w)) break;
+    w = w.slice(0, -suf.length);
+    if (suf === "ied" || suf === "ies") w += "i";
+    break;
   }
+  // Singular and plural, -y and -ies / -ied ("policy" / "policies", "study" / "studied"), and a
+  // silent final "e" ("rule" / "rules") end on the same stem.
+  if (w.length > 3 && /[^aeiou]y$/.test(w)) w = w.slice(0, -1) + "i";
+  if (w.length > 3 && w.endsWith("e") && !w.endsWith("ee")) w = w.slice(0, -1);
   return w;
 }
 
