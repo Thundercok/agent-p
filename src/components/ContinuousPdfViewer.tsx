@@ -13,6 +13,7 @@ import type { HighlightColor, SavedHighlight } from "../types";
 import { loadPdfjs, resolveDestPage } from "../lib/pdfEngine";
 import { findHighlightSpans, normalizeForMatch } from "../lib/spanMatch";
 import { ZOOM_MIN } from "../lib/zoom";
+import { effectiveRotation, shouldScrollToMatch } from "../lib/viewerLayout";
 import { SELECTION_MAX_CHARS, clampBarX, pinchStep, selectionVerdict, shouldApplyFit } from "../lib/touchUi";
 
 export interface ContinuousPdfViewerHandle {
@@ -149,9 +150,10 @@ function applyAllHighlights(
   container: HTMLElement,
   activePhrase: string,
   pageHighlights: SavedHighlight[],
-  scrollToActive: boolean
+  takeScroll: () => boolean
 ): void {
-  const spans = Array.from(container.querySelectorAll("span"));
+  // Tagged PDFs wrap text spans in a "markedContent" span; only the text spans themselves count.
+  const spans = Array.from(container.querySelectorAll<HTMLElement>("span:not(.markedContent)"));
   if (spans.length === 0) return;
 
   for (const span of spans) {
@@ -174,7 +176,9 @@ function applyAllHighlights(
   // 2. Apply active search / focus highlight and scroll directly to that passage if off-screen
   if (activePhrase.trim()) {
     const firstMatchEl = markBestSpanCluster(spans, normSpans, activePhrase, "pdf-match-span");
-    if (scrollToActive && firstMatchEl) {
+    // Ask only once the match is on the page, so an early call (text layer not drawn yet)
+    // doesn't use up this jump's scroll.
+    if (firstMatchEl && takeScroll()) {
       const rect = firstMatchEl.getBoundingClientRect();
       const outOfView = rect.top < 72 || rect.bottom > window.innerHeight - 160;
       if (outOfView) {
@@ -235,6 +239,17 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
       saved: pageHighlights,
     };
 
+    // The search jump this page last scrolled to, so a later re-render doesn't scroll again.
+    const scrolledSeqRef = useRef<number | null>(null);
+    const seqRef = useRef(highlightSeq);
+    seqRef.current = highlightSeq;
+    const takeScrollToMatch = useCallback((): boolean => {
+      const { active, phrase } = highlightRef.current;
+      if (!shouldScrollToMatch(scrolledSeqRef.current, seqRef.current, active, phrase)) return false;
+      scrolledSeqRef.current = seqRef.current;
+      return true;
+    }, []);
+
     useEffect(() => {
       setSize({ w: estW, h: estH });
     }, [estW, estH]);
@@ -257,6 +272,8 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
       let cancelled = false;
       let renderTask: RenderTask | null = null;
       let textLayerInstance: TextLayer | null = null;
+      // React clears canvasRef before this effect's cleanup when the canvas unmounts, so keep it here.
+      const canvasEl = canvasRef.current;
 
       async function render() {
         const canvas = canvasRef.current;
@@ -267,7 +284,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
           const page = await pdfProxy.getPage(pageNumber);
           if (cancelled) return;
 
-          const viewport = page.getViewport({ scale: zoom, rotation });
+          const viewport = page.getViewport({ scale: zoom, rotation: effectiveRotation(page.rotate, rotation) });
           const w = Math.floor(viewport.width);
           const h = Math.floor(viewport.height);
           setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
@@ -305,7 +322,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
             textContainer,
             highlightRef.current.active ? highlightRef.current.phrase : "",
             highlightRef.current.saved,
-            highlightRef.current.active && Boolean(highlightRef.current.phrase)
+            takeScrollToMatch
           );
 
           // Extract both internal TOC/cross-reference links AND safe external http(s) URLs
@@ -399,10 +416,10 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
             // ignore
           }
         }
-        const c = canvasRef.current;
-        if (c) {
-          c.width = 0;
-          c.height = 0;
+        // Release the bitmap now: Safari caps total canvas memory and shows blank pages past it.
+        if (canvasEl) {
+          canvasEl.width = 0;
+          canvasEl.height = 0;
         }
       };
     }, [inView, pdfProxy, pageNumber, zoom, rotation]);
@@ -414,9 +431,9 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
         textLayerRef.current,
         isActiveTarget ? highlightPhrase : "",
         pageHighlights,
-        isActiveTarget && Boolean(highlightPhrase)
+        takeScrollToMatch
       );
-    }, [inView, isActiveTarget, highlightPhrase, highlightSeq, pageHighlights]);
+    }, [inView, isActiveTarget, highlightPhrase, highlightSeq, pageHighlights, takeScrollToMatch]);
 
     return (
       <div
@@ -693,7 +710,8 @@ export const ContinuousPdfViewer = forwardRef<
         const anchorNode = sel.anchorNode;
         if (!anchorNode || !scroller.contains(anchorNode)) return false;
         const text = cleanPdfSelectionText(sel.toString());
-        if (text.length < 2) return false;
+        // Same limits as the selection bar: the H shortcut must not save a 5,000-character highlight.
+        if (selectionVerdict(text) !== "ok") return false;
         const anchorEl =
           anchorNode.nodeType === Node.ELEMENT_NODE
             ? (anchorNode as HTMLElement)
