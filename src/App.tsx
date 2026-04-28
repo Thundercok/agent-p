@@ -46,6 +46,7 @@ import { isPageExtracted } from "./lib/pageIndexer";
 import { definitionQuery } from "./lib/searchQueries";
 import { isTypingTarget, shouldHandleReaderShortcut } from "./lib/readerKeys";
 import { resolvePageInput } from "./lib/pageInput";
+import { lmStateForNewDocument } from "./lib/lmState";
 import { TinyLmClient } from "./lib/tinyLmClient";
 import {
   deleteStoredPdf,
@@ -385,6 +386,8 @@ export default function App() {
           proxyRef.current.destroy().catch(() => undefined);
         }
         proxyRef.current = proxy;
+        // The previous document's model progress must not read as this one's.
+        setLmState(lmStateForNewDocument);
 
         const normalizedMeta: StoredPdfMeta = {
           ...meta,
