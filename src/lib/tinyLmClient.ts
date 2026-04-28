@@ -6,7 +6,7 @@ import type {
   PageVectorEntry,
 } from "../types";
 import { buildPageChunks, cosineSimilarityInt8 } from "./chunker";
-import { locatePagesLocally } from "./localPageLocator";
+import { isPageJumpQuery, locatePagesLocally } from "./localPageLocator";
 
 interface PendingRequest {
   resolve: (data: Record<string, unknown>) => void;
@@ -301,9 +301,7 @@ export class TinyLmClient {
     const query = rawQuery.trim();
     if (!query || totalPages <= 0) return [];
 
-    const directRe =
-      /^(?:(?:p\.?|page|trang)\s*(?:\d+|[ivxlcdm]+)|\d+|last\s+page|end|trang\s*cuoi|first\s+page|cover|title\s+page|trang\s*dau|bia)$/i;
-    if (directRe.test(query)) {
+    if (isPageJumpQuery(query)) {
       return locatePagesLocally(query, pages, outline, totalPages, options?.pageLabels);
     }
 

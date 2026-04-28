@@ -44,6 +44,7 @@ import {
 } from "./lib/pdfEngine";
 import { isPageExtracted } from "./lib/pageIndexer";
 import { definitionQuery } from "./lib/searchQueries";
+import { isPageJumpQuery } from "./lib/localPageLocator";
 import { isTypingTarget, shouldHandleReaderShortcut } from "./lib/readerKeys";
 import { resolvePageInput } from "./lib/pageInput";
 import { lmStateForNewDocument } from "./lib/lmState";
@@ -1256,9 +1257,7 @@ export default function App() {
         navigateWithHistory(topPage, originPage);
 
         // Pure numeric/label jumps ("page 42", "page iv") don't need an LLM brief; conceptual descriptions stream SmolLM2-135M!
-        const isPureNumberJump = /^(?:(?:p\.?|page|trang)\s*(?:\d+|[ivxlcdm]+)|\d+)$/i.test(
-          cleanQuery
-        );
+        const isPureNumberJump = isPageJumpQuery(cleanQuery);
         if (isPureNumberJump) {
           setLensOpen(false);
           return;

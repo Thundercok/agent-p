@@ -556,6 +556,23 @@ function getBm25Index(workingPages: IndexedPage[]): CachedBm25Index {
   return built;
 }
 
+/**
+ * A page reference: "p. 42", "page iv", "trang 3", "p iv". A Roman numeral needs "p." / "p " /
+ * "page" / "trang" in front, so ordinary words such as "pi" or "pill" are searched, not read as
+ * "p" + a Roman page label.
+ */
+const PAGE_REF_RE = /^(?:(?:p\.|page|trang)\s*|p\s+)([0-9]+|[ivxlcdm]+)$/;
+
+/** True when the query only names a page or an end of the document (no text search needed). */
+export function isPageJumpQuery(rawQuery: string): boolean {
+  const q = normalize(rawQuery.trim()).replace(/\s+/g, " ");
+  return (
+    PAGE_REF_RE.test(q) ||
+    /^p?[0-9]+$/.test(q) ||
+    /^(?:last page|end|trang ?cuoi|first page|cover|title page|trang ?dau|bia)$/.test(q)
+  );
+}
+
 export function locatePagesLocally(
   rawQuery: string,
   pages: IndexedPage[],
@@ -578,9 +595,7 @@ export function locatePagesLocally(
   const normQ = normalize(cleanQueryText);
 
   // 0. Instant positional shortcuts ("last page", "first page", "p. 42", "trang 42", or Roman label "iv")
-  const directPage =
-    normQ.match(/^(?:p\.?|page|trang)\s*([0-9]+|[ivxlcdm]+)$/) ||
-    normQ.match(/^([0-9]+)$/);
+  const directPage = normQ.match(PAGE_REF_RE) || normQ.match(/^p?([0-9]+)$/);
   if (directPage) {
     const token = directPage[1];
     const results: PageMatch[] = [];
