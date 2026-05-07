@@ -409,8 +409,22 @@ export class TinyLmClient {
         }
       });
 
-      const candidates = Array.from(byPage.values()).slice(0, 10);
+      let candidates = Array.from(byPage.values()).slice(0, 10);
       if (candidates.length === 0) return lexicalMatches;
+
+      // A quoted phrase is a hard requirement: when some candidate pages contain it word for word,
+      // pages that are only similar in meaning must not outrank them.
+      const quoted = Array.from(query.matchAll(/["“”]([^"“”]{2,100})["“”]/g))
+        .map((m) => foldKeepingLength(m[1].normalize("NFC")).replace(/\s+/g, " ").trim())
+        .filter((p) => p.length >= 2);
+      if (quoted.length > 0) {
+        const hasPhrases = (c: CandidatePassage) => {
+          const text = foldKeepingLength((pages[c.page - 1]?.text || c.text).normalize("NFC")).replace(/\s+/g, " ");
+          return quoted.every((p) => text.includes(p));
+        };
+        const withPhrases = candidates.filter(hasPhrases);
+        if (withPhrases.length > 0) candidates = withPhrases;
+      }
 
       let ceScores: number[] | null = null;
       if (this.rerankerReady && candidates.length > 1) {
