@@ -20,14 +20,31 @@ export interface TinyLmListeners {
   onGeneratorReady?: () => void;
 }
 
+/**
+ * Lower case with accents removed ("Kết luận" -> "ket luan"), one output unit per input unit so
+ * positions found in the folded text are positions in the original.
+ */
+function foldKeepingLength(s: string): string {
+  let out = "";
+  for (const ch of s) {
+    const base = /[đĐ]/.test(ch) ? "d" : ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    out += base.length === ch.length ? base : (base + " ".repeat(ch.length)).slice(0, ch.length);
+  }
+  return out;
+}
+
+/** Query words of any script, accents folded. */
+function foldedQueryWords(query: string, minLen: number): string[] {
+  return foldKeepingLength(query.normalize("NFC"))
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length >= minLen);
+}
+
 function pickPassageAnchor(passage: string, heading: string, query: string): {
   reason: string;
   highlight: string;
 } {
-  const qWords = query
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((w) => w.length >= 3);
+  const qWords = foldedQueryWords(query, 3);
 
   const sentences = passage
     .split(/(?<=[.!?])\s+/)
@@ -37,7 +54,7 @@ function pickPassageAnchor(passage: string, heading: string, query: string): {
   let best = sentences[0] || passage.slice(0, 110).trim();
   let bestScore = -1;
   for (const s of sentences) {
-    const low = s.toLowerCase();
+    const low = foldKeepingLength(s);
     let sc = 0;
     for (const w of qWords) {
       if (low.includes(w)) sc += 2;
@@ -470,34 +487,36 @@ export class TinyLmClient {
    * when a Conclusion or Table sits at the very bottom of page 10!
    */
   private buildFocusedExcerpt(page: IndexedPage, anchor?: string, query?: string): string {
-    const clean = page.text.replace(/\s+/g, " ").trim();
+    const clean = page.text.normalize("NFC").replace(/\s+/g, " ").trim();
     const MAX_LEN = 1050;
     if (clean.length <= MAX_LEN) return clean;
 
-    const lower = clean.toLowerCase();
+    // Accent-folded copy with the same positions, so "ket luan" and "kết luận" both find "Kết luận".
+    const lower = foldKeepingLength(clean);
     let hitPos = -1;
 
     if (anchor && anchor.trim().length >= 4) {
-      hitPos = lower.indexOf(anchor.trim().toLowerCase().slice(0, 32));
+      hitPos = lower.indexOf(foldKeepingLength(anchor.normalize("NFC").replace(/\s+/g, " ").trim()).slice(0, 32));
     }
     if (hitPos === -1 && query) {
-      const words = query
-        .toLowerCase()
-        .split(/[^a-z0-9]+/)
-        .filter((w) => w.length >= 4);
+      const phrase = foldedQueryWords(query, 1).join(" ");
+      if (phrase.length >= 4) hitPos = lower.indexOf(phrase);
+    }
+    if (hitPos === -1 && query) {
+      const words = [...foldedQueryWords(query, 4), ...foldedQueryWords(query, 3).filter((w) => w.length === 3)];
       for (const w of words) {
-        const idx = lower.indexOf(w);
-        if (idx !== -1) {
-          hitPos = idx;
+        const m = new RegExp(`(?<![\\p{L}\\p{N}])${w}`, "u").exec(lower);
+        if (m) {
+          hitPos = m.index;
           break;
         }
       }
     }
 
     if (hitPos === -1) return clean.slice(0, MAX_LEN);
-    const start = Math.max(0, hitPos - 240);
-    const end = Math.min(clean.length, start + MAX_LEN);
-    return clean.slice(start, end);
+    // Near the bottom of the page, start earlier so the excerpt stays full length.
+    const start = Math.max(0, Math.min(hitPos - 240, clean.length - MAX_LEN));
+    return clean.slice(start, start + MAX_LEN);
   }
 
   /**
