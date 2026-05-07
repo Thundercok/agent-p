@@ -125,6 +125,12 @@ function buildBundles(
   };
 }
 
+/** YYYY-MM-DD in the reader's own time zone (toISOString would give the UTC date). */
+function localDateStamp(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 function cleanFileSlug(fileName: string): string {
   return (
     fileName
@@ -176,7 +182,7 @@ export function buildStudyMarkdown(
     options
   );
   const title = meta.fileName.replace(/\.pdf$/i, "");
-  const dateStr = new Date().toISOString().slice(0, 10);
+  const dateStr = localDateStamp(new Date());
   const hasRange =
     (options.pageFrom && options.pageFrom > 1) ||
     (options.pageTo && options.pageTo < meta.pageCount);
@@ -306,7 +312,7 @@ export function downloadStudyPdf(
   doc.text(titleLines, marginX, y);
   y += titleLines.length * 21 + 4;
 
-  const dateStr = new Date().toISOString().slice(0, 10);
+  const dateStr = localDateStamp(new Date());
   const hasRange =
     (options.pageFrom && options.pageFrom > 1) ||
     (options.pageTo && options.pageTo < meta.pageCount);
