@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import type { PageMatch } from "../types";
+import { t, useLang } from "../lib/i18n";
 
 export interface ReaderLensProps {
   visible: boolean;
@@ -82,6 +83,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
   onAcceptSearchModel,
   onDeclineSearchModel,
 }) => {
+  useLang();
   const [followUp, setFollowUp] = useState("");
   const [copied, setCopied] = useState(false);
   const [savedNote, setSavedNote] = useState(false);
@@ -98,12 +100,12 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
   const activeMatch = matches[activeMatchIdx] || null;
   const headingLabel =
     mode === "explain"
-      ? `Page ${targetPage ?? ""}`
+      ? t("Page {n}", { n: targetPage ?? "" })
       : mode === "definition"
-      ? `Possible definition on p.${targetPage ?? ""}`
+      ? t("Possible definition on p. {n}", { n: targetPage ?? "" })
       : targetPage
-      ? `Flipped to p.${targetPage}`
-      : "Search";
+      ? t("Flipped to p. {n}", { n: targetPage })
+      : t("Search");
 
   const handleCopy = () => {
     const textToCopy = streamText || activeMatch?.reason || "";
@@ -119,7 +121,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
 
   return (
     <section
-      aria-label="Search result and page summary"
+      aria-label={t("Search result and page summary")}
       className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 rounded-xl border border-[#e0e0e0] bg-[#ffffff]/96 shadow-[0_12px_40px_rgba(0,0,0,0.12)] backdrop-blur-md dark:border-[#2e2e2e] dark:bg-[#181818]/96 dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
     >
       {/* Top Row: Context + Jump-Back + Controls */}
@@ -152,7 +154,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
               className="mr-1 inline-flex h-6 items-center gap-1 rounded-md border border-[#e5e5e5] bg-[#f7f7f7] px-2 text-[11px] font-medium text-[#171717] transition-colors hover:bg-[#ececec] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ededed] dark:hover:bg-[#2d2d2d]"
             >
               <ArrowLeft className="h-3 w-3" />
-              Back to p.{jumpBackPage}
+              {t("Back to p. {n}", { n: jumpBackPage })}
             </button>
           )}
 
@@ -160,11 +162,11 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
             <button
               type="button"
               onClick={onStop}
-              title="Stop generating"
+              title={t("Stop generating")}
               className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
             >
               <Square className="h-2.5 w-2.5 fill-current" />
-              Stop
+              {t("Stop")}
             </button>
           ) : streamText && !minimized ? (
             <>
@@ -176,18 +178,18 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                     setSavedNote(true);
                     window.setTimeout(() => setSavedNote(false), 1800);
                   }}
-                  title={`Save summary into page ${targetPage} notes`}
+                  title={t("Save summary into page {n} notes", { n: targetPage ?? "" })}
                   className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] text-[#525252] hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
                 >
                   {savedNote ? (
                     <>
                       <Check className="h-3 w-3 text-[#16a34a]" />
-                      Saved
+                      {t("Saved")}
                     </>
                   ) : (
                     <>
                       <BookmarkPlus className="h-3 w-3" />
-                      Save note
+                      {t("Save note")}
                     </>
                   )}
                 </button>
@@ -195,8 +197,8 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
               <button
                 type="button"
                 onClick={handleCopy}
-                title="Copy explanation"
-                aria-label="Copy explanation"
+                title={t("Copy explanation")}
+                aria-label={t("Copy explanation")}
                 className="inline-flex h-6 w-6 items-center justify-center rounded text-[#737373] hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
               >
                 {copied ? <Check className="h-3 w-3 text-[#16a34a]" /> : <Copy className="h-3 w-3" />}
@@ -209,7 +211,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectMatch(activeMatchIdx - 1)}
-                aria-label="Previous matching page"
+                aria-label={t("Previous matching page")}
                 className="inline-flex h-6 w-6 items-center justify-center rounded text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
@@ -217,7 +219,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectMatch(activeMatchIdx + 1)}
-                aria-label="Next matching page"
+                aria-label={t("Next matching page")}
                 className="inline-flex h-6 w-6 items-center justify-center rounded text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -228,8 +230,8 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
           <button
             type="button"
             onClick={() => setMinimized((m) => !m)}
-            title={minimized ? "Expand lens" : "Minimize lens to see bottom of page"}
-            aria-label={minimized ? "Expand reader lens" : "Minimize reader lens"}
+            title={minimized ? t("Expand") : t("Minimize to see the bottom of the page")}
+            aria-label={minimized ? t("Expand answer panel") : t("Minimize answer panel")}
             className="inline-flex h-6 w-6 items-center justify-center rounded text-[#737373] hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
           >
             {minimized ? (
@@ -242,7 +244,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close reader lens"
+            aria-label={t("Close answer panel")}
             className="inline-flex h-6 w-6 items-center justify-center rounded text-[#737373] hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
           >
             <X className="h-3.5 w-3.5" />
@@ -256,11 +258,11 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
         {searchOffer && (
           <div
             role="group"
-            aria-label="Search by meaning?"
+            aria-label={t("Search by meaning?")}
             className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#e5e5e5] bg-[#fafafa] px-3 py-2 text-xs text-[#404040] dark:border-[#2e2e2e] dark:bg-[#202020] dark:text-[#d4d4d4]"
           >
             <span>
-              Search finds exact words now. A {searchOffer} search model also finds pages by meaning.
+              {t("Search finds exact words now. A {size} search model also finds pages by meaning.", { size: searchOffer })}
             </span>
             <span className="flex shrink-0 items-center gap-2">
               <button
@@ -268,14 +270,14 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                 onClick={onAcceptSearchModel}
                 className="inline-flex h-7 items-center rounded-md bg-[#171717] px-2.5 text-[11px] font-medium text-white dark:bg-[#ededed] dark:text-[#111111]"
               >
-                Download ({searchOffer})
+                {t("Download ({size})", { size: searchOffer })}
               </button>
               <button
                 type="button"
                 onClick={onDeclineSearchModel}
                 className="inline-flex h-7 items-center rounded-md border border-[#e5e5e5] px-2.5 text-[11px] font-medium dark:border-[#333333]"
               >
-                Words only
+                {t("Words only")}
               </button>
             </span>
           </div>
@@ -289,7 +291,9 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                 <div className="flex items-center justify-between text-[11px] text-[#737373] dark:text-[#a3a3a3]">
                   <span className="inline-flex items-center gap-1.5">
                     <Loader2 className="h-3 w-3 animate-spin text-[#2563eb] dark:text-[#60a5fa]" />
-                    Downloading the AI model ({aiSizeHint ?? "once"}). It stays on this device after.
+                    {aiSizeHint
+                      ? t("Downloading the AI model ({size}). It stays on this device after.", { size: aiSizeHint })
+                      : t("Downloading the AI model once. It stays on this device after.")}
                   </span>
                   <span className="font-code">{genDownloadPct}%</span>
                 </div>
@@ -305,16 +309,15 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
             {modelAsk && !isStreaming && (
               <div
                 role="group"
-                aria-label="Download the AI model?"
+                aria-label={t("Download the AI model?")}
                 className="space-y-2 rounded-md border border-[#e5e5e5] bg-[#fafafa] px-3 py-2.5 text-xs text-[#404040] dark:border-[#2e2e2e] dark:bg-[#202020] dark:text-[#d4d4d4]"
               >
                 <p>
-                  Summaries and answers use a small AI model that runs on this device. It downloads
-                  once ({modelAsk}) and can slow older phones while it works. Search does not need it.
+                  {t("Summaries and answers use a small AI model that runs on this device. It downloads once ({size}) and can slow older phones while it works. Search does not need it.", { size: modelAsk })}
                 </p>
                 {pageIsVietnamese && (
-                  <p lang="vi" className="text-[#92400e] dark:text-[#fcd34d]">
-                    Mô hình này chủ yếu đọc tiếng Anh, nên tóm tắt trang tiếng Việt có thể sai.
+                  <p className="text-[#92400e] dark:text-[#fcd34d]">
+                    {t("This model reads mostly English, so a summary of a Vietnamese page may be wrong.")}
                   </p>
                 )}
                 <div className="flex items-center gap-2">
@@ -323,14 +326,14 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                     onClick={onAcceptModel}
                     className="inline-flex h-7 items-center rounded-md bg-[#171717] px-2.5 text-[11px] font-medium text-white dark:bg-[#ededed] dark:text-[#111111]"
                   >
-                    Download ({modelAsk})
+                    {t("Download ({size})", { size: modelAsk })}
                   </button>
                   <button
                     type="button"
                     onClick={onDeclineModel}
                     className="inline-flex h-7 items-center rounded-md border border-[#e5e5e5] px-2.5 text-[11px] font-medium dark:border-[#333333]"
                   >
-                    Not now
+                    {t("Not now")}
                   </button>
                 </div>
               </div>
@@ -349,7 +352,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
             ) : isStreaming && genDownloadPct === null ? (
               <p className="inline-flex items-center gap-2 text-xs text-[#737373] dark:text-[#a3a3a3]">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2563eb] dark:text-[#60a5fa]" />
-                Reading page {targetPage}…
+                {t("Reading page {n}…", { n: targetPage ?? "" })}
               </p>
             ) : activeMatch && !modelAsk ? (
               <p className="text-[13px] leading-relaxed text-[#404040] dark:text-[#d4d4d4]">
@@ -359,10 +362,10 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
 
             {streamText && !isStreaming && (
               <p className="text-[11px] text-[#6b6b6b] dark:text-[#a3a3a3]">
-                Written by a small on-device AI. It can be wrong, so check the page.
+                {t("Written by a small on-device AI. It can be wrong, so check the page.")}
                 {pageIsVietnamese && (
-                  <span lang="vi" className="block text-[#92400e] dark:text-[#fcd34d]">
-                    Mô hình này chủ yếu đọc tiếng Anh, nên tóm tắt trang tiếng Việt có thể sai.
+                  <span className="block text-[#92400e] dark:text-[#fcd34d]">
+                    {t("This model reads mostly English, so a summary of a Vietnamese page may be wrong.")}
                   </span>
                 )}
               </p>
@@ -377,7 +380,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                   className="inline-flex shrink-0 items-center gap-1 font-medium underline"
                 >
                   <RotateCcw className="h-3 w-3" />
-                  Retry
+                  {t("Retry")}
                 </button>
               </div>
             )}
@@ -415,8 +418,8 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                   >
                     <CornerDownRight className="h-3 w-3" />
                     {aiSizeHint
-                      ? `Summarize p.${targetPage} with AI (${aiSizeHint})`
-                      : `Summarize p.${targetPage}`}
+                      ? t("Summarize p. {n} with AI ({size})", { n: targetPage, size: aiSizeHint })
+                      : t("Summarize p. {n}", { n: targetPage })}
                   </button>
                 )}
               </div>
@@ -438,14 +441,14 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                   type="text"
                   value={followUp}
                   onChange={(e) => setFollowUp(e.target.value)}
-                  placeholder={`Ask a follow-up about p.${targetPage}…`}
-                  aria-label={`Ask a follow-up about page ${targetPage}`}
+                  placeholder={t("Ask a follow-up about p. {n}…", { n: targetPage ?? "" })}
+                  aria-label={t("Ask a follow-up about page {n}", { n: targetPage ?? "" })}
                   className="h-7 flex-1 rounded-md border border-[#e5e5e5] bg-[#f8f8f8] px-2.5 text-xs text-[#171717] placeholder:text-[#6b6b6b] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#202020] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
                 />
                 <button
                   type="submit"
                   disabled={!followUp.trim()}
-                  aria-label="Send follow-up"
+                  aria-label={t("Send follow-up")}
                   className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#171717] text-white transition-opacity disabled:opacity-30 dark:bg-[#ededed] dark:text-[#111111]"
                 >
                   <SendHorizontal className="h-3.5 w-3.5" />

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 /** Small text helpers for what the on-device model writes and how its errors read. */
 
 /**
@@ -22,18 +23,18 @@ export function trimToSentence(text: string): string {
 export function friendlyModelError(raw: unknown): string {
   const msg = (raw instanceof Error ? raw.message : String(raw ?? "")).toLowerCase();
   if (/fetch|network|load failed|failed to download|err_internet|offline|404|503|could not locate file/.test(msg)) {
-    return "Couldn't download the AI model. Check your connection, then press Retry.";
+    return t("Couldn't download the AI model. Check your connection, then press Retry.");
   }
   if (/memory|allocation|out of range|rangeerror|oom/.test(msg)) {
-    return "This device ran out of memory for the AI model. Close other tabs, then press Retry.";
+    return t("This device ran out of memory for the AI model. Close other tabs, then press Retry.");
   }
   if (/quota|storage/.test(msg)) {
-    return "The browser has no space left to keep the AI model. Free some space, then press Retry.";
+    return t("The browser has no space left to keep the AI model. Free some space, then press Retry.");
   }
   if (/scanned|no selectable text/.test(msg)) {
-    return "This page has no selectable text (it may be a scanned image).";
+    return t("This page has no selectable text (it may be a scanned image).");
   }
-  return "The AI model stopped with an error. Press Retry to try again.";
+  return t("The AI model stopped with an error. Press Retry to try again.");
 }
 
 const VI_LETTERS = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/giu;

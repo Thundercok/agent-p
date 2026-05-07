@@ -25,6 +25,8 @@ import type {
 } from "../types";
 import { formatBytes } from "../lib/pdfEngine";
 import { activeOutlineIndex } from "../lib/viewerLayout";
+import { t, tk, useLang } from "../lib/i18n";
+import { isApplePlatform } from "../lib/readerKeys";
 
 export interface NoteDraftRequest {
   seq: number;
@@ -77,11 +79,11 @@ const SWATCH_BORDER: Record<HighlightColor, string> = {
 };
 
 const COLOR_FILTERS: { id: HighlightColor | "all"; label: string; dotClass?: string }[] = [
-  { id: "all", label: "All" },
-  { id: "yellow", label: "Yellow", dotClass: "bg-[#facc15]" },
-  { id: "green", label: "Green", dotClass: "bg-[#4ade80]" },
-  { id: "blue", label: "Blue", dotClass: "bg-[#60a5fa]" },
-  { id: "rose", label: "Rose", dotClass: "bg-[#fb7185]" },
+  { id: "all", label: tk("All") },
+  { id: "yellow", label: tk("Yellow"), dotClass: "bg-[#facc15]" },
+  { id: "green", label: tk("Green"), dotClass: "bg-[#4ade80]" },
+  { id: "blue", label: tk("Blue"), dotClass: "bg-[#60a5fa]" },
+  { id: "rose", label: tk("Rose"), dotClass: "bg-[#fb7185]" },
 ];
 
 export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
@@ -113,6 +115,8 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
   onOpenDemoBook,
   onOpenRemoteUrl,
 }) => {
+  useLang();
+  const saveKeys = isApplePlatform(typeof navigator === "undefined" ? undefined : navigator) ? "⌘↵" : "Ctrl+↵";
   const [tab, setTab] = useState<"outline" | "study" | "recent">("outline");
   const [tocFilter, setTocFilter] = useState("");
   const [studyFilter, setStudyFilter] = useState("");
@@ -411,16 +415,16 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
         className="fixed inset-x-0 bottom-0 top-12 z-20 bg-black/25 backdrop-blur-[1px] md:hidden"
       />
       <aside
-        aria-label="Document contents, study notes, and files"
+        aria-label={t("Document contents, study notes, and files")}
         className="fixed bottom-0 left-0 top-12 z-30 flex w-[300px] max-w-[85vw] shrink-0 flex-col border-r border-[#e5e5e5] bg-[#ffffff] shadow-2xl md:static md:z-auto md:shadow-none dark:border-[#262626] dark:bg-[#161616]"
       >
       <div className="flex items-center justify-between border-b border-[#e5e5e5] px-3 py-2 dark:border-[#262626]">
         <div className="flex items-center gap-1 text-xs font-medium">
           {(
             [
-              { id: "outline", label: "Contents" },
-              { id: "study", label: `Study (${studyTotal})` },
-              { id: "recent", label: "Files" },
+              { id: "outline", label: t("Contents") },
+              { id: "study", label: t("Study ({n})", { n: studyTotal }) },
+              { id: "recent", label: t("Files") },
             ] as const
           ).map((item) => (
             <button
@@ -441,7 +445,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close sidebar"
+          aria-label={t("Close sidebar")}
           className="rounded p-1 text-[#737373] hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#f5f5f5]"
         >
           <X className="h-3.5 w-3.5" />
@@ -457,15 +461,15 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                 type="text"
                 value={tocFilter}
                 onChange={(e) => setTocFilter(e.target.value)}
-                placeholder={`Filter ${effectiveOutline.length} sections…`}
-                aria-label="Filter table of contents"
+                placeholder={t("Filter {n} sections…", { n: effectiveOutline.length })}
+                aria-label={t("Filter table of contents")}
                 className="h-7 w-full rounded-md border border-[#e5e5e5] bg-[#f8f8f8] pl-7 pr-6 text-[11px] text-[#171717] placeholder:text-[#6b6b6b] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
               />
               {tocFilter && (
                 <button
                   type="button"
                   onClick={() => setTocFilter("")}
-                  aria-label="Clear filter"
+                  aria-label={t("Clear filter")}
                   className="absolute right-1.5 text-[#6b6b6b] hover:text-[#171717] dark:hover:text-[#ededed]"
                 >
                   <X className="h-3 w-3" />
@@ -480,7 +484,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                 onClick={expandAllToc}
                 className="hover:text-[#171717] dark:hover:text-[#ededed]"
               >
-                Expand all
+                {t("Expand all")}
               </button>
               <span aria-hidden="true">·</span>
               <button
@@ -488,7 +492,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                 onClick={collapseAllToc}
                 className="hover:text-[#171717] dark:hover:text-[#ededed]"
               >
-                Collapse all
+                {t("Collapse all")}
               </button>
             </div>
           )}
@@ -504,15 +508,15 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                 type="text"
                 value={studyFilter}
                 onChange={(e) => setStudyFilter(e.target.value)}
-                placeholder="Filter pins, highlights & notes…"
-                aria-label="Filter study annotations"
+                placeholder={t("Filter pins, highlights & notes…")}
+                aria-label={t("Filter pins, highlights and notes")}
                 className="h-7 w-full rounded-md border border-[#e5e5e5] bg-[#f8f8f8] pl-7 pr-6 text-[11px] text-[#171717] placeholder:text-[#6b6b6b] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
               />
               {studyFilter && (
                 <button
                   type="button"
                   onClick={() => setStudyFilter("")}
-                  aria-label="Clear filter"
+                  aria-label={t("Clear filter")}
                   className="absolute right-1.5 text-[#6b6b6b] hover:text-[#171717] dark:hover:text-[#ededed]"
                 >
                   <X className="h-3 w-3" />
@@ -523,11 +527,11 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
               type="button"
               onClick={onOpenExport}
               disabled={!activeFileId}
-              title="Export pinned pages, highlights & notes as Markdown or PDF"
+              title={t("Export pinned pages, highlights & notes as Markdown or PDF")}
               className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-[#171717] px-2 text-[11px] font-medium text-white transition-colors hover:bg-[#333333] disabled:opacity-40 dark:bg-[#ededed] dark:text-[#111111] dark:hover:bg-[#d4d4d4]"
             >
               <Download className="h-3 w-3" />
-              Export
+              {t("Export")}
             </button>
           </div>
 
@@ -541,7 +545,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                     key={cf.id}
                     type="button"
                     onClick={() => setStudyColorFilter(cf.id)}
-                    title={cf.id === "all" ? "Show all highlight colors" : `Filter ${cf.label.toLowerCase()} highlights`}
+                    title={cf.id === "all" ? t("Show all highlight colors") : t("Show only {color} highlights", { color: t(cf.label).toLowerCase() })}
                     className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition-colors ${
                       active
                         ? "bg-[#171717] text-white dark:bg-[#ededed] dark:text-[#111111]"
@@ -549,7 +553,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                     }`}
                   >
                     {cf.dotClass && <span className={`h-2 w-2 rounded-full ${cf.dotClass}`} />}
-                    <span>{cf.label}</span>
+                    <span>{t(cf.label)}</span>
                   </button>
                 );
               })}
@@ -580,20 +584,20 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                     setDraftText("");
                   }
                 }}
-                placeholder={`Jot a note for p.${draftPage}… (⌘↵ to save)`}
+                placeholder={t("Jot a note for p. {n}… ({keys} to save)", { n: draftPage, keys: saveKeys })}
                 className="w-full resize-none rounded-md border border-[#e5e5e5] bg-[#f8f8f8] px-2.5 py-1.5 text-[11px] leading-relaxed text-[#171717] placeholder:text-[#6b6b6b] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
               />
               {draftText.trim() && (
                 <div className="flex items-center justify-between">
                   <span className="font-code text-[11px] text-[#6b6b6b]">
-                    Saving to p.{draftPage}
+                    {t("Saving to p. {n}", { n: draftPage })}
                   </span>
                   <button
                     type="submit"
                     className="inline-flex h-6 items-center gap-1 rounded bg-[#2563eb] px-2 text-[11px] font-medium text-white hover:bg-[#1d4ed8]"
                   >
                     <Plus className="h-3 w-3" />
-                    Add note
+                    {t("Add note")}
                   </button>
                 </div>
               )}
@@ -607,16 +611,16 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
           visibleOutlineEntries.length === 0 ? (
             <p className="px-2 py-6 text-xs leading-relaxed text-[#737373] dark:text-[#a3a3a3]">
               {tocFilter
-                ? "No sections match that filter."
+                ? t("No sections match that filter.")
                 : indexingDone
-                  ? "No sections found in this PDF. Describe any page in the top bar to jump straight there."
-                  : "Detecting document sections… You can also describe any page in the top bar to jump straight there."}
+                  ? t("No sections found in this PDF. Describe any page in the top bar to jump straight there.")
+                  : t("Detecting document sections… You can also describe any page in the top bar to jump straight there.")}
             </p>
           ) : (
             <nav className="space-y-0.5">
               {outline.length === 0 && (
                 <p className="px-2 pb-1.5 text-[11px] uppercase tracking-wider text-[#6b6b6b]">
-                  Detected headings
+                  {t("Detected headings")}
                 </p>
               )}
               {visibleOutlineEntries.map(({ item, origIdx }) => {
@@ -637,7 +641,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleCollapse(origIdx)}
-                        aria-label={isCollapsed ? "Expand section" : "Collapse section"}
+                        aria-label={isCollapsed ? t("Expand section") : t("Collapse section")}
                         className="flex h-6 w-5 shrink-0 items-center justify-center text-[#6b6b6b] hover:text-[#171717] dark:hover:text-[#ededed]"
                       >
                         {isCollapsed ? (
@@ -653,7 +657,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                       ref={isHere ? activeItemRef : null}
                       type="button"
                       onClick={() => jumpAndMaybeClose(() => onJumpToPage(item.page))}
-                      title={`${item.title} — PDF p.${item.page}`}
+                      title={`${item.title} — ${t("PDF p. {n}", { n: item.page })}`}
                       className="flex min-w-0 flex-1 items-baseline justify-between gap-2 py-1.5 text-left text-xs"
                     >
                       <span className="truncate">{item.title}</span>
@@ -672,21 +676,13 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
           <div className="space-y-4">
             {studyTotal === 0 ? (
               <p className="px-2 py-4 text-xs leading-relaxed text-[#737373] dark:text-[#a3a3a3]">
-                Select text on any page to highlight it, press{" "}
-                <kbd className="font-code rounded bg-[#f0f0f0] px-1 py-0.5 text-[11px] dark:bg-[#262626]">
-                  B
-                </kbd>{" "}
-                to pin a page, or press{" "}
-                <kbd className="font-code rounded bg-[#f0f0f0] px-1 py-0.5 text-[11px] dark:bg-[#262626]">
-                  N
-                </kbd>{" "}
-                to take a note. Export everything cleanly to Markdown or PDF anytime.
+                {t("Select text on any page to highlight it, press B to pin a page, or press N to take a note. Export everything to Markdown or PDF anytime.")}
               </p>
             ) : filteredPins.length === 0 &&
               filteredHighlights.length === 0 &&
               filteredNotes.length === 0 ? (
               <p className="px-2 py-4 text-xs text-[#737373] dark:text-[#a3a3a3]">
-                No study items match “{studyFilter}”.
+                {t("Nothing matches “{q}”.", { q: studyFilter })}
               </p>
             ) : (
               <>
@@ -695,7 +691,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                   <section className="space-y-1">
                     <p className="flex items-center gap-1.5 px-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
                       <Bookmark className="h-3 w-3" />
-                      Pinned Pages ({filteredPins.length})
+                      {t("Pinned pages ({n})", { n: filteredPins.length })}
                     </p>
                     {filteredPins.map((p) => {
                       const label = getPageLabel(p);
@@ -712,7 +708,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                             <Bookmark className="mt-0.5 h-3 w-3 shrink-0 fill-current text-[#d97706] dark:text-[#fbbf24]" />
                             <div className="min-w-0 flex-1">
                               <span className="font-code font-medium">
-                                p.{p}
+                                {t("p. {n}", { n: p })}
                                 {pageLabels[p - 1] && pageLabels[p - 1] !== String(p)
                                   ? ` (${pageLabels[p - 1]})`
                                   : ""}
@@ -727,7 +723,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                           <button
                             type="button"
                             onClick={() => onTogglePin(p)}
-                            aria-label={`Unpin page ${p}`}
+                            aria-label={t("Unpin page {n}", { n: p })}
                             className="rounded p-1 text-[#737373] hover:text-[#dc2626] dark:text-[#a3a3a3]"
                           >
                             <X className="h-3 w-3" />
@@ -743,7 +739,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                   <section className="space-y-1.5">
                     <p className="flex items-center gap-1.5 px-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
                       <Highlighter className="h-3 w-3" />
-                      Highlights ({filteredHighlights.length})
+                      {t("Highlights ({n})", { n: filteredHighlights.length })}
                     </p>
                     {filteredHighlights.map((hl) => {
                       const isEditing = editingHlId === hl.id;
@@ -758,11 +754,11 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                               onClick={() =>
                                 jumpAndMaybeClose(() => onJumpToHighlight(hl.page, hl.text))
                               }
-                              title="Jump directly to this highlighted passage"
+                              title={t("Go to this highlighted passage")}
                               className="min-w-0 flex-1 text-left"
                             >
                               <span className="font-code text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
-                                p.{hl.page}
+                                {t("p. {n}", { n: hl.page })}
                               </span>
                               <p className="mt-0.5 line-clamp-3 text-[11px] leading-relaxed text-[#262626] dark:text-[#e5e5e5]">
                                 “{hl.text}”
@@ -771,7 +767,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                             <button
                               type="button"
                               onClick={() => onDeleteHighlight(hl.id)}
-                              aria-label="Delete highlight"
+                              aria-label={t("Delete highlight")}
                               className="rounded p-0.5 text-[#6b6b6b] hover:text-[#dc2626]"
                             >
                               <X className="h-3 w-3" />
@@ -798,14 +794,14 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                                     setEditingHlId(null);
                                   }
                                 }}
-                                placeholder="Add note to highlight… (Esc to cancel)"
+                                placeholder={t("Add a note to this highlight… (Esc to cancel)")}
                                 className="h-6 flex-1 rounded border border-[#d4d4d4] bg-white px-2 text-[11px] text-[#171717] focus:border-[#2563eb] focus:outline-none dark:border-[#333333] dark:bg-[#141414] dark:text-[#ededed]"
                               />
                               <button
                                 type="submit"
                                 className="h-6 rounded bg-[#2563eb] px-2 text-[11px] font-medium text-white"
                               >
-                                Save
+                                {t("Save")}
                               </button>
                             </form>
                           ) : hl.note ? (
@@ -817,7 +813,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                               }}
                               className="mt-1.5 block w-full text-left text-[11px] italic text-[#525252] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:text-[#ededed]"
                             >
-                              Note: {hl.note}
+                              {t("Note: {text}", { text: hl.note })}
                             </button>
                           ) : (
                             <button
@@ -828,7 +824,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                               }}
                               className="mt-1 text-[11px] text-[#6b6b6b] hover:text-[#2563eb] dark:hover:text-[#60a5fa]"
                             >
-                              + Add note
+                              {t("+ Add note")}
                             </button>
                           )}
                         </div>
@@ -842,7 +838,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                   <section className="space-y-1.5">
                     <p className="flex items-center gap-1.5 px-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
                       <StickyNote className="h-3 w-3" />
-                      Notes ({filteredNotes.length})
+                      {t("Notes ({n})", { n: filteredNotes.length })}
                     </p>
                     {filteredNotes.map((note) => {
                       const isEditing = editingNoteId === note.id;
@@ -858,18 +854,18 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                               className="inline-flex items-center gap-1.5 text-left"
                             >
                               <span className="font-code text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
-                                p.{note.page}
+                                {t("p. {n}", { n: note.page })}
                               </span>
                               {note.source === "lm" && (
                                 <span className="text-[11px] text-[#737373] dark:text-[#8a8a8a]">
-                                  · Local LM
+                                  · {t("On-device AI")}
                                 </span>
                               )}
                             </button>
                             <button
                               type="button"
                               onClick={() => onDeleteNote(note.id)}
-                              aria-label="Delete note"
+                              aria-label={t("Delete note")}
                               className="rounded p-0.5 text-[#6b6b6b] hover:text-[#dc2626]"
                             >
                               <X className="h-3 w-3" />
@@ -912,13 +908,13 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                                   onClick={() => setEditingNoteId(null)}
                                   className="h-6 rounded px-2 text-[11px] text-[#737373] hover:text-[#171717] dark:hover:text-[#ededed]"
                                 >
-                                  Cancel
+                                  {t("Cancel")}
                                 </button>
                                 <button
                                   type="submit"
                                   className="h-6 rounded bg-[#2563eb] px-2 text-[11px] font-medium text-white"
                                 >
-                                  Save
+                                  {t("Save")}
                                 </button>
                               </div>
                             </form>
@@ -929,7 +925,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                                 setEditingNoteId(note.id);
                                 setEditingNoteVal(note.content);
                               }}
-                              title="Click to edit note"
+                              title={t("Click to edit note")}
                               className="mt-1 block w-full whitespace-pre-wrap text-left text-[11px] leading-relaxed text-[#262626] hover:text-[#171717] dark:text-[#d4d4d4] dark:hover:text-[#ffffff]"
                             >
                               {note.content}
@@ -956,9 +952,9 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
               >
                 <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#2563eb] dark:text-[#60a5fa]" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate">Load 1,048p MIT Textbook</p>
+                  <p className="truncate">{t("Open the 1,048-page MIT textbook")}</p>
                   <p className="truncate text-[11px] font-normal text-[#737373] dark:text-[#a3a3a3]">
-                    Mathematics for Computer Science (demo)
+                    {t("Mathematics for Computer Science (sample)")}
                   </p>
                 </div>
               </button>
@@ -970,7 +966,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                 className="flex w-full items-center gap-2 rounded-md border border-dashed border-[#dcdcdc] px-2.5 py-1.5 text-left text-[11px] font-medium text-[#525252] transition-colors hover:border-[#2563eb] hover:text-[#171717] dark:border-[#303030] dark:text-[#a3a3a3] dark:hover:border-[#60a5fa] dark:hover:text-[#ededed]"
               >
                 <Link2 className="h-3.5 w-3.5 shrink-0" />
-                Open PDF from URL…
+                {t("Open PDF from a link…")}
               </button>
 
               {showSidebarUrlForm && (
@@ -1001,7 +997,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                     type="submit"
                     className="h-7 shrink-0 rounded-md bg-[#2563eb] px-2.5 text-[11px] font-medium text-white hover:bg-[#1d4ed8]"
                   >
-                    Load
+                    {t("Open")}
                   </button>
                 </form>
               )}
@@ -1009,8 +1005,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
 
             {recentFiles.length === 0 ? (
               <p className="px-2 py-4 text-xs text-[#737373] dark:text-[#a3a3a3]">
-                PDFs you open are saved locally in your browser so you resume right where
-                you left off.
+                {t("PDFs you open are saved in this browser, so you can pick up where you left off.")}
               </p>
             ) : (
               <div className="space-y-1">
@@ -1045,8 +1040,8 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                             {file.fileName}
                           </p>
                           <p className="mt-0.5 font-code text-[11px] text-[#737373] dark:text-[#a3a3a3]">
-                            p.{file.lastPage}/{file.pageCount} · {formatBytes(file.fileSize)}
-                            {studyCount > 0 ? ` · ${studyCount} saved` : ""}
+                            {t("p. {n}", { n: file.lastPage })}/{file.pageCount} · {formatBytes(file.fileSize)}
+                            {studyCount > 0 ? ` · ${t("{n} saved", { n: studyCount })}` : ""}
                           </p>
                           <div className="mt-1.5 h-0.5 w-full overflow-hidden rounded-full bg-[#e5e5e5] dark:bg-[#2b2b2b]">
                             <div
@@ -1065,13 +1060,13 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                           }}
                           className="shrink-0 rounded bg-[#dc2626] px-1.5 py-0.5 text-[11px] font-medium text-white hover:bg-[#b91c1c]"
                         >
-                          Remove?
+                          {t("Remove?")}
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(file.id)}
-                          aria-label={`Remove ${file.fileName}`}
+                          aria-label={t("Remove {name}", { name: file.fileName })}
                           className="rounded p-1 text-[#737373] opacity-50 transition-opacity hover:text-[#dc2626] focus:opacity-100 group-hover:opacity-100 sm:opacity-35 dark:text-[#a3a3a3]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

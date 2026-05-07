@@ -1,0 +1,91 @@
+/**
+ * Interface language. English text is the key; Vietnamese comes from VI. A string with no
+ * Vietnamese entry shows in English, and test/r6-i18n.test.ts fails for any such literal.
+ */
+import { useSyncExternalStore } from "react";
+import { VI } from "./i18n.vi";
+
+export type Lang = "en" | "vi";
+
+export const LANG_KEY = "agentp-lang";
+
+/** The reader's own pick wins; otherwise Vietnamese when the browser lists it first among en/vi. */
+export function pickLang(stored: string | null | undefined, browserLangs: readonly string[] | undefined): Lang {
+  if (stored === "vi" || stored === "en") return stored;
+  for (const raw of browserLangs || []) {
+    const l = raw.toLowerCase();
+    if (l === "vi" || l.startsWith("vi-")) return "vi";
+    if (l === "en" || l.startsWith("en-")) return "en";
+  }
+  return "en";
+}
+
+function detect(): Lang {
+  let stored: string | null = null;
+  try {
+    stored = typeof localStorage !== "undefined" ? localStorage.getItem(LANG_KEY) : null;
+  } catch {
+    stored = null;
+  }
+  const nav = typeof navigator !== "undefined" ? navigator.languages || [navigator.language] : [];
+  return pickLang(stored, nav);
+}
+
+let current: Lang = detect();
+const listeners = new Set<() => void>();
+
+if (typeof document !== "undefined") document.documentElement.lang = current;
+
+export function getLang(): Lang {
+  return current;
+}
+
+export function setLang(next: Lang): void {
+  if (next === current) return;
+  current = next;
+  try {
+    localStorage.setItem(LANG_KEY, next);
+  } catch {
+    // The choice then lasts for this visit only.
+  }
+  if (typeof document !== "undefined") document.documentElement.lang = next;
+  listeners.forEach((fn) => fn());
+}
+
+function subscribe(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/** Re-renders the calling component when the language changes. */
+export function useLang(): Lang {
+  return useSyncExternalStore(subscribe, getLang, () => "en" as Lang);
+}
+
+/** Fills {name} slots. */
+export function fill(text: string, vars?: Record<string, string | number>): string {
+  if (!vars) return text;
+  return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole));
+}
+
+/** Translate English UI text into the current language. */
+export function t(en: string, vars?: Record<string, string | number>, lang: Lang = current): string {
+  const text = lang === "vi" ? VI[en] ?? en : en;
+  return fill(text, vars);
+}
+
+/** English needs a plural form; Vietnamese has none, so both keys map to one translation. */
+export function tn(
+  count: number,
+  one: string,
+  other: string,
+  vars?: Record<string, string | number>,
+  lang: Lang = current
+): string {
+  return t(count === 1 ? one : other, { n: count, ...vars }, lang);
+}
+
+/** Marks English text kept in a table (menus, shortcut lists) for translation where it is shown with t(). */
+export function tk(en: string): string {
+  return en;
+}

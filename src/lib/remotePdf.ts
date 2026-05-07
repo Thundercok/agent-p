@@ -1,3 +1,4 @@
+import { t, tk } from "./i18n";
 /**
  * Where "Open PDF from link" downloads from.
  *
@@ -15,8 +16,9 @@ export interface RemotePdfOptions {
   signal?: AbortSignal;
 }
 
-export const DIRECT_DOWNLOAD_BLOCKED =
-  "This site doesn't let browsers download its PDFs directly. Download the file to your device, then open it with the Open PDF button.";
+export const DIRECT_DOWNLOAD_BLOCKED = tk(
+  "This site doesn't let browsers download its PDFs directly. Download the file to your device, then open it with the Open PDF button."
+);
 
 export function proxyRequestUrl(rawUrl: string, base: string): string {
   const prefix = base.endsWith("/") ? base : `${base}/`;
@@ -28,10 +30,10 @@ function checkLink(rawUrl: string): URL {
   try {
     parsed = new URL(rawUrl);
   } catch {
-    throw new Error("That doesn't look like a link.");
+    throw new Error(t("That doesn't look like a link."));
   }
   if (parsed.protocol !== "https:") {
-    throw new Error("Only https:// PDF links are supported.");
+    throw new Error(t("Only https:// PDF links are supported."));
   }
   return parsed;
 }
@@ -49,9 +51,9 @@ async function fetchDirect(rawUrl: string, opts: RemotePdfOptions): Promise<Resp
   } catch (err) {
     if ((err as Error)?.name === "AbortError") throw err;
     // Browsers report a CORS refusal as a bare network TypeError.
-    throw new Error(DIRECT_DOWNLOAD_BLOCKED);
+    throw new Error(t(DIRECT_DOWNLOAD_BLOCKED));
   }
-  if (!res.ok) throw new Error(`Could not fetch the PDF (HTTP ${res.status}).`);
+  if (!res.ok) throw new Error(t("Could not fetch the PDF (HTTP {status}).", { status: res.status }));
   return res;
 }
 
@@ -67,7 +69,7 @@ export async function fetchRemotePdf(rawUrl: string, opts: RemotePdfOptions): Pr
   }
   if (!res.ok) {
     const errData = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(errData.error || `Failed to fetch PDF (${res.status})`);
+    throw new Error(errData.error || t("Could not fetch the PDF (HTTP {status}).", { status: res.status }));
   }
   return res;
 }
@@ -112,7 +114,7 @@ export const MAX_LINK_PDF_BYTES = 200 * 1024 * 1024;
 
 function tooLarge(maxBytes: number): Error {
   return new Error(
-    `This PDF is too large to open from a link (over ${Math.round(maxBytes / (1024 * 1024))} MB). Download it to your device, then open it with the Open PDF button.`
+    t("This PDF is too large to open from a link (over {mb} MB). Download it to your device, then open it with the Open PDF button.", { mb: Math.round(maxBytes / (1024 * 1024)) })
   );
 }
 
@@ -159,12 +161,13 @@ export async function readPdfBody(
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  if (!looksLikePdf(bytes)) throw new Error(NOT_A_PDF);
+  if (!looksLikePdf(bytes)) throw new Error(t(NOT_A_PDF));
   return bytes;
 }
 
-export const NOT_A_PDF =
-  "That link returned a web page or another file, not a PDF. Open the link in your browser to check it, or download the PDF and open it with the Open PDF button.";
+export const NOT_A_PDF = tk(
+  "That link returned a web page or another file, not a PDF. Open the link in your browser to check it, or download the PDF and open it with the Open PDF button."
+);
 
 /** PDF files start with "%PDF-" within their first kilobyte (the proxy applies the same check). */
 export function looksLikePdf(bytes: Uint8Array): boolean {

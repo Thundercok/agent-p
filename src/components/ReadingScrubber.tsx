@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import type { IndexedPage, OutlineItem, PageMatch } from "../types";
 import { scrubberKeyTarget } from "../lib/readerKeys";
+import { t, useLang } from "../lib/i18n";
 
 interface ReadingScrubberProps {
   totalPages: number;
@@ -23,6 +24,7 @@ export const ReadingScrubber: React.FC<ReadingScrubberProps> = ({
   indexedPages,
   onScrubToPage,
 }) => {
+  useLang();
   const barRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
   const lastDragJumpRef = useRef(0);
@@ -66,11 +68,11 @@ export const ReadingScrubber: React.FC<ReadingScrubberProps> = ({
     <div
       ref={barRef}
       role="slider"
-      aria-label="Document reading progress"
+      aria-label={t("Document reading progress")}
       aria-valuemin={1}
       aria-valuemax={totalPages}
       aria-valuenow={currentPage}
-      aria-valuetext={`Page ${currentPage} of ${totalPages}`}
+      aria-valuetext={t("Page {n} of {total}", { n: currentPage, total: totalPages })}
       tabIndex={0}
       onKeyDown={(e) => {
         const target = scrubberKeyTarget(e.key, currentPage, totalPages);
@@ -185,7 +187,7 @@ export const ReadingScrubber: React.FC<ReadingScrubberProps> = ({
           className="pointer-events-none absolute top-3.5 z-30 flex max-w-xs -translate-x-1/2 items-center gap-1.5 rounded-md border border-[#e0e0e0] bg-[#ffffff] px-2 py-1 text-[11px] shadow-md dark:border-[#333333] dark:bg-[#1c1c1c]"
         >
           <span className="font-code shrink-0 font-semibold text-[#2563eb] dark:text-[#60a5fa]">
-            p.{hoverInfo.page}
+            {t("p. {n}", { n: hoverInfo.page })}
           </span>
           <span className="font-code shrink-0 text-[11px] text-[#6b6b6b]">
             {hoverPct}%
