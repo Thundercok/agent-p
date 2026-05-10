@@ -52,6 +52,18 @@ export function setLang(next: Lang): void {
   listeners.forEach((fn) => fn());
 }
 
+/** Another tab of this app changed the language: follow it without saving again. */
+export function followOtherTab(key: string | null, value: string | null): void {
+  if (key !== LANG_KEY || (value !== "vi" && value !== "en") || value === current) return;
+  current = value;
+  if (typeof document !== "undefined") document.documentElement.lang = value;
+  listeners.forEach((fn) => fn());
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => followOtherTab(e.key, e.newValue));
+}
+
 function subscribe(fn: () => void): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
