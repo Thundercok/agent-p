@@ -46,6 +46,7 @@ import { isPageExtracted } from "./lib/pageIndexer";
 import { definitionQuery } from "./lib/searchQueries";
 import { isPageJumpQuery } from "./lib/localPageLocator";
 import { stepZoom } from "./lib/zoom";
+import { isFileDrag } from "./lib/dragFiles";
 import { isTypingTarget, shouldHandleReaderShortcut } from "./lib/readerKeys";
 import { resolvePageInput } from "./lib/pageInput";
 import { lmStateForNewDocument } from "./lib/lmState";
@@ -1614,6 +1615,7 @@ export default function App() {
     <div
       className="relative flex h-screen flex-col overflow-hidden bg-[#f4f4f4] text-[#171717] dark:bg-[#111111] dark:text-[#ededed]"
       onDragOver={(e) => {
+        if (!isFileDrag(e.dataTransfer.types)) return;
         e.preventDefault();
         if (!dragOver) setDragOver(true);
       }}
