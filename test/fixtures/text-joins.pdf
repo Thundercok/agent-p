@@ -1,0 +1,44 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 667 >>
+stream
+BT /F1 11 Tf 72 720 Td (This page tests how text items are joined) Tj ET
+BT /F1 11 Tf 72 700 Td (Intro) Tj /F2 11 Tf (duction) Tj /F1 11 Tf ( to the method) Tj ET
+BT /F1 11 Tf 72 680 Td (Deep) Tj ET BT /F1 11 Tf 105 680 Td (learning) Tj ET
+BT /F1 11 Tf 72 660 Td (2 the result was positive in every run we tried) Tj ET
+BT /F1 11 Tf 72 640 Td (and the remaining body text continues here as usual) Tj ET
+BT /F1 11 Tf 72 620 Td (more ordinary body text so the median font is the body) Tj ET
+BT /F1 11 Tf 72 610 Td (Part of the data was held out for testing purposes only) Tj ET
+BT /F1 11 Tf 72 590 Td (3 Results) Tj ET
+BT /F1 11 Tf 72 570 Td (Part II Applications) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1114
+%%EOF
