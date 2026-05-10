@@ -23,3 +23,14 @@ export function matchesStudyQuery(
   }
   return (item.texts || []).some((t) => fold(t).replace(/\s+/g, " ").includes(q));
 }
+
+/**
+ * Filter for the contents list: a page number or printed label matches that page only (typing
+ * "1" no longer lists pages 10–19 and 100+), and titles match without accents ("chuong 2").
+ */
+export function matchesOutlineQuery(
+  rawQuery: string,
+  item: { title: string; page: number; label?: string }
+): boolean {
+  return matchesStudyQuery(rawQuery, { page: item.page, label: item.label, texts: [item.title] });
+}
