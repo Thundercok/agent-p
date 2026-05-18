@@ -443,6 +443,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                   onChange={(e) => setFollowUp(e.target.value)}
                   placeholder={t("Ask a follow-up about p. {n}…", { n: targetPage ?? "" })}
                   aria-label={t("Ask a follow-up about page {n}", { n: targetPage ?? "" })}
+                  enterKeyHint="send"
                   className="h-7 flex-1 rounded-md border border-[#e5e5e5] bg-[#f8f8f8] px-2.5 text-xs text-[#171717] placeholder:text-[#6b6b6b] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#202020] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
                 />
                 <button

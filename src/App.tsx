@@ -2116,6 +2116,7 @@ export default function App() {
 
               <input
                 ref={searchInputRef}
+                enterKeyHint="search"
                 type="text"
                 value={query}
                 onFocus={() => setSearchFocused(true)}
@@ -2271,6 +2272,8 @@ export default function App() {
                   ref={pageInputRef}
                   type="text"
                   aria-label={t("Current page")}
+                  enterKeyHint="go"
+                  autoComplete="off"
                   value={pageInput}
                   onChange={(e) => setPageInput(e.target.value)}
                   onBlur={() => {
@@ -2729,6 +2732,7 @@ export default function App() {
                     spellCheck={false}
                     required
                     aria-label={t("PDF link")}
+                    enterKeyHint="go"
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
                     placeholder={t("Paste a PDF link, e.g. example.com/paper.pdf")}
