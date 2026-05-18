@@ -367,27 +367,29 @@ export default function App() {
       persistNew = false
     ) => {
       flushPendingMetaSave();
-      indexAbortRef.current?.abort();
-      tinyLmRef.current?.stopGeneration();
       setLoadingPdf(true);
       setPdfError(null);
-      setMatches([]);
-      setSearchError(null);
-      setQuery("");
-      setLastSearchedQuery("");
-      setLensOpen(false);
-      setExportOpen(false);
-      setFocusHighlight(null);
-      setStreamText("");
-      setIsStreaming(false);
-      setGenError(null);
-      setBackStack([]);
-      setForwardStack([]);
-      setRotation(0);
-      setPageLabels([]);
 
       try {
+        // Open first: a file that fails to open must leave the current document as it was
+        // (its matches, history, rotation and background indexing).
         const proxy = await openPdfDocument(bytes);
+        indexAbortRef.current?.abort();
+        tinyLmRef.current?.stopGeneration();
+        setMatches([]);
+        setSearchError(null);
+        setQuery("");
+        setLastSearchedQuery("");
+        setLensOpen(false);
+        setExportOpen(false);
+        setFocusHighlight(null);
+        setStreamText("");
+        setIsStreaming(false);
+        setGenError(null);
+        setBackStack([]);
+        setForwardStack([]);
+        setRotation(0);
+        setPageLabels([]);
         if (proxyRef.current) {
           proxyRef.current.destroy().catch(() => undefined);
         }
