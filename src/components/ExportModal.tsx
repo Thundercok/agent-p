@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Check, Copy, Download, FileCode2, FileText, X } from "lucide-react";
 import type { HighlightColor, IndexedPage, OutlineItem, StoredPdfMeta } from "../types";
+import { exportRange } from "../lib/pageRangeInput";
 import {
   buildStudyMarkdown,
   downloadStudyMarkdown,
@@ -36,8 +37,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   activeChapterRange,
 }) => {
   const [scope, setScope] = useState<"all" | "chapter" | "range">("all");
-  const [rangeFrom, setRangeFrom] = useState(1);
-  const [rangeTo, setRangeTo] = useState(meta.pageCount);
+  const [rangeFrom, setRangeFrom] = useState("1");
+  const [rangeTo, setRangeTo] = useState(String(meta.pageCount));
   const [colorFilter, setColorFilter] = useState<HighlightColor | "all">("all");
   const [options, setOptions] = useState<ExportOptions>({
     includePinned: true,
@@ -50,8 +51,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   // Sync default page range when switching documents
   useEffect(() => {
     setScope("all");
-    setRangeFrom(1);
-    setRangeTo(meta.pageCount);
+    setRangeFrom("1");
+    setRangeTo(String(meta.pageCount));
     setColorFilter("all");
   }, [meta.id, meta.pageCount]);
 
@@ -62,10 +63,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       pageFrom = activeChapterRange.startPage;
       pageTo = activeChapterRange.endPage;
     } else if (scope === "range") {
-      const a = Math.max(1, Math.min(meta.pageCount, rangeFrom || 1));
-      const b = Math.max(1, Math.min(meta.pageCount, rangeTo || meta.pageCount));
-      pageFrom = Math.min(a, b);
-      pageTo = Math.max(a, b);
+      const range = exportRange(rangeFrom, rangeTo, meta.pageCount);
+      pageFrom = range.from;
+      pageTo = range.to;
     }
     return {
       ...options,
@@ -192,7 +192,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   min={1}
                   max={meta.pageCount}
                   value={rangeFrom}
-                  onChange={(e) => setRangeFrom(Math.max(1, Number(e.target.value) || 1))}
+                  onChange={(e) => setRangeFrom(e.target.value)}
                   aria-label="Start page"
                   className="font-code h-6 w-14 rounded border border-[#d4d4d4] bg-[#ffffff] px-1.5 text-center text-[11px] text-[#171717] focus:border-[#2563eb] focus:outline-none dark:border-[#333333] dark:bg-[#1a1a1a] dark:text-[#ededed]"
                 />
@@ -202,9 +202,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   min={1}
                   max={meta.pageCount}
                   value={rangeTo}
-                  onChange={(e) =>
-                    setRangeTo(Math.min(meta.pageCount, Math.max(1, Number(e.target.value) || 1)))
-                  }
+                  onChange={(e) => setRangeTo(e.target.value)}
                   aria-label="End page"
                   className="font-code h-6 w-14 rounded border border-[#d4d4d4] bg-[#ffffff] px-1.5 text-center text-[11px] text-[#171717] focus:border-[#2563eb] focus:outline-none dark:border-[#333333] dark:bg-[#1a1a1a] dark:text-[#ededed]"
                 />
