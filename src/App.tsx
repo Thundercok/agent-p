@@ -43,7 +43,7 @@ import {
   openPdfDocument,
 } from "./lib/pdfEngine";
 import { isPageExtracted } from "./lib/pageIndexer";
-import { definitionQuery } from "./lib/searchQueries";
+import { definitionQuery, lensQuestion } from "./lib/searchQueries";
 import { isPageJumpQuery } from "./lib/localPageLocator";
 import { stepZoom } from "./lib/zoom";
 import { planLocalReopen } from "./lib/openFlow";
@@ -208,6 +208,7 @@ export default function App() {
   const [lensOpen, setLensOpen] = useState(false);
   const [lensMode, setLensMode] = useState<"flip" | "explain" | "definition">("flip");
   const [lensPromptLabel, setLensPromptLabel] = useState("");
+  const definitionTermRef = useRef("");
   const [lensTargetPage, setLensTargetPage] = useState<number | null>(null);
   const [streamText, setStreamText] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -1163,7 +1164,9 @@ export default function App() {
       setLensTargetPage(chosen.page);
       jumpToPage(chosen.page);
       startStreamingBrief(
-        lensPromptLabel || lastSearchedQuery,
+        lensMode === "definition" && definitionTermRef.current
+          ? lensQuestion("definition", definitionTermRef.current)
+          : lensPromptLabel || lastSearchedQuery,
         chosen.page,
         lensMode,
         null,
@@ -1337,6 +1340,7 @@ export default function App() {
         setMatches(found);
         setActiveMatchIdx(0);
         setLensMode("definition");
+        definitionTermRef.current = selectedText;
         setLensPromptLabel(
           selectedText.length > 48 ? selectedText.slice(0, 45) + "…" : selectedText
         );
@@ -1344,7 +1348,7 @@ export default function App() {
         setLensOpen(true);
         navigateWithHistory(found[0].page, originPage);
         startStreamingBrief(
-          `Where is "${selectedText.slice(0, 80)}" defined?`,
+          lensQuestion("definition", selectedText),
           found[0].page,
           "definition",
           null,
