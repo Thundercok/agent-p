@@ -49,7 +49,7 @@ import { isPageJumpQuery } from "./lib/localPageLocator";
 import { stepZoom } from "./lib/zoom";
 import { planLocalReopen } from "./lib/openFlow";
 import { shouldRetryPendingSearch, type PendingSearchReason } from "./lib/searchRetry";
-import { isFileDrag } from "./lib/dragFiles";
+import { isFileDrag, leftDropArea } from "./lib/dragFiles";
 import { isApplePlatform, isTypingTarget, shortcutLabel, shouldHandleReaderShortcut } from "./lib/readerKeys";
 import { resolvePageInput } from "./lib/pageInput";
 import { lmStateForNewDocument } from "./lib/lmState";
@@ -104,6 +104,7 @@ import { HeaderMoreMenu } from "./components/HeaderMoreMenu";
 import { friendlyOpenError, normalizeLinkInput, openingLabel } from "./lib/openText";
 import { pushToast, removeToast } from "./lib/toastQueue";
 import { exactFind, exactFindLabel, quotedPhrase } from "./lib/exactFind";
+import { initialAutoFit } from "./lib/viewerLayout";
 import { ReadingScrubber } from "./components/ReadingScrubber";
 import { ShortcutsModal } from "./components/ShortcutsModal";
 
@@ -264,6 +265,8 @@ export default function App() {
   const proxyRef = useRef<PDFDocumentProxy | null>(null);
   const indexAbortRef = useRef<AbortController | null>(null);
   const downloadAbortRef = useRef<AbortController | null>(null);
+  /** Set once the reader opens something, so the start-up reopen doesn't replace it. */
+  const userOpenedRef = useRef(false);
   const metaSaveTimerRef = useRef<number | null>(null);
   const pendingMetaRef = useRef<StoredPdfMeta | null>(null);
   const toastSeqRef = useRef(0);
@@ -556,29 +559,6 @@ export default function App() {
           proxy.destroy().catch(() => undefined);
           return;
         }
-        indexAbortRef.current?.abort();
-        tinyLmRef.current?.stopGeneration();
-        setMatches([]);
-        setSearchError(null);
-        setQuery("");
-        setLastSearchedQuery("");
-        setLensOpen(false);
-        setExportOpen(false);
-        setFocusHighlight(null);
-        setStreamText("");
-        setIsStreaming(false);
-        setGenError(null);
-        setBackStack([]);
-        setForwardStack([]);
-        setRotation(0);
-        setPageLabels([]);
-        if (proxyRef.current) {
-          proxyRef.current.destroy().catch(() => undefined);
-        }
-        proxyRef.current = proxy;
-        // The previous document's model progress must not read as this one's.
-        setLmState(lmStateForNewDocument);
-
         const normalizedMeta: StoredPdfMeta = {
           ...meta,
           pageCount: proxy.numPages,
@@ -614,6 +594,38 @@ export default function App() {
           await updateStoredMeta(normalizedMeta);
         }
 
+        if (openGen !== openGenRef.current) {
+          // Cancelled, or another PDF was opened, while this one was being saved: keep what is on screen.
+          proxy.destroy().catch(() => undefined);
+          return;
+        }
+        // Nothing from the previous document may survive: pending search, summary, outline.
+        waitingForIndexRef.current = null;
+        genSeqRef.current++;
+        setOutline([]);
+        indexAbortRef.current?.abort();
+        tinyLmRef.current?.stopGeneration();
+        setMatches([]);
+        setSearchError(null);
+        setQuery("");
+        setLastSearchedQuery("");
+        setLensOpen(false);
+        setExportOpen(false);
+        setFocusHighlight(null);
+        setStreamText("");
+        setIsStreaming(false);
+        setGenError(null);
+        setBackStack([]);
+        setForwardStack([]);
+        setRotation(0);
+        setPageLabels([]);
+        if (proxyRef.current) {
+          proxyRef.current.destroy().catch(() => undefined);
+        }
+        proxyRef.current = proxy;
+        // The previous document's model progress must not read as this one's.
+        setLmState(lmStateForNewDocument);
+
         try {
           localStorage.setItem(LAST_OPEN_KEY, normalizedMeta.id);
         } catch {
@@ -625,7 +637,7 @@ export default function App() {
         setCurrentPage(normalizedMeta.lastPage);
         setPageInput(String(normalizedMeta.lastPage));
         setZoom(normalizedMeta.zoom || 1.1);
-        setAutoFit(!(normalizedMeta.zoomChosen || (normalizedMeta.zoom && normalizedMeta.zoom !== 1.1)));
+        setAutoFit(initialAutoFit(normalizedMeta));
         setRotation([90, 180, 270].includes(normalizedMeta.rotation ?? 0) ? normalizedMeta.rotation! : 0);
         try {
           setRecentQueries(readRecentQueries(localStorage.getItem(recentQueriesKey(normalizedMeta.id))));
@@ -786,6 +798,7 @@ export default function App() {
         setPdfError(friendlyOpenError(err));
         setLoadingPdf(false);
         setOpeningInfo(null);
+        setDownloadProgress(null);
       }
     },
     [refreshRecentList, showToast]
@@ -795,6 +808,7 @@ export default function App() {
   useEffect(() => {
     let active = true;
     async function boot() {
+      const genAtStart = openGenRef.current;
       const list = await refreshRecentList();
       if (!active || list.length === 0) return;
       let targetId: string | null = null;
@@ -806,7 +820,8 @@ export default function App() {
       const chosenId =
         targetId && list.some((f) => f.id === targetId) ? targetId : list[0].id;
       const stored = await loadStoredPdf(chosenId);
-      if (active && stored) {
+      // The reader may have picked a file while this was loading: theirs wins.
+      if (active && stored && !userOpenedRef.current && openGenRef.current === genAtStart) {
         await mountPdf(stored.meta, stored.bytes, stored.indexedPages, stored.vectors, false);
       }
     }
@@ -965,16 +980,38 @@ export default function App() {
     [scheduleMetaSave]
   );
 
+  /** A local or Recent open replaces a link that is still downloading. */
+  const stopRunningDownload = useCallback(() => {
+    const running = downloadAbortRef.current;
+    if (!running) return;
+    downloadAbortRef.current = null;
+    running.abort();
+    setDownloadProgress(null);
+  }, []);
+
   const handleOpenLocalFile = useCallback(
     async (file: File) => {
       if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
         setPdfError("Please choose a valid .pdf file.");
         return;
       }
+      userOpenedRef.current = true;
+      stopRunningDownload();
       setOpeningInfo({ name: file.name, bytes: file.size });
       setLoadingPdf(true);
+      setPdfError(null);
       const startGen = openGenRef.current;
-      const bytes = new Uint8Array(await file.arrayBuffer());
+      let bytes: Uint8Array;
+      try {
+        bytes = new Uint8Array(await file.arrayBuffer());
+      } catch (err) {
+        // The file was moved or deleted after it was picked, or is too big for this browser.
+        if (startGen !== openGenRef.current) return;
+        setPdfError(friendlyOpenError(err));
+        setLoadingPdf(false);
+        setOpeningInfo(null);
+        return;
+      }
       if (startGen !== openGenRef.current) return;
       // Reuse existing record ID if same filename + exact size so reading memory is preserved
       const existing = recentFiles.find(
@@ -998,11 +1035,13 @@ export default function App() {
       };
       await mountPdf(meta, bytes, undefined, undefined, true);
     },
-    [recentFiles, mountPdf]
+    [recentFiles, mountPdf, stopRunningDownload]
   );
 
   const handleOpenRecent = useCallback(
     async (id: string) => {
+      userOpenedRef.current = true;
+      stopRunningDownload();
       const listed = recentFiles.find((f) => f.id === id);
       if (listed) setOpeningInfo({ name: listed.fileName, bytes: listed.fileSize });
       const stored = await loadStoredPdf(id);
@@ -1016,12 +1055,13 @@ export default function App() {
       }
       await mountPdf(stored.meta, stored.bytes, stored.indexedPages, stored.vectors, false);
     },
-    [mountPdf, showToast, refreshRecentList, recentFiles]
+    [mountPdf, showToast, refreshRecentList, recentFiles, stopRunningDownload]
   );
 
   const handleOpenRemoteUrl = async (rawUrl: string, customFileName?: string) => {
     const trimmed = normalizeLinkInput(rawUrl);
     if (!trimmed) return;
+    userOpenedRef.current = true;
 
     // Deduplicate remote URLs so reopening the same book keeps reading position & cached vectors
     const existingByUrl = recentFiles.find((f) => f.sourceUrl === trimmed);
@@ -1060,7 +1100,12 @@ export default function App() {
           }
         },
       });
-      setDownloadProgress({ loaded: bytes.byteLength, total: bytes.byteLength, fileName: displayFileName });
+      // Another PDF was opened while this one downloaded: don't replace it.
+      if (downloadAbortRef.current !== abortCtrl) return;
+      downloadAbortRef.current = null;
+      // Downloaded: from here the "Opening…" screen, whose Cancel works, takes over.
+      setDownloadProgress(null);
+      setOpeningInfo({ name: displayFileName, bytes: bytes.byteLength });
 
       const existingByFile = recentFiles.find(
         (f) => f.fileName === displayFileName && f.fileSize === bytes.byteLength
@@ -1095,9 +1140,13 @@ export default function App() {
       await mountPdf(meta, bytes, undefined, undefined, true);
     } catch (err) {
       if ((err as Error)?.name === "AbortError") {
-        setLoadingPdf(false);
-        setOpeningInfo(null);
-        setDownloadProgress(null);
+        // Only a Cancel of this download resets the screen; a newer open owns it otherwise.
+        if (downloadAbortRef.current === abortCtrl) {
+          downloadAbortRef.current = null;
+          setLoadingPdf(false);
+          setOpeningInfo(null);
+          setDownloadProgress(null);
+        }
         return;
       }
       setPdfError(err instanceof Error ? err.message : "Could not load remote PDF.");
@@ -1318,6 +1367,8 @@ export default function App() {
       if (!pdfProxy) return null;
       try {
         const extracted = await extractIndexedPage(pdfProxy, pageNum);
+        // Another PDF was opened meanwhile: this page belongs to the old one.
+        if (proxyRef.current !== pdfProxy) return null;
         indexedPagesRef.current[pageNum - 1] = extracted;
         return extracted;
       } catch {
@@ -1463,6 +1514,12 @@ export default function App() {
   );
 
   const waitingForIndexRef = useRef<string | null>(null);
+  /** Closing or clearing a search drops the search that waits for indexing and any answer still being written. */
+  const cancelPendingSearch = () => {
+    waitingForIndexRef.current = null;
+    genSeqRef.current++;
+    tinyLmRef.current?.stopGeneration();
+  };
   const waitingReasonRef = useRef<PendingSearchReason>("indexing");
 
   const recordRecentQuery = useCallback((q: string) => {
@@ -1740,8 +1797,8 @@ export default function App() {
           searchInputRef.current?.blur();
           return;
         }
-        if (lensOpen || matches.length > 0 || searchError || focusHighlight) {
-          tinyLmRef.current?.stopGeneration();
+        if (lensOpen || matches.length > 0 || searchError || focusHighlight || waitingForIndexRef.current) {
+          cancelPendingSearch();
           setIsStreaming(false);
           setLensOpen(false);
           setMatches([]);
@@ -1883,7 +1940,7 @@ export default function App() {
     if (!pdfProxy || !activeMeta) return;
     const cleanQuery = query.trim();
     if (!cleanQuery) {
-      tinyLmRef.current?.stopGeneration();
+      cancelPendingSearch();
       setLensOpen(false);
       setMatches([]);
       setSearchError(null);
@@ -1974,7 +2031,7 @@ export default function App() {
         if (!dragOver) setDragOver(true);
       }}
       onDragLeave={(e) => {
-        if (e.currentTarget === e.target) setDragOver(false);
+        if (leftDropArea(e.currentTarget, e.relatedTarget)) setDragOver(false);
       }}
       onDrop={(e) => {
         e.preventDefault();
@@ -2085,7 +2142,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => {
-                      tinyLmRef.current?.stopGeneration();
+                      cancelPendingSearch();
                       setQuery("");
                       setLastSearchedQuery("");
                       setMatches([]);
@@ -2248,6 +2305,8 @@ export default function App() {
                 type="button"
                 onClick={handleFitWidth}
                 title="Fit page to width (0)"
+                aria-label={`Zoom ${Math.round(zoom * 100)}%. Fit page to width`}
+                aria-pressed={autoFit}
                 className="hidden md:inline font-code h-7 min-w-11 rounded-md px-1 text-center text-[11px] text-[#525252] transition-colors hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
               >
                 {Math.round(zoom * 100)}%
@@ -2804,7 +2863,7 @@ export default function App() {
           onAcceptSearchModel={handleAcceptSearchModel}
           onDeclineSearchModel={handleDeclineSearchModel}
           onClose={() => {
-            tinyLmRef.current?.stopGeneration();
+            cancelPendingSearch();
             setIsStreaming(false);
             setLensOpen(false);
             setMatches([]);

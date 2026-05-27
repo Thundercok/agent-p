@@ -33,3 +33,13 @@ export function activeOutlineIndex(outline: ReadonlyArray<{ page: number }>, cur
   }
   return best;
 }
+
+/**
+ * Whether a reopened PDF should follow the window width. When the file records whether the
+ * reader picked the zoom, that wins: a fitted zoom saved from a narrow window is not a choice.
+ * Older files only have the zoom, where anything but the old default means a choice.
+ */
+export function initialAutoFit(meta: { zoom?: number; zoomChosen?: boolean }): boolean {
+  if (meta.zoomChosen !== undefined) return !meta.zoomChosen;
+  return !(meta.zoom && meta.zoom !== 1.1);
+}
