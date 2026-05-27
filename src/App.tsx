@@ -2950,7 +2950,7 @@ export default function App() {
                 }}
                 className="shrink-0 py-1 font-medium text-[#60a5fa] hover:underline"
               >
-                {toast.undoLabel || "Undo"}
+                {toast.undoLabel || t("Undo")}
               </button>
             )}
           </div>
@@ -2959,7 +2959,7 @@ export default function App() {
 
       {/* Subtle Bottom Colophon + Keyboard Shortcuts Button when reading */}
       {pdfProxy && activeMeta && (
-        <div className="fixed bottom-2.5 right-4 z-10 flex items-center gap-2.5 text-[11px] text-[#6b6b6b]/80 dark:text-[#666666]">
+        <div className="fixed bottom-2.5 right-4 z-10 hidden items-center gap-2.5 text-[11px] md:flex text-[#6b6b6b]/80 dark:text-[#666666]">
           <button
             type="button"
             onClick={() => setShortcutsOpen(true)}
