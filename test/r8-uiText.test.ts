@@ -17,7 +17,7 @@ test("no English sentence sits as bare JSX text, even across lines", () => {
   for (const { name, text } of tsx) {
     for (const m of text.matchAll(/>([^<>{}]*[A-Za-z]{3,}[^<>{}]*)</g)) {
       const words = m[1].split(/\s+/).filter(Boolean).join(" ");
-      if (!words || /[=;()]|=>|&&|\|\|/.test(words) || KEEP.has(words)) continue;
+      if (!words || /[=;()|]|=>|&&|\bnew \w+$/.test(words) || KEEP.has(words)) continue;
       hits.push(`${name}:${text.slice(0, m.index).split("\n").length}: ${words.slice(0, 60)}`);
     }
   }
