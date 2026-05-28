@@ -6,6 +6,7 @@ import type {
   PageVectorEntry,
 } from "../types";
 import { buildPageChunks, cosineSimilarityInt8 } from "./chunker";
+import { embedStatic, parseStaticModel, toInt8, type StaticModel } from "./staticEmbedder";
 import { isPageJumpQuery, locatePagesLocally } from "./localPageLocator";
 
 interface PendingRequest {
@@ -15,9 +16,74 @@ interface PendingRequest {
 }
 
 export interface TinyLmListeners {
-  onDownloadProgress?: (model: "encoder" | "reranker" | "generator", pct: number) => void;
-  onRerankerReady?: () => void;
+  onDownloadProgress?: (model: "encoder" | "generator", pct: number) => void;
   onGeneratorReady?: () => void;
+  /** The AI model was unloaded after sitting unused, to give its memory back. */
+  onGeneratorUnloaded?: () => void;
+}
+
+/** How long the 147 MB explain model stays in memory after its last answer. */
+export const GENERATOR_IDLE_MS = 3 * 60_000;
+
+export interface TinyLmOptions {
+  generatorIdleMs?: number;
+  /** Loads the search model; defaults to fetching public/models/potion-base-2M. */
+  loadSearchModel?: (onProgress: (pct: number) => void) => Promise<StaticModel>;
+}
+
+const SEARCH_MODEL_DIR = "models/potion-base-2M/";
+
+async function fetchWithProgress(
+  url: string,
+  onBytes: (loaded: number, total: number) => void
+): Promise<ArrayBuffer> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to download ${url} (${res.status})`);
+  const total = Number(res.headers.get("content-length")) || 0;
+  if (!res.body || !total) {
+    const buf = await res.arrayBuffer();
+    onBytes(buf.byteLength, buf.byteLength);
+    return buf;
+  }
+  const reader = res.body.getReader();
+  const out = new Uint8Array(total);
+  let loaded = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (loaded + value.length > out.length) throw new Error(`Unexpected size for ${url}`);
+    out.set(value, loaded);
+    loaded += value.length;
+    onBytes(loaded, total);
+  }
+  return out.buffer.slice(0, loaded);
+}
+
+/** Fetches the 2.2 MB static search model (same origin, cached by the browser). */
+export async function fetchSearchModel(onProgress: (pct: number) => void): Promise<StaticModel> {
+  const base = `${import.meta.env?.BASE_URL || "/"}${SEARCH_MODEL_DIR}`;
+  let vocabDone = 0;
+  let binLoaded = 0;
+  let binTotal = 0;
+  const report = () => {
+    const total = binTotal + 219_690;
+    onProgress(total > 0 ? Math.min(99, Math.round(((binLoaded + vocabDone) / total) * 100)) : 0);
+  };
+  const [bin, vocab] = await Promise.all([
+    fetchWithProgress(`${base}model.bin`, (l, t) => {
+      binLoaded = l;
+      binTotal = t;
+      report();
+    }),
+    fetch(`${base}vocab.txt`).then(async (r) => {
+      if (!r.ok) throw new Error(`Failed to download the search vocabulary (${r.status})`);
+      const text = await r.text();
+      vocabDone = 219_690;
+      report();
+      return text;
+    }),
+  ]);
+  return parseStaticModel(bin, vocab);
 }
 
 /**
@@ -92,14 +158,38 @@ export class TinyLmClient {
   private worker: Worker | null = null;
   private nextId = 1;
   private pending = new Map<number, PendingRequest>();
-  private encoderReady = false;
-  private rerankerReady = false;
+  private searchModel: StaticModel | null = null;
   private generatorReady = false;
   private initPromise: Promise<void> | null = null;
+  private initGeneration = 0;
   private listeners: TinyLmListeners;
+  private loadSearchModel: (onProgress: (pct: number) => void) => Promise<StaticModel>;
+  private generatorIdleMs: number;
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(listeners: TinyLmListeners = {}) {
+  constructor(listeners: TinyLmListeners = {}, options: TinyLmOptions = {}) {
     this.listeners = listeners;
+    this.loadSearchModel = options.loadSearchModel ?? fetchSearchModel;
+    this.generatorIdleMs = options.generatorIdleMs ?? GENERATOR_IDLE_MS;
+  }
+
+  private clearIdleTimer() {
+    if (this.idleTimer !== null) clearTimeout(this.idleTimer);
+    this.idleTimer = null;
+  }
+
+  /** Once nothing is waiting on the worker, free the model after a quiet spell. */
+  private scheduleIdleRelease() {
+    this.clearIdleTimer();
+    if (!this.worker || this.pending.size > 0 || this.generatorIdleMs <= 0) return;
+    this.idleTimer = setTimeout(() => {
+      this.idleTimer = null;
+      if (!this.worker || this.pending.size > 0) return;
+      this.dropWorker(new Error("The AI model was unloaded to save memory."));
+      this.listeners.onGeneratorUnloaded?.();
+    }, this.generatorIdleMs);
+    // In Node (tests) a pending timer would keep the process alive; browsers ignore this.
+    (this.idleTimer as { unref?: () => void }).unref?.();
   }
 
   private ensureWorker(): Worker {
@@ -110,13 +200,7 @@ export class TinyLmClient {
       this.worker.addEventListener("message", (event: MessageEvent<Record<string, unknown>>) => {
         const data = event.data;
         if (data.type === "progress" && typeof data.pct === "number") {
-          const model = (data.model as "encoder" | "reranker" | "generator") || "encoder";
-          this.listeners.onDownloadProgress?.(model, data.pct);
-          return;
-        }
-        if (data.type === "rerankerReady") {
-          this.rerankerReady = true;
-          this.listeners.onRerankerReady?.();
+          this.listeners.onDownloadProgress?.("generator", data.pct);
           return;
         }
         if (data.type === "generatorReady") {
@@ -162,47 +246,64 @@ export class TinyLmClient {
     payload: Record<string, unknown>,
     onToken?: (fullText: string) => void
   ): Promise<Record<string, unknown>> {
+    this.clearIdleTimer();
     const worker = this.ensureWorker();
     const id = this.nextId++;
+    const settle = <T,>(fn: (v: T) => void) => (v: T) => {
+      fn(v);
+      if (this.worker === worker) this.scheduleIdleRelease();
+    };
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject, onToken });
+      this.pending.set(id, { resolve: settle(resolve), reject: settle(reject), onToken });
       worker.postMessage({ ...payload, id });
     });
   }
 
+  /** Loads the small search model (no worker, no WebAssembly). Safe to call repeatedly. */
   async init(): Promise<void> {
-    if (this.encoderReady) return;
+    if (this.searchModel) return;
     if (!this.initPromise) {
-      this.initPromise = this.call({ type: "init" })
-        .then((res) => {
-          this.encoderReady = true;
-          if (res.rerankerReady) {
-            this.rerankerReady = true;
-            this.listeners.onRerankerReady?.();
-          }
-          if (res.generatorReady) {
-            this.generatorReady = true;
-            this.listeners.onGeneratorReady?.();
-          }
+      const generation = this.initGeneration;
+      let rejectInit: (err: Error) => void = () => undefined;
+      const cancelled = new Promise<never>((_, reject) => {
+        rejectInit = reject;
+      });
+      this.cancelInit = rejectInit;
+      this.initPromise = Promise.race([
+        this.loadSearchModel((pct) => this.listeners.onDownloadProgress?.("encoder", pct)),
+        cancelled,
+      ])
+        .then((model) => {
+          if (generation !== this.initGeneration) throw new Error("The local model was closed.");
+          this.searchModel = model;
+          this.listeners.onDownloadProgress?.("encoder", 100);
         })
         .catch((err) => {
-          this.initPromise = null;
+          if (generation === this.initGeneration) this.initPromise = null;
           throw err;
         });
     }
     return this.initPromise;
   }
 
+  private cancelInit: (err: Error) => void = () => undefined;
+
   isEncoderReady(): boolean {
-    return this.encoderReady;
+    return this.searchModel !== null;
   }
 
-  isRerankerReady(): boolean {
-    return this.rerankerReady;
+  /** Dimensions of the loaded search model's vectors (0 before it loads). */
+  encoderDim(): number {
+    return this.searchModel?.dim ?? 0;
   }
 
   isGeneratorReady(): boolean {
     return this.generatorReady;
+  }
+
+  /** Downloads (once) and loads the explain model. Call only after the user agreed to its size. */
+  async loadGenerator(): Promise<void> {
+    await this.call({ type: "init" });
   }
 
   stopGeneration(): void {
@@ -228,10 +329,13 @@ export class TinyLmClient {
       onCheckpoint?: (vectors: PageVectorEntry[]) => void;
     }
   ): Promise<PageVectorEntry[]> {
+    await this.init();
+    const model = this.searchModel!;
     const chunks = buildPageChunks(pages, outline);
     const totalPages = pages.length;
 
-    const existing = cachedVectors ? [...cachedVectors] : [];
+    // Vectors saved by an older search model (other dimensions) cannot be compared; rebuild them.
+    const existing = cachedVectors ? cachedVectors.filter((v) => v.vector.length === model.dim) : [];
     const seenKeys = new Set<string>(existing.map((v) => `${v.page}:${v.chunkIndex}`));
     const seenPages = new Set<number>(existing.map((v) => v.page));
 
@@ -239,7 +343,6 @@ export class TinyLmClient {
 
     if (remaining.length === 0 && existing.length > 0) {
       onProgress(totalPages, totalPages, existing);
-      this.init().catch(() => undefined);
       return existing;
     }
 
@@ -258,23 +361,16 @@ export class TinyLmClient {
       onProgress(seenPages.size, totalPages, existing);
     }
 
-    await this.init();
     if (signal.aborted) return existing;
 
     const results: PageVectorEntry[] = existing;
-    const BATCH_SIZE = 8;
+    const BATCH_SIZE = 32;
     let lastCheckpointCount = seenPages.size;
 
     for (let i = 0; i < remaining.length; i += BATCH_SIZE) {
       if (signal.aborted) return results;
       const slice: PageChunk[] = remaining.slice(i, i + BATCH_SIZE);
-      const res = await this.call({
-        type: "embedBatch",
-        texts: slice.map((c) => c.text),
-      });
-      if (signal.aborted) return results;
-
-      const vecs = (res.vectors as Int8Array[]) || [];
+      const vecs = slice.map((c) => toInt8(embedStatic(model, c.text)));
       for (let j = 0; j < slice.length; j++) {
         if (!vecs[j]) continue;
         results.push({
@@ -303,9 +399,8 @@ export class TinyLmClient {
   }
 
   /**
-   * Dual-stage Neural + Structural Describe-to-Flip search:
-   *  Stage 1: Bi-Encoder (22M MiniLM-L6) dense cosine search + Structural/BM25/Outline recall
-   *  Stage 2: Cross-Encoder (22M ms-marco-MiniLM-L-6) full attention reranking on top candidates
+   * Describe-to-flip search: keyword/outline recall, plus static-embedding cosine similarity
+   * (potion-base-2M) when the search model is loaded. Without it, this is keyword search only.
    */
   async searchHybrid(
     rawQuery: string,
@@ -330,7 +425,9 @@ export class TinyLmClient {
       options?.pageLabels
     );
 
-    if (!this.encoderReady || vectors.length === 0) {
+    const model = this.searchModel;
+    const usable = model ? vectors.filter((v) => v.vector.length === model.dim) : [];
+    if (!model || usable.length === 0) {
       const filtered = options?.excludePage
         ? lexicalMatches.filter((m) => m.page !== options.excludePage)
         : lexicalMatches;
@@ -338,11 +435,9 @@ export class TinyLmClient {
     }
 
     try {
-      const qRes = await this.call({ type: "embedQuery", query });
-      const queryVec = qRes.vector as Float32Array;
-      if (!queryVec || queryVec.length === 0) return lexicalMatches;
+      const queryVec = embedStatic(model, query);
 
-      const scoredChunks = vectors
+      const scoredChunks = usable
         .filter((entry) => !options?.excludePage || entry.page !== options.excludePage)
         .map((entry) => ({
           entry,
@@ -426,41 +521,10 @@ export class TinyLmClient {
         if (withPhrases.length > 0) candidates = withPhrases;
       }
 
-      let ceScores: number[] | null = null;
-      if (this.rerankerReady && candidates.length > 1) {
-        try {
-          const rr = await this.call({
-            type: "rerank",
-            query,
-            passages: candidates.map((c) => c.text),
-          });
-          if (Array.isArray(rr.scores) && rr.scores.length === candidates.length) {
-            ceScores = rr.scores as number[];
-          }
-        } catch {
-          ceScores = null;
-        }
-      }
-
-      const ceMin = ceScores ? Math.min(...ceScores) : 0;
-      const ceMax = ceScores ? Math.max(...ceScores) : 0;
-      const ceSpread = ceMax - ceMin;
-      const ceConfidence = ceScores ? Math.min(1, ceSpread / 2.2) : 0;
-      const ceRankOrder = ceScores
-        ? [...candidates.map((_, i) => i)].sort((a, b) => ceScores![b] - ceScores![a])
-        : [];
-
-      const finalMatches: PageMatch[] = candidates.map((cand, i) => {
+      const finalMatches: PageMatch[] = candidates.map((cand) => {
         const biNorm = Math.max(0, Math.min(1, cand.biScore));
         const lexNorm = cand.lexScore > 0 ? cand.lexScore / Math.max(35, maxLex) : 0;
-        const ceNorm =
-          ceScores && ceSpread > 0.05
-            ? ((ceScores[i] - ceMin) / Math.max(1.2, ceSpread)) * ceConfidence
-            : 0;
-        const ceRank = ceScores ? ceRankOrder.indexOf(i) + 1 : 99;
-
         const rrf =
-          (ceRank < 50 ? 18 / (4 + ceRank) : 0) +
           (cand.biRank < 50 ? 14 / (4 + cand.biRank) : 0) +
           (cand.lexRank < 50 ? 14 / (4 + cand.lexRank) : 0);
 
@@ -469,7 +533,7 @@ export class TinyLmClient {
           ? (1 - cand.page / Math.max(1, totalPages)) * 10
           : 0;
 
-        const combinedScore = ceNorm * 46 + biNorm * 36 + lexNorm * 32 + rrf + earlyBonus;
+        const combinedScore = biNorm * 36 + lexNorm * 32 + rrf + earlyBonus;
 
         const useLexAnchor = cand.lexMatch && cand.lexRank === 1 && cand.lexScore >= 48;
         const anchor = useLexAnchor
@@ -626,11 +690,9 @@ export class TinyLmClient {
 
   /** Terminates the worker, forgets loaded models and fails every request still waiting on it. */
   private dropWorker(reason: Error) {
+    this.clearIdleTimer();
     this.worker?.terminate();
     this.worker = null;
-    this.initPromise = null;
-    this.encoderReady = false;
-    this.rerankerReady = false;
     this.generatorReady = false;
     const pending = [...this.pending.values()];
     this.pending.clear();
@@ -638,8 +700,11 @@ export class TinyLmClient {
   }
 
   dispose() {
-    this.dropWorker(
-      Object.assign(new Error("The local model was closed."), { name: "AbortError" })
-    );
+    const closed = Object.assign(new Error("The local model was closed."), { name: "AbortError" });
+    this.initGeneration++;
+    this.cancelInit(closed);
+    this.initPromise = null;
+    this.searchModel = null;
+    this.dropWorker(closed);
   }
 }

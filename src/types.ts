@@ -47,11 +47,11 @@ export interface PageVectorEntry {
 }
 
 export interface TinyLmState {
-  phase: "idle" | "loading" | "embedding" | "ready" | "error";
+  /** "off": the search model is not downloaded; search is keyword-only until the user opts in. */
+  phase: "idle" | "off" | "loading" | "embedding" | "ready" | "error";
   downloadPct: number;
   embeddedPages: number;
   totalPages: number;
-  rerankerReady: boolean;
   error?: string;
 }
 

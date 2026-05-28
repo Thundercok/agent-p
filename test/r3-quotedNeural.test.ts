@@ -1,20 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { installAutoWorker } from "./support/autoWorker";
+import { fakeStaticModel } from "./support/fakeStaticModel";
 import { filler, page } from "./helpers";
 import type { PageVectorEntry } from "../src/types";
 
 test("with the model loaded, a quoted phrase still sends you to a page that contains it", async () => {
   const dims = 8;
-  const q = new Float32Array(dims);
-  q[0] = 1;
-  installAutoWorker((msg) => {
-    if (msg.type === "init") return { ok: true };
-    if (msg.type === "embedQuery") return { ok: true, vector: q };
-    return { ok: true };
-  });
+  // Both query words point along the first axis, so page 5's vector is the closest by meaning.
+  const model = fakeStaticModel({ gradient: [1], clipping: [1] }, dims);
   const { TinyLmClient } = await import("../src/lib/tinyLmClient");
-  const client = new TinyLmClient();
+  const client = new TinyLmClient({}, { loadSearchModel: async () => model });
   await client.init();
 
   const pages = Array.from({ length: 10 }, (_, i) => page(i + 1, filler(i + 1)));

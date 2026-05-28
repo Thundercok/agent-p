@@ -28,14 +28,14 @@ class FakeWorker {
 test("after the model worker crashes, the next request starts a fresh worker instead of hanging", async () => {
   (globalThis as Record<string, unknown>).Worker = FakeWorker;
   const { TinyLmClient } = await import("../src/lib/tinyLmClient");
-  const client = new TinyLmClient();
+  const client = new TinyLmClient({}, { generatorIdleMs: 0 });
 
-  const first = client.init();
+  const first = client.loadGenerator();
   const w1 = FakeWorker.instances[0];
   w1.emit("error", { message: "Out of memory while loading model" });
   await assert.rejects(first, /Out of memory/);
 
-  const second = client.init();
+  const second = client.loadGenerator();
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(FakeWorker.instances.length, 2, "a crashed worker must be replaced, not reused");
   assert.ok(w1.terminated, "the crashed worker should be terminated");
@@ -43,6 +43,7 @@ test("after the model worker crashes, the next request starts a fresh worker ins
   const initMsg = w2.posted.find((m) => m.type === "init");
   assert.ok(initMsg, "init must be sent to the new worker");
   w2.emit("message", { data: { id: initMsg.id, ok: true } });
+  w2.emit("message", { data: { type: "generatorReady" } });
   await second;
-  assert.equal(client.isEncoderReady(), true);
+  assert.equal(client.isGeneratorReady(), true);
 });

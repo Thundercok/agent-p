@@ -54,6 +54,15 @@ import { resolvePageInput } from "./lib/pageInput";
 import { lmStateForNewDocument } from "./lib/lmState";
 import { TinyLmClient } from "./lib/tinyLmClient";
 import {
+  EXPLAIN_MODEL_BYTES,
+  SEARCH_MODEL_BYTES,
+  formatModelSize,
+  getModelConsent,
+  setModelConsent,
+  type ModelConsent,
+} from "./lib/modelConsent";
+import { friendlyModelError, looksVietnamese, trimToSentence } from "./lib/aiText";
+import {
   deleteStoredPdf,
   listStoredPdfs,
   loadStoredPdf,
@@ -195,10 +204,16 @@ export default function App() {
     downloadPct: 0,
     embeddedPages: 0,
     totalPages: 0,
-    rerankerReady: false,
   });
+  const [generatorLoaded, setGeneratorLoaded] = useState(false);
+  const [explainAsk, setExplainAsk] = useState(false);
+  const [searchConsent, setSearchConsent] = useState<ModelConsent>(() => getModelConsent("search"));
+  const [searchOfferVisible, setSearchOfferVisible] = useState(false);
+  const [lensPageIsVietnamese, setLensPageIsVietnamese] = useState(false);
+  /** Embedding job for the open PDF, waiting for the reader to accept the search model. */
+  const pendingEmbedRef = useRef<(() => void) | null>(null);
 
-  // In-browser Tiny Neural LM (MiniLM + SmolLM2-135M) Reader Lens state
+  // Search (keyword + optional 2.2 MB static model) and on-demand SmolLM2-135M summaries
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [lastSearchedQuery, setLastSearchedQuery] = useState("");
@@ -256,11 +271,12 @@ export default function App() {
           );
         }
       },
-      onRerankerReady: () => {
-        setLmState((prev) => ({ ...prev, rerankerReady: true }));
-      },
       onGeneratorReady: () => {
         setGenDownloadPct(null);
+        setGeneratorLoaded(true);
+      },
+      onGeneratorUnloaded: () => {
+        setGeneratorLoaded(false);
       },
     });
     tinyLmRef.current = client;
@@ -492,10 +508,14 @@ export default function App() {
           setIndexedPages([...finalPages]);
           saveStoredPageIndex(normalizedMeta.id, finalPages);
 
-          // Kick off in-browser tiny neural LM passage embedding in background Web Worker
+          // Page vectors for search by meaning: only with the reader's yes to the 2.2 MB model.
           const lm = tinyLmRef.current;
           if (!lm) return;
           const toc = await outlinePromise;
+          if (controller.signal.aborted) return;
+
+          const runEmbedding = async () => {
+          pendingEmbedRef.current = null;
           if (controller.signal.aborted) return;
 
           const cachedPageCount = cachedVectors
@@ -554,9 +574,23 @@ export default function App() {
               setLmState((prev) => ({
                 ...prev,
                 phase: "error",
-                error: err instanceof Error ? err.message : "Local LM unavailable",
+                error: friendlyModelError(err),
               }));
             }
+          }
+          };
+
+          if (getModelConsent("search") === "yes") {
+            void runEmbedding();
+          } else {
+            pendingEmbedRef.current = () => void runEmbedding();
+            setLmState((prev) => ({
+              ...prev,
+              phase: "off",
+              embeddedPages: 0,
+              totalPages: proxy.numPages,
+              error: undefined,
+            }));
           }
         });
       } catch (err) {
@@ -1107,18 +1141,28 @@ export default function App() {
       lm.stopGeneration();
       setStreamText("");
       setGenError(null);
-      setIsStreaming(true);
-      if (!lm.isGeneratorReady()) {
-        setGenDownloadPct((prev) => (prev === null ? 0 : prev));
-      }
+      setExplainAsk(false);
 
       const pageObj = await getIndexedPageOrExtract(pageNum);
       if (myGenSeq !== genSeqRef.current) return;
+      setLensPageIsVietnamese(Boolean(pageObj && looksVietnamese(pageObj.text)));
       if (!pageObj || !pageObj.text.trim()) {
         setIsStreaming(false);
         setGenDownloadPct(null);
-        setGenError("No selectable text found on this page (it may be a scanned image).");
+        setGenError("This page has no selectable text (it may be a scanned image).");
         return;
+      }
+
+      // The 147 MB model is fetched only after the reader agreed to its size.
+      if (!lm.isGeneratorReady() && getModelConsent("explain") !== "yes") {
+        setIsStreaming(false);
+        setGenDownloadPct(null);
+        setExplainAsk(true);
+        return;
+      }
+      setIsStreaming(true);
+      if (!lm.isGeneratorReady()) {
+        setGenDownloadPct((prev) => (prev === null ? 0 : prev));
       }
 
       try {
@@ -1127,20 +1171,18 @@ export default function App() {
           setGenDownloadPct(null);
           setStreamText(full);
         };
+        let finalText: string;
         if (mode === "explain") {
-          await lm.streamExplain(pageObj, selectedText, onToken);
+          finalText = await lm.streamExplain(pageObj, selectedText, onToken);
         } else if (mode === "followup") {
-          await lm.streamFollowUp(promptText, pageObj, anchorPhrase, onToken);
+          finalText = await lm.streamFollowUp(promptText, pageObj, anchorPhrase, onToken);
         } else {
-          await lm.streamFlipBrief(promptText, pageObj, onToken, anchorPhrase);
+          finalText = await lm.streamFlipBrief(promptText, pageObj, onToken, anchorPhrase);
         }
+        if (myGenSeq === genSeqRef.current && finalText) setStreamText(trimToSentence(finalText));
       } catch (err) {
         if (myGenSeq === genSeqRef.current) {
-          setGenError(
-            err instanceof Error
-              ? err.message
-              : "Local SmolLM2-135M could not generate a summary."
-          );
+          setGenError(friendlyModelError(err));
         }
       } finally {
         if (myGenSeq === genSeqRef.current) {
@@ -1151,6 +1193,32 @@ export default function App() {
     },
     [getIndexedPageOrExtract]
   );
+
+  const handleAcceptExplainModel = useCallback(() => {
+    setModelConsent("explain", "yes");
+    setExplainAsk(false);
+    const last = lastGenParamsRef.current;
+    if (last) {
+      startStreamingBrief(last.promptText, last.pageNum, last.mode, last.selectedText, last.anchorPhrase);
+    }
+  }, [startStreamingBrief]);
+
+  const handleDeclineExplainModel = useCallback(() => {
+    setExplainAsk(false);
+  }, []);
+
+  const handleAcceptSearchModel = useCallback(() => {
+    setModelConsent("search", "yes");
+    setSearchConsent("yes");
+    setSearchOfferVisible(false);
+    pendingEmbedRef.current?.();
+  }, []);
+
+  const handleDeclineSearchModel = useCallback(() => {
+    setModelConsent("search", "no");
+    setSearchConsent("no");
+    setSearchOfferVisible(false);
+  }, []);
 
   const handleRetryGen = useCallback(() => {
     const last = lastGenParamsRef.current;
@@ -1173,6 +1241,13 @@ export default function App() {
       setHighlightSeq((s) => s + 1);
       setLensTargetPage(chosen.page);
       jumpToPage(chosen.page);
+      if (lensMode === "flip") {
+        genSeqRef.current++;
+        tinyLmRef.current?.stopGeneration();
+        setStreamText("");
+        setIsStreaming(false);
+        return;
+      }
       startStreamingBrief(
         lensMode === "definition" && definitionTermRef.current
           ? lensQuestion("definition", definitionTermRef.current)
@@ -1206,7 +1281,7 @@ export default function App() {
     });
   }, []);
 
-  // Dual-stage In-Browser Tiny Neural LM (MiniLM retrieval + SmolLM2-135M streaming brief)
+  // Describe-to-flip search: keywords, plus the static search model once the reader downloads it
   const runNeuralLocate = useCallback(
     async (cleanQuery: string) => {
       if (!pdfProxy) return;
@@ -1218,6 +1293,7 @@ export default function App() {
       setFocusHighlight(null);
       setLastSearchedQuery(cleanQuery);
       recordRecentQuery(cleanQuery);
+      if (searchConsent === "unset" && pendingEmbedRef.current) setSearchOfferVisible(true);
 
       try {
         const found = lm
@@ -1250,7 +1326,7 @@ export default function App() {
             waitingForIndexRef.current = cleanQuery;
             waitingReasonRef.current = "indexing";
             setSearchError(
-              `No match in pages 1–${indexedProgress.done} yet — still indexing (${indexedProgress.done}/${indexedProgress.total})…`
+              `Not found in pages 1–${indexedProgress.done} yet. Still reading the PDF (${indexedProgress.done}/${indexedProgress.total}), and search will run again when it's done.`
             );
           } else if (looksScanned) {
             waitingForIndexRef.current = null;
@@ -1260,10 +1336,12 @@ export default function App() {
           } else if (lmState.phase === "loading" || lmState.phase === "embedding") {
             waitingForIndexRef.current = cleanQuery;
             waitingReasonRef.current = "model";
-            setSearchError("Local LM is finishing setup — will re-check automatically…");
+            setSearchError("The search model is still getting ready. Search will run again by itself.");
           } else {
             waitingForIndexRef.current = null;
-            setSearchError("No page matched that description.");
+            setSearchError(
+              "No page matched. Try fewer words, or a word that appears on the page, like a heading or a key term."
+            );
           }
           return;
         }
@@ -1283,11 +1361,17 @@ export default function App() {
           return;
         }
 
+        // No AI summary per search: the match reason shows, and Summarize is one tap away.
+        genSeqRef.current++;
+        lm?.stopGeneration();
+        setStreamText("");
+        setGenError(null);
+        setExplainAsk(false);
+        setIsStreaming(false);
         setLensMode("flip");
         setLensPromptLabel(cleanQuery);
         setLensTargetPage(topPage);
         setLensOpen(true);
-        startStreamingBrief(cleanQuery, topPage, "flip", null, found[0].highlight);
       } finally {
         if (seq === searchSeqRef.current) {
           setSearching(false);
@@ -1302,7 +1386,7 @@ export default function App() {
       lmState.phase,
       navigateWithHistory,
       recordRecentQuery,
-      startStreamingBrief,
+      searchConsent,
     ]
   );
 
@@ -1739,11 +1823,11 @@ export default function App() {
                   </span>
                 ) : lmState.phase === "loading" ? (
                   <span className="font-code text-[10px] text-[#737373] dark:text-[#a3a3a3]">
-                    LM {lmState.downloadPct}%
+                    Search model {lmState.downloadPct}%
                   </span>
                 ) : lmState.phase === "embedding" ? (
                   <span className="font-code text-[10px] text-[#737373] dark:text-[#a3a3a3]">
-                    LM {lmState.embeddedPages}/{lmState.totalPages}
+                    Reading pages {lmState.embeddedPages}/{lmState.totalPages}
                   </span>
                 ) : null}
                 {query && (
@@ -1810,7 +1894,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleExplainPageOrSelection(currentPage, null)}
-              title={`Summarize page ${currentPage} using local SmolLM2-135M`}
+              title={`Summarize page ${currentPage} with the on-device AI`}
               className="hidden sm:inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e5e5e5] bg-[#ffffff] px-2.5 text-xs font-medium text-[#404040] transition-colors hover:bg-[#f5f5f5] hover:text-[#171717] dark:border-[#2e2e2e] dark:bg-[#1c1c1c] dark:text-[#d4d4d4] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
             >
               <BookOpen className="h-3.5 w-3.5" />
@@ -2289,7 +2373,7 @@ export default function App() {
         )}
       </div>
 
-      {/* Floating Local SmolLM2-135M Reader Lens */}
+      {/* Search result and on-demand page summary */}
       {pdfProxy && activeMeta && (
         <ReaderLens
           visible={lensOpen}
@@ -2314,6 +2398,18 @@ export default function App() {
           onAskFollowUp={handleAskFollowUp}
           onSaveToNotes={(page, content) => handleAddNote(page, content, "lm")}
           onExplainPage={(p) => handleExplainPageOrSelection(p, null)}
+          modelAsk={explainAsk ? formatModelSize(EXPLAIN_MODEL_BYTES) : null}
+          onAcceptModel={handleAcceptExplainModel}
+          onDeclineModel={handleDeclineExplainModel}
+          aiSizeHint={
+            generatorLoaded || getModelConsent("explain") === "yes"
+              ? null
+              : formatModelSize(EXPLAIN_MODEL_BYTES)
+          }
+          pageIsVietnamese={lensPageIsVietnamese}
+          searchOffer={searchOfferVisible ? formatModelSize(SEARCH_MODEL_BYTES) : null}
+          onAcceptSearchModel={handleAcceptSearchModel}
+          onDeclineSearchModel={handleDeclineSearchModel}
           onClose={() => {
             tinyLmRef.current?.stopGeneration();
             setIsStreaming(false);

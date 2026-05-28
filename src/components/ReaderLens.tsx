@@ -38,6 +38,18 @@ export interface ReaderLensProps {
   onSaveToNotes?: (page: number, content: string) => void;
   onExplainPage: (page: number) => void;
   onClose: () => void;
+  /** Set while the reader is asked whether to download the AI model (size label, e.g. "147 MB"). */
+  modelAsk?: string | null;
+  onAcceptModel?: () => void;
+  onDeclineModel?: () => void;
+  /** Size label shown on AI buttons until the model is on this device; null once it is. */
+  aiSizeHint?: string | null;
+  /** The page text is Vietnamese, which the small AI model reads poorly. */
+  pageIsVietnamese?: boolean;
+  /** One-time offer of the small search model, with its size label (e.g. "2.2 MB"). */
+  searchOffer?: string | null;
+  onAcceptSearchModel?: () => void;
+  onDeclineSearchModel?: () => void;
 }
 
 export const ReaderLens: React.FC<ReaderLensProps> = ({
@@ -61,6 +73,14 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
   onSaveToNotes,
   onExplainPage,
   onClose,
+  modelAsk = null,
+  onAcceptModel,
+  onDeclineModel,
+  aiSizeHint = null,
+  pageIsVietnamese = false,
+  searchOffer = null,
+  onAcceptSearchModel,
+  onDeclineSearchModel,
 }) => {
   const [followUp, setFollowUp] = useState("");
   const [copied, setCopied] = useState(false);
@@ -80,10 +100,10 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
     mode === "explain"
       ? `Page ${targetPage ?? ""}`
       : mode === "definition"
-      ? `First introduced on p.${targetPage ?? ""}`
+      ? `Possible definition on p.${targetPage ?? ""}`
       : targetPage
       ? `Flipped to p.${targetPage}`
-      : "Reader Lens";
+      : "Search";
 
   const handleCopy = () => {
     const textToCopy = streamText || activeMatch?.reason || "";
@@ -99,7 +119,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
 
   return (
     <section
-      aria-label="Local language model reading lens"
+      aria-label="Search result and page summary"
       className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 rounded-xl border border-[#e0e0e0] bg-[#ffffff]/96 shadow-[0_12px_40px_rgba(0,0,0,0.12)] backdrop-blur-md dark:border-[#2e2e2e] dark:bg-[#181818]/96 dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
     >
       {/* Top Row: Context + Jump-Back + Controls */}
@@ -233,6 +253,33 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
       {/* Body: Live Streamed Tiny LM Explanation or Error (hidden when minimized) */}
       {!minimized && (
       <div className="px-4 py-3">
+        {searchOffer && (
+          <div
+            role="group"
+            aria-label="Search by meaning?"
+            className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#e5e5e5] bg-[#fafafa] px-3 py-2 text-xs text-[#404040] dark:border-[#2e2e2e] dark:bg-[#202020] dark:text-[#d4d4d4]"
+          >
+            <span>
+              Search finds exact words now. A {searchOffer} search model also finds pages by meaning.
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={onAcceptSearchModel}
+                className="inline-flex h-7 items-center rounded-md bg-[#171717] px-2.5 text-[11px] font-medium text-white dark:bg-[#ededed] dark:text-[#111111]"
+              >
+                Download ({searchOffer})
+              </button>
+              <button
+                type="button"
+                onClick={onDeclineSearchModel}
+                className="inline-flex h-7 items-center rounded-md border border-[#e5e5e5] px-2.5 text-[11px] font-medium dark:border-[#333333]"
+              >
+                Words only
+              </button>
+            </span>
+          </div>
+        )}
         {error ? (
           <p className="text-xs text-[#dc2626] dark:text-[#f87171]">{error}</p>
         ) : (
@@ -242,7 +289,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                 <div className="flex items-center justify-between text-[11px] text-[#737373] dark:text-[#a3a3a3]">
                   <span className="inline-flex items-center gap-1.5">
                     <Loader2 className="h-3 w-3 animate-spin text-[#2563eb] dark:text-[#60a5fa]" />
-                    Loading SmolLM2-135M locally (cached in browser after first run)…
+                    Downloading the AI model ({aiSizeHint ?? "once"}). It stays on this device after.
                   </span>
                   <span className="font-code">{genDownloadPct}%</span>
                 </div>
@@ -251,6 +298,40 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                     className="h-full bg-[#2563eb] transition-all duration-200 dark:bg-[#60a5fa]"
                     style={{ width: `${Math.max(4, genDownloadPct)}%` }}
                   />
+                </div>
+              </div>
+            )}
+
+            {modelAsk && !isStreaming && (
+              <div
+                role="group"
+                aria-label="Download the AI model?"
+                className="space-y-2 rounded-md border border-[#e5e5e5] bg-[#fafafa] px-3 py-2.5 text-xs text-[#404040] dark:border-[#2e2e2e] dark:bg-[#202020] dark:text-[#d4d4d4]"
+              >
+                <p>
+                  Summaries and answers use a small AI model that runs on this device. It downloads
+                  once ({modelAsk}) and can slow older phones while it works. Search does not need it.
+                </p>
+                {pageIsVietnamese && (
+                  <p lang="vi" className="text-[#92400e] dark:text-[#fcd34d]">
+                    Mô hình này chủ yếu đọc tiếng Anh, nên tóm tắt trang tiếng Việt có thể sai.
+                  </p>
+                )}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={onAcceptModel}
+                    className="inline-flex h-7 items-center rounded-md bg-[#171717] px-2.5 text-[11px] font-medium text-white dark:bg-[#ededed] dark:text-[#111111]"
+                  >
+                    Download ({modelAsk})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onDeclineModel}
+                    className="inline-flex h-7 items-center rounded-md border border-[#e5e5e5] px-2.5 text-[11px] font-medium dark:border-[#333333]"
+                  >
+                    Not now
+                  </button>
                 </div>
               </div>
             )}
@@ -270,15 +351,26 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2563eb] dark:text-[#60a5fa]" />
                 Reading page {targetPage}…
               </p>
-            ) : activeMatch ? (
+            ) : activeMatch && !modelAsk ? (
               <p className="text-[13px] leading-relaxed text-[#404040] dark:text-[#d4d4d4]">
                 {activeMatch.reason}
               </p>
             ) : null}
 
+            {streamText && !isStreaming && (
+              <p className="text-[11px] text-[#6b6b6b] dark:text-[#a3a3a3]">
+                Written by a small on-device AI. It can be wrong, so check the page.
+                {pageIsVietnamese && (
+                  <span lang="vi" className="block text-[#92400e] dark:text-[#fcd34d]">
+                    Mô hình này chủ yếu đọc tiếng Anh, nên tóm tắt trang tiếng Việt có thể sai.
+                  </span>
+                )}
+              </p>
+            )}
+
             {genError && !isStreaming && (
               <div className="flex items-center justify-between gap-2 rounded-md border border-[#fde68a] bg-[#fffbeb] px-2.5 py-1.5 text-[11px] text-[#92400e] dark:border-[#78350f] dark:bg-[#271b0d] dark:text-[#fcd34d]">
-                <span className="truncate">Local summary paused: {genError}</span>
+                <span>{genError}</span>
                 <button
                   type="button"
                   onClick={onRetryGen}
@@ -322,14 +414,16 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                     className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-[#525252] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:text-[#ededed]"
                   >
                     <CornerDownRight className="h-3 w-3" />
-                    Summarize full p.{targetPage}
+                    {aiSizeHint
+                      ? `Summarize p.${targetPage} with AI (${aiSizeHint})`
+                      : `Summarize p.${targetPage}`}
                   </button>
                 )}
               </div>
             )}
 
             {/* Inline 1-line Follow-Up Question scoped to the active page */}
-            {targetPage && !isStreaming && (
+            {targetPage && !isStreaming && !modelAsk && (
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
