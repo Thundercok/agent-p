@@ -8,10 +8,9 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { TextLayer } from "pdfjs-dist";
-import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
+import type { PDFDocumentProxy, RenderTask, TextLayer } from "pdfjs-dist";
 import type { HighlightColor, SavedHighlight } from "../types";
-import { resolveDestPage } from "../lib/pdfEngine";
+import { loadPdfjs, resolveDestPage } from "../lib/pdfEngine";
 import { findHighlightSpans, normalizeForMatch } from "../lib/spanMatch";
 import { ZOOM_MIN } from "../lib/zoom";
 
@@ -287,7 +286,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
           // Native selectable PDF.js TextLayer
           textContainer.innerHTML = "";
           textContainer.style.setProperty("--scale-factor", String(zoom));
-          const textContent = await page.getTextContent();
+          const [textContent, { TextLayer }] = await Promise.all([page.getTextContent(), loadPdfjs()]);
           if (cancelled) return;
 
           textLayerInstance = new TextLayer({
