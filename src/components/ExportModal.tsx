@@ -47,6 +47,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     includePageExcerpts: true,
   });
   const [copied, setCopied] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState("");
 
   // Sync default page range when switching documents
   useEffect(() => {
@@ -269,15 +271,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           {selectedItemCount === 0 ? (
             <div className="py-10 text-center text-xs text-[#737373] dark:text-[#a3a3a3]">
               No pinned pages, highlights, or notes match this selection. Select text on any page
-              to highlight it, press{" "}
-              <kbd className="font-code rounded bg-[#eaeaea] px-1 py-0.5 text-[10px] dark:bg-[#262626]">
+              and choose a color to highlight it, tap the pin button in the toolbar to pin a page,
+              or use Add note in the contents panel. On a keyboard,{" "}
+              <kbd className="font-code rounded bg-[#eaeaea] px-1 py-0.5 text-[11px] dark:bg-[#262626]">
                 B
               </kbd>{" "}
-              to pin a page, or press{" "}
-              <kbd className="font-code rounded bg-[#eaeaea] px-1 py-0.5 text-[10px] dark:bg-[#262626]">
+              pins and{" "}
+              <kbd className="font-code rounded bg-[#eaeaea] px-1 py-0.5 text-[11px] dark:bg-[#262626]">
                 N
               </kbd>{" "}
-              to jot a note.
+              adds a note.
             </div>
           ) : (
             <pre className="font-code whitespace-pre-wrap break-words text-[11px] leading-relaxed text-[#333333] dark:text-[#d4d4d4]">
@@ -286,6 +289,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           )}
         </div>
 
+        {pdfError && (
+          <p role="alert" className="px-4 pt-2 text-xs text-[#b91c1c] dark:text-[#f87171]">
+            {pdfError}
+          </p>
+        )}
         {/* Footer Actions */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eeeeee] px-4 py-3 dark:border-[#262626]">
           <button
@@ -313,15 +321,19 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
             <button
               type="button"
-              disabled={selectedItemCount === 0}
-              onClick={() =>
+              disabled={selectedItemCount === 0 || pdfBusy}
+              onClick={() => {
+                setPdfBusy(true);
+                setPdfError("");
                 downloadStudyPdf(meta, outline, indexedPages, pageLabels, effectiveOptions)
-              }
+                  .catch(() => setPdfError("Couldn't make the PDF. Try Download .md instead."))
+                  .finally(() => setPdfBusy(false));
+              }}
               className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#171717] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#333333] disabled:opacity-40 dark:bg-[#ededed] dark:text-[#111111] dark:hover:bg-[#d4d4d4]"
             >
               <Download className="h-3.5 w-3.5" />
               <FileText className="h-3.5 w-3.5" />
-              Download .pdf
+              {pdfBusy ? "Preparing PDF…" : "Download .pdf"}
             </button>
           </div>
         </div>
