@@ -87,6 +87,8 @@ export interface StoredPdfMeta {
   notes?: PageNote[];
   openedAt: number;
   sourceUrl?: string;
+  /** Page rotation in degrees (0, 90, 180, 270). */
+  rotation?: number;
 }
 
 export interface StoredPdfRecord {
