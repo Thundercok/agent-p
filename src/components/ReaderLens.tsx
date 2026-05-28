@@ -132,7 +132,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
           <span className="font-code shrink-0 text-[11px] font-medium text-[#2563eb] dark:text-[#60a5fa]">
             {headingLabel}
           </span>
-          {matches.length > 1 && minimized && (
+          {matches.length > 1 && (
             <span className="font-code shrink-0 text-[10px] text-[#8a8a8a]">
               ({activeMatchIdx + 1}/{matches.length})
             </span>

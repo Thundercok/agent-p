@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useFocusTrap } from "../lib/useFocusTrap";
 import { Check, Copy, Download, FileCode2, FileText, X } from "lucide-react";
 import type { HighlightColor, IndexedPage, OutlineItem, StoredPdfMeta } from "../types";
 import { exportRange } from "../lib/pageRangeInput";
@@ -100,6 +101,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     return buildStudyMarkdown(meta, outline, indexedPages, pageLabels, effectiveOptions);
   }, [open, meta, outline, indexedPages, pageLabels, effectiveOptions]);
 
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useFocusTrap(dialogRef, open);
+
   if (!open) return null;
 
   const handleCopyMarkdown = () => {
@@ -122,7 +126,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
     >
-      <div className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[#e5e5e5] bg-[#ffffff] shadow-2xl dark:border-[#2e2e2e] dark:bg-[#161616]">
+      <div ref={dialogRef} tabIndex={-1} className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[#e5e5e5] bg-[#ffffff] shadow-2xl dark:border-[#2e2e2e] dark:bg-[#161616]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#eeeeee] px-4 py-3 dark:border-[#262626]">
           <div className="min-w-0">
