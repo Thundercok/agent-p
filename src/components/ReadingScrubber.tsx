@@ -112,6 +112,17 @@ export const ReadingScrubber: React.FC<ReadingScrubberProps> = ({
           // ignore
         }
       }}
+      onPointerCancel={() => {
+        // A system gesture or a scroll took the pointer: end the drag, or hovering later
+        // would keep turning pages with no button pressed.
+        draggingRef.current = false;
+        setIsDragging(false);
+        setHoverInfo(null);
+      }}
+      onLostPointerCapture={() => {
+        draggingRef.current = false;
+        setIsDragging(false);
+      }}
       onPointerLeave={() => {
         if (!draggingRef.current) setHoverInfo(null);
       }}
