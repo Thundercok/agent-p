@@ -176,7 +176,7 @@ export const ReadingScrubber: React.FC<ReadingScrubberProps> = ({
           <span className="font-code shrink-0 font-semibold text-[#2563eb] dark:text-[#60a5fa]">
             p.{hoverInfo.page}
           </span>
-          <span className="font-code shrink-0 text-[10px] text-[#8a8a8a]">
+          <span className="font-code shrink-0 text-[11px] text-[#6b6b6b]">
             {hoverPct}%
           </span>
           {hoverTitle && (

@@ -35,11 +35,13 @@ jobs:
           curl -fsSL --retry 2 --connect-timeout 20 --max-time 180 -o public/demo/mcs.pdf https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
           head -c 5 public/demo/mcs.pdf | grep -q '%PDF-'
           echo "path=demo/mcs.pdf" >> "$GITHUB_OUTPUT"
+          echo "bytes=$(stat -c%s public/demo/mcs.pdf)" >> "$GITHUB_OUTPUT"
       - name: Build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
           VITE_PDF_PROXY: "off"
           VITE_DEMO_PDF: ${{ steps.demo.outputs.path }}
+          VITE_DEMO_PDF_BYTES: ${{ steps.demo.outputs.bytes }}
         run: npx vite build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

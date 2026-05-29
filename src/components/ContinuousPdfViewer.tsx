@@ -478,7 +478,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
             )}
           </>
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-xs font-code text-[#a3a3a3]">
+          <div className="flex h-full w-full items-center justify-center text-xs font-code text-[#737373]">
             {pageNumber}
           </div>
         )}
