@@ -99,6 +99,7 @@ import {
 } from "./components/ContentsSidebar";
 import { ExportModal } from "./components/ExportModal";
 import { ReaderLens } from "./components/ReaderLens";
+import { HeaderMoreMenu } from "./components/HeaderMoreMenu";
 import { ReadingScrubber } from "./components/ReadingScrubber";
 import { ShortcutsModal } from "./components/ShortcutsModal";
 
@@ -179,6 +180,7 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageInput, setPageInput] = useState("1");
   const [zoom, setZoom] = useState(1.1);
+  const [autoFit, setAutoFit] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -586,6 +588,7 @@ export default function App() {
         setCurrentPage(normalizedMeta.lastPage);
         setPageInput(String(normalizedMeta.lastPage));
         setZoom(normalizedMeta.zoom || 1.1);
+        setAutoFit(!(normalizedMeta.zoomChosen || (normalizedMeta.zoom && normalizedMeta.zoom !== 1.1)));
         setRotation([90, 180, 270].includes(normalizedMeta.rotation ?? 0) ? normalizedMeta.rotation! : 0);
         try {
           setRecentQueries(readRecentQueries(localStorage.getItem(recentQueriesKey(normalizedMeta.id))));
@@ -885,7 +888,8 @@ export default function App() {
     const fitted = viewerRef.current?.getFitWidthZoom();
     if (!fitted) return;
     setZoom(fitted);
-    scheduleMetaSave({ zoom: fitted });
+    setAutoFit(true);
+    scheduleMetaSave({ zoom: fitted, zoomChosen: false });
   }, [scheduleMetaSave]);
 
   const handleToggleSpread = useCallback(() => {
@@ -901,11 +905,16 @@ export default function App() {
     });
   }, [zoom, scheduleMetaSave, showToast]);
 
+  const handleAutoFitZoom = useCallback((fitted: number) => {
+    setZoom(fitted);
+  }, []);
+
   const handleWheelZoom = useCallback(
     (delta: number) => {
+      setAutoFit(false);
       setZoom((prev) => {
         const next = stepZoom(prev, delta);
-        scheduleMetaSave({ zoom: next });
+        scheduleMetaSave({ zoom: next, zoomChosen: true });
         return next;
       });
     },
@@ -1920,7 +1929,7 @@ export default function App() {
             <PanelLeft className="h-4 w-4" />
           </button>
 
-          <div className="min-w-0 flex-1">
+          <div className={`min-w-0 flex-1 ${pdfProxy ? "hidden sm:block" : ""}`}>
             <p className="truncate text-xs font-medium leading-tight text-[#171717] dark:text-[#ededed]">
               {activeMeta ? activeMeta.fileName : "PDF Reader"}
             </p>
@@ -2140,7 +2149,8 @@ export default function App() {
                 onClick={() => {
                   const next = stepZoom(zoom, -0.15);
                   setZoom(next);
-                  scheduleMetaSave({ zoom: next });
+                  setAutoFit(false);
+                  scheduleMetaSave({ zoom: next, zoomChosen: true });
                 }}
                 aria-label="Zoom out"
                 className="hidden md:inline-flex h-7 w-7 items-center justify-center rounded-md text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
@@ -2160,7 +2170,8 @@ export default function App() {
                 onClick={() => {
                   const next = stepZoom(zoom, 0.15);
                   setZoom(next);
-                  scheduleMetaSave({ zoom: next });
+                  setAutoFit(false);
+                  scheduleMetaSave({ zoom: next, zoomChosen: true });
                 }}
                 aria-label="Zoom in"
                 className="hidden md:inline-flex h-7 w-7 items-center justify-center rounded-md text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
@@ -2237,6 +2248,31 @@ export default function App() {
             </>
           )}
 
+          {pdfProxy && activeMeta && (
+            <HeaderMoreMenu
+              className="xl:hidden"
+              items={[
+                { id: "explain", label: `Summarize p.${currentPage} with AI`, onSelect: () => handleExplainPageOrSelection(currentPage, null), hideClass: "sm:hidden" },
+                { id: "zoom-in", label: "Zoom in", onSelect: () => handleWheelZoom(0.15), hideClass: "md:hidden" },
+                { id: "zoom-out", label: "Zoom out", onSelect: () => handleWheelZoom(-0.15), hideClass: "md:hidden" },
+                { id: "fit", label: "Fit page to width", onSelect: handleFitWidth, hideClass: "md:hidden" },
+                { id: "back", label: latestBackPage ? `Back to p.${latestBackPage}` : "Back", onSelect: handleGoBack, disabled: backStack.length === 0, hideClass: "lg:hidden" },
+                { id: "forward", label: "Forward", onSelect: handleGoForward, disabled: forwardStack.length === 0, hideClass: "lg:hidden" },
+                {
+                  id: "rotate",
+                  label: "Rotate pages",
+                  onSelect: () => {
+                    const next = (rotation + 90) % 360;
+                    setRotation(next);
+                    scheduleMetaSave({ rotation: next });
+                  },
+                  hideClass: "lg:hidden",
+                },
+                { id: "spread", label: twoPageSpread ? "Single-page view" : "Two-page spread", onSelect: handleToggleSpread, hideClass: "xl:hidden" },
+              ]}
+            />
+          )}
+
           {darkMode && pdfProxy && activeMeta && (
             <button
               type="button"
@@ -2288,10 +2324,11 @@ export default function App() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-md bg-[#171717] px-3 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#333333] dark:bg-[#ededed] dark:text-[#111111] dark:hover:bg-[#d4d4d4]"
+            aria-label="Open PDF"
+            className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-md bg-[#171717] px-2.5 sm:px-3 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#333333] dark:bg-[#ededed] dark:text-[#111111] dark:hover:bg-[#d4d4d4]"
           >
             <Upload className="h-3.5 w-3.5" />
-            Open PDF
+            <span className={pdfProxy ? "hidden sm:inline" : ""}>Open PDF</span>
           </button>
         </div>
       </header>
@@ -2432,6 +2469,8 @@ export default function App() {
               handleOpenNoteComposer(page, `"${text.slice(0, 260)}"\n`)
             }
             onCopiedText={() => showToast("Copied to clipboard")}
+            autoFitWidth={autoFit}
+            onAutoFitZoom={handleAutoFitZoom}
             onExplainSelection={(page, text) => handleExplainPageOrSelection(page, text)}
             onFindDefinition={(page, text) => handleFindDefinition(page, text)}
           />
