@@ -5,6 +5,9 @@ import QtQuick.Window
 Image {
     id: glyph
     property string name: "file"
+    // inner fill for the step icons (v8 stickers fill with mint once done); "" means none
+    property string fillColor: ""
+    readonly property string _fill: fillColor !== "" ? fillColor : "none"
     property color color: (typeof desk !== "undefined" && desk && desk.muted) ? desk.muted : "#62695e"
     width: 16
     height: 16
@@ -21,7 +24,7 @@ Image {
         "paperclip": '<path d="m20.4 11.2-7.9 7.9a5.2 5.2 0 0 1-7.35-7.35l8.1-8.1a3.4 3.4 0 0 1 4.8 4.8l-8.1 8.1a1.6 1.6 0 0 1-2.26-2.26l7.3-7.3"/>',
         "eye": '<path d="M2.5 12s3.4-6.2 9.5-6.2 9.5 6.2 9.5 6.2-3.4 6.2-9.5 6.2S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>',
         "folder": '<path d="M3.5 6.5a2 2 0 0 1 2-2h4.1a2 2 0 0 1 1.55.74l1.25 1.56a1 1 0 0 0 .78.38h5.32a2 2 0 0 1 2 2v8.32a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
-        "search": '<circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/>',
+        "search": '<circle cx="10.8" cy="10.8" r="6.3" fill="' + _fill + '"/><path d="m15.6 15.6 4.4 4.4"/>',
         "send": '<path d="M20.5 3.5 10.2 13.8"/><path d="m20.5 3.5-6.6 17-3.7-6.7-6.7-3.7z"/>',
         "sparkle": '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
         "close": '<path d="m6.5 6.5 11 11 M17.5 6.5l-11 11"/>',
@@ -37,6 +40,8 @@ Image {
         "chevron-right": '<path d="m9.5 6.5 5.5 5.5-5.5 5.5"/>',
         "copy": '<rect x="8.5" y="8.5" width="11.5" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/>',
         "check": '<path d="m5 12.5 4.2 4.2L19 7"/>',
+        "verify": '<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="3.9" fill="' + _fill + '"/><path d="m8 12.3 3 3 5.7-6"/>',
+        "quote": '<path d="M4.5 6.8h15v9.7H12l-4.5 3.7v-3.7h-3z" fill="' + _fill + '"/>',
         "external": '<path d="M13.5 4h6.5v6.5 M20 4l-8.5 8.5 M9.5 4.5H6a2 2 0 0 0-2 2v11.5a2 2 0 0 0 2 2h11.5a2 2 0 0 0 2-2v-3.5"/>',
         "stop": '<rect x="6.5" y="6.5" width="11" height="11" rx="2.2" fill="' + color + '" stroke="none"/>',
         "warning": '<path d="m12 3.5 9.5 16.5h-19z M12 9.5v4.5 M12 17h.01"/>',

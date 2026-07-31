@@ -23,7 +23,6 @@ Rectangle {
     property alias appsResultsLoader: resultPaper.appsResultsLoader
     property bool darkMode: false
     property bool reduceMotion: false
-    property url mascotSource
     property string previewScene: "idle"
     property string phase: "idle"
     property bool expanded: false
@@ -36,27 +35,6 @@ Rectangle {
     property bool copied: false
     property bool readyForMotion: false
 
-    // Mascot poke streak micro-interaction (Step 4.2)
-    property int pokeStreak: 0
-    function pokeRat() {
-        if (desk.pokeStreak >= 3) {
-            desk.pokeStreak = 1
-        } else {
-            desk.pokeStreak += 1
-        }
-        if (mascotItem && mascotItem.triggerPokeReaction) {
-            mascotItem.triggerPokeReaction(desk.pokeStreak)
-        }
-        pokeTimer.restart()
-    }
-    Timer {
-        id: pokeTimer
-        interval: 1200
-        repeat: false
-        onTriggered: {
-            desk.pokeStreak = 0
-        }
-    }
 
     // Tactile paper dragging and dismiss physics (Step 4.1 & 4.3)
     property real paperDragTargetX: 0.0
@@ -122,6 +100,16 @@ Rectangle {
     readonly property bool liveMode: liveController !== null
     // Keep rich text stable when only mode/status changes; reparsing loses selection.
     readonly property string displayedAnswerHtml: (darkMode ? liveSnapshot.answerHtmlDark : liveSnapshot.answerHtml) || ""
+    // Chuột's card (v8): Patrick Hand already has tall lines, so the shared 145% spacing doubles up;
+    // key terms and list numbers take the accent like the mock instead of a fake bold.
+    readonly property string chuotAnswerHtml: {
+        const accent = String(chuotAccent)
+        return displayedAnswerHtml
+            .replace(/line-height:145%/g, "line-height:" + deskTheme.chuotAnswerLineHeight + "%")
+            .replace(/(text-indent:-12px;line-height:\d+%">)([^ <]+) /g, '$1<span style="color:' + accent + '">$2</span> ')
+            .replace(/<b>/g, '<span style="color:' + accent + '">')
+            .replace(/<\/b>/g, "</span>")
+    }
     readonly property int gridColumns: Math.max(3, Math.min(6, Math.floor((desk.resultScroll ? desk.resultScroll.availableWidth : 520) / 105)))
     readonly property var allApps: desk.liveSnapshot.installedApps || []
     readonly property var filteredApps: {
@@ -190,7 +178,7 @@ Rectangle {
     readonly property bool roomyActive: (spaciousWorkbench || currentWorkspaceMode === "multi") && expanded && hasWorkbench
     readonly property real composerHeight: composer.height
     property real maxPaperHeight: 520
-    readonly property real preferredWindowHeight: 48 + composer.height + Math.max(116, expanded && hasWorkbench ? resultPaper.height - 22 : 0)
+    readonly property real preferredWindowHeight: 48 + composer.height + Math.max(116, expanded && hasWorkbench ? resultPaper.height + (chuotMode ? 20 : -22) : 0)
     readonly property bool hasWorkbench: liveMode ? Boolean(liveSnapshot.hasWorkbench) : phase === "working" || phase === "result"
     readonly property bool hasAnswerPreview: liveMode && liveSnapshot.view === "answer"
     readonly property bool hasPluginPreview: liveMode && liveSnapshot.view === "plugin"
@@ -224,7 +212,7 @@ Rectangle {
         }
     }
     readonly property bool hasFinderPreview: liveMode && liveSnapshot.view === "finder" && allFinderHits.length > 0
-    readonly property bool incompletePreview: hasAnswerPreview && liveSnapshot.answerOutcome !== "completed"
+    readonly property bool incompletePreview: hasAnswerPreview && liveSnapshot.answerOutcome !== "completed" && liveSnapshot.answerOutcome !== "not_in_file"
     readonly property string previewBody: liveSnapshot.answerExcerpt || (incompletePreview ? (liveSnapshot.status || "Yêu cầu chưa hoàn tất") : "Mở câu trả lời đầy đủ")
     readonly property string previewMeta: incompletePreview ? (liveSnapshot.answerOutcome === "cancelled" ? "Đã dừng · chưa hoàn tất" : "Chưa hoàn tất · mở để xem thông báo")
         : "Xem nhanh" + (liveSnapshot.answerReadScope ? " · " + liveSnapshot.answerReadScope : ((liveSnapshot.answerSources || []).length ? " · " + liveSnapshot.answerSources.length + " tham chiếu" : ""))
@@ -232,23 +220,47 @@ Rectangle {
     readonly property bool noticeVisible: liveMode ? unread && !expanded : phase === "result" && unread && !expanded
     readonly property string sceneKey: hasWorkbench ? (expanded ? phase : unread ? "unread" : "folded") : phase
     readonly property bool animationsRunning: (composer.composerResize ? composer.composerResize.running : false) || (resultPaper.paperMove ? resultPaper.paperMove.running : false)
-    readonly property color ink: deskTheme.ink
-    readonly property color muted: deskTheme.muted
-    readonly property color paperColor: deskTheme.paperColor
-    readonly property color inputColor: deskTheme.inputColor
+    // Chuột's answer path (v8 mock): while a document answer is on screen or being worked on,
+    // the whole desk wears Chuột's palette; every other view keeps the sage one.
+    // only while the card is open: folded, the composer goes back to its plain, compact self
+    readonly property bool chuotMode: liveMode && expanded && hasWorkbench && (liveSnapshot.view === "answer"
+        || (Boolean(liveSnapshot.busy) && Boolean(liveSnapshot.fileName) && Boolean(liveSnapshot.userQuery)))
+    readonly property bool notFound: hasAnswerPreview && liveSnapshot.answerOutcome === "not_in_file"
+    readonly property string chuotFont: deskTheme.chuotFont
+    readonly property color chuotInk: deskTheme.chuotInk
+    readonly property color chuotMuted: deskTheme.chuotMuted
+    readonly property color chuotLine: deskTheme.chuotLine
+    readonly property color chuotAccent: deskTheme.chuotAccent
+    readonly property color chuotPaper: deskTheme.chuotPaper
+    readonly property color chuotSticker: deskTheme.chuotSticker
+    readonly property color chuotMint: deskTheme.chuotMint
+    readonly property color chuotGlow1: deskTheme.chuotGlow1
+    readonly property color chuotGlow2: deskTheme.chuotGlow2
+    readonly property color chuotWarn: deskTheme.chuotWarn
+    readonly property color chuotOk: deskTheme.chuotOk
+    readonly property color chuotBlob1: deskTheme.chuotBlob1
+    readonly property color chuotBlob2: deskTheme.chuotBlob2
+    readonly property color chuotBlob3: deskTheme.chuotBlob3
+    readonly property color chuotTint: deskTheme.chuotTint
+    function chuotAlpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
+
+    readonly property color ink: chuotMode ? chuotInk : deskTheme.ink
+    readonly property color muted: chuotMode ? chuotMuted : deskTheme.muted
+    readonly property color paperColor: chuotMode ? chuotPaper : deskTheme.paperColor
+    readonly property color inputColor: chuotMode ? chuotPaper : deskTheme.inputColor
     readonly property color windowColor: deskTheme.windowColor
-    readonly property color backingColor: deskTheme.backingColor
-    readonly property color edge: deskTheme.edge
-    readonly property color accent: deskTheme.accent
-    readonly property color accentText: deskTheme.accentText
-    readonly property color warningInk: deskTheme.warningInk
+    readonly property color backingColor: chuotMode ? chuotAlpha(chuotBlob2, 0.75) : deskTheme.backingColor
+    readonly property color edge: chuotMode ? chuotAlpha(chuotLine, 0.22) : deskTheme.edge
+    readonly property color accent: chuotMode ? chuotAccent : deskTheme.accent
+    readonly property color accentText: chuotMode ? chuotSticker : deskTheme.accentText
+    readonly property color warningInk: chuotMode ? chuotWarn : deskTheme.warningInk
     readonly property color pdfInk: deskTheme.pdfInk
     readonly property color sheetPaperColor: deskTheme.sheetPaperColor
-    // Shared states for the live desk; retain the existing paper/sage palette.
-    readonly property color selectedSurface: deskTheme.selectedSurface
-    readonly property color selectedEdge: deskTheme.selectedEdge
-    readonly property color utilitySurface: deskTheme.utilitySurface
-    readonly property color hoverSurface: deskTheme.hoverSurface
+    // Shared states for the live desk.
+    readonly property color selectedSurface: chuotMode ? Qt.tint(chuotSticker, chuotAlpha(chuotAccent, 0.14)) : deskTheme.selectedSurface
+    readonly property color selectedEdge: chuotMode ? chuotAlpha(chuotAccent, 0.45) : deskTheme.selectedEdge
+    readonly property color utilitySurface: chuotMode ? chuotSticker : deskTheme.utilitySurface
+    readonly property color hoverSurface: chuotMode ? Qt.tint(chuotSticker, chuotAlpha(chuotAccent, 0.1)) : deskTheme.hoverSurface
     readonly property color errorSurface: deskTheme.errorSurface
     readonly property color errorEdge: deskTheme.errorEdge
     readonly property color errorInk: deskTheme.errorInk
@@ -541,13 +553,14 @@ Rectangle {
         readonly property int paperOffset: desk.roomyActive ? 0 : (width < 520 ? 110 : 128)
 
         Rectangle {
+            // behind the paper: a tilted sheet, or on Chuột's card its purple lip just below
             visible: desk.expanded && desk.hasWorkbench
-            x: resultPaper.x - 6
-            y: resultPaper.y - 5
+            x: desk.chuotMode ? resultPaper.x : resultPaper.x - 6
+            y: desk.chuotMode ? resultPaper.y + 6 : resultPaper.y - 5
             width: resultPaper.width
             height: resultPaper.height
-            radius: 15
-            rotation: -0.9
+            radius: desk.chuotMode ? 18 : 15
+            rotation: desk.chuotMode ? 0 : -0.9
             antialiasing: true
             color: desk.backingColor
             border.width: 1
@@ -572,7 +585,6 @@ Rectangle {
             z: 0
         }
         FoldedNote { id: note; composerX: composer.x; composerY: composer.y; composerWidth: composer.width }
-        MascotArea { id: mascotItem; composerX: composer.x; composerY: composer.y }
         FinderDrawerTab { id: finderDrawerTab; anchors.right: composer.right; anchors.rightMargin: 18; y: composer.y - height + 9 }
         Rectangle {
             id: inlineFindBar

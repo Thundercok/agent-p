@@ -78,4 +78,49 @@ QtObject {
     readonly property int motionFast: reduceMotion ? 0 : 70
     readonly property int motionBase: reduceMotion ? 0 : 140
     readonly property int motionSlow: reduceMotion ? 0 : 220
+
+    // ---------- Chuột's answer card (v8 mock, docs/mock/rat_desk_v8.html) ----------
+    // Only the answer path reads these for now; every other view keeps the sage tokens above.
+    // Three moods: dusk and blush are light, night is dark. Night follows the system's dark mode so the
+    // card matches the sage views around it; `moodChoice` lets a setting pick blush (or force one) later.
+    property string moodChoice: ""
+    readonly property string mood: moodChoice !== "" ? moodChoice : (darkMode ? "night" : "dusk")
+    function chuotPick(dusk, blush, night) { return mood === "night" ? night : mood === "blush" ? blush : dusk }
+
+    readonly property color chuotSky1: chuotPick("#e9e4f7", "#f3e3e6", "#1c1a33")
+    readonly property color chuotSky2: chuotPick("#f6f2fb", "#fbf1ea", "#2a2650")
+    readonly property color chuotBlob1: chuotPick("#a99bd8", "#d9a1b4", "#4a3f8f")
+    readonly property color chuotBlob2: chuotPick("#8d7fc4", "#c98aa0", "#6a5bc0")
+    readonly property color chuotBlob3: chuotPick("#c9b8ec", "#f0c9a6", "#33407f")
+    readonly property color chuotPaper: chuotPick("#fbf9ff", "#fffaf8", "#2d2a52")
+    readonly property color chuotInk: chuotPick("#2f2748", "#432a36", "#f0ecff")
+    readonly property color chuotMuted: chuotPick("#6d6488", "#86616d", "#b4acd8")
+    readonly property color chuotLine: chuotPick("#3f3463", "#5a3446", "#c9bff5")
+    readonly property color chuotAccent: chuotPick("#6e5bb5", "#a9577a", "#b8a8ff")
+    readonly property color chuotGlow1: chuotPick("#f3c6dc", "#f7d3b8", "#6b4f9a")
+    readonly property color chuotGlow2: chuotPick("#c6e3ef", "#e8d0f0", "#3f5f95")
+    readonly property color chuotTint: chuotPick("#c08ccf", "#e9b0a0", "#8a4f9e")
+    readonly property color chuotMint: chuotPick("#a8dcc4", "#b9dcc0", "#5f9c86")
+    readonly property color chuotSticker: chuotPick("#fdfcff", "#fffdfb", "#3a3668")
+    readonly property color chuotOk: mood === "night" ? "#9fd8b0" : "#4f8a64"
+    readonly property color chuotWarn: mood === "night" ? "#f0b48a" : "#b7794a"
+
+    // Patrick Hand (SIL OFL 1.1, rat/ui/fonts/OFL.txt). Falls back to the system font until loaded.
+    property FontLoader chuotFontLoader: FontLoader { source: "../fonts/PatrickHand-Regular.ttf" }
+    readonly property string chuotFont: chuotFontLoader.status === FontLoader.Ready ? chuotFontLoader.name : ""
+
+    // Chuột type sizes (px), from the mock
+    readonly property int chuotTextSmall: 13   // state words, source footnote
+    readonly property int chuotTextChip: 15    // step chips, file row, pills
+    readonly property int chuotTextQuestion: 16
+    readonly property int chuotTextComposer: 18
+    readonly property int chuotTextBody: 19    // answer list
+    readonly property int chuotTextVoice: 22   // Chuột's typed line, the tag
+    readonly property int chuotTextTitle: 26   // answer title
+
+    // Mood colours change slowly; components put `Behavior on color { ColorAnimation { duration: chuotMoodFade } }` on what they paint.
+    readonly property int chuotMoodFade: reduceMotion ? 0 : 1800
+    readonly property int chuotCardWidth: 440
+    // line height for the answer in the hand font, in % of Qt's own line spacing (mock: 19px / 1.5)
+    readonly property int chuotAnswerLineHeight: 100
 }

@@ -8,6 +8,8 @@ Button {
     property bool elideText: false
     property bool subtle: false
     property bool plain: false
+    // Chuột's card (v8): white sticker pill, ink outline, hand font
+    property bool chuot: false
     // How far the face sinks while pressed. Read by tests/test_quick_press_depth.py.
     readonly property int pressDepth: (down && !desk.reduceMotion) ? ((iconOnly || plain) ? 1 : 2) : 0
     readonly property bool iconOnly: subtle || (Boolean(iconName) && !Boolean(text)) || text === "⋯"
@@ -26,7 +28,9 @@ Button {
     property color iconColor: "transparent"
     contentItem: RowLayout {
         transform: Translate { y: control.pressDepth; Behavior on y { enabled: !desk.reduceMotion; NumberAnimation { duration: 70 } } }
-        property color color: control.primary
+        property color color: control.chuot
+            ? (control.primary ? desk.chuotSticker : desk.chuotInk)
+            : control.primary
             ? desk.accentText
             : control.plain
                 ? ((control.highlighted || control.hovered) ? desk.ink : desk.muted)
@@ -49,7 +53,9 @@ Button {
             Layout.fillWidth: true
             text: control.text
             color: parent.color
-            font: control.font
+            font.family: control.chuot ? desk.chuotFont : control.font.family
+            font.pixelSize: control.chuot ? desk.deskTheme.chuotTextChip : control.font.pixelSize
+            font.weight: control.chuot ? Font.Normal : control.font.weight
             horizontalAlignment: control.plain ? Text.AlignLeft : Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             wrapMode: control.elideText ? Text.NoWrap : Text.Wrap
@@ -69,16 +75,20 @@ Button {
     background: Rectangle {
         visible: !control.plain
         transform: Translate { y: control.pressDepth; Behavior on y { enabled: !desk.reduceMotion; NumberAnimation { duration: 70 } } }
-        radius: control.iconOnly ? 8 : 9
-        color: control.primary
+        radius: control.chuot ? height / 2 : (control.iconOnly ? 8 : 9)
+        color: control.chuot
+            ? (control.primary ? (control.down ? Qt.darker(desk.chuotAccent, 1.12) : control.hovered ? Qt.darker(desk.chuotAccent, 1.05) : desk.chuotAccent)
+               : (control.down ? desk.selectedSurface : control.hovered ? Qt.tint(desk.chuotSticker, desk.chuotAlpha(desk.chuotAccent, 0.14)) : desk.chuotSticker))
+            : control.primary
             ? (control.down ? Qt.darker(desk.accent, 1.12) : control.hovered ? Qt.darker(desk.accent, 1.05) : desk.accent)
             : control.iconOnly
                 ? (control.down ? desk.selectedSurface : control.hovered ? desk.hoverSurface : "transparent")
                 : (control.down || control.highlighted ? desk.selectedSurface : control.hovered ? desk.hoverSurface : desk.utilitySurface)
-        border.color: control.visualFocus
+        border.color: control.chuot ? (control.visualFocus ? desk.accent : desk.chuotLine)
+            : control.visualFocus
             ? desk.accent
             : (control.hovered || control.highlighted ? desk.selectedEdge : desk.edge)
-        border.width: control.visualFocus ? 2 : (!control.primary && !control.iconOnly ? 1 : 0)
+        border.width: control.chuot ? (control.visualFocus ? 3 : (control.primary ? 2.5 : 2)) : (control.visualFocus ? 2 : (!control.primary && !control.iconOnly ? 1 : 0))
         Behavior on color { enabled: !desk.reduceMotion; ColorAnimation { duration: 90 } }
     }
 }
