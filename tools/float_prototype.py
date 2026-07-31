@@ -16,6 +16,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -52,10 +53,16 @@ from WebKit import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from rat.os.hotkey_chords import CHORDS, DEFAULT_CHORD  # noqa: E402
+
+HOTKEY_HELPER = ROOT / "rat/bin/rat-hotkey"
 # The page's localStorage belongs to this port, so changing it hides saved files and notes.
 PORT = 3987
 URL = f"http://127.0.0.1:{PORT}/"
 MARGIN = 24
+# The page already opens its small form and focuses the chat box on Cmd+K.
+FOCUS_CHAT = "window.dispatchEvent(new KeyboardEvent('keydown', {key: 'k', metaKey: true})); null"
 
 # Everything the shell asks of the page lives here, so another shell can replace it.
 PAGE_SCRIPT = r"""
@@ -119,6 +126,7 @@ class ShellView(WKWebView):
 
 class Shell(NSObject):
     server = None
+    hotkey = None
     panel = None
     web = None
 
@@ -164,8 +172,11 @@ class Shell(NSObject):
         self.panel.setContentView_(self.web)
         self.web.loadRequest_(NSURLRequest.requestWithURL_(NSURL.URLWithString_(URL)))
         self.show_(None)
+        self.hotkey = start_hotkey(self.toggle)
 
     def applicationWillTerminate_(self, _note):
+        if self.hotkey is not None:
+            self.hotkey.terminate()
         # Cocoa exits without running Python's cleanup, so the server stops here.
         if self.server is not None:
             stop_server(self.server)
@@ -199,8 +210,18 @@ class Shell(NSObject):
         self.panel.makeKeyAndOrderFront_(None)
         self.panel.makeFirstResponder_(self.web)
 
+        self.web.evaluateJavaScript_completionHandler_(FOCUS_CHAT, None)
+
     def hide_(self, _sender):
         self.panel.orderOut_(None)
+
+    @objc.python_method
+    def toggle(self):
+        """Hide the window only when the user is in it; otherwise bring it up."""
+        if self.panel.isVisible() and self.panel.isKeyWindow():
+            self.hide_(None)
+        else:
+            self.show_(None)
 
     def userContentController_didReceiveScriptMessage_(self, _controller, message):
         data = json.loads(message.body())
@@ -229,6 +250,33 @@ class Shell(NSObject):
         picker.setAllowsMultipleSelection_(params.allowsMultipleSelection())
         picker.setLevel_(NSFloatingWindowLevel + 1)
         done(picker.URLs() if picker.runModal() == NSModalResponseOK else None)
+
+
+def start_hotkey(on_press) -> subprocess.Popen | None:
+    """Start the native hotkey helper. It stops by itself if this process ends."""
+    key, modifiers, label = CHORDS[DEFAULT_CHORD]
+    try:
+        helper = subprocess.Popen(
+            [str(HOTKEY_HELPER), str(key), str(modifiers)], stdout=subprocess.PIPE, text=True
+        )
+    except OSError as error:
+        print(f"The hotkey helper could not start: {error}", file=sys.stderr)
+        return None
+
+    def listen():
+        ready = False
+        for line in helper.stdout:
+            if line.startswith("READY"):
+                ready = True
+                print(f"Hotkey ready: {label}", flush=True)
+            elif line.strip() == "SELECTION":
+                AppHelper.callAfter(on_press)
+        if not ready:
+            print(f"Hotkey {label} is not available. Another app, such as the RAT desk, may use it.",
+                  file=sys.stderr, flush=True)
+
+    threading.Thread(target=listen, daemon=True).start()
+    return helper
 
 
 def server_ready() -> bool:
