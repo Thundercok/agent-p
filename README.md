@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/web_desk_home.jpg" alt="RAT Desk home screen: a paper-style panel with four sticker tabs and the Chuột input box" width="85%" />
+  <img src="docs/images/web_desk_home.jpg" alt="RAT Desk home screen: the Chuột chat box on a paper background with leaves and flowers" width="85%" />
 </p>
 
 > [!IMPORTANT]
 > RAT has two separate parts. The **Python app** does its work on your Mac by default, with a few online exceptions.
-> The new **web desk** sends text to Google Gemini for questions, translation and quizzes.
+> The new **web desk** sends text to Google Gemini for chat, questions, translation and quizzes.
 > See [Privacy & Data Boundaries](#4-privacy--data-boundaries).
 
 ---
@@ -47,7 +47,7 @@ RAT helps you find, read and ask about your own documents. Its mascot, Chuột (
 - **Web desk (RAT Desk)**: the new look, built with React and TypeScript. It runs in the browser on files you add to it.
 - **Python app**: a menu-bar app with a global hotkey and a native desk (PyQt6 / Qt Quick), a command-line tool, and an MCP server for agents. It searches folders on your Mac.
 
-The two parts do not talk to each other yet. The web desk has its own search code and does not use the Python engine, its index or its local models.
+The web desk has its own search code. Its screens do not use the Python engine, its index or its local models yet. The web server has a first bridge to the Python CLI (`/api/rat/exec`), but no screen you can open calls it.
 
 ## Current Status
 
@@ -57,9 +57,10 @@ As of 3 December 2026:
 |---|---|
 | Python app and CLI | Works. The full test suite passes in CI on macOS. |
 | Web desk: adding files, search, page reader, notes, `/rat` commands | Works in development mode, without any API key. |
-| Web desk: questions, translation, quizzes | Needs a Gemini API key. Not available offline. |
+| Web desk: chat, questions, translation, quizzes | Needs a Gemini API key. Not available offline. |
 | Web desk: `npm start` (production mode) | Broken. See [Known Limitations](#9-current-scope--known-limitations). |
-| Web desk using the Python engine | Planned, not started. |
+| Web desk calling the Python CLI | Started. The server route exists, but it is not connected to the screens. |
+| Workbench screens (`src/views/`) and reasoning harness | Code is in the repository, but the app does not open it. |
 
 ---
 
@@ -67,7 +68,7 @@ As of 3 December 2026:
 
 ### Web desk
 
-Chuột's panel comes in a cream paper look for day and a lantern look for night. The screens below use a small sample file.
+The desk opens as one small chat box. When you type something, a sheet opens above it with the right tool. There is a cream paper look for day and a lantern look for night. The screens below use a small sample file.
 
 <p align="center">
   <img src="docs/images/web_desk_search.jpg" alt="Search result on the web desk with the page number and matching text" width="48%" />
@@ -116,8 +117,9 @@ These were added on 14 November 2026. The answer screen has changed since then.
 1. **Files**: PDF, Markdown, TXT, JSON and CSV. Only the first 60 pages of a PDF are read. Scanned pages have no text, because there is no OCR.
 2. **Search**: ranks pages by keywords and by similar spelling, in the browser. It does not use an embedding model.
 3. **Page reader**: opens the matching page and highlights the words you searched for.
-4. **Questions, translation, quizzes**: written by Gemini. Each answer is compared with the source pages by word overlap and by the numbers in it. This is a rough check, not proof that the answer is right. Quizzes are not checked.
-5. **Notes**: save answers and excerpts, and download them as Markdown.
+4. **Chat**: with no files added, Gemini replies and suggests a tool. Without a key, Chuột shows a fixed message and the same tools.
+5. **Questions, translation, quizzes**: written by Gemini. Each answer to a question is compared with the source pages by word overlap and by the numbers in it. This is a rough check, not proof that the answer is right. Translations and quizzes are not checked.
+6. **Notes**: save answers and excerpts, and download them as Markdown.
 
 ---
 
@@ -127,10 +129,12 @@ These were added on 14 November 2026. The answer screen has changed since then.
 deterministic-local-assistant
 │
 ├── Web desk (React + TypeScript)
-│   ├── server.ts             Express server: /api/health, /api/ask, /api/translate, /api/quiz (Gemini)
+│   ├── server.ts             Express server: Gemini routes, and routes for the Python CLI and the harness
 │   ├── src/App.tsx           Main screen and state
 │   ├── src/components/       Chuột's card, input box, reader, translate, quiz, notes
-│   └── src/engine/           Search, input routing, slash commands, file reading
+│   ├── src/engine/           Search, input routing, slash commands, file reading
+│   └── src/views/, src/transport/, src/state/
+│                             Workbench screens, not opened by the app yet
 │
 ├── Python app
 │   ├── main.py               Entry point for the desk and the CLI
@@ -160,13 +164,16 @@ Indexing and search run on your Mac. Text can leave your Mac in these cases:
 
 ### Web desk
 
+- **Any message when no files are added**: a message that is not a translation, quiz, note, library or `/rat` command goes to Gemini. This includes `tìm:` searches.
 - **Questions**: sends your question and the text of the matching pages (up to 4) to Gemini.
-- **Translation**: sends the text you translate to Gemini.
-- **Quizzes**: sends up to the first 8 pages of the document to Gemini.
-- **Search, reader, notes and `/rat` commands**: run in the browser.
+- **Translation**: sends the text you translate to Gemini. English text of 18 words or more, with no question mark at the end, is treated as a translation request. This can happen without typing `dịch:`.
+- **Quizzes**: sends up to the first 12 pages of the document to Gemini, at most 1,600 characters each.
+- **Search (with files added), reader, notes and `/rat` commands**: run in the browser.
 - **Storage**: files and notes are kept in the browser's `localStorage`, unencrypted.
 - **Fonts**: loaded from Google Fonts.
-- **Network**: the server listens on `0.0.0.0`, so other devices on the same network can reach it. Run it only on a network you trust.
+- **Network**: the server listens on `0.0.0.0`, so other devices on the same network can reach it. There is no login. Run it only on a network you trust.
+- **Python commands over the network**: `/api/rat/exec` runs RAT commands from a fixed list, and any device that can reach the server can call it. Some of them change things, such as `runs pause` and `tool run`. It only works when the server's Python has RAT's packages installed.
+- **Harness**: `/api/harness/run` sends the request to `HARNESS_API_URL` if you set it. If that is not set or fails, it uses Gemini when a key is set. The current screens do not call it.
 
 ---
 
@@ -205,7 +212,7 @@ You need [Bun](https://bun.sh) and Node.js 22.13 or newer.
 bun install --frozen-lockfile
 ```
 
-A Gemini key is only needed for questions, translation and quizzes. Copy the example file and put your key in `.env` (git ignores it):
+A Gemini key is only needed for chat, questions, translation and quizzes. Copy the example file and put your key in `.env` (git ignores it):
 
 ```bash
 cp .env.example .env
@@ -216,6 +223,8 @@ The server does not read `.env` by itself. Load it in the same terminal before s
 ```bash
 set -a; source .env; set +a
 ```
+
+The other settings in `.env.example` are optional. `RAT_PYTHON_BIN` and `RAT_CLI_ENTRY` choose how the server starts the Python CLI; set both together, for example `.venv/bin/python` and `main.py`. `HARNESS_API_URL` and `HARNESS_API_TOKEN` point to an outside reasoning service.
 
 The Python app also reads `GEMINI_API_KEY`. Use a different terminal for it if you do not want it to use Gemini.
 
@@ -235,6 +244,7 @@ Then open `http://localhost:3000`.
 |---|---|
 | A question | Answers from your files, with the page |
 | `tìm: <words>` | Searches your files |
+| `ghi chú: <text>` | Saves a note |
 | `dịch: <text>` | Translates between English and Vietnamese |
 | `quiz: <topic>` | Makes a quiz from a document |
 | `/rat status`, `/rat search`, `/rat dedup`, `/rat tools` | Runs a command on the desk |
@@ -332,7 +342,7 @@ bun run lint
 
 CI runs the Python suite on macOS for every push and pull request to `main`. It does not check the web desk yet.
 
-Last local run, 2 December 2026: 1512 Python tests passed, 5 skipped, 3 expected failures. Web desk, 3 December 2026: 12 of 12 tests passed and the type check was clean.
+Last local run, 2 December 2026: 1512 Python tests passed, 5 skipped, 3 expected failures. Web desk, 3 December 2026: 12 of 12 tests passed and the type check was clean. The 5 storage tests in `src/storage/` also pass, but `bun run test` does not run them.
 
 ---
 
@@ -342,6 +352,8 @@ Last local run, 2 December 2026: 1512 Python tests passed, 5 skipped, 3 expected
 
 - **`npm start` crashes**: the route `app.get('*')` in `server.ts` is not valid in Express 5. Use `bun run dev`.
 - **`bun run build` can delete files**: it empties `dist/` first, and the Mac app build (`tools/build_app.sh`) uses the same folder. Move anything you need out of `dist/` before building.
+- **The health route can be wrong about Python**: `/api/health` says the Python bridge is ready when it finds `main.py`, even if Python cannot run it.
+- **The Python bridge stops any command after 12 seconds.**
 - **Match scores can go above 100%** in search results.
 - **All three step stickers turn green on a plain search**, even though no answer was checked.
 - **Browser storage is limited**: a large library may not be saved, and the app does not warn you.
@@ -356,6 +368,7 @@ Last local run, 2 December 2026: 1512 Python tests passed, 5 skipped, 3 expected
 
 ## 10. Roadmap
 
+- [ ] Connect the web desk screens to the Python CLI bridge, and limit the bridge to this Mac.
 - [ ] Serve `/api/ask`, `/api/translate` and `/api/quiz` from the Python engine, so the web desk can work without Gemini.
 - [ ] Fix `npm start`, the shared `dist/` folder and the open network address of the web desk.
 - [ ] Check the web desk in CI.
