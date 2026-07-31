@@ -33,6 +33,7 @@ def build_core_registry(
     from rat.kernel.capabilities.code_review import create_code_review_capability
     from rat.kernel.capabilities.translation import create_translation_capability
     from rat.kernel.capabilities.quiz import create_quiz_capability
+    from rat.kernel.capabilities.running_tasks import create_running_tasks_capability
     from rat.kernel.capabilities.web import create_web_capability
     from rat.engine.snippet_translation import SnippetTranslator
     registry = CapabilityRegistry()
@@ -46,6 +47,7 @@ def build_core_registry(
     registry.register_capability(create_code_review_capability())
     registry.register_capability(create_translation_capability(SnippetTranslator()))
     registry.register_capability(create_quiz_capability(db=db))
+    registry.register_capability(create_running_tasks_capability())
 
     if enable_web:
         registry.register_capability(create_web_capability(enabled=True))
