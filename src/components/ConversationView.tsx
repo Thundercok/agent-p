@@ -259,6 +259,7 @@ export function ConversationView({
             <article
               key={msg.id}
               data-testid={`assistant-message-${msg.id}`}
+              data-rubber-stamped="true"
               className="rat-reply-slip workspace-fade-in group space-y-3 px-4 py-3.5 sm:px-5 sm:py-4"
             >
               {/* Hand-labeled execution metadata header + dynamic editorial rubber stamp */}

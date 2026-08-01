@@ -21,7 +21,8 @@ datas += collect_data_files("mlx")          # mlx.metallib: Metal kernels, loade
 datas += collect_data_files("mlx_lm")
 
 # Native helpers (hotkey, Apple translate) stay executables in rat/bin.
-binaries = [(str(p), "rat/bin") for p in sorted((ROOT / "rat/bin").iterdir()) if p.is_file()]
+_bin_dir = ROOT / "rat/bin"
+binaries = [(str(p), "rat/bin") for p in sorted(_bin_dir.iterdir()) if p.is_file()] if _bin_dir.is_dir() else []
 binaries += collect_dynamic_libs("mlx")
 
 hiddenimports = (

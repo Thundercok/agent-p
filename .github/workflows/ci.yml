@@ -2,13 +2,73 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
-    runs-on: macos-latest
+  web:
+    name: Web Desk (TypeScript, Tests & Build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install web dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type-check web & server
+        run: bun run lint
+
+      - name: Run web engine unit tests
+        run: bun run test
+
+      - name: Build production bundle
+        run: bun run build
+
+      - name: Smoke-test production server & SPA bundle
+        run: |
+          test -f dist-web/index.html
+          NODE_ENV=production PORT=3000 HOST=127.0.0.1 node server.ts > /tmp/rat-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true; wait $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3000/api/health | grep -q '"ok":true' \
+              && curl -fsS http://127.0.0.1:3000/ | grep -qi '<div id="root">'; then
+              echo "Production health and SPA root checks passed"
+              exit 0
+            fi
+            sleep 0.5
+          done
+          cat /tmp/rat-server.log
+          exit 1
+
+  python-core:
+    name: RAT Core Python Tests (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GIT_AUTHOR_NAME: "RAT CI"
+      GIT_AUTHOR_EMAIL: "ci@rat.local"
+      GIT_COMMITTER_NAME: "RAT CI"
+      GIT_COMMITTER_EMAIL: "ci@rat.local"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -17,12 +77,58 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
 
-      - name: Set up Python
+      - name: Set up Python 3.12
         run: uv python install 3.12
 
-      - name: Install dependencies
-        run: uv sync
+      - name: Run pure-Python rat_core & guardrail tests
+        run: |
+          uv run --no-project --python 3.12 \
+            --with pytest \
+            --with rich \
+            --with prompt-toolkit \
+            --with jsonschema \
+            --with httpx \
+            pytest -q \
+              tests/test_rat_core.py \
+              tests/test_agy_usage.py \
+              tests/test_command_registry.py \
+              tests/test_dock_meter.py \
+              tests/test_open_file.py \
+              tests/test_permissions.py \
+              tests/test_quota_sync.py \
+              tests/test_style_layer.py \
+              tests/test_turn_display.py \
+              tests/test_architecture_anti_overengineering.py
 
-      - name: Run full test suite
-        run: QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software uv run pytest -q
+  python-desktop:
+    name: Full Desktop Suite (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 25
+    env:
+      UV_PYTHON: "3.12"
+      QT_QPA_PLATFORM: offscreen
+      QT_QUICK_BACKEND: software
+      GIT_AUTHOR_NAME: "RAT CI"
+      GIT_AUTHOR_EMAIL: "ci@rat.local"
+      GIT_COMMITTER_NAME: "RAT CI"
+      GIT_COMMITTER_EMAIL: "ci@rat.local"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install desktop dependencies
+        run: uv sync --python 3.12 --group dev
+
+      - name: Run full Python test suite
+        run: uv run --python 3.12 pytest -q
