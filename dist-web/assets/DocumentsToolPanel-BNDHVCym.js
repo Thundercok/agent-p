@@ -1,7 +1,6 @@
-import { C as require_react, S as createLucideIcon, _ as ChevronRight, a as hybridSearchPages, b as BookmarkPlus, c as Trash, f as MessageSquare, h as FileText, i as foldVietnamese, m as Languages, o as verifyAnswerAgainstEvidence, p as LoaderCircle, r as require_jsx_runtime, s as X, t as __vitePreload, u as Search, x as BookOpen } from "./index-Oy67hPHa.js";
-import { t as ArrowUpRight } from "./arrow-up-right-BApzscTZ.js";
+import { C as BookOpen, E as require_react, S as BookmarkPlus, T as createLucideIcon, a as hybridSearchPages, c as Upload, d as Search, g as FileText, h as Languages, i as foldVietnamese, l as Trash, m as LoaderCircle, o as verifyAnswerAgainstEvidence, p as MessageSquare, r as require_jsx_runtime, s as X, t as __vitePreload, w as ArrowUpRight, y as ChevronRight } from "./index-B-GwuS6b.js";
 // node_modules/lucide-react/dist/esm/icons/chevron-left.mjs
-var __iconData$2 = {
+var __iconData$1 = {
 	name: "chevron-left",
 	size: 24,
 	node: [["path", {
@@ -9,10 +8,10 @@ var __iconData$2 = {
 		key: "1wnfg3"
 	}]]
 };
-__iconData$2.node;
-var ChevronLeft = createLucideIcon(__iconData$2);
+__iconData$1.node;
+var ChevronLeft = createLucideIcon(__iconData$1);
 // node_modules/lucide-react/dist/esm/icons/send.mjs
-var __iconData$1 = {
+var __iconData = {
 	name: "send",
 	size: 24,
 	node: [["path", {
@@ -23,29 +22,8 @@ var __iconData$1 = {
 		key: "12cjpa"
 	}]]
 };
-__iconData$1.node;
-var Send = createLucideIcon(__iconData$1);
-// node_modules/lucide-react/dist/esm/icons/upload.mjs
-var __iconData = {
-	name: "upload",
-	size: 24,
-	node: [
-		["path", {
-			d: "M12 3v12",
-			key: "1x0j5s"
-		}],
-		["path", {
-			d: "m17 8-5-5-5 5",
-			key: "7q97r8"
-		}],
-		["path", {
-			d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
-			key: "ih7n3h"
-		}]
-	]
-};
 __iconData.node;
-var Upload = createLucideIcon(__iconData);
+var Send = createLucideIcon(__iconData);
 // src/engine/qaBridge.ts
 var import_react = require_react();
 function normalizeQaSource(raw) {
@@ -86,8 +64,8 @@ function splitTextIntoPages(text, charsPerPage = 1600) {
 	const normalized = text.replace(/\r\n/g, "\n").trim();
 	if (!normalized) return [{
 		pageNumber: 1,
-		heading: "Trang 1",
-		text: "(Tệp trống)"
+		heading: "Page 1",
+		text: "(Empty file)"
 	}];
 	const mdSections = normalized.split(/\n(?=#{1,2}\s+)/);
 	if (mdSections.length > 1) return mdSections.map((section, idx) => {
@@ -96,7 +74,7 @@ function splitTextIntoPages(text, charsPerPage = 1600) {
 		const body = headingLine ? lines.slice(1).join("\n").trim() : section.trim();
 		return {
 			pageNumber: idx + 1,
-			heading: headingLine ?? `Phần ${idx + 1}`,
+			heading: headingLine ?? `Section ${idx + 1}`,
 			text: body || section.trim()
 		};
 	}).filter((p) => p.text.length > 0);
@@ -107,7 +85,7 @@ function splitTextIntoPages(text, charsPerPage = 1600) {
 	for (const para of paragraphs) if (buffer.length + para.length > charsPerPage && buffer.length > 0) {
 		pages.push({
 			pageNumber,
-			heading: `Trang ${pageNumber}`,
+			heading: `Page ${pageNumber}`,
 			text: buffer.trim()
 		});
 		pageNumber += 1;
@@ -115,7 +93,7 @@ function splitTextIntoPages(text, charsPerPage = 1600) {
 	} else buffer = buffer ? `${buffer}\n\n${para}` : para;
 	if (buffer.trim()) pages.push({
 		pageNumber,
-		heading: `Trang ${pageNumber}`,
+		heading: `Page ${pageNumber}`,
 		text: buffer.trim()
 	});
 	return pages;
@@ -132,14 +110,14 @@ async function parsePdfFile(file) {
 		const firstLine = text.split(/[.!?]/)[0]?.slice(0, 68).trim();
 		pages.push({
 			pageNumber: p,
-			heading: firstLine ? `${firstLine}${firstLine.length >= 68 ? "…" : ""}` : `Trang ${p}`,
-			text: text || "(Trang PDF dạng ảnh — chưa có lớp chữ)"
+			heading: firstLine ? `${firstLine}${firstLine.length >= 68 ? "…" : ""}` : `Page ${p}`,
+			text: text || "(Image-only PDF page — no embedded text layer)"
 		});
 	}
 	return pages.length > 0 ? pages : [{
 		pageNumber: 1,
-		heading: "Trang 1",
-		text: "(Không đọc được nội dung PDF)"
+		heading: "Page 1",
+		text: "(Unable to extract text from PDF)"
 	}];
 }
 async function parseUploadedFile(file) {
@@ -162,7 +140,7 @@ async function parseUploadedFile(file) {
 		kind,
 		sizeBytes: file.size,
 		addedAt: today,
-		category: kind === "pdf" ? "Tài liệu PDF" : kind === "md" ? "Ghi chú MD" : "Tệp văn bản",
+		category: kind === "pdf" ? "PDF Document" : kind === "md" ? "Markdown" : "Text File",
 		pages
 	};
 }
