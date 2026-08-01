@@ -5,7 +5,7 @@ Items agreed but not yet scheduled. Newest first.
 ## 2026-12-08 (after shell overhaul b277627, merged with origin f3fe95d)
 
 ### Next shell overhaul: candidates
-- **One style layer.** 231 raw `\033[...` escapes across `ui/`, `cmd_*.py` and `shell.py`. Route them through named styles in `ui/theme.py` (ok/warn/danger/muted) so a restyle is one file.
+- ~~**One style layer.**~~ Done: every color now comes from `rat_core/style.py` (role-named, honors `NO_COLOR`); `tests/test_style_layer.py` blocks raw codes.
 - **One routing path.** `shell.py` intercepts `/c`, `/archived`, `/p`, `/agent`, `/doctor`, `/pin` before `dispatch_command` to run the async pickers, while the registry holds sync twins of the same commands. Let a handler be async and drop the intercept list.
 - **`agy-orch` in the dock.** Known to `config.py` and the agent picker, missing from `CYCLE_AGENTS` (^A) and `RUNTIME_MODELS` (`/model`) in `ui/theme.py`.
 - **Big modules left:** `engine.py` (982), `store.py` (760), `token_diet.py` (755).
