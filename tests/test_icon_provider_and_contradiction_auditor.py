@@ -1,4 +1,4 @@
-"""Tests for Turn 2: Monotonic Contradiction Auditor and Native macOS Icon Provider."""
+"""Tests for the Monotonic Contradiction Auditor and Native macOS Icon Provider."""
 
 import sys
 import tempfile
