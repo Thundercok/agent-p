@@ -716,7 +716,8 @@ class TerminalPrompter:
             completer=completer,
             complete_while_typing=True,
             key_bindings=kb,
-            enable_suspend=True,
+            # Off: Ctrl+Z froze the shell into a background job and left the user stuck at zsh.
+            enable_suspend=False,
             style=Style.from_dict({
                 "": "#f0f4f8",
                 "placeholder": "#6e7681 italic",
