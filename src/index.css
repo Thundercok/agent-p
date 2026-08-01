@@ -512,7 +512,76 @@ html.dark .rat-composer-well:focus-within {
   background-color: var(--bg-elevated);
 }
 
-/* Subtle tilted editorial rubber stamp for verified runs */
+/* Handcrafted faded, slightly tilted ink-pad rubber stamp (verified / draft / rejected) */
+.rat-rubber-stamp {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1.5px solid currentColor;
+  user-select: none;
+  white-space: nowrap;
+  letter-spacing: 0.1em;
+  font-size: 12px;
+  opacity: 0.78;
+  /* Subtle dry ink-pad speckle without SVG filter overhead */
+  background-image:
+    radial-gradient(rgba(255, 253, 247, 0.34) 0.7px, transparent 0.7px),
+    radial-gradient(rgba(255, 253, 247, 0.22) 0.6px, transparent 0.6px);
+  background-size: 7px 7px, 11px 11px;
+  background-position: 0 0, 3px 4px;
+  transition: opacity 160ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+.rat-rubber-stamp:hover {
+  opacity: 0.94;
+}
+
+.rat-rubber-stamp__inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.14rem 0.48rem;
+  border-radius: 4.5px;
+  border: 1px dashed color-mix(in srgb, currentColor 58%, transparent);
+  line-height: 1;
+}
+
+.rat-rubber-stamp--compact {
+  font-size: 11px;
+}
+
+.rat-rubber-stamp--compact .rat-rubber-stamp__inner {
+  padding: 0.08rem 0.38rem;
+}
+
+.rat-rubber-stamp--verified {
+  color: var(--ok);
+  background-color: color-mix(in srgb, var(--ok-subtle) 85%, transparent);
+  transform: rotate(-2.4deg);
+}
+
+.rat-rubber-stamp--draft {
+  color: color-mix(in srgb, var(--warn) 76%, var(--muted) 24%);
+  background-color: color-mix(in srgb, var(--warn-subtle) 70%, transparent);
+  transform: rotate(1.9deg);
+  opacity: 0.72;
+}
+
+.rat-rubber-stamp--rejected {
+  color: var(--danger);
+  background-color: color-mix(in srgb, var(--danger-subtle) 82%, transparent);
+  transform: rotate(-1.8deg);
+}
+
+html.dark .rat-rubber-stamp {
+  background-image:
+    radial-gradient(rgba(25, 22, 19, 0.34) 0.7px, transparent 0.7px),
+    radial-gradient(rgba(25, 22, 19, 0.22) 0.6px, transparent 0.6px);
+}
+
 .rat-verified-stamp {
   display: inline-flex;
   align-items: center;
