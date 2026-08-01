@@ -16,7 +16,7 @@ from rich.panel import Panel
 from rat_core.engine import WakeupEngine, diff_stats, format_age, smooth_bar
 from rat_core.ledger import StateEvent
 from rat_core.models import models_for_agent
-from rat_core.picker import inline_agent_palette_async, inline_select, inline_select_async
+from rat_core.picker import inline_agent_palette_async, inline_multiselect_async, inline_select, inline_select_async
 from rat_core.runlog import read_entries
 from rat_core.runtime import ExecutionManager, format_step_phrase
 from rat_core.session import SessionConfig, SessionManager, session_key
@@ -51,7 +51,7 @@ SLASH_COMMANDS: tuple[tuple[str, str], ...] = (
     ("/steps", "expand the last turn's activity tree"),
     ("/apply", "preview and apply changes from an isolated worktree"),
     ("/assist", "toggle human-assist token-saver pre-flight (on/off)"),
-    ("/pin", "scout & pin AST symbol/line slices for a prompt (/pin <prompt>)"),
+    ("/pin", "open multi-select Smart Context Tray (/pin [prompt] or ^G)"),
     ("/lean", "toggle lean mode (--disable-slash-commands, on/off)"),
     ("/diet", "show cumulative token savings ledger"),
     ("/status", "compact runtime, quota & active session summary"),
@@ -409,42 +409,78 @@ async def run_doctor_async(ctx: CommandContext) -> None:
         print(f"\033[32m  ✓ compacted ~{pkt.tokens_before // 1000}k -> ~{pkt.tokens_after} tok\033[0m")
 
 
-async def pin_prompt_slices_async(ctx: CommandContext, raw_prompt: str) -> str | None:
-    """Opt-in `/pin <prompt>` target slice picker."""
+async def pin_prompt_slices_async(ctx: CommandContext, raw_prompt: str, *, for_draft: bool = False) -> str | None:
+    """Multi-select Smart Context Tray (`/pin [prompt]` or `Ctrl+G` on live draft)."""
     clean = raw_prompt.strip()
-    if not clean:
-        print("\033[2m  usage: /pin <prompt>  (or type @file#Symbol / @file:start-end inline; Tab completes both)\033[0m")
-        return None
-    hits = scout_candidate_targets(clean, ctx.cwd)
+    turns = ctx.engine.store.load_turns(ctx.cwd, chat_id=ctx.chat_id, limit=2)
+    recent_err = turns[-1].response if turns else ""
+    hits = scout_candidate_targets(
+        clean,
+        ctx.cwd,
+        max_hits=6,
+        recent_error_text=recent_err,
+        include_ambient=True,
+    )
     if not hits:
+        if for_draft:
+            print("\033[2m  (no matching symbols, git diffs, or tracebacks found)\033[0m")
+            return None
         print("\033[2m  (no matching repo symbols found — sending raw prompt)\033[0m")
-        return clean
-    top_refs = " ".join(f"@{h.rel_path}:{h.start_line}-{h.end_line}" for h in hits[:3])
-    est_save = sum(h.est_saved_tokens for h in hits[:3])
-    choices: list[tuple[str, str]] = [
-        ("all", f"Pin top {min(3, len(hits))} slice(s): {top_refs} (~{max(1, est_save // 1000)}k tok saved)"),
-    ]
+        return clean or None
+
+    badges = {
+        "traceback": "\033[31m[err]\033[0m ",
+        "diff": "\033[33m[diff]\033[0m",
+        "caller": "\033[35m[call]\033[0m",
+        "symbol": "\033[36m[sym]\033[0m ",
+        "file": "\033[2m[file]\033[0m",
+    }
+    by_key: dict[str, object] = {}
+    choices: list[tuple[str, str]] = []
+    pre: set[str] = set()
     for idx_h, h in enumerate(hits):
+        k = f"hit:{idx_h}"
+        by_key[k] = h
         sym_s = f"#{h.symbol}" if h.symbol else ""
-        choices.append((f"one:{idx_h}", f"Pin @{h.rel_path}{sym_s} (L{h.start_line}-{h.end_line})"))
-    choices.append(("raw", "Send raw prompt (let agent search)"))
-    pick_s, _ = await inline_select_async("⚡ pin target slice", choices)
-    if pick_s is None:
+        b = badges.get(h.source, "\033[2m[ref]\033[0m ")
+        prev_s = f"  \033[2m{h.preview[:42]}\033[0m" if h.preview else ""
+        choices.append((k, f"{b} @{h.rel_path}{sym_s} \033[2m(L{h.start_line}-{h.end_line})\033[0m{prev_s}"))
+        if h.score >= 12 and len(pre) < 2:
+            pre.add(k)
+    if not for_draft:
+        choices.append(("__RAW__", "Send raw prompt (let agent search)"))
+
+    picked_keys = await inline_multiselect_async("⚡ smart context tray", choices, preselected=pre)
+    if not picked_keys:
         return None
-    if pick_s == "all":
-        ctx.engine.store.record_diet_savings(ctx.sessions.state, "slice_saved_tokens", est_save)
-        return (
-            f"{clean} {top_refs}\n"
-            "[PINNED SCOPE: Focus on attached slices first; skip broad repo search unless needed.]"
-        )
-    if pick_s.startswith("one:"):
-        h = hits[int(pick_s.split(":", 1)[1])]
-        ctx.engine.store.record_diet_savings(ctx.sessions.state, "slice_saved_tokens", h.est_saved_tokens)
-        return (
-            f"{clean} @{h.rel_path}:{h.start_line}-{h.end_line}\n"
-            "[PINNED SCOPE: Focus on attached slice first; skip broad repo search unless needed.]"
-        )
-    return clean
+    if picked_keys == ["__RAW__"]:
+        return clean or None
+
+    refs: list[str] = []
+    est_save = 0
+    for pk in picked_keys:
+        h = by_key.get(pk)
+        if h is None:
+            continue
+        ref = f"@{h.rel_path}:{h.start_line}-{h.end_line}"  # type: ignore[attr-defined]
+        if ref not in refs and ref not in raw_prompt:
+            refs.append(ref)
+            est_save += int(h.est_saved_tokens)  # type: ignore[attr-defined]
+
+    if not refs:
+        return clean or None
+
+    if for_draft:
+        new_draft = (raw_prompt.rstrip() + " " + " ".join(refs)).strip()
+        ctx.sessions.set_draft(ctx.cwd, ctx.chat_id, new_draft)
+        print(f"  \033[36m+ pinned into draft:\033[0m {' '.join(refs)}")
+        return new_draft
+
+    ctx.engine.store.record_diet_savings(ctx.sessions.state, "slice_saved_tokens", est_save)
+    return (
+        f"{clean} {' '.join(refs)}\n"
+        "[PINNED SCOPE: Focus on attached slices first; skip broad repo search unless needed.]"
+    ).strip()
 
 
 async def pick_and_switch_session_async(ctx: CommandContext) -> None:
@@ -632,42 +668,78 @@ async def run_doctor_async(ctx: CommandContext) -> None:
         print(f"\033[32m  ✓ compacted ~{pkt.tokens_before // 1000}k -> ~{pkt.tokens_after} tok\033[0m")
 
 
-async def pin_prompt_slices_async(ctx: CommandContext, raw_prompt: str) -> str | None:
-    """Opt-in `/pin <prompt>` target slice picker."""
+async def pin_prompt_slices_async(ctx: CommandContext, raw_prompt: str, *, for_draft: bool = False) -> str | None:
+    """Multi-select Smart Context Tray (`/pin [prompt]` or `Ctrl+G` on live draft)."""
     clean = raw_prompt.strip()
-    if not clean:
-        print("\033[2m  usage: /pin <prompt>  (or type @file#Symbol / @file:start-end inline; Tab completes both)\033[0m")
-        return None
-    hits = scout_candidate_targets(clean, ctx.cwd)
+    turns = ctx.engine.store.load_turns(ctx.cwd, chat_id=ctx.chat_id, limit=2)
+    recent_err = turns[-1].response if turns else ""
+    hits = scout_candidate_targets(
+        clean,
+        ctx.cwd,
+        max_hits=6,
+        recent_error_text=recent_err,
+        include_ambient=True,
+    )
     if not hits:
+        if for_draft:
+            print("\033[2m  (no matching symbols, git diffs, or tracebacks found)\033[0m")
+            return None
         print("\033[2m  (no matching repo symbols found — sending raw prompt)\033[0m")
-        return clean
-    top_refs = " ".join(f"@{h.rel_path}:{h.start_line}-{h.end_line}" for h in hits[:3])
-    est_save = sum(h.est_saved_tokens for h in hits[:3])
-    choices: list[tuple[str, str]] = [
-        ("all", f"Pin top {min(3, len(hits))} slice(s): {top_refs} (~{max(1, est_save // 1000)}k tok saved)"),
-    ]
+        return clean or None
+
+    badges = {
+        "traceback": "\033[31m[err]\033[0m ",
+        "diff": "\033[33m[diff]\033[0m",
+        "caller": "\033[35m[call]\033[0m",
+        "symbol": "\033[36m[sym]\033[0m ",
+        "file": "\033[2m[file]\033[0m",
+    }
+    by_key: dict[str, object] = {}
+    choices: list[tuple[str, str]] = []
+    pre: set[str] = set()
     for idx_h, h in enumerate(hits):
+        k = f"hit:{idx_h}"
+        by_key[k] = h
         sym_s = f"#{h.symbol}" if h.symbol else ""
-        choices.append((f"one:{idx_h}", f"Pin @{h.rel_path}{sym_s} (L{h.start_line}-{h.end_line})"))
-    choices.append(("raw", "Send raw prompt (let agent search)"))
-    pick_s, _ = await inline_select_async("⚡ pin target slice", choices)
-    if pick_s is None:
+        b = badges.get(h.source, "\033[2m[ref]\033[0m ")
+        prev_s = f"  \033[2m{h.preview[:42]}\033[0m" if h.preview else ""
+        choices.append((k, f"{b} @{h.rel_path}{sym_s} \033[2m(L{h.start_line}-{h.end_line})\033[0m{prev_s}"))
+        if h.score >= 12 and len(pre) < 2:
+            pre.add(k)
+    if not for_draft:
+        choices.append(("__RAW__", "Send raw prompt (let agent search)"))
+
+    picked_keys = await inline_multiselect_async("⚡ smart context tray", choices, preselected=pre)
+    if not picked_keys:
         return None
-    if pick_s == "all":
-        ctx.engine.store.record_diet_savings(ctx.sessions.state, "slice_saved_tokens", est_save)
-        return (
-            f"{clean} {top_refs}\n"
-            "[PINNED SCOPE: Focus on attached slices first; skip broad repo search unless needed.]"
-        )
-    if pick_s.startswith("one:"):
-        h = hits[int(pick_s.split(":", 1)[1])]
-        ctx.engine.store.record_diet_savings(ctx.sessions.state, "slice_saved_tokens", h.est_saved_tokens)
-        return (
-            f"{clean} @{h.rel_path}:{h.start_line}-{h.end_line}\n"
-            "[PINNED SCOPE: Focus on attached slice first; skip broad repo search unless needed.]"
-        )
-    return clean
+    if picked_keys == ["__RAW__"]:
+        return clean or None
+
+    refs: list[str] = []
+    est_save = 0
+    for pk in picked_keys:
+        h = by_key.get(pk)
+        if h is None:
+            continue
+        ref = f"@{h.rel_path}:{h.start_line}-{h.end_line}"  # type: ignore[attr-defined]
+        if ref not in refs and ref not in raw_prompt:
+            refs.append(ref)
+            est_save += int(h.est_saved_tokens)  # type: ignore[attr-defined]
+
+    if not refs:
+        return clean or None
+
+    if for_draft:
+        new_draft = (raw_prompt.rstrip() + " " + " ".join(refs)).strip()
+        ctx.sessions.set_draft(ctx.cwd, ctx.chat_id, new_draft)
+        print(f"  \033[36m+ pinned into draft:\033[0m {' '.join(refs)}")
+        return new_draft
+
+    ctx.engine.store.record_diet_savings(ctx.sessions.state, "slice_saved_tokens", est_save)
+    return (
+        f"{clean} {' '.join(refs)}\n"
+        "[PINNED SCOPE: Focus on attached slices first; skip broad repo search unless needed.]"
+    ).strip()
 
 
 def pick_and_switch_session(ctx: CommandContext) -> None:
@@ -1437,7 +1509,7 @@ def dispatch_command(line: str, ctx: CommandContext) -> CommandResult:
             print(f"  \033[36m{cmd:<12}\033[0m \033[2m{desc}\033[0m")
         print("\033[2m  !<cmd>       run shell command inline (!git status, !pytest)\033[0m")
         print("\033[2m  @file        attach file contents (Tab completes repo files)\033[0m")
-        print("\033[2m  Hotkeys:     ⇧Tab/^T mode · ^A agent · ^P proj · ^O switch · ^N new · ^X archive · ^R history · ^Z suspend · Alt+Enter newline\033[0m")
+        print("\033[2m  Hotkeys:     ⇧Tab/^T mode · ^A agent · ^G pin · ^P proj · ^O switch · ^N new · ^X archive · ^R history · ^Z suspend · Alt+Enter newline\033[0m")
         return CommandResult()
 
     if line == "/doctor":
