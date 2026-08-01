@@ -2,6 +2,12 @@
 
 Items agreed but not yet scheduled. Newest first.
 
+## 2026-12-08 (parked: harness direction)
+
+### rat_core as an agent harness
+- Plan in `docs/HARNESS_PLAN.md` (tasks with acceptance checks, adapter protocol, traces, evals, delegation loop, MCP).
+- **Parked by owner:** the harness is being built in a separate repo. rat_core focuses on being a good agent TUI for now. Revisit later; Phase 1 (adapter protocol) is still worth doing for the TUI's sake.
+
 ## 2026-12-08 (after shell overhaul b277627, merged with origin f3fe95d)
 
 ### Next shell overhaul: candidates
