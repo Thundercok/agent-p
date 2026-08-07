@@ -106,6 +106,25 @@ def _mcp_args(workdir: Path) -> list[str]:
         args.extend(["--mcp-config", str(proj)])
     return args
 
+def _settings_args() -> list[str]:
+    """Skip user-level settings but keep the user's CLAUDE.md (AGENT_P_CLAUDE_USER=1: load everything).
+
+    User plugins and their session-start text cost ~10k tokens on every call (measured 27.0k vs 16.6k base context).
+    Project and local settings still load, so rules granted with /allow keep working.
+    """
+    if os.environ.get("AGENT_P_CLAUDE_USER") == "1":
+        return []
+    args = ["--setting-sources", "project,local"]
+    home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser()
+    try:
+        rules = (home / "CLAUDE.md").read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeDecodeError):
+        rules = ""
+    if rules:
+        args.extend(["--append-system-prompt", rules])
+    return args
+
+
 # Cheap helpers the pinned Claude model may hand work to (Claude Code subagents). They draw from the same Claude limit,
 # but Haiku costs a fraction of Sonnet/Opus per token, and their reading stays out of the main chat's context.
 HELPER_MODEL = "haiku"
@@ -199,6 +218,7 @@ class ClaudeCodeAdapter(AgentAdapter):
         if self.lean_mode:
             cmd.append("--disable-slash-commands")
             cmd.extend(_mcp_args(workdir))
+            cmd.extend(_settings_args())
         if streaming:
             cmd.extend(["--output-format", "stream-json", "--verbose", "--include-partial-messages"])
         else:
