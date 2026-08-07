@@ -158,7 +158,7 @@ def cmd_run(engine: WakeupEngine, args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     engine = WakeupEngine(load_config())
-    p = argparse.ArgumentParser(prog="wakeup", description="Multi-agent terminal workspace")
+    p = argparse.ArgumentParser(prog="p", description="Multi-agent terminal workspace")
     sub = p.add_subparsers(dest="cmd")
 
     p_shell = sub.add_parser("shell", help="Open native Terminal session (default)")

@@ -12,6 +12,7 @@ from agent_p_core.engine import WakeupEngine
 from agent_p_core.lanes import quota_pool
 from agent_p_core.runtime import ActiveRunSnapshot, ExecutionManager, format_step_phrase
 from agent_p_core.session import SessionManager, session_key
+from agent_p_core.ui.blocks import chat_tag
 from agent_p_core.ui.text import _read_git_branch, short_paths
 from agent_p_core.ui.theme import (
     C_ACCENT,
@@ -175,6 +176,9 @@ def _quota_alert(engine, pool: str | None) -> str:
     return ""
 
 
+COMPACT_COLS = 120  # below this width the dock drops the context bar (text stays)
+
+
 def _status_line(segments: dict[str, str], cols: int) -> str:
     """One status line: all segments with the separator, dropping the least important ones
     (route, then run) when the terminal is too narrow for everything."""
@@ -205,7 +209,7 @@ def _format_toolbar(
     cwd = (project_dir or Path.cwd()).resolve()
     now = time.monotonic()
     cols = shutil.get_terminal_size((100, 24)).columns
-    cache_key = (id(engine), str(cwd), pinned_agent, chat_id, mode, model, effort)
+    cache_key = (id(engine), str(cwd), pinned_agent, chat_id, mode, model, effort, cols < COMPACT_COLS)
     if (
         _TOOLBAR_CACHE["key"] == cache_key
         and _TOOLBAR_CACHE["base"] is not None
@@ -218,7 +222,7 @@ def _format_toolbar(
         health = engine.assess_chat_health(turns, lane=pinned_agent)
         health_score = health.score
         repo_row = _dock_repo_row(cwd)
-        ctx_row = _dock_context_row(health)
+        ctx_row = _dock_context_row(health, compact=cols < COMPACT_COLS)
         last = _read_last_run(engine.cfg)  # one tail read serves both the run slot and the alert
         last_run = _dock_last_run(engine.cfg, last)
         last_alert = _last_run_alert(engine.cfg, last)
@@ -231,12 +235,13 @@ def _format_toolbar(
     wc = runtime.working_count() if runtime is not None else 0
     uc = sessions.unread_count() if sessions is not None else 0
     qc = len(sessions.list_queue(cwd, chat_id)) if sessions is not None else 0
+    where = f"{cwd.name} [{chat_tag(chat_id)}]"
     if wc > 0:
-        set_terminal_title(f"Agent-P · {cwd.name} · ● {wc} working")
+        set_terminal_title(f"Agent-P · {where} · ● {wc} working")
     elif uc > 0:
-        set_terminal_title(f"Agent-P · {cwd.name} · ◆ {uc} unread")
+        set_terminal_title(f"Agent-P · {where} · ◆ {uc} unread")
     else:
-        set_terminal_title(f"Agent-P · {cwd.name} · ♥ {health_score}%")
+        set_terminal_title(f"Agent-P · {where} · ♥ {health_score}%")
 
     reason = ""
     eff_agent = pinned_agent
@@ -387,13 +392,13 @@ def _k(tokens: int) -> str:
     return f"{tokens / 1000:.1f}k" if tokens < 10_000 else f"{tokens // 1000}k"
 
 
-def _dock_context_row(health) -> str:
+def _dock_context_row(health, compact: bool = False) -> str:
     cap_k = f"{health.token_cap // 1000}k"
     if health.turns == 0:
         return f"{C_OK}fresh chat{RESET} {C_MUTED}· {cap_k} cap{RESET}"
     col = C_DANGER if health.level == "rot" else (C_WARN if health.level == "drifting" else C_OK)
     if health.tokens_exact:
-        bar = _bar(health.last_tokens / max(1, health.token_cap), col)
+        bar = "" if compact else _bar(health.last_tokens / max(1, health.token_cap), col)
         used = f"{_k(health.last_tokens)}/{cap_k}"
     else:  # this agent does not report its context size; a guess would mislead
         bar = ""
