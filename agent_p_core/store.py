@@ -12,6 +12,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from agent_p_core.pastes import collapse
 from agent_p_core.config import WakeupConfig, load_config
 from agent_p_core.jsonio import atomic_write_json
 from agent_p_core.quota_store import QuotaCache
@@ -444,7 +445,7 @@ class WorkspaceStore(QuotaCache):
             if cid in archived:
                 continue
             turns = self.load_turns(project_dir, chat_id=cid, limit=0)
-            title = titles.get(cid) or (turns[0].prompt.strip().splitlines()[0][:52] if turns else cid)
+            title = titles.get(cid) or (collapse(turns[0].prompt).strip().splitlines()[0][:52] if turns else cid)
             updated = (
                 turns[-1].timestamp
                 if turns
@@ -479,7 +480,7 @@ class WorkspaceStore(QuotaCache):
                 return
             fp.parent.mkdir(parents=True, exist_ok=True)
             fp.touch()
-            line = next((ln.strip() for ln in first_prompt.splitlines() if ln.strip()), "")
+            line = next((ln.strip() for ln in collapse(first_prompt).splitlines() if ln.strip()), "")
             titles = self._load_titles(project_dir)
             if line and chat_id not in titles:
                 titles[chat_id] = line[:52]
@@ -509,7 +510,7 @@ class WorkspaceStore(QuotaCache):
             return titles[chat_id]
         t_list = turns if turns is not None else self.load_turns(project_dir, chat_id=chat_id, limit=0)
         if t_list:
-            return t_list[0].prompt.strip().splitlines()[0][:40]
+            return collapse(t_list[0].prompt).strip().splitlines()[0][:40]
         return "new chat" if chat_id.startswith("c-") else chat_id
 
     # ── Turns & Conversation IDs ────────────────────────────────────────────

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from agent_p_core.pastes import PasteBox
 from agent_p_core.engine import WakeupEngine
 from agent_p_core.runtime import ExecutionManager
 from agent_p_core.session import SessionConfig, SessionManager, session_key
@@ -53,12 +54,14 @@ class TerminalPrompter:
         from prompt_toolkit.application.current import get_app
         from prompt_toolkit.filters import Condition
         from prompt_toolkit.key_binding import KeyBindings
+        from prompt_toolkit.keys import Keys
         from prompt_toolkit.styles import Style
 
         self.engine = engine
         self.sessions = sessions
         self.runtime = runtime
         self.view = view
+        self.pastes = PasteBox()
         self._active_project = Path.cwd().resolve()
         self._active_chat_id = "default"
 
@@ -114,13 +117,17 @@ class TerminalPrompter:
                 ev.current_buffer.text = _pending_ask().options[n - 1]
                 ev.current_buffer.validate_and_handle()
 
+        def _paste(ev) -> None:
+            text = ev.data.replace("\r\n", "\n").replace("\r", "\n")
+            ev.current_buffer.insert_text(self.pastes.fold(text))
+
         kb = KeyBindings()
+        kb.add(Keys.BracketedPaste)(_paste)
         for _n in range(1, 10):
             _bind_ask_key(_n)
         kb.add("c-c")(_handle_ctrl_c)
         kb.add("c-e")(_toggle_steps_key)
         kb.add("s-tab")(_toggle_mode_key)
-        kb.add("c-t")(_toggle_mode_key)
         kb.add("c-o")(lambda ev: _save_draft_and_exit(ev, "switch"))
         kb.add("c-^")(lambda ev: _save_draft_and_exit(ev, "last"))  # vim's alternate-file key (Ctrl-6)
         kb.add("c-p")(lambda ev: _save_draft_and_exit(ev, "project"))
@@ -280,4 +287,4 @@ class TerminalPrompter:
         self.sessions.set_draft(self._active_project, chat_id, "")
         if not str(res).lstrip().startswith(("/", "!")):  # /diff or !cmd keeps the question open
             self.view.pending_ask.pop(skey, None)
-        return PromptAction(kind="submit", text=str(res))
+        return PromptAction(kind="submit", text=self.pastes.expand(str(res)))

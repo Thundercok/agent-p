@@ -334,7 +334,7 @@ def _cmd_help_all(line: str, ctx: CommandContext) -> CommandResult | None:
         print(f"  {C_ACCENT}{cmd:<12}{RESET} {C_MUTED}{desc}{RESET}")
     print(f"{C_MUTED}  !<cmd>       run shell command inline (!git status, !pytest){RESET}")
     print(f"{C_MUTED}  @file        attach file contents (Tab completes repo files){RESET}")
-    print(f"{C_MUTED}  Hotkeys:     ⇧Tab/^T mode · ^A agent · ^G pin · ^P proj · ^O switch · ^N new · ^X archive · ^R history · Alt+Enter newline{RESET}")
+    print(f"{C_MUTED}  Hotkeys:     ⇧Tab mode · ^A agent · ^G pin · ^P proj · ^O switch · ^N new · ^X archive · ^R history · Alt+Enter newline{RESET}")
     return CommandResult()
 
 
