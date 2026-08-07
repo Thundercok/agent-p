@@ -254,7 +254,11 @@ class TerminalPrompter:
         stop_poll = False
 
         async def _poll_events() -> None:
+            next_job_check = 0.0
             while not stop_poll:
+                if loop.time() >= next_job_check:
+                    next_job_check = loop.time() + 2.0
+                    self.runtime.deliver_finished_jobs()
                 if self.view.drain_events(skey, _write):
                     try:
                         if self.session.app and self.session.app.is_running:
