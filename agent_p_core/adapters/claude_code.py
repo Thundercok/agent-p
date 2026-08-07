@@ -41,6 +41,10 @@ def summarize_claude_tool(tool_name: str, tool_input: dict, workdir: Path) -> tu
     if low in ("grep", "glob"):
         pat = str(tool_input.get("pattern") or "")
         return "search", pat[:48]
+    if low in ("agent", "task"):
+        who = str(tool_input.get("subagent_type") or "agent")
+        what = str(tool_input.get("description") or "").strip()
+        return "delegate", f"{who}: {what}"[:56] if what else who
     return low, ""
 
 
@@ -101,6 +105,48 @@ def _mcp_args(workdir: Path) -> list[str]:
     if proj.is_file():
         args.extend(["--mcp-config", str(proj)])
     return args
+
+# Cheap helpers the pinned Claude model may hand work to (Claude Code subagents). They draw from the same Claude limit,
+# but Haiku costs a fraction of Sonnet/Opus per token, and their reading stays out of the main chat's context.
+HELPER_MODEL = "haiku"
+HELPER_AGENTS: dict[str, dict] = {
+    "scout": {
+        "description": (
+            "Cheap, fast code finder. Use proactively when you need to locate code, read several files, or answer "
+            "'where/how is X done' before editing. Returns file:line pointers and short excerpts, not whole files."
+        ),
+        "prompt": (
+            "You locate code for a senior engineer. Search with Grep/Glob, read only what is needed, and reply with a "
+            "short list of file:line pointers, each with one line on what is there. Quote at most a few lines per "
+            "hit. Do not edit files. Do not guess: say what you could not find."
+        ),
+        "tools": ["Read", "Grep", "Glob"],
+        "model": HELPER_MODEL,
+    },
+    "runner": {
+        "description": (
+            "Cheap command runner. Use proactively to run tests, builds, linters or long commands whose output is "
+            "large. Returns pass/fail and only the failing parts, so the log stays out of your context."
+        ),
+        "prompt": (
+            "You run the commands you are given and report results. Reply with: the command, exit code, counts "
+            "(passed/failed), and for each failure the test or file:line and the key error lines verbatim. Do not "
+            "fix anything and do not edit files. Never summarize an error message in your own words."
+        ),
+        "tools": ["Bash", "Read", "Grep"],
+        "model": HELPER_MODEL,
+    },
+}
+
+
+def _helper_args(model: str | None) -> list[str]:
+    """`--agents` with the cheap helpers. AGENT_P_CLAUDE_HELPERS=0 turns them off; a Haiku main model needs none."""
+    if os.environ.get("AGENT_P_CLAUDE_HELPERS") == "0":
+        return []
+    if model and "haiku" in model.lower():
+        return []
+    return ["--agents", json.dumps(HELPER_AGENTS)]
+
 
 class ClaudeCodeAdapter(AgentAdapter):
     stateful = True
@@ -177,6 +223,7 @@ class ClaudeCodeAdapter(AgentAdapter):
             cmd.extend(["--model", self.model])
         if self.effort:
             cmd.extend(["--effort", self.effort])
+        cmd.extend(_helper_args(self.model))
         cmd.append(task)
 
         t0 = time.perf_counter()
