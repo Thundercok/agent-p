@@ -1,4 +1,4 @@
-"""Tests for RAT's stdio MCP server over core CapabilityRegistry operations."""
+"""Tests for Agent-P's stdio MCP server over core CapabilityRegistry operations."""
 from __future__ import annotations
 
 import io
@@ -7,10 +7,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from rat.crawler.db import Database
-from rat.kernel.capabilities import build_core_registry
-from rat.kernel.registry import OperationDefinition
-from rat.mcp_server import RatMCPServer
+from agent_p.crawler.db import Database
+from agent_p.kernel.capabilities import build_core_registry
+from agent_p.kernel.registry import OperationDefinition
+from agent_p.mcp_server import AgentPMCPServer
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_initialize_tools_list_and_notifications(tmp_path):
     db = Database(str(tmp_path / "index.db"))
     try:
-        server = RatMCPServer(registry=build_core_registry(db=db, enable_web=False))
+        server = AgentPMCPServer(registry=build_core_registry(db=db, enable_web=False))
 
         init = server.handle_message({
             "jsonrpc": "2.0",
@@ -28,7 +28,7 @@ def test_initialize_tools_list_and_notifications(tmp_path):
             "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test"}},
         })
         assert init["result"]["protocolVersion"] == "2024-11-05"
-        assert init["result"]["serverInfo"]["name"] == "rat"
+        assert init["result"]["serverInfo"]["name"] == "agent-p"
         assert "tools" in init["result"]["capabilities"]
 
         # Notifications carry no id and must produce no response.
@@ -48,7 +48,7 @@ def test_initialize_tools_list_and_notifications(tmp_path):
 def test_tools_call_executes_core_tool_and_handles_needs_input_and_errors(tmp_path):
     db = Database(str(tmp_path / "index.db"))
     try:
-        server = RatMCPServer(registry=build_core_registry(db=db, enable_web=False))
+        server = AgentPMCPServer(registry=build_core_registry(db=db, enable_web=False))
 
         calc = server.handle_message({
             "jsonrpc": "2.0",
@@ -109,7 +109,7 @@ def test_serve_streams_isolates_stdout_and_handles_parse_and_method_errors(tmp_p
             parameters={"type": "object", "properties": {"value": {"type": "string"}}, "required": ["value"]},
             handler=noisy_handler,
         ))
-        server = RatMCPServer(registry=registry)
+        server = AgentPMCPServer(registry=registry)
 
         stdin = io.StringIO("\n".join([
             "{not-json",

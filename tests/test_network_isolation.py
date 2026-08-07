@@ -17,8 +17,8 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 import pytest
 
-from rat.config import Config
-from rat.os.diagnostics import collect_system_diagnostics
+from agent_p.config import Config
+from agent_p.os.diagnostics import collect_system_diagnostics
 from reasoning.reasoning_strategies import safe_calculate
 
 
@@ -78,6 +78,6 @@ def test_pure_offline_queries_open_zero_sockets():
 
 def test_slm_engine_targets_only_loopback_by_default():
     """SLMEngine must target localhost:11434 by default."""
-    from rat.engine.slm import SLMEngine
+    from agent_p.engine.slm import SLMEngine
     engine = SLMEngine()
     assert "localhost" in engine.ollama_url or "127.0.0.1" in engine.ollama_url

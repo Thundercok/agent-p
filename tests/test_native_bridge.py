@@ -1,11 +1,11 @@
-"""Tests for RAT -> Native (`withnative/native`) MCP bridge."""
+"""Tests for Agent-P -> Native (`withnative/native`) MCP bridge."""
 from __future__ import annotations
 
 from pathlib import Path
 
 import pytest
 
-from rat.native_bridge import (
+from agent_p.native_bridge import (
     NativeMCPClient,
     default_native_binary,
     sync_items_to_native,

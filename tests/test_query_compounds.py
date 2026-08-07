@@ -2,8 +2,8 @@ import unicodedata
 
 import pytest
 
-from rat.engine.context_parser import ContextParser
-from rat.engine.reranker import Reranker
+from agent_p.engine.context_parser import ContextParser
+from agent_p.engine.reranker import Reranker
 
 
 @pytest.mark.parametrize("query", ["slides giải tích", "slides giai tich", "slides GIẢI TÍCH", "slides giải\t  tích", unicodedata.normalize("NFD", "slides giải tích")])
@@ -44,7 +44,7 @@ def test_semantic_only_candidate_can_still_have_filename_points():
 
 
 def _deck(name, content, **extra):
-    return dict(file_name=name, file_path="/tmp/rat-test/" + name, file_ext=".pptx", file_size=1, modified_at=1,
+    return dict(file_name=name, file_path="/tmp/agent-p-test/" + name, file_ext=".pptx", file_size=1, modified_at=1,
                 content_text=content, matched_facets=["lexical"], **extra)
 
 

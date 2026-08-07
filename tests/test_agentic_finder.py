@@ -1,4 +1,4 @@
-"""Tests for RAT-FIND-01: Agentic Progressive Finder Capability and FinderVerifier.
+"""Tests for Agent-P-FIND-01: Agentic Progressive Finder Capability and FinderVerifier.
 
 Verifies:
 1. find_file_or_app reasoning tool execution via ActionDispatcher.
@@ -15,20 +15,20 @@ import sys
 import tempfile
 import pytest
 
-from rat.crawler.db import Database
-from rat.engine.app_resolver import ApplicationCatalog
-from rat.engine.verification import ExecutionEvidence, FinderVerifier, VerificationStatus
-from rat.kernel import ActionDispatcher, ArtifactStore, build_default_registry
-from rat.kernel.capabilities.finder import (
+from agent_p.crawler.db import Database
+from agent_p.engine.app_resolver import ApplicationCatalog
+from agent_p.engine.verification import ExecutionEvidence, FinderVerifier, VerificationStatus
+from agent_p.kernel import ActionDispatcher, ArtifactStore, build_default_registry
+from agent_p.kernel.capabilities.finder import (
     create_finder_capability,
     deterministic_finder,
     finder_observation_pack,
 )
-from rat.kernel.capabilities.views import view_finder_results
-from rat.kernel.contracts import Artifact
+from agent_p.kernel.capabilities.views import view_finder_results
+from agent_p.kernel.contracts import Artifact
 
 
-def create_fixture_app(root: Path, name: str, bundle_id: str = "com.rat.fixture", executable: bool = True) -> Path:
+def create_fixture_app(root: Path, name: str, bundle_id: str = "com.agent-p.fixture", executable: bool = True) -> Path:
     app_path = root / f"{name}.app"
     macos_dir = app_path / "Contents" / "MacOS"
     macos_dir.mkdir(parents=True, exist_ok=True)
@@ -265,7 +265,7 @@ def test_view_finder_results_spec(finder_env):
 def test_assistant_runtime_agent_loop_calls_finder(finder_env):
     """Verify find_file_or_app is reachable and executable from the Agent loop in AssistantRuntime."""
     from unittest.mock import patch
-    from rat.engine.assistant_runtime import AssistantRuntime
+    from agent_p.engine.assistant_runtime import AssistantRuntime
 
     db = finder_env["db"]
     cat = finder_env["catalog"]
@@ -288,7 +288,7 @@ def test_assistant_runtime_agent_loop_calls_finder(finder_env):
         {"message": {"role": "assistant", "content": "", "tool_calls": [tool_call]}, "prompt_tokens": 100, "completion_tokens": 20},
         {"message": {"role": "assistant", "content": "Tôi đã tìm thấy ứng dụng League of Legends."}, "prompt_tokens": 150, "completion_tokens": 30},
     ]
-    with patch("rat.engine.slm.slm_engine.chat_with_meta", side_effect=replies):
+    with patch("agent_p.engine.slm.slm_engine.chat_with_meta", side_effect=replies):
         result = runtime.run("Mở hoặc tìm game Liên Minh giúp tôi")
 
     assert result.error is None

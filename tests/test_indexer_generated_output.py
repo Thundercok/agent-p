@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from rat.crawler.indexer import Indexer
+from agent_p.crawler.indexer import Indexer
 
 
 @pytest.fixture
@@ -48,7 +48,7 @@ def test_sensitive_credential_files_are_ignored(indexer, path):
 
 
 def test_binary_xml_with_nul_bytes_is_rejected_while_text_xml_is_allowed(tmp_path):
-    from rat.crawler.indexer import is_binary_text_file
+    from agent_p.crawler.indexer import is_binary_text_file
 
     binary_xml = tmp_path / "U0.xml"
     binary_xml.write_bytes(b"\x03\x00\x08\x00\x00\x00selector\x00\x01")
@@ -61,7 +61,7 @@ def test_binary_xml_with_nul_bytes_is_rejected_while_text_xml_is_allowed(tmp_pat
 
 def test_purge_ignored_from_db_removes_secrets_and_binary_blobs(tmp_path):
     import numpy as np
-    from rat.crawler.db import Database
+    from agent_p.crawler.db import Database
 
     db = Database(str(tmp_path / "index.db"))
     try:
@@ -95,7 +95,7 @@ def test_purge_ignored_from_db_removes_secrets_and_binary_blobs(tmp_path):
 
 
 def test_cli_index_purge_calls_purge_without_full_crawl(monkeypatch):
-    from rat import cli
+    from agent_p import cli
 
     calls = {"purge": 0, "discover": 0}
 
@@ -108,6 +108,6 @@ def test_cli_index_purge_calls_purge_without_full_crawl(monkeypatch):
             calls["discover"] += 1
             return []
 
-    monkeypatch.setattr("rat.crawler.indexer.Indexer", _FakeIndexer)
+    monkeypatch.setattr("agent_p.crawler.indexer.Indexer", _FakeIndexer)
     cli.cmd_index(None, purge=True)
     assert calls == {"purge": 1, "discover": 0}

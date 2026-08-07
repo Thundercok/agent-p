@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import pytest
 from watchdog.observers.api import BaseObserver, EventEmitter
 
-from rat.crawler import watcher as watcher_module
+from agent_p.crawler import watcher as watcher_module
 
 
 class FakeObserver:
@@ -251,7 +251,7 @@ def test_queue_survives_one_file_error_and_indexes_the_next(indexer, tmp_path, c
         return True
 
     indexer.index_single_file.side_effect = index_file
-    handler = watcher_module.RatFileEventHandler(indexer, debounce_seconds=0, autostart=False)
+    handler = watcher_module.AgentPFileEventHandler(indexer, debounce_seconds=0, autostart=False)
     handler._poll_interval = 0.01
     try:
         handler.start()
@@ -266,7 +266,7 @@ def test_queue_survives_one_file_error_and_indexes_the_next(indexer, tmp_path, c
 
 
 def test_stop_interrupts_queue_wait_and_rejects_late_events(indexer, tmp_path):
-    handler = watcher_module.RatFileEventHandler(indexer, autostart=False)
+    handler = watcher_module.AgentPFileEventHandler(indexer, autostart=False)
     handler._poll_interval = 60
     handler.start()
     handler._queue_file(str(tmp_path / "before.txt"))
@@ -284,7 +284,7 @@ def test_stop_interrupts_queue_wait_and_rejects_late_events(indexer, tmp_path):
 
 
 def test_moved_file_delete_error_does_not_drop_destination(indexer, tmp_path, caplog):
-    handler = watcher_module.RatFileEventHandler(indexer, autostart=False)
+    handler = watcher_module.AgentPFileEventHandler(indexer, autostart=False)
     handler._poll_interval = 60
     indexer.db.delete_document.side_effect = RuntimeError("simulated delete failure")
     handler.start()

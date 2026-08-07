@@ -17,7 +17,7 @@ app = QGuiApplication.instance()
 if app is None:
     app = QGuiApplication(sys.argv)
 
-from rat.os.crash_shield import (
+from agent_p.os.crash_shield import (
     CRASH_LOG_FILE,
     global_excepthook,
     install_crash_shield,
@@ -63,8 +63,8 @@ class TestCrashShield(unittest.TestCase):
 
     def test_system_tray_manager_shutdown(self):
         """Verify SystemTrayManager.shutdown safely terminates any active rescan worker."""
-        from rat.os.menu_bar import RescanWorker, SystemTrayManager
-        with patch("rat.os.menu_bar.Database") as mock_db:
+        from agent_p.os.menu_bar import RescanWorker, SystemTrayManager
+        with patch("agent_p.os.menu_bar.Database") as mock_db:
             mock_db_inst = MagicMock()
             mock_db_inst.get_stats.return_value = {"total_files": 10, "total_size_bytes": 1024}
             mock_db.return_value = mock_db_inst

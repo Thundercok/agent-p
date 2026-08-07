@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 import time
 
-from rat.engine.reranker import Reranker
+from agent_p.engine.reranker import Reranker
 
 
 def context(**overrides):

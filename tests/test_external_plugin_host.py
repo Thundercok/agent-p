@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import sys
 
-from rat.engine.mcp_client import MCPServerConfig, MCPStdioClient
+from agent_p.engine.mcp_client import MCPServerConfig, MCPStdioClient
 
 
-def test_mcp_stdio_client_roundtrips_with_rat_mcp_server():
-    """Verify RAT's generic MCPStdioClient speaks JSON-RPC 2.0 to any compliant stdio MCP server."""
+def test_mcp_stdio_client_roundtrips_with_agent_p_mcp_server():
+    """Verify Agent-P's generic MCPStdioClient speaks JSON-RPC 2.0 to any compliant stdio MCP server."""
     client = MCPStdioClient(
         MCPServerConfig(
-            name="rat-self-test",
-            command=[sys.executable, "-m", "rat.mcp_server"],
+            name="agent-p-self-test",
+            command=[sys.executable, "-m", "agent_p.mcp_server"],
             timeout=15.0,
         )
     )
@@ -27,7 +27,7 @@ def test_mcp_stdio_client_roundtrips_with_rat_mcp_server():
 
 def test_smart_note_coordinator_standalone_lifecycle():
     """Verify SmartNotes work independently of any domain plugin."""
-    from rat.ui.quick_pdf_controller import QuickPDFController
+    from agent_p.ui.quick_pdf_controller import QuickPDFController
 
     ctrl = QuickPDFController(auto_init_finder=False)
     ctrl.ready()

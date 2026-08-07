@@ -16,7 +16,7 @@ from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtQuick import QQuickItem, QQuickView
 from PyQt6.QtTest import QTest
 
-from rat.engine.quiz_generator import (
+from agent_p.engine.quiz_generator import (
     QUIZ_GENERATION_SCHEMA,
     QUIZ_INSTRUCTION,
     compile_quiz_items,
@@ -26,13 +26,13 @@ from rat.engine.quiz_generator import (
     quiz_failure_message,
     strip_choice_prefix,
 )
-from rat.engine.quiz_flags import flag_rates, main as flag_report
-from rat.kernel.capabilities import build_default_registry
-from rat.kernel.capabilities.views import view_quiz
-from rat.kernel.contracts import ArtifactStore
-from rat.kernel.dispatcher import ActionDispatcher
-from rat.ui.quick_app import bind_desk_window
-from rat.ui.quick_pdf_controller import QuickPDFController
+from agent_p.engine.quiz_flags import flag_rates, main as flag_report
+from agent_p.kernel.capabilities import build_default_registry
+from agent_p.kernel.capabilities.views import view_quiz
+from agent_p.kernel.contracts import ArtifactStore
+from agent_p.kernel.dispatcher import ActionDispatcher
+from agent_p.ui.quick_app import bind_desk_window
+from agent_p.ui.quick_pdf_controller import QuickPDFController
 from tests.test_quick_pdf import click, find_item, wait_for
 from tests.test_selected_pdf import write_pdf
 
@@ -73,7 +73,7 @@ def quiz_model(monkeypatch):
     """The local model, faked: it writes the four ASCII_ITEMS questions."""
     model = MagicMock()
     model.chat_with_meta.return_value = {"message": {"content": json.dumps({"items": ASCII_ITEMS})}}
-    monkeypatch.setattr("rat.engine.quiz_generator._default_quiz_client", lambda: model)
+    monkeypatch.setattr("agent_p.engine.quiz_generator._default_quiz_client", lambda: model)
     return model
 
 
@@ -169,8 +169,8 @@ def test_generate_quiz_capability_and_view_spec(tmp_path, quiz_model):
 
 
 def test_quick_pdf_controller_quiz_shortcut_and_qml_interaction(tmp_path, quiz_model, monkeypatch):
-    monkeypatch.setenv("RAT_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("RAT_NOTES_DIR", str(tmp_path / "notes"))
+    monkeypatch.setenv("AGENT_P_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("AGENT_P_NOTES_DIR", str(tmp_path / "notes"))
     _app = QGuiApplication.instance() or QGuiApplication([])
     pdf_path = write_pdf(tmp_path / "ToChucMayTinh.pdf", [PDF_ASCII_SAMPLE])
     ctrl = QuickPDFController(auto_init_finder=False)
@@ -182,7 +182,7 @@ def test_quick_pdf_controller_quiz_shortcut_and_qml_interaction(tmp_path, quiz_m
     view.engine().warnings.connect(lambda errs: warnings.extend(e.toString() for e in errs))
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({"liveController": ctrl, "reduceMotion": True})
-    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / "rat/ui/quick/PDFDesk.qml")))
+    view.setSource(QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready, [e.toString() for e in view.errors()]
     root = view.rootObject()
     view.resize(620, 680)
@@ -372,7 +372,7 @@ def test_quiz_says_how_its_questions_are_answered():
 
 
 def test_flag_rate_is_flagged_questions_over_delivered_ones(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("RAT_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("AGENT_P_STATE_DIR", str(tmp_path))
     log = tmp_path / "quiz_flags.jsonl"
     lines = [
         {"kind": "delivered", "doc": "/x/a.pdf", "count": 5},

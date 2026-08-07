@@ -1,4 +1,4 @@
-# rat_core as an agent TUI: self-evaluation and plan
+# agent_p_core as an agent TUI: self-evaluation and plan
 
 Draft, 2026-12-08. For owner review; owner adds their own pain points before work starts.
 
@@ -19,7 +19,7 @@ Compared with Claude Code / Codex CLI / opencode, judged from the code (not yet 
 3. **No steering mid-turn.** A message sent while running is queued until the turn ends. Claude Code's `--input-format stream-json` takes new user messages on a live process. For other agents: "stop and steer" = cancel, then resume the same conversation with the new message.
 4. **Too many commands.** 53 slash commands; several overlap (`/trim` `/rewind` `/doctor` `/handoff` `/health`; `/c` `/switch` `/archived` `/recall` `/unarchive`). `/help` trims to 15, but the surface is still wide.
 5. **The dock eats the screen.** Up to 5 status rows + run tree under the prompt, on every prompt. Useful info, but always on.
-6. **rat feels like a wrapper, not one agent.** Tone, tool names and step phrasing change with the backend. Project instructions, memory and the ledger are injected unevenly. Switching agent mid-chat relies on `synced_turn_count` replay.
+6. **Agent-P feels like a wrapper, not one agent.** Tone, tool names and step phrasing change with the backend. Project instructions, memory and the ledger are injected unevenly. Switching agent mid-chat relies on `synced_turn_count` replay.
 7. **Background turns are silent.** A finished background chat only changes the terminal title and prints one line if you're at the prompt. No macOS notification.
 8. **Input basics.** Worth checking: large paste as an attachment chip, image paste, `@file` completion quality, `^R` history search, multiline editing.
 
@@ -32,13 +32,13 @@ Each step is one change, tested, shippable alone. Ordered by how much it changes
 - Owner adds their own list. This step reorders everything below.
 
 ### Step 1: live turn transcript
-- Show each tool call as one dim line as it happens (`✎ edit rat_core/engine.py`, `$ pytest -q`, `⌕ grep "foo"`), folded to "Ran N steps" only once the answer starts.
+- Show each tool call as one dim line as it happens (`✎ edit agent_p_core/engine.py`, `$ pytest -q`, `⌕ grep "foo"`), folded to "Ran N steps" only once the answer starts.
 - For edits, show `+12 -3` on the line; `/diff` stays for the full view.
 - Keep the dock run meter; drop the `^E` tree when the transcript already shows the steps.
 - Needs: adapters emit a common tool event (verb, target, stats). Partly there (`ToolEvent`).
 
 ### Step 2: approve in place (Claude lane first)
-- Claude adapter: run with `--permission-prompts host` and a small MCP permission tool that rat answers.
+- Claude adapter: run with `--permission-prompts host` and a small MCP permission tool that Agent-P answers.
 - Inline prompt: `allow once / allow always (writes rule) / deny`, with the exact command or path.
 - agy lane keeps the current `/allow` + one-key retry until it gets an equivalent.
 
@@ -58,8 +58,8 @@ Each step is one change, tested, shippable alone. Ordered by how much it changes
 ### Step 6: compact dock
 - Default 1 row: `repo · ctx % · quota · sessions`. Expand rows only when something needs attention (health falls, quota low, unread chats) or on a key.
 
-### Step 7: one rat voice
-- One `RAT.md` / project instructions + ledger block sent to every backend the same way.
+### Step 7: one Agent-P voice
+- One `Agent-P.md` / project instructions + ledger block sent to every backend the same way.
 - Normalize step verbs and tool names in the UI so all lanes look alike.
 
 ### Step 8: background notifications

@@ -3,11 +3,11 @@ import hashlib
 
 import pytest
 
-from rat.crawler.db import Database
-from rat.kernel.capabilities import build_default_registry
-from rat.kernel.contracts import ArtifactStore
-from rat.kernel.dispatcher import ActionDispatcher
-from rat.kernel.view_spec import StandardViewProvider, validate_view_spec
+from agent_p.crawler.db import Database
+from agent_p.kernel.capabilities import build_default_registry
+from agent_p.kernel.contracts import ArtifactStore
+from agent_p.kernel.dispatcher import ActionDispatcher
+from agent_p.kernel.view_spec import StandardViewProvider, validate_view_spec
 
 
 @pytest.fixture

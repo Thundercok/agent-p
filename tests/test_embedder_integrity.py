@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import pytest
 
-from rat.engine.embedder import LocalEmbedder
+from agent_p.engine.embedder import LocalEmbedder
 
 
 def test_model_load_failure_raises_without_random_fallback(monkeypatch):

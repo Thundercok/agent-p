@@ -1,6 +1,6 @@
 """Small ingress checks; no model/backend or live UI acceptance claim."""
-from rat.engine.goal_routing import ToolGoalRouter
-from rat.kernel.contracts import InputRequest
+from agent_p.engine.goal_routing import ToolGoalRouter
+from agent_p.kernel.contracts import InputRequest
 
 
 def test_intent_and_clarification_preserve_original_text():
@@ -34,7 +34,7 @@ def test_tool_input_continuation_keeps_source_binding():
 
 
 def test_clarification_with_short_confirmation_and_analysis_and_file_descriptions():
-    from rat.engine.snippet_translation import detect_language
+    from agent_p.engine.snippet_translation import detect_language
 
     router = ToolGoalRouter({'find_files', 'translate_text'}, language_detector=detect_language)
 

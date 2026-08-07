@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from rat.engine.mlx_document_session import MLXDocumentSession
+from agent_p.engine.mlx_document_session import MLXDocumentSession
 
 
 class Tokenizer:
@@ -148,9 +148,9 @@ def test_failed_new_document_preparation_drops_old_context(session):
 
 
 def test_selected_document_runtime_uses_native_session_after_real_read(session, tmp_path):
-    from rat.crawler.db import Database
-    from rat.engine.assistant_runtime import AssistantRuntime
-    from rat.engine.selected_document_qa import answer_selected_document, selected_document_messages, MAX_READ_CHARS
+    from agent_p.crawler.db import Database
+    from agent_p.engine.assistant_runtime import AssistantRuntime
+    from agent_p.engine.selected_document_qa import answer_selected_document, selected_document_messages, MAX_READ_CHARS
 
     client, backend = session
     client.load()
@@ -181,9 +181,9 @@ def test_selected_document_runtime_uses_native_session_after_real_read(session, 
 
 @pytest.fixture
 def resident_env(session, tmp_path, monkeypatch):
-    from rat.engine import mlx_document_session
-    from rat.crawler.db import Database
-    from rat.engine.assistant_runtime import AssistantRuntime
+    from agent_p.engine import mlx_document_session
+    from agent_p.crawler.db import Database
+    from agent_p.engine.assistant_runtime import AssistantRuntime
 
     client, backend = session
     monkeypatch.setattr(mlx_document_session, '_native_backend', lambda: backend)
@@ -205,7 +205,7 @@ def resident_env(session, tmp_path, monkeypatch):
 
 def test_runtime_owns_native_model_and_invalidates_changed_file(resident_env):
     import threading
-    from rat.engine.selected_document_qa import answer_selected_document
+    from agent_p.engine.selected_document_qa import answer_selected_document
 
     runtime, paths, backend, _ = resident_env
     owner_threads = []
@@ -242,7 +242,7 @@ def test_runtime_owns_native_model_and_invalidates_changed_file(resident_env):
 
 
 def test_invalid_selected_file_never_loads_native_model(resident_env):
-    from rat.engine.selected_document_qa import answer_selected_document
+    from agent_p.engine.selected_document_qa import answer_selected_document
     runtime, paths, backend, _ = resident_env
     paths[0].unlink()
     response = answer_selected_document(runtime, 'Mã?', str(paths[0]))
@@ -252,7 +252,7 @@ def test_invalid_selected_file_never_loads_native_model(resident_env):
 
 def test_native_runtime_cancellation_during_prefill_and_next_request(resident_env):
     import threading
-    from rat.engine.selected_document_qa import answer_selected_document
+    from agent_p.engine.selected_document_qa import answer_selected_document
     runtime, paths, backend, _ = resident_env
     cancelled = threading.Event()
     original = backend.prepare
@@ -273,7 +273,7 @@ def test_native_runtime_cancellation_during_prefill_and_next_request(resident_en
 
 def test_native_runtime_cancellation_discards_stream_and_can_reload(resident_env):
     import threading
-    from rat.engine.selected_document_qa import answer_selected_document
+    from agent_p.engine.selected_document_qa import answer_selected_document
     runtime, paths, backend, _ = resident_env
     cancelled = threading.Event()
     response = answer_selected_document(runtime, 'Mã?', str(paths[0]),
@@ -328,7 +328,7 @@ def test_queued_cancellation_does_not_wait_for_or_run_another_inference(resident
 def test_cli_batch_and_interactive_reuse_model_without_search_or_ui(resident_env, monkeypatch):
     import io
     from rich.console import Console
-    from rat import cli
+    from agent_p import cli
     runtime, paths, backend, model = resident_env
     output = io.StringIO()
     # Rich folds an over-long path at the console width. Choose the width so the fold lands inside the file name:
@@ -375,7 +375,7 @@ def test_service_timeout_and_close_cancel_an_active_generation(resident_env):
 
 def test_startup_preload_returns_before_load_and_reuses_owner_for_question(resident_env):
     import threading
-    from rat.engine.selected_document_qa import answer_selected_document
+    from agent_p.engine.selected_document_qa import answer_selected_document
 
     runtime, paths, backend, _ = resident_env
     entered, release = threading.Event(), threading.Event()
@@ -508,7 +508,7 @@ def test_shutdown_cancels_preload_queued_behind_active_generation(resident_env):
 
 
 def test_phase_timings_and_prefix_reuse_metrics_recorded_by_session_and_resident_service(resident_env):
-    from rat.engine.selected_document_qa import answer_selected_document
+    from agent_p.engine.selected_document_qa import answer_selected_document
 
     runtime, paths, backend, _ = resident_env
     r1 = answer_selected_document(runtime, 'Mã xác nhận?', str(paths[0]))

@@ -116,13 +116,13 @@ while generating, not knowing the material.
 
 Limits: one page, one topic (logic gates, where a truth table answers most questions), labels
 by Claude only, 30 questions. The questions came from this experiment's naive generator (the
-model writes four options and a letter). RAT's `rat/engine/quiz_generator.py` already avoids the
+model writes four options and a letter). Agent-P's `agent_p/engine/quiz_generator.py` already avoids the
 letter step: the model writes the correct answer as text and code shuffles the options. Next:
 run that generator and check whether it still needs this pass.
 
-# Run 4: RAT's own generator, then the same checker (2026-11-16)
+# Run 4: Agent-P's own generator, then the same checker (2026-11-16)
 
-`run4.py` calls `rat/engine/quiz_generator.generate_quiz_from_text` on page 4 with RAT's
+`run4.py` calls `agent_p/engine/quiz_generator.generate_quiz_from_text` on page 4 with Agent-P's
 SLM settings (temperature 0.1, num_ctx 8192) and seeds 1-3, 10 questions each, about 190 s
 per quiz. All 30 quotes were grounded. Labels in `quiz_labels_rat.json` (Claude only).
 
@@ -149,10 +149,10 @@ Checker (`verify.py --src out4`), against run 3's thresholds:
 
 KILL for this failure: the 4B checker shares the generator's reading, so it does not see a
 true special case as true. V2 caught Q1 in seeds 2 and 3 (it marked all four options true)
-and seed 3 Q4, nothing else. Run 3's GO only holds for wrong-letter errors, which RAT's
+and seed 3 Q4, nothing else. Run 3's GO only holds for wrong-letter errors, which Agent-P's
 generator no longer makes.
 
-What this means for RAT's quiz: no answer key was wrong in 30 questions. The open problem is
+What this means for Agent-P's quiz: no answer key was wrong in 30 questions. The open problem is
 question wording, not facts. The cheap next test is a generator prompt change: ask for stems
 that request the complete condition ("phát biểu nào mô tả đầy đủ ...") and for distractors that
 are false in every case. Then relabel 30 questions and compare 12/30. A second 4B pass is not
@@ -160,7 +160,7 @@ the fix.
 
 # Run 5: one-correct-answer prompt (2026-11-19)
 
-`QUIZ_SYSTEM_PROMPT` in `rat/engine/quiz_generator.py` adds rules: every option is about the
+`QUIZ_SYSTEM_PROMPT` in `agent_p/engine/quiz_generator.py` adds rules: every option is about the
 subject the question names, distractors are false by the page, and no true special case or true
 identity is used as a distractor. Otherwise the same as run 4: `run5.py`, page 4, seeds 1-3,
 10 questions each. Labels in `quiz_labels_rat5.json`, under the same strict reading (Claude only,
@@ -196,7 +196,7 @@ false" field asks the same model for the same judgement, so it is not the next t
 
 # Run 6: "đầy đủ nhất" and a key-quote check, no model change (2026-11-19)
 
-Two changes in `rat/engine/quiz_generator.py`, measured on the 60 labelled questions of runs 4-5
+Two changes in `agent_p/engine/quiz_generator.py`, measured on the 60 labelled questions of runs 4-5
 without calling the model again:
 
 - Each quiz carries `QUIZ_INSTRUCTION`, "Chọn phát biểu đúng và đầy đủ nhất.", shown on the card

@@ -1,7 +1,7 @@
 """
-tests/test_web_reader.py — Behavioral tests for RAT's unified native web reader,
+tests/test_web_reader.py — Behavioral tests for Agent-P's unified native web reader,
 including SSRF validation, per-hop redirect checks, bounded DNS, HTML extraction,
-and RAT kernel read_web_page capability integration.
+and Agent-P kernel read_web_page capability integration.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 
 import pytest
 
-from rat.engine.web_reader import (
+from agent_p.engine.web_reader import (
     WebEmptyContentError,
     WebHTTPError,
     WebReaderError,
@@ -25,11 +25,11 @@ from rat.engine.web_reader import (
     scrape_web_page,
     validate_public_url,
 )
-from rat.kernel.capabilities import build_default_registry
-from rat.kernel.capabilities.views import view_web_page_snapshot
-from rat.kernel.capabilities.web import create_web_capability
-from rat.kernel.contracts import ArtifactStore
-from rat.kernel.dispatcher import ActionDispatcher
+from agent_p.kernel.capabilities import build_default_registry
+from agent_p.kernel.capabilities.views import view_web_page_snapshot
+from agent_p.kernel.capabilities.web import create_web_capability
+from agent_p.kernel.contracts import ArtifactStore
+from agent_p.kernel.dispatcher import ActionDispatcher
 
 
 class _FakeStreamResponse:
@@ -304,7 +304,7 @@ def test_scrape_web_page_extracts_metadata_links_and_truncates():
     assert len(res.content) == 200
     assert res.content_hash == hashlib.sha256(res.content.encode("utf-8")).hexdigest()
     assert res.links == ["https://docs.python.org/tutorial", "https://example.org/ref"]
-    assert res.engine == "rat.web_reader"
+    assert res.engine == "agent_p.web_reader"
 
 
 def test_scrape_web_page_http_error_and_empty_content_and_byte_cap():
@@ -336,7 +336,7 @@ def test_scrape_web_page_http_error_and_empty_content_and_byte_cap():
 
 
 # =============================================================================
-# 5. Desk Quick Summary & RAT Kernel Integration
+# 5. Desk Quick Summary & Agent-P Kernel Integration
 # =============================================================================
 
 
@@ -347,18 +347,18 @@ def test_fetch_web_summary_success_and_error():
     assert bad["error_message"] == "invalid_url"
 
     html_bytes = (
-        b"<html><head><title>Native RAT</title>"
-        b'<meta name="description" content="Pure Python SSRF-safe reader integrated into RAT.">'
+        b"<html><head><title>Native Agent-P</title>"
+        b'<meta name="description" content="Pure Python SSRF-safe reader integrated into Agent-P.">'
         b"</head><body><p>First long informative paragraph from page content for verification.</p></body></html>"
     )
     fake_client = _FakeHttpxClientFactory(lambda _m, _u: _FakeStreamResponse(200, chunks=[html_bytes]))
     with patch("socket.getaddrinfo", return_value=[(2, 1, 6, "", ("93.184.216.34", 443))]):
         with patch("httpx.Client", fake_client):
-            ok = fetch_web_summary("https://example.org/rat")
+            ok = fetch_web_summary("https://example.org/p")
 
     assert ok["status"] == "success"
     assert ok["visual_type"] == "web"
-    assert ok["title"] == "Native RAT"
+    assert ok["title"] == "Native Agent-P"
     assert ok["domain"] == "example.org"
     assert ok["bullets"]
 
@@ -401,7 +401,7 @@ def test_dispatch_read_web_page_success_and_ssrf_and_disabled():
     assert res.artifact is not None
     art = res.artifact
     assert art.kind == "web_page_snapshot"
-    assert art.payload["engine"] == "rat.web_reader"
+    assert art.payload["engine"] == "agent_p.web_reader"
     assert art.payload["status_code"] == 200
     assert "Welcome to Python documentation" in art.payload["content"]
     assert art.payload["content_hash"] == hashlib.sha256(art.payload["content"].encode("utf-8")).hexdigest()

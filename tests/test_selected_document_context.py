@@ -1,13 +1,13 @@
 """Prompt/scope contracts only, no model calls or UI answer injection.
 
 Public dialogue below was actually observed in
-work/rat_real_pdf_live_20261024/scope_label_retest/conversation.json, turn 1.
+work/agent_p_real_pdf_live_20261024/scope_label_retest/conversation.json, turn 1.
 These checks are not live UI acceptance or model-quality evidence.
 """
 import pytest
 
-from rat.engine.selected_document_qa import selected_document_messages, INPUT_BYTE_BUDGET
-from rat.ui.chat_session import ConversationHistory
+from agent_p.engine.selected_document_qa import selected_document_messages, INPUT_BYTE_BUDGET
+from agent_p.ui.chat_session import ConversationHistory
 
 QUESTION = 'Từ trích đoạn PDF đang chọn, nêu tên bài và nhóm nghiên cứu bằng 2 dòng ngắn. Tối đa 50 từ, trả lời tiếng Việt.'
 PUBLIC_REPLY = ('Bài: Chain-of-Thought Prompting Elicits Reasoning in Large Language Models  \n'

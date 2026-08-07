@@ -5,11 +5,11 @@ Items agreed but not yet scheduled. Newest first.
 ## 2026-12-10
 
 ### Free the shell's standard editing keys (planned, not started)
-- Goal: rat's prompt behaves like bash/zsh (readline) and Claude Code, so habits carry over both ways.
+- Goal: Agent-P's prompt behaves like bash/zsh (readline) and Claude Code, so habits carry over both ways.
 - Keep: ^C stop · ^D quit · ^L clear · ^R history search · ^J newline · Shift+Tab mode · ^O switcher · Ctrl-^ and `/-` previous chat.
-- Give back to readline, move rat's action to a slash command:
+- Give back to readline, move Agent-P's action to a slash command:
 
-| Key | Standard meaning | rat today | Move to |
+| Key | Standard meaning | Agent-P today | Move to |
 |---|---|---|---|
 | ^A | line start | agent picker | `/agent` |
 | ^E | line end | toggle steps | `/steps` |
@@ -23,18 +23,18 @@ Items agreed but not yet scheduled. Newest first.
 - Risk: muscle memory for ^A/^P. Ship with a one-time notice listing the moves.
 
 ### Claude context: real size and auto-rotate (new, watch after real use)
-- Found: 58 recent Claude turns read 28M cached tokens; each turn resent 165-218k (~$2). rat's own prompt averaged ~750 chars.
-- Cause: `claude --resume` resends the whole CLI chat. rat counted only input+output, so it saw ~3k and never trimmed.
+- Found: 58 recent Claude turns read 28M cached tokens; each turn resent 165-218k (~$2). Agent-P's own prompt averaged ~750 chars.
+- Cause: `claude --resume` resends the whole CLI chat. Agent-P counted only input+output, so it saw ~3k and never trimmed.
 - Fix: Claude turns now record the last call's full context (cache reads included) and cache-read tokens.
-- Above `RAT_ROTATE_TOKENS` (default 80k, 0 = off) the next turn starts a fresh CLI chat, fed by rat's recent turns, rolling summary and state block. The card shows `↻ fresh agent chat`.
+- Above `AGENT_P_ROTATE_TOKENS` (default 80k, 0 = off) the next turn starts a fresh CLI chat, fed by Agent-P's recent turns, rolling summary and state block. The card shows `↻ fresh agent chat`.
 - Watch: does the agent lose too much (files it had read)? Base cost of a fresh chat is ~30-35k (system, tools, 52 MCP servers).
-- Done: lean mode passes `--strict-mcp-config` (plus the project's `.mcp.json` if any); `RAT_CLAUDE_MCP=1` loads all. Base 35.6k → 26.2k.
+- Done: lean mode passes `--strict-mcp-config` (plus the project's `.mcp.json` if any); `AGENT_P_CLAUDE_MCP=1` loads all. Base 35.6k → 26.2k.
 - Context meter reworked: `SessionTurn.context_tokens` holds only what a CLI reported per model call (Claude `assistant` usage; agy `step_update` agent_response usage, cache reads included). Unknown → no bar, "context size not reported". Sizes before a /trim or /handoff are ignored. Past turns backfilled from raw logs (528 of 623; Gemini, Codex and Ollama stay unknown).
 - Next (opt-in only): `--setting-sources project,local` cuts base to 13.2k, but drops user plugins, hooks, user permission rules and possibly `~/.claude/CLAUDE.md`. Measure what is lost first.
 
 ## 2026-12-09
 
-### RAT reads other projects (read-only)
+### Agent-P reads other projects (read-only)
 - Goal: browse and read files in any project catalogued in `~/github/projects.json`.
 - Idea: `/projects` lists live projects; `/projects <id> [path]` lists or reads files.
 - Confine reads to the project dir; skip `.env` and secret-looking files.
@@ -42,16 +42,16 @@ Items agreed but not yet scheduled. Newest first.
 
 ## 2026-12-08 (parked: harness direction)
 
-### rat_core as an agent harness
+### agent_p_core as an agent harness
 - Plan in `docs/HARNESS_PLAN.md` (tasks with acceptance checks, adapter protocol, traces, evals, delegation loop, MCP).
-- **Parked by owner:** the harness is being built in a separate repo. rat_core focuses on being a good agent TUI for now. Revisit later; Phase 1 (adapter protocol) is still worth doing for the TUI's sake.
+- **Parked by owner:** the harness is being built in a separate repo. agent_p_core focuses on being a good agent TUI for now. Revisit later; Phase 1 (adapter protocol) is still worth doing for the TUI's sake.
 
 ## 2026-12-08 (after shell overhaul b277627, merged with origin f3fe95d)
 
 ### Next shell overhaul: candidates
-- ~~**One style layer.**~~ Done: every color now comes from `rat_core/style.py` (role-named, honors `NO_COLOR`); `tests/test_style_layer.py` blocks raw codes.
+- ~~**One style layer.**~~ Done: every color now comes from `agent_p_core/style.py` (role-named, honors `NO_COLOR`); `tests/test_style_layer.py` blocks raw codes.
 - ~~**One routing path.**~~ Done: `@interactive` registers a line's async picker next to its plain handler; the shell calls `dispatch_command_async` for every line and for ^O/^P/^A. `/pin` hands back `CommandResult.ready_prompt`. `tests/test_one_routing_path.py` keeps picker calls out of `shell.py`.
-- ~~**`agy-orch` in the dock.**~~ Done: `CYCLE_AGENTS`, `RUNTIME_MODELS` and the adapter default models are built from one lane table, `rat_core/lanes.py`; `tests/test_lanes.py` checks config and adapters name only known lanes.
+- ~~**`agy-orch` in the dock.**~~ Done: `CYCLE_AGENTS`, `RUNTIME_MODELS` and the adapter default models are built from one lane table, `agent_p_core/lanes.py`; `tests/test_lanes.py` checks config and adapters name only known lanes.
 - ~~**Split `engine.py`.**~~ Done: 982 → 529 lines. Moved out: `intent.py` (routing on the prompt, local confidence), `outcomes.py` (result dataclasses, race scoring), `prompting.py` (missed turns, mode prefix, reply style), `probe.py` (runtime probe), `handoff.py` (trim and handoff). `smooth_bar`/`diff_stats` went to `ui/text.py`; the diff-file regex now lives once in `ledger.DIFF_FILE_RE`. `tests/test_engine_prompt_pinned.py` pins the exact prompts sent.
 - ~~**Split `store.py`.**~~ Done: 886 → 586 lines. Quota caches moved to `quota_store.py` (`QuotaCache`, mixed into `WorkspaceStore`); atomic writes to `jsonio.py`.
 - **Big modules left:** `token_diet.py` (756).
@@ -91,7 +91,7 @@ Items agreed but not yet scheduled. Newest first.
 - `DEFAULT_REPLY_STYLE` in `engine.py` is prepended to every prompt. Watch whether replies get too thin or verifier claims drop; tune or disable via `WAKEUP_REPLY_STYLE`.
 
 ### chat-vitals as its own repo (later)
-- Only when building for other people. `rat_core/vitals.py` is stdlib-only and can be lifted out; `health.py` depends on wakeup's turn store.
+- Only when building for other people. `agent_p_core/vitals.py` is stdlib-only and can be lifted out; `health.py` depends on wakeup's turn store.
 - Prior art: Claude Code's status line already shows context %. A public version should lead with what it lacks: correction/thrash/unverified-claim health and cross-tool (Claude Code + Antigravity).
 
 ### Old Claude Code history for `chat-vitals`
@@ -99,18 +99,18 @@ Items agreed but not yet scheduled. Newest first.
 
 ## 2026-12-06
 
-### Clarify or rename `rat/` vs `rat_core/`
-- **Context:** `rat/` is the older desktop app (~170 files import it, including all of `tests/`, `experiments/`, `main.py`, packaging). `rat_core/` is the newer terminal shell.
-- **Options:** (a) add a root `ARCHITECTURE.md` explaining the split (cheap); (b) rename `rat/` to a distinct name (large blast radius).
+### Clarify or rename `agent_p/` vs `agent_p_core/`
+- **Context:** `agent_p/` is the older desktop app (~170 files import it, including all of `tests/`, `experiments/`, `main.py`, packaging). `agent_p_core/` is the newer terminal shell.
+- **Options:** (a) add a root `ARCHITECTURE.md` explaining the split (cheap); (b) rename `agent_p/` to a distinct name (large blast radius).
 - **Status:** deferred by owner; no change made.
 
 ### ~~Break up `dispatch_command`~~ (done in b277627)
-- `rat_core/commands/dispatch.py` is ~770 lines, mostly one `if` chain. Split into per-command handlers behind a registry keyed by the `SLASH_COMMANDS` table.
+- `agent_p_core/commands/dispatch.py` is ~770 lines, mostly one `if` chain. Split into per-command handlers behind a registry keyed by the `SLASH_COMMANDS` table.
 
 ### ~~Verify quota sync end to end~~ (done 2026-12-08)
 - Live check: claude 79%/43% vs real 79/44; agy-gemini 20/90 vs real 21/89. Found and fixed: the Claude probe returned nothing when `claude -p` exited 1 (max-turns) in the repo folder; it now runs in a temp folder and reads stdout whatever the exit code.
 - The prepaid ledger (`.rat_prepaid_quota.json`) is the web desk's own budget, not a provider quota: no sync needed. The file is ignored and not tracked.
-- Not done: agy `/usage` prints reset times that rat does not parse yet.
+- Not done: agy `/usage` prints reset times that Agent-P does not parse yet.
 
 ### Housekeeping
 - ~~Run the full test suite on a normal machine.~~ Done 2026-12-08: all pass except `test_semantic_reranker.py::test_reranker_real_db_latency` (latency assert on the real DB).

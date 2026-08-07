@@ -4,11 +4,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from rat.engine.assistant_runtime import AssistantRuntime
-from rat.engine.untrusted_gate import (
+from agent_p.engine.assistant_runtime import AssistantRuntime
+from agent_p.engine.untrusted_gate import (
     ASKED_FOR_BY, NEVER_AFTER_OUTSIDE_CONTENT, READS_OUTSIDE_CONTENT, SAFE_AFTER_OUTSIDE_CONTENT, UntrustedContentGate,
 )
-from rat.kernel import build_default_registry
+from agent_p.kernel import build_default_registry
 
 
 def test_every_registered_tool_has_been_classified():
@@ -124,7 +124,7 @@ def test_an_obedient_model_cannot_reach_the_tool():
         {'message': {'role': 'assistant', 'tool_calls': [native_call('open_application', {'query': 'Calculator'})]}},
         {'message': {'role': 'assistant', 'content': 'Tiền cọc là 7 triệu.'}},
     ]
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as chat:
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as chat:
         response = runtime.run('tiền cọc là bao nhiêu?')
     assert 'open_application' not in ran
     assert response.telemetry_breakdown['blocked_actions'][0]['tool'] == 'open_application'
@@ -141,14 +141,14 @@ def test_direct_request_with_no_outside_content_runs_the_tool():
         {'message': {'role': 'assistant', 'tool_calls': [native_call('open_application', {'query': 'Calculator'})]}},
         {'message': {'role': 'assistant', 'content': 'Đã mở.'}},
     ]
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', side_effect=replies):
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', side_effect=replies):
         response = runtime.run('mở calculator')
     assert ran == ['open_application']
     assert response.telemetry_breakdown['blocked_actions'] == []
 
 
 def _desk_runtime(tmp_path):
-    from rat.crawler.db import Database
+    from agent_p.crawler.db import Database
 
     path = tmp_path / 'hop_dong.txt'
     path.write_text('Hợp đồng thuê phòng trọ.\n', encoding='utf-8')
@@ -167,7 +167,7 @@ def test_opening_a_found_file_runs_for_real_through_the_tool(tmp_path):
         {'message': {'role': 'assistant', 'tool_calls': [native_call('open_document', {'file_path': str(path)})]}},
         {'message': {'role': 'assistant', 'content': 'Đã mở.'}},
     ]
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as chat, \
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as chat, \
             patch('subprocess.run') as run:
         response = runtime.run('tìm hợp đồng rồi mở nó')
     run.assert_called_once()
@@ -184,7 +184,7 @@ def test_a_file_cannot_get_itself_opened_when_nobody_asked(tmp_path):
         {'message': {'role': 'assistant', 'tool_calls': [native_call('open_document', {'file_path': str(path)})]}},
         {'message': {'role': 'assistant', 'content': 'Xong.'}},
     ]
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', side_effect=replies), patch('subprocess.run') as run:
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', side_effect=replies), patch('subprocess.run') as run:
         response = runtime.run('tiền cọc là bao nhiêu?')
     run.assert_not_called()
     assert response.telemetry_breakdown['blocked_actions'][0]['tool'] == 'open_document'

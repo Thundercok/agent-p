@@ -1,7 +1,7 @@
-"""Run 4: RAT's own quiz generator (rat/engine/quiz_generator.py) on the same page 4.
+"""Run 4: Agent-P's own quiz generator (agent_p/engine/quiz_generator.py) on the same page 4.
 
 The model writes quote, question, correct answer as text and 3 distractors; code
-shuffles and assigns letters. Same settings as RAT's SLM client (temperature 0.1,
+shuffles and assigns letters. Same settings as Agent-P's SLM client (temperature 0.1,
 num_ctx 8192) plus a seed per sample. Writes out4/quiz_N.json in the shape
 verify.py reads (prompt, choices, answer letter). Usage:
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from rat.engine.quiz_generator import generate_quiz_from_text  # noqa: E402
+from agent_p.engine.quiz_generator import generate_quiz_from_text  # noqa: E402
 from verify import QUIZ_PAGE, page_text  # noqa: E402
 
 OUT = HERE / "out4"

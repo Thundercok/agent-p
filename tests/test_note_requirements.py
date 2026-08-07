@@ -3,9 +3,9 @@ import copy
 
 import pytest
 
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
-from rat.engine.note_requirements import derive_note_requirements, NoteRequirementError
-from rat.kernel.capabilities.smart_notes import deterministic_note_synthesizer
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.engine.note_requirements import derive_note_requirements, NoteRequirementError
+from agent_p.kernel.capabilities.smart_notes import deterministic_note_synthesizer
 
 TASK = 'Đọc Section 3 của bài BEST-Route'
 GOAL = f'Tạo và lưu Smart Note từ câu trả lời BEST-Route vừa rồi. Thêm việc cần làm: {TASK}. Dùng công cụ ghi chú và báo ID sau khi lưu.'
@@ -138,8 +138,8 @@ def test_direct_dispatcher_rejects_missing_checklist_and_wrong_mutation():
 
 
 def test_selected_pdf_note_mutation_uses_agent_lane_without_pdf_read(tmp_path):
-    from rat.engine.execution import ExecutionRequest
-    from rat.engine.execution_service import AgentExecutionService
+    from agent_p.engine.execution import ExecutionRequest
+    from agent_p.engine.execution_service import AgentExecutionService
     rt, calls = runtime()
     target = create(rt)
     decisions = [ModelDecision(thought='', tool_name='update_note_action_item', tool_args={
@@ -154,8 +154,8 @@ def test_selected_pdf_note_mutation_uses_agent_lane_without_pdf_read(tmp_path):
 
 
 def test_direct_ui_dispatch_uses_same_checklist_validation():
-    from rat.engine.execution import ExecutionRequest
-    from rat.engine.execution_service import AgentExecutionService
+    from agent_p.engine.execution import ExecutionRequest
+    from agent_p.engine.execution_service import AgentExecutionService
     rt, calls = runtime()
     response = AgentExecutionService(rt).execute(ExecutionRequest(query=GOAL,
         requested_action={'name': 'synthesize_smart_note', 'args': {
