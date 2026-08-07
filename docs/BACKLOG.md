@@ -2,6 +2,16 @@
 
 Items agreed but not yet scheduled. Newest first.
 
+## 2026-12-10
+
+### Claude context: real size and auto-rotate (new, watch after real use)
+- Found: 58 recent Claude turns read 28M cached tokens; each turn resent 165-218k (~$2). rat's own prompt averaged ~750 chars.
+- Cause: `claude --resume` resends the whole CLI chat. rat counted only input+output, so it saw ~3k and never trimmed.
+- Fix: Claude turns now record the last call's full context (cache reads included) and cache-read tokens.
+- Above `RAT_ROTATE_TOKENS` (default 80k, 0 = off) the next turn starts a fresh CLI chat, fed by rat's recent turns, rolling summary and state block. The card shows `↻ fresh agent chat`.
+- Watch: does the agent lose too much (files it had read)? Base cost of a fresh chat is ~30-35k (system, tools, 52 MCP servers).
+- Next: trim that base. ~140 tools from 52 MCP servers load on every call; try `--strict-mcp-config` with a short list.
+
 ## 2026-12-09
 
 ### RAT reads other projects (read-only)
