@@ -85,7 +85,7 @@ def test_excessive_text_and_non_finite_numbers_fail(env, value):
 def test_new_operations_do_not_load_qt_pdf_parser_or_docai_at_startup():
     result = subprocess.run([sys.executable, '-c',
         'import sys; from agent_p.kernel.capabilities import build_default_registry; r = build_default_registry(); '
-        'assert r.get_operation("read_book_page") and r.get_operation("compose_result_table"); '
+        'assert r.get_operation("search_book_pages") and r.get_operation("compose_result_table"); '
         'assert not any(n.startswith(("PyQt6", "pypdf", "modules.docai")) for n in sys.modules)'],
         capture_output=True, text=True)
     assert result.returncode == 0, result.stderr

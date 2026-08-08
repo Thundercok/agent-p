@@ -25,7 +25,6 @@ from PyQt6.QtGui import QFont, QGuiApplication
 from PyQt6.QtQuick import QQuickItem, QQuickView
 from PyQt6.QtTest import QTest
 
-from agent_p.engine.page_finder_link import page_finder
 from agent_p.engine.assistant_runtime import AgentResponse, AssistantRuntime
 from agent_p.kernel.contracts import Artifact
 from agent_p.ui.chat_session import ConversationHistory
@@ -436,7 +435,6 @@ def test_quick_step_6_cancellation_and_subsequent_query(quick_env):
 
 # --- Bước 8: PDF chọn / tìm / đọc / chép nguồn trên cùng UI ---
 
-@pytest.mark.skipif(page_finder is None, reason="page-finder repo not present")
 def test_quick_step_8_pdf_flow_regression(quick_env, tmp_path):
     controller = quick_env.controller
     root = quick_env.root
