@@ -276,6 +276,7 @@ class ExecutionManager:
         use_worktree: bool = False,
         split: tuple[str, str] | None = None,
         bypass_diet: bool = False,
+        bypass_budget: bool = False,
     ) -> tuple[Literal["started", "queued"], QueuedMessage | None, list[tuple[Path, int, bool]]]:
         """Start a turn, or queue it behind the running one. `split=(planner, editor)` runs it as /split."""
         from agent_p_core.prompt_cache import deduplicate_attachment_blocks
@@ -339,6 +340,7 @@ class ExecutionManager:
             from_queue=False,
             split=split,
             bypass_diet=eff_bypass,
+            bypass_budget=bypass_budget,
         )
         return "started", None, attached
 
@@ -405,6 +407,7 @@ class ExecutionManager:
         from_queue: bool,
         split: tuple[str, str] | None = None,
         bypass_diet: bool = False,
+        bypass_budget: bool = False,
     ) -> None:
         skey = session_key(project_dir, chat_id)
         recent_t = self.engine.store.load_turns(project_dir, chat_id=chat_id, limit=5)
@@ -545,7 +548,7 @@ class ExecutionManager:
                         operation="chat_turn", prompt=expanded_prompt, workdir=project_dir,
                         chat_id=chat_id, state=self.sessions.state, pinned_agent=cfg.agent,
                         model=cfg.model, effort=cfg.effort, mode=cfg.mode,
-                        bypass_diet=bypass_diet, use_worktree=use_worktree,
+                        bypass_diet=bypass_diet, bypass_budget=bypass_budget, use_worktree=use_worktree,
                         cancel_event=cancel_ev, steer_queue=steer_q, split=split,
                     ),
                     on_event=_on_application_event,
@@ -682,5 +685,11 @@ class ExecutionManager:
                 r.thread.join(timeout=join_timeout)
         try:
             self.engine.warm_pool.close_all()
+        except Exception:
+            pass
+        try:
+            from agent_p_core.watcher import get_watch_manager
+
+            get_watch_manager().stop_all()
         except Exception:
             pass

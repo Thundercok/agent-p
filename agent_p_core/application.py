@@ -116,6 +116,8 @@ class AgentPApplication:
         extra_kw: dict[str, Any] = {}
         if request.steer_queue is not None:
             extra_kw["steer_queue"] = request.steer_queue
+        if request.bypass_budget:
+            extra_kw["bypass_budget"] = True
         if request.split:
             from functools import partial
             turn_fn = partial(self.engine.execute_split, planner=request.split[0], editor=request.split[1])

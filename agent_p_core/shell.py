@@ -81,6 +81,12 @@ def _graceful_exit(ctx: CommandContext) -> int:
             parts.append(f"{nf} files modified")
     except Exception:
         pass
+    try:
+        from agent_p_core.watcher import get_watch_manager
+
+        get_watch_manager().stop_all()
+    except Exception:
+        pass
     set_terminal_title("")
     print(f"{C_MUTED}  ── bye ({' · '.join(parts)}) ──{RESET}\n")
     return 0
@@ -219,7 +225,58 @@ async def _assist_and_submit_async(ctx: CommandContext, prompt_text: str) -> Non
             elif pick_h == "send":
                 ctx.dismissed_rot_chats.add(skey)
 
-    _submit_prompt(ctx, prompt_text, echo_user=True)
+    from dataclasses import replace as dc_replace
+    from agent_p_core.budget_guard import (
+        evaluate_chat_budget,
+        load_chat_budget,
+        resolve_downgrade_lane,
+        save_chat_budget,
+    )
+    from agent_p_core.resource_policy import classify_task
+
+    cfg_now = ctx.sessions.get_config(ctx.cwd, ctx.chat_id)
+    b_eval = evaluate_chat_budget(
+        ctx.engine.store,
+        ctx.cwd,
+        ctx.chat_id,
+        engine=ctx.engine,
+        lane=cfg_now.agent,
+        model=cfg_now.model,
+        task_tier=classify_task(prompt_text).tier,
+    )
+    bypass_budget = False
+    if b_eval.blocked:
+        print(
+            f"{C_WARN}  ✕ budget circuit breaker: {b_eval.spent_tokens:,}/{b_eval.cap_tokens:,} tok "
+            f"(use `/budget <N>k` or `/budget mode downgrade`){RESET}"
+        )
+        return
+    if b_eval.prompt_needed and b_eval.cap_tokens is not None:
+        dlane = resolve_downgrade_lane(ctx.engine, load_chat_budget(ctx.engine.store, ctx.cwd, ctx.chat_id).downgrade_lane)
+        new_cap = int(b_eval.cap_tokens * 1.5)
+        pick_b, _ = await inline_select_async(
+            f"! budget {b_eval.pct_used:.0f}% ({b_eval.spent_tokens // 1000}k/{b_eval.cap_tokens // 1000}k) — how to proceed?",
+            [
+                ("downgrade", f"Downgrade this turn to {dlane} (saves quota)"),
+                ("raise", f"Raise cap +50% (to {new_cap // 1000}k tok)"),
+                ("once", "Send once anyway (bypass budget gate)"),
+                ("cancel", "Cancel"),
+            ],
+        )
+        if pick_b in (None, "cancel"):
+            return
+        if pick_b == "downgrade":
+            _submit_prompt(ctx, prompt_text, echo_user=True, bypass_budget=True, agent_override=dlane)
+            return
+        if pick_b == "raise":
+            cur_b = load_chat_budget(ctx.engine.store, ctx.cwd, ctx.chat_id)
+            save_chat_budget(ctx.engine.store, ctx.cwd, ctx.chat_id, dc_replace(cur_b, cap_tokens=new_cap))
+            _invalidate_toolbar_cache()
+            print(f"{C_OK}  ✓ budget cap raised to {new_cap:,} tok{RESET}")
+        elif pick_b == "once":
+            bypass_budget = True
+
+    _submit_prompt(ctx, prompt_text, echo_user=True, bypass_budget=bypass_budget)
 
 
 def _submit_steer(
@@ -248,14 +305,23 @@ def _submit_prompt(
     *,
     echo_user: bool = False,
     bypass_diet: bool = False,
+    bypass_budget: bool = False,
+    agent_override: str | None = None,
 ) -> None:
     cfg = ctx.sessions.get_config(ctx.cwd, ctx.chat_id)
+    if agent_override:
+        cfg = SessionConfig(agent_override, None, cfg.mode, cfg.effort)
     if echo_user:
         vis_p = collapse(prompt_text.split("\n[PINNED SCOPE:", 1)[0]).strip()
         m_b = f"{_mode_badge(cfg.mode)} " if cfg.mode != "build" else ""
         print(f"\n{m_b}{C_ACCENT}{BOLD}❯{RESET} {C_BRIGHT}{BOLD}{vis_p}{RESET}")
     status, qmsg, attached = ctx.runtime.submit(
-        ctx.cwd, ctx.chat_id, prompt_text, config=cfg, bypass_diet=bypass_diet
+        ctx.cwd,
+        ctx.chat_id,
+        prompt_text,
+        config=cfg,
+        bypass_diet=bypass_diet,
+        bypass_budget=bypass_budget,
     )
     for fp, n_lines, trunc in attached:
         rel = str(fp.relative_to(ctx.cwd)) if fp.is_relative_to(ctx.cwd) else fp.name

@@ -19,8 +19,10 @@ from typing import Literal
 from agent_p_core import envfile, handoff, probe
 from agent_p_core.adapters import AgyAdapter, adapter_class, get_adapter
 from agent_p_core.adapters.base import Budget
+from agent_p_core.budget_guard import BudgetExceededError, evaluate_chat_budget
 from agent_p_core.config import WakeupConfig, load_config
 from agent_p_core.health import ChatHealth, evaluate_chat_health
+from agent_p_core.hooks import run_hooks
 from agent_p_core.intent import assess_local_confidence, classify_intent
 from agent_p_core.routing_log import append_routing
 from agent_p_core.lanes import canonical, quota_pool
@@ -430,6 +432,7 @@ class WakeupEngine:
         cancel_event=None,
         steer_queue=None,
         bypass_diet: bool = False,
+        bypass_budget: bool = False,
         lean: bool = False,
         role: str = "primary",
     ) -> TurnOutcome:
@@ -437,6 +440,23 @@ class WakeupEngine:
         profile = subchat.profile_for(self.store, workdir, chat_id)
         recent_turns = all_turns[-profile.recent_window:]
         eff_bypass = is_diet_bypassed(state, bypass_turn=bypass_diet)
+        if not bypass_budget and not lean and role == "primary":
+            b_eval = evaluate_chat_budget(
+                self.store,
+                workdir,
+                chat_id,
+                engine=self,
+                lane=pinned_agent,
+                model=model,
+                task_tier=classify_task(prompt).tier if prompt else "routine",
+            )
+            if b_eval.blocked:
+                raise BudgetExceededError(
+                    f"chat token budget reached ({b_eval.spent_tokens:,} / {b_eval.cap_tokens:,} tok) — "
+                    "use `/budget <N>k` or `/budget mode downgrade`"
+                )
+            if b_eval.should_auto_downgrade and b_eval.target_downgrade_lane:
+                pinned_agent = b_eval.target_downgrade_lane
         has_cloud_thread = any(t.agent not in ("ollama", "handoff") for t in recent_turns)
         decision = self.choose_agent(
             prompt=prompt,
@@ -623,10 +643,29 @@ class WakeupEngine:
         # Project check: p runs it itself, so "done" rests on evidence it produced, not the agent's word.
         check_cmd = self.store.get_check_cmd(workdir)
         changed = bool(outcome.result.diff.strip()) or outcome.worktree_path is not None
+        hook_dir = outcome.worktree_path or workdir
         if check_cmd and not cancelled and mode == "build" and changed and outcome.result.exit_code == 0:
-            check = run_check(check_cmd, outcome.worktree_path or workdir, timeout=float(self.cfg.default_timeout))
+            check = run_check(check_cmd, hook_dir, timeout=float(self.cfg.default_timeout))
             self.store.save_last_check(workdir, check)
             outcome = replace(outcome, verdict=apply_check(outcome.verdict, check), check=check)
+
+        if not cancelled:
+            hook_env = {"AGENT_P_AGENT": agent, "AGENT_P_VERDICT": outcome.verdict.status}
+            if outcome.result.exit_code == 0:
+                tc_res = run_hooks("on_turn_complete", hook_dir, changed=changed, mode=mode, extra_env=hook_env)
+                failed_tc = [h for h in tc_res if not h.passed]
+                if failed_tc:
+                    claims = [
+                        *outcome.verdict.unsupported_claims,
+                        *(f"hook `{h.name}` failed (exit {h.exit_code}): {h.last_line}" for h in failed_tc),
+                    ]
+                    outcome = replace(
+                        outcome,
+                        verdict=replace(outcome.verdict, status="rejected", unsupported_claims=claims),
+                    )
+            if outcome.verdict.status in ("low", "rejected"):
+                hook_env["AGENT_P_VERDICT"] = outcome.verdict.status
+                run_hooks("on_verify_fail", hook_dir, changed=changed, mode=mode, extra_env=hook_env)
 
         if outcome.result.conversation_id and _lane_is_stateful(agent):  # agent may have escalated above
             self.store.set_conversation_id(workdir, agent, outcome.result.conversation_id, state, chat_id=chat_id)
@@ -671,6 +710,7 @@ class WakeupEngine:
                         context_tokens=outcome.result.context_tokens,
                         denied=denied_dicts(outcome),
                         breakdown=turn_breakdown,
+                        raw_path=str(outcome.raw_path),
                     ),
                     chat_id=chat_id,
                 )
@@ -691,6 +731,7 @@ class WakeupEngine:
                 denied=denied_dicts(outcome),
                 breakdown=turn_breakdown,
                 check_passed=outcome.check.passed if outcome.check is not None else None,
+                raw_path=str(outcome.raw_path),
             ),
             chat_id=chat_id,
         )
