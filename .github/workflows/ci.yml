@@ -59,7 +59,7 @@ jobs:
           fi
 
           # Also run macOS desktop suite if any desktop-specific test changed
-          NON_CORE_TESTS=$(echo "$CHANGED" | grep -E '^tests/test_.*\.py$' | grep -vE '^tests/(test_agent_p_core|test_adapter_contract|test_agy_usage|test_ask|test_check_fix|test_child_io|test_command_registry|test_dock_meter|test_dock_steps|test_engine_prompt_pinned|test_envfile|test_find_file|test_lanes|test_lifeline|test_one_routing_path|test_open_file|test_permissions|test_project_check|test_quick_actions|test_quota_eta|test_quota_highlight|test_quota_sync|test_split_turn|test_style_layer|test_turn_card|test_turn_display|test_verifier_evidence|test_architecture_anti_overengineering)\.py$' || true)
+          NON_CORE_TESTS=$(echo "$CHANGED" | grep -E '^tests/test_.*\.py$' | grep -vE '^tests/(test_agent_p_core|test_application_services|test_adapter_contract|test_agy_usage|test_ask|test_check_fix|test_child_io|test_command_registry|test_dock_meter|test_dock_steps|test_engine_prompt_pinned|test_envfile|test_find_file|test_lanes|test_lifeline|test_one_routing_path|test_open_file|test_permissions|test_project_check|test_quick_actions|test_quota_eta|test_quota_highlight|test_quota_sync|test_split_turn|test_style_layer|test_turn_card|test_turn_display|test_verifier_evidence|test_architecture_anti_overengineering)\.py$' || true)
           if [ -n "$NON_CORE_TESTS" ]; then
             echo "desktop=true" >> "$GITHUB_OUTPUT"
           else
@@ -174,6 +174,7 @@ jobs:
           PYTHONPATH="$CORE_STATE_DIR:." AGENT_P_STATE_DIR="$CORE_STATE_DIR" \
             .venv-core/bin/pytest --noconftest -p _core_ci_plugin -q \
             tests/test_agent_p_core.py \
+            tests/test_application_services.py \
             tests/test_adapter_contract.py \
             tests/test_agy_usage.py \
             tests/test_ask.py \

@@ -6,6 +6,7 @@ import { isWebDietPaused, recordWebDietSavings } from './dietStore.ts';
 import { optimizeChatTurnForCacheAndDiet } from '../src/engine/tokenDiet.ts';
 import { isStubModeEnabled, streamStubChatResponse } from './stubMode.ts';
 import type { AiRoutesDeps } from './aiRoutes.ts';
+import { buildAgentPCoreRunScript } from './agentPCoreExecutors.ts';
 
 export function registerChatStreamRoute(app: Express, deps: AiRoutesDeps): void {
   // Streaming Multimodal Conversational Chat (SSE via @google/genai + local agent_p_core fallback)
@@ -119,38 +120,11 @@ export function registerChatStreamRoute(app: Express, deps: AiRoutesDeps): void 
     if (!hasGeminiKey) {
       const latestUserMsg = cleanedMessages[cleanedMessages.length - 1]?.content || '';
       if (deps.hasAgentPCore && latestUserMsg) {
-        const coreChatScript = [
-          'import json, sys',
-          'from pathlib import Path',
-          'from agent_p_core.config import load_config',
-          'from agent_p_core.engine import WakeupEngine',
-          'payload = json.loads(sys.stdin.read() or "{}")',
-          'prompt = str(payload.get("prompt") or "").strip()',
-          'preferred = payload.get("preferred")',
-          'workdir = Path(payload.get("workdir") or ".").resolve()',
-          'eng = WakeupEngine(load_config())',
-          'runtimes = eng.probe_runtimes()',
-          'avail = [r for r in runtimes if r.available]',
-          'if not avail:',
-          '    print(json.dumps({"ok": False, "reason": "no_local_runtime"}))',
-          '    sys.exit(0)',
-          'try:',
-          '    dec = eng.choose_agent(prompt=prompt, preferred=preferred, runtimes=runtimes)',
-          '    outcome = eng.execute_once(dec.agent, prompt, workdir, use_worktree=False, triaged_local=dec.triaged_local)',
-          '    print(json.dumps({',
-          '        "ok": True,',
-          '        "agent": outcome.result.agent_name,',
-          '        "version": outcome.result.agent_version or "cli",',
-          '        "response": (outcome.response_text or "")[:12000],',
-          '        "tokens": int(outcome.result.tokens or 0),',
-          '    }, ensure_ascii=False))',
-          'except Exception as exc:',
-          '    print(json.dumps({"ok": False, "reason": str(exc)}))',
-        ].join('\n');
+        const coreChatScript = buildAgentPCoreRunScript(false);
 
         const coreFallback = await deps.runAgentPCorePython(
           coreChatScript,
-          { prompt: latestUserMsg, preferred: activeLaneHint, workdir: ROOT_DIR },
+          { prompt: latestUserMsg, agent: activeLaneHint, workdir: ROOT_DIR, format: 'chat', useWorktree: false, expandAttachments: false },
           45000
         );
         const coreData = coreFallback.ok
