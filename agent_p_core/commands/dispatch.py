@@ -10,7 +10,7 @@ from pathlib import Path
 
 # Importing the cmd_* modules registers their handlers.
 from agent_p_core import envfile
-from agent_p_core.commands import cmd_changes, cmd_env, cmd_session, cmd_settings, find_file, pickers  # noqa: F401
+from agent_p_core.commands import cmd_changes, cmd_env, cmd_projects, cmd_session, cmd_settings, find_file, pickers  # noqa: F401
 from agent_p_core.commands.helpers import run_inline_shell
 from agent_p_core.commands.registry import find_async_handler, run_registered
 from agent_p_core.commands.types import CommandContext, CommandResult

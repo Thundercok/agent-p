@@ -146,6 +146,26 @@ def _cmd_turbo(line: str, ctx: CommandContext) -> CommandResult | None:
     return CommandResult()
 
 
+@command("/dock", args=("/dock",))
+def _cmd_dock(line: str, ctx: CommandContext) -> CommandResult | None:
+    """Toggle between 1-row compact dock (default) and expanded multi-row dock."""
+    arg = line[5:].strip().lower()
+    if arg in ("compact", "1", "on"):
+        ctx.sessions.state.compact_dock = True
+    elif arg in ("full", "expanded", "2", "off"):
+        ctx.sessions.state.compact_dock = False
+    elif not arg:
+        ctx.sessions.state.compact_dock = not getattr(ctx.sessions.state, "compact_dock", True)
+    else:
+        print(f"{C_MUTED}  usage: /dock [compact | full]{RESET}")
+        return CommandResult()
+    ctx.engine.store.save_state(ctx.sessions.state)
+    _invalidate_toolbar_cache()
+    mode_lbl = "compact (1 status row unless attention needed)" if ctx.sessions.state.compact_dock else "full (2 status rows)"
+    print(f"{C_ACCENT}  dock ▸ {mode_lbl}{RESET}")
+    return CommandResult()
+
+
 @command("/assist", args=("/assist",))
 def _cmd_assist(line: str, ctx: CommandContext) -> CommandResult | None:
     store = ctx.engine.store
@@ -338,8 +358,27 @@ def _cmd_help_all(line: str, ctx: CommandContext) -> CommandResult | None:
     return CommandResult()
 
 
-@command("/doctor")
+@command("/fix-chat", "/doctor", args=("/fix-chat", "/doctor"))
 def _cmd_doctor(line: str, ctx: CommandContext) -> CommandResult | None:
+    from agent_p_core.commands.dispatch import dispatch_command
+
+    parts = line.split(maxsplit=2)
+    sub = parts[1].lower() if len(parts) > 1 else "health"
+    rest = parts[2].strip() if len(parts) > 2 else ""
+
+    if sub == "trim":
+        return _cmd_trim("/trim", ctx)
+    if sub == "rewind":
+        return dispatch_command(f"/rewind {rest}".strip(), ctx)
+    if sub in ("handoff", "compact"):
+        return dispatch_command("/handoff", ctx)
+    if sub == "plan":
+        _set_mode(ctx, "plan")
+        return CommandResult()
+    if sub not in ("health", "status", "full", "check"):
+        print(f"{C_MUTED}  usage: /fix-chat [health | trim | rewind [N] | handoff | plan]{RESET}")
+        return CommandResult()
+
     store = ctx.engine.store
     cfg = ctx.sessions.get_config(ctx.cwd, ctx.chat_id)
     turns = store.load_turns(ctx.cwd, chat_id=ctx.chat_id)
@@ -357,6 +396,8 @@ def _cmd_doctor(line: str, ctx: CommandContext) -> CommandResult | None:
         if h.level != "ok":
             print(f"{C_MUTED}  Why: {h.reason}{RESET}")
             print(f"{C_MUTED}  What to do: {h.prescription}{RESET}")
+    if sub in ("full", "check"):
+        return _cmd_health("/health", ctx)
     return CommandResult()
 
 

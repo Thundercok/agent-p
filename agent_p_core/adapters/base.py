@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+import difflib
 import os
 from pathlib import Path
 import signal
@@ -96,6 +97,101 @@ class Budget:
     max_steps: int = 10
     max_seconds: float = 300.0
     max_tokens: int = 16000
+
+
+_VERB_MAP: dict[str, str] = {
+    "bash": "run",
+    "shell": "run",
+    "exec": "run",
+    "execute_command": "run",
+    "run_command": "run",
+    "manage_task": "run",
+    "read": "read",
+    "read_file": "read",
+    "view_file": "read",
+    "read_resource": "read",
+    "list_dir": "read",
+    "find_by_name": "read",
+    "cat": "read",
+    "edit": "edit",
+    "multiedit": "edit",
+    "edit_file": "edit",
+    "replace_file_content": "edit",
+    "replace_with_file_content": "edit",
+    "multi_replace_file_content": "edit",
+    "delete_file": "edit",
+    "write": "write",
+    "write_file": "write",
+    "write_to_file": "write",
+    "create_file": "write",
+    "grep": "search",
+    "grep_search": "search",
+    "glob": "search",
+    "codebase_search": "search",
+    "search_web": "search",
+    "search": "search",
+    "update_steps": "plan",
+    "plan": "plan",
+    "agent": "delegate",
+    "task": "delegate",
+    "invoke_subagent": "delegate",
+    "run_workflow": "delegate",
+    "delegate": "delegate",
+}
+
+
+def normalize_tool_verb(verb: str) -> str:
+    """Map adapter-specific tool names/verbs to one canonical Agent-P verb."""
+    raw = (verb or "").strip().lower()
+    if not raw:
+        return "run"
+    if raw in _VERB_MAP:
+        return _VERB_MAP[raw]
+    return raw.replace("_", " ")
+
+
+def line_diff_counts(old_text: str, new_text: str) -> tuple[int, int]:
+    """Return `(inserted_lines, deleted_lines)` between two snippets for live edit stats."""
+    old_lines = old_text.splitlines() if old_text else []
+    new_lines = new_text.splitlines() if new_text else []
+    if not old_lines and not new_lines:
+        return 0, 0
+    if not old_lines:
+        return len(new_lines), 0
+    if not new_lines:
+        return 0, len(old_lines)
+    ins = 0
+    dels = 0
+    sm = difflib.SequenceMatcher(None, old_lines, new_lines, autojunk=False)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag in ("replace", "insert"):
+            ins += j2 - j1
+        if tag in ("replace", "delete"):
+            dels += i2 - i1
+    return ins, dels
+
+
+def emit_tool_hook(
+    on_tool,
+    step: int,
+    verb: str,
+    detail: str,
+    tokens: int,
+    exact: bool,
+    elapsed: float,
+    ins: int = 0,
+    dels: int = 0,
+) -> None:
+    """Invoke `on_tool` while remaining compatible with legacy 6-argument test hooks."""
+    if on_tool is None:
+        return
+    if ins or dels:
+        try:
+            on_tool(step, verb, detail, tokens, exact, elapsed, ins=ins, dels=dels)
+            return
+        except TypeError:
+            pass
+    on_tool(step, verb, detail, tokens, exact, elapsed)
 
 
 def context_from_usage(usage: object) -> int | None:

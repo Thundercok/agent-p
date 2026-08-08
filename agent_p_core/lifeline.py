@@ -49,10 +49,15 @@ def popen(args, **kw) -> subprocess.Popen:
     Inside ``envfile.use_project`` the child also gets that project's .env, unless ``env`` is passed."""
     if "env" not in kw:
         from agent_p_core.envfile import current_env  # here, not at the top: this file also runs as the bare watcher
+        from agent_p_core.jobs import env_vars as job_env_vars
 
         project_env = current_env()
-        if project_env is not None:
-            kw["env"] = project_env
+        job_env = job_env_vars()
+        if project_env is not None or job_env:
+            merged = project_env if project_env is not None else dict(os.environ)
+            if job_env:
+                merged = {**merged, **job_env}
+            kw["env"] = merged
     child = subprocess.Popen(args, **kw)
     token = start_token(child.pid)
     if not token:

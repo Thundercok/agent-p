@@ -157,6 +157,12 @@ def cmd_run(engine: WakeupEngine, args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    if raw_argv[:1] == ["job"]:
+        from agent_p_core import jobs
+
+        return jobs.main(raw_argv[1:])
+
     engine = WakeupEngine(load_config())
     p = argparse.ArgumentParser(prog="p", description="Multi-agent terminal workspace")
     sub = p.add_subparsers(dest="cmd")

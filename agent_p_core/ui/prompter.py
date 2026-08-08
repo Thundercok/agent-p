@@ -222,7 +222,8 @@ class TerminalPrompter:
         def _placeholder_ansi() -> ANSI:
             if self.runtime.is_running(skey):
                 keys = "^C stop" if dock.live_steps_enabled() else "^C stop · ^E toggle steps"
-                return ANSI(f"{C_FAINT}Queue a follow-up while agent works… ({keys}){RESET}")
+                verb = "Steer live or queue" if self.runtime.has_live_steer(skey) else "Stop & steer, or queue"
+                return ANSI(f"{C_FAINT}{verb} while agent works… ({keys}){RESET}")
             ask = self.view.pending_ask.get(skey)
             if ask is not None and ask.options:
                 k = len(ask.options)

@@ -41,17 +41,23 @@ async def run_doctor_async(ctx: CommandContext) -> None:
         "rewind": ("rewind", "Rewind last turn (/rewind 1 · clear from model memory)"),
         "plan": ("plan", "Switch to read-only plan mode (/plan)"),
         "handoff": ("handoff", "Full /handoff to fresh chat"),
+        "health": ("health", "Show full 5-signal health breakdown (/health)"),
         "keep": ("keep", "Keep chatting as-is"),
     }
-    order = ["trim", "rewind", "plan", "handoff", "keep"]
+    order = ["trim", "rewind", "plan", "handoff", "health", "keep"]
     if h.syndrome in ("spinning", "thrashing"):
-        order = ["rewind", "plan", "trim", "handoff", "keep"]
+        order = ["rewind", "plan", "trim", "handoff", "health", "keep"]
     elif h.syndrome == "bloat":
-        order = ["handoff", "trim", "rewind", "plan", "keep"]
+        order = ["handoff", "trim", "rewind", "plan", "health", "keep"]
 
     opts = [all_opts[k] for k in order]
-    pick_h, _ = await inline_select_async(f"doctor · {h.syndrome}", opts)
+    pick_h, _ = await inline_select_async(f"fix-chat · {h.syndrome}", opts)
     if not pick_h or pick_h == "keep":
+        return
+    if pick_h == "health":
+        from agent_p_core.commands.dispatch import dispatch_command
+
+        dispatch_command("/health", ctx)
         return
     if pick_h == "trim":
         before_t, after_t = ctx.engine.trim_chat(ctx.cwd, ctx.chat_id, ctx.sessions.state)
@@ -199,12 +205,24 @@ async def pick_and_switch_session_async(ctx: CommandContext) -> None:
             "__ARCHIVED__",
             f"  ▸ Archived chats ({len(arch_list)})  {C_MUTED}browse, restore, or pull context{RESET}",
         ))
+        items.append((
+            "__UNARCHIVE__",
+            f"  ↺ Restore last archived chat: {arch_list[0].title[:28]}",
+        ))
 
-    picked, pressed = await inline_select_async("switch session (^X archive)", items, expect_keys=("ctrl-x",))
+    picked, pressed = await inline_select_async("chats (^X archive)", items, expect_keys=("ctrl-x",))
     if not picked:
         return
     if picked == "__ARCHIVED__":
         await pick_archived_chat_async(ctx)
+        return
+    if picked == "__UNARCHIVE__":
+        restored = ctx.engine.store.unarchive_last_chat(ctx.cwd, ctx.sessions.state)
+        if restored:
+            ctx.chat_id = restored
+            _invalidate_toolbar_cache()
+            print(f"{C_ACCENT}  restored ▸ {ctx.engine.store.get_chat_title(ctx.cwd, ctx.chat_id)}{RESET}")
+            ctx.view.enter_session(ctx.cwd, ctx.chat_id, print)
         return
     if picked == "__NEW__":
         ctx.chat_id = ctx.engine.store.create_chat(ctx.cwd, ctx.sessions.state)
@@ -479,7 +497,7 @@ async def _ia_agent(line: str, ctx: CommandContext) -> CommandResult:
     return CommandResult()
 
 
-@interactive("/doctor")
+@interactive("/fix-chat", "/doctor")
 async def _ia_doctor(line: str, ctx: CommandContext) -> CommandResult:
     await run_doctor_async(ctx)
     return CommandResult()

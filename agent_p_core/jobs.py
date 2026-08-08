@@ -56,8 +56,7 @@ def prompt_hint() -> str:
     """Tells the agent how to hand off a long command; empty outside `for_chat`."""
     if _chat.get() is None:
         return ""
-    main_py = Path(__file__).resolve().parent.parent / "main.py"
-    run = f"{shlex.quote(sys.executable)} {shlex.quote(str(main_py))} job run -- '<command>'"
+    run = f"{shlex.quote(sys.executable)} -m agent_p_core.jobs run -- '<command>'"
     return (
         "[LONG COMMANDS: never wait or poll for anything over 2 minutes, and do not use background tasks (they die "
         f"with your turn). Run `{run}`, then end your turn. You get a new message with the exit code and output "
@@ -110,10 +109,15 @@ def start(command: str, cwd: Path, jobs_dir: Path) -> dict:
     }
     path = jobs_dir / f"{job_id}.json"
     atomic_write_json(path, record)
+    repo_root = str(Path(__file__).resolve().parent.parent)
+    sup_env = dict(os.environ)
+    existing_pp = sup_env.get("PYTHONPATH", "")
+    if repo_root not in existing_pp.split(os.pathsep):
+        sup_env["PYTHONPATH"] = f"{repo_root}{os.pathsep}{existing_pp}" if existing_pp else repo_root
     subprocess.Popen(
-        [sys.executable, str(Path(__file__).resolve().parent.parent / "main.py"), "job", "_supervise", str(path)],
+        [sys.executable, "-m", "agent_p_core.jobs", "_supervise", str(path)],
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        close_fds=True, start_new_session=True,
+        env=sup_env, close_fds=True, start_new_session=True,
     )
     return record
 
@@ -239,3 +243,7 @@ def main(args: list[str]) -> int:
         return 0 if ok else 1
     print(USAGE, file=sys.stderr)
     return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

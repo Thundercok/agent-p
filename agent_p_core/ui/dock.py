@@ -41,6 +41,8 @@ def live_steps_enabled() -> bool:
     """Print each tool call in the scrollback as it happens (default). WAKEUP_LIVE_STEPS=0 folds them into one
     summary line, and the dock shows them as a tree (^E) instead."""
     return os.environ.get("WAKEUP_LIVE_STEPS", "1") != "0"
+
+
 _LAST_TERM_TITLE: str = ""
 
 
@@ -209,7 +211,8 @@ def _format_toolbar(
     cwd = (project_dir or Path.cwd()).resolve()
     now = time.monotonic()
     cols = shutil.get_terminal_size((100, 24)).columns
-    cache_key = (id(engine), str(cwd), pinned_agent, chat_id, mode, model, effort, cols < COMPACT_COLS)
+    compact_dock = bool(getattr(getattr(sessions, "state", None), "compact_dock", True))
+    cache_key = (id(engine), str(cwd), pinned_agent, chat_id, mode, model, effort, cols < COMPACT_COLS, compact_dock)
     if (
         _TOOLBAR_CACHE["key"] == cache_key
         and _TOOLBAR_CACHE["base"] is not None
@@ -221,8 +224,8 @@ def _format_toolbar(
         turns = engine.store.load_turns(cwd, chat_id=chat_id)
         health = engine.assess_chat_health(turns, lane=pinned_agent)
         health_score = health.score
-        repo_row = _dock_repo_row(cwd)
-        ctx_row = _dock_context_row(health, compact=cols < COMPACT_COLS)
+        repo_row = _dock_repo_row(cwd, compact=compact_dock)
+        ctx_row = _dock_context_row(health, compact=(cols < COMPACT_COLS) or compact_dock)
         last = _read_last_run(engine.cfg)  # one tail read serves both the run slot and the alert
         last_run = _dock_last_run(engine.cfg, last)
         last_alert = _last_run_alert(engine.cfg, last)
@@ -272,15 +275,23 @@ def _format_toolbar(
     sess_row = _dock_sessions_row(wc, uc, qc, bool(getattr(getattr(sessions, "state", None), "turbo", False)))  # working, unread, queued: notifications, so they get the alerts line
     route_row = _dock_route_row(eff_agent, model, mode, effort, reason, pinned=bool(pinned_agent))
     alerts = [a for a in (_dock_notices(health), quota_alert, last_alert) if a]
-    status = _status_line(
-        {"repo": repo_row, "route": route_row, "context": ctx_row, "quota": quota_row, "run": last_run}, cols
-    )
-    rows = []
+    rows: list[str] = []
     if sess_row:  # working / unread / queued sit at the top of the dock, above the status line
         rows.append(_fit(" " + sess_row, cols - 1))
     if alerts:  # attention items sit at the top too, and the line goes away once they clear
         rows.append(_fit(" " + _SEP.join(alerts), cols - 1))
-    rows.append(status)
+
+    if compact_dock:
+        status = _status_line(
+            {"repo": repo_row, "route": route_row, "context": ctx_row, "quota": quota_row, "run": last_run}, cols
+        )
+        rows.append(status)
+    else:
+        top_status = _fit(" " + _SEP.join([s for s in (repo_row.strip(), route_row.strip()) if s]), cols - 1)
+        bot_status = _fit(" " + _SEP.join([s for s in (ctx_row.strip(), quota_row.strip(), last_run.strip()) if s]), cols - 1)
+        rows.append(top_status)
+        if bot_status.strip():
+            rows.append(bot_status)
 
     top_rule = f"{C_RULE}{'─' * max(40, cols - 1)}{RESET}"
     if runtime is not None and not live_steps_enabled():
@@ -365,7 +376,7 @@ def _cached_git_changes(cwd: Path) -> tuple[int, int, int] | None:
     return val
 
 
-def _dock_repo_row(cwd: Path) -> str:
+def _dock_repo_row(cwd: Path, *, compact: bool = False) -> str:
     branch = _read_git_branch(cwd)
     loc = f" {C_BRIGHT}{BOLD}{cwd.name}{RESET}"
     if not branch:
@@ -376,8 +387,9 @@ def _dock_repo_row(cwd: Path) -> str:
         return row
     files, ins, dels = ch
     if files == 0:
-        return f"{row}  {C_MUTED}· clean{RESET}"
-    return f"{row}  {C_MUTED}·{RESET} {C_TEXT}{files} changed{RESET} {C_OK}+{ins}{RESET} {C_DANGER}−{dels}{RESET}  {C_MUTED}(/diff){RESET}"
+        return row if compact else f"{row}  {C_MUTED}· clean{RESET}"
+    diff_hint = "" if compact else f"  {C_MUTED}(/diff){RESET}"
+    return f"{row}  {C_MUTED}·{RESET} {C_TEXT}{files} changed{RESET} {C_OK}+{ins}{RESET} {C_DANGER}−{dels}{RESET}{diff_hint}"
 
 
 # What the bottom bar says about a chat's health, in plain words.

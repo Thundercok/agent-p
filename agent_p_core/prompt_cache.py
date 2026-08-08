@@ -4,8 +4,16 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 from agent_p_core.log_compressor import estimate_tokens
+
+PROJECT_INSTRUCTION_FILES: tuple[str, ...] = (
+    "Agent-P.md",
+    "AGENT_P.md",
+    ".agent-p/instructions.md",
+    "AGENTS.md",
+)
 
 _ATTACH_BLOCK_RE = re.compile(
     r"(--- File: (?P<header>[^\n]+) ---\n(?P<body>[\s\S]*?))(?=\n\n--- File: |\Z)"
@@ -115,9 +123,29 @@ def deduplicate_history_turns(turns: list[tuple[str, str, str]]) -> tuple[list[t
     return out, saved_tokens
 
 
+def load_project_instructions(workdir: Path, max_chars: int = 2400) -> str:
+    """Load the project's instruction file (`Agent-P.md`, `AGENT_P.md`, `.agent-p/instructions.md`, `AGENTS.md`).
+
+    Returns an empty string when none exists so repos without instruction files send zero extra tokens.
+    """
+    for rel in PROJECT_INSTRUCTION_FILES:
+        cand = workdir / rel
+        try:
+            if cand.is_file():
+                text = cand.read_text(encoding="utf-8", errors="replace").strip()
+                if text:
+                    if len(text) > max_chars:
+                        text = text[:max_chars].rstrip() + "\n... [truncated]"
+                    return f"[PROJECT INSTRUCTIONS ({cand.name})]\n{text}\n[/PROJECT INSTRUCTIONS]"
+        except OSError:
+            continue
+    return ""
+
+
 def assemble_cache_stable_prompt(
     *,
     reply_style: str = "",
+    project_instructions: str = "",
     state_block: str = "",
     history_block: str = "",
     mode_notice: str = "",
@@ -126,13 +154,15 @@ def assemble_cache_stable_prompt(
 ) -> str:
     """Assemble prompt in strict 3-zone prefix-cache-friendly order.
 
-    Zone A (Invariant prefix): reply style rules (byte-identical across all turns & modes).
+    Zone A (Invariant prefix): reply style rules + project instructions (byte-identical across all turns & modes).
     Zone B (Append-only session core): stable project ledger + earlier turns.
     Zone C (Volatile tail): active mode directive, dynamic Repo Radar, and current user request.
     """
     zones: list[str] = []
     if reply_style.strip():
         zones.append(f"[REPLY STYLE: {reply_style.strip()}]")
+    if project_instructions.strip():
+        zones.append(project_instructions.strip())
     if state_block.strip():
         zones.append(state_block.strip())
     if history_block.strip():
