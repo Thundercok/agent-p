@@ -380,7 +380,15 @@ export default function App() {
         };
 
         if (persistNew) {
-          await saveStoredPdf(normalizedMeta, bytes);
+          // Reading must not depend on browser storage: a PDF bigger than the free quota
+          // (or private browsing) still opens, it just isn't remembered for next time.
+          try {
+            await saveStoredPdf(normalizedMeta, bytes);
+          } catch {
+            showToast("Opened, but browser storage is full, so this PDF won't be in Recent next time.", {
+              durationMs: 6000,
+            });
+          }
         } else {
           await updateStoredMeta(normalizedMeta);
         }
@@ -527,7 +535,7 @@ export default function App() {
         setLoadingPdf(false);
       }
     },
-    [refreshRecentList]
+    [refreshRecentList, showToast]
   );
 
   // Auto-reopen the last PDF right at the exact page the user left off

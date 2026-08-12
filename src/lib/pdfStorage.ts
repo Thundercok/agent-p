@@ -12,6 +12,14 @@ const STORE_FILES = "files";
 const STORE_INDEX = "page_index_v2";
 const STORE_VECTORS = "page_vectors_v1";
 
+/**
+ * A transaction that runs out of quota aborts without firing "error" or "complete";
+ * every promise below also settles on "abort" so callers never wait forever.
+ */
+function abortError(): Error {
+  return Object.assign(new Error("Browser storage transaction was aborted."), { name: "AbortError" });
+}
+
 let cachedDbPromise: Promise<IDBDatabase> | null = null;
 
 function openDb(): Promise<IDBDatabase> {
@@ -83,6 +91,7 @@ export async function saveStoredPdf(
     tx.objectStore(STORE_FILES).put(bytes, meta.id);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? abortError());
   });
 }
 
@@ -94,6 +103,7 @@ export async function updateStoredMeta(meta: StoredPdfMeta): Promise<void> {
       tx.objectStore(STORE_META).put(meta);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
     });
   } catch {
     // Ignore storage errors in restricted contexts
@@ -111,6 +121,7 @@ export async function saveStoredPageIndex(
       tx.objectStore(STORE_INDEX).put(indexedPages, id);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
     });
   } catch {
     // Ignore cache write errors
@@ -128,6 +139,7 @@ export async function saveStoredVectors(
       tx.objectStore(STORE_VECTORS).put(vectors, id);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
     });
   } catch {
     // Ignore cache write errors
@@ -159,6 +171,7 @@ export async function loadStoredPdf(id: string): Promise<StoredPdfRecord | null>
         resolve({ meta, bytes, indexedPages, vectors });
       };
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
     });
   } catch {
     return null;
@@ -179,6 +192,7 @@ export async function deleteStoredPdf(id: string): Promise<void> {
       tx.objectStore(STORE_VECTORS).delete(id);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
     });
   } catch {
     // ignore
