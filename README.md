@@ -22,6 +22,7 @@ Needs Node 22.18 or newer (the server runs as TypeScript without a build step).
 bun install        # or: npm install
 npm run dev        # dev server with the PDF download proxy on http://localhost:3000
 npm test           # unit tests
+npm run build && npm start   # production build served by the same server
 ```
 
 No API keys or external inference servers required. Model weights cache locally in your browser on first run.
