@@ -12,7 +12,7 @@ export function buildPageChunks(
   pages: IndexedPage[],
   outline: OutlineItem[]
 ): PageChunk[] {
-  const maxChunksPerPage = pages.length > 250 ? 2 : 4;
+  const maxChunksPerPage = pages.length > 250 ? 2 : 6;
   const maxChars = pages.length > 250 ? 820 : MAX_CHUNK_CHARS;
   const sortedOutline = [...outline].sort((a, b) => a.page - b.page);
   const chunks: PageChunk[] = [];
@@ -52,9 +52,9 @@ export function buildPageChunks(
     }
 
     // Split longer pages along sentence boundaries with slight overlap
+    const windows: string[] = [];
     let start = 0;
-    let chunkIdx = 0;
-    while (start < cleanBody.length && chunkIdx < maxChunksPerPage) {
+    while (start < cleanBody.length) {
       let end = Math.min(cleanBody.length, start + maxChars);
       if (end < cleanBody.length) {
         const lastBoundary = Math.max(
@@ -66,24 +66,34 @@ export function buildPageChunks(
           end = lastBoundary + 1;
         }
       }
-
       const slice = cleanBody.slice(start, end).trim();
-      if (slice.length >= 20) {
-        const prefix =
-          headingLine && !slice.toLowerCase().includes(headingLine.slice(0, 20).toLowerCase())
-            ? `${headingLine}. `
-            : "";
-        chunks.push({
-          page: page.page,
-          chunkIndex: chunkIdx,
-          heading: headingLine,
-          text: `${prefix}${slice}`.slice(0, maxChars + 120),
-        });
-        chunkIdx++;
-      }
-
+      if (slice.length >= 20) windows.push(slice);
       if (end >= cleanBody.length) break;
       start = Math.max(start + 120, end - CHUNK_OVERLAP);
+    }
+
+    // Over the per-page budget, keep evenly spaced passages that always include the page's
+    // first and last one, so the end of a dense page is never silently left out.
+    const keep =
+      windows.length <= maxChunksPerPage
+        ? windows
+        : Array.from({ length: maxChunksPerPage }, (_, k) =>
+            windows[Math.round((k * (windows.length - 1)) / Math.max(1, maxChunksPerPage - 1))]
+          );
+
+    let chunkIdx = 0;
+    for (const slice of keep) {
+      const prefix =
+        headingLine && !slice.toLowerCase().includes(headingLine.slice(0, 20).toLowerCase())
+          ? `${headingLine}. `
+          : "";
+      chunks.push({
+        page: page.page,
+        chunkIndex: chunkIdx,
+        heading: headingLine,
+        text: `${prefix}${slice}`.slice(0, maxChars + 120),
+      });
+      chunkIdx++;
     }
 
     // If a page has captions that might sit near the tail, ensure they are covered
