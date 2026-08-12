@@ -9,11 +9,11 @@ from PyQt6.QtGui import QGuiApplication
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AssistantRuntime
-from rat.engine.model_protocol import decision_from_reply
-from rat.engine.language_check import is_mainly_cjk, is_vietnamese, reads_as_english
-from rat.engine.selected_document_qa import answer_selected_document
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AssistantRuntime
+from agent_p.engine.model_protocol import decision_from_reply
+from agent_p.engine.language_check import is_mainly_cjk, is_vietnamese, reads_as_english
+from agent_p.engine.selected_document_qa import answer_selected_document
 
 
 def test_language_check_helpers():
@@ -183,7 +183,7 @@ def test_cut_tool_calls_and_structured_replies_still_fail(reply, context):
 
 def test_a_cut_answer_reaches_the_user_through_the_whole_loop():
     runtime = AssistantRuntime(discover_tools=True, db=MagicMock(), compositor=MagicMock())
-    with patch("rat.engine.slm.slm_engine.chat_with_meta", return_value=_reply(CUT_ANSWER)):
+    with patch("agent_p.engine.slm.slm_engine.chat_with_meta", return_value=_reply(CUT_ANSWER)):
         response = runtime.run("khác nhau giữa TCP và UDP là gì?")
     assert response.error is None
     assert "UDP thì không cần kết nối." in response.answer

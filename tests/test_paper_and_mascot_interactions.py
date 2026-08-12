@@ -26,7 +26,7 @@ def qapp():
 
 def test_paper_drag_spring_and_dismiss_properties(qapp):
     engine = QQmlEngine()
-    component = QQmlComponent(engine, QUrl.fromLocalFile("rat/ui/quick/PDFDesk.qml"))
+    component = QQmlComponent(engine, QUrl.fromLocalFile("agent_p/ui/quick/PDFDesk.qml"))
     assert not component.isError(), [e.toString() for e in component.errors()]
 
     root = component.create()

@@ -5,9 +5,9 @@ import threading
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from rat.engine.assistant_runtime import AssistantRuntime
-from rat.engine.selected_document_qa import MODEL
-from rat.engine.slm import NUM_CTX, SLMEngine
+from agent_p.engine.assistant_runtime import AssistantRuntime
+from agent_p.engine.selected_document_qa import MODEL
+from agent_p.engine.slm import NUM_CTX, SLMEngine
 
 # conftest replaces warm_up in every test so no test loads a real model; keep the real one here.
 REAL_WARM_UP = SLMEngine.warm_up

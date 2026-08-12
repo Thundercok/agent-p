@@ -2,8 +2,8 @@
 
 import threading
 
-from rat.engine import local_finder
-from rat.engine.local_finder import HybridFinder
+from agent_p.engine import local_finder
+from agent_p.engine.local_finder import HybridFinder
 
 
 class _Scopes:

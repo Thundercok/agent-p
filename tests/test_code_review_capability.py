@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from rat.kernel.capabilities import build_core_registry
-from rat.kernel.capabilities.code_review import (
+from agent_p.kernel.capabilities import build_core_registry
+from agent_p.kernel.capabilities.code_review import (
     DiffFile,
     analyze_diff_files,
     create_code_review_capability,

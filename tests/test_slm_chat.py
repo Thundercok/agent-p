@@ -3,7 +3,7 @@ from io import BytesIO
 import json
 from unittest.mock import patch
 
-from rat.engine.slm import SLMEngine
+from agent_p.engine.slm import SLMEngine
 
 
 def test_native_chat_payload_and_reported_usage():
@@ -65,8 +65,8 @@ def test_explicit_zero_cached_tokens_are_distinct_from_missing_usage():
 
 def test_every_ollama_request_sends_the_same_context_size():
     # Ollama restarts the model when num_ctx changes, so a mix of sizes reloads it between calls.
-    from rat.engine.llm_client import LLMClient
-    from rat.engine.slm import NUM_CTX
+    from agent_p.engine.llm_client import LLMClient
+    from agent_p.engine.slm import NUM_CTX
 
     reply = {'message': {'role': 'assistant', 'content': 'x'}, 'response': 'x', 'done': True}
     sizes = []

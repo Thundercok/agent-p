@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from rat.native_bridge import (
+from agent_p.native_bridge import (
     NativeMCPClient,
     default_native_binary,
     sync_items_to_native,

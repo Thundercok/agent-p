@@ -8,8 +8,8 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from rat.engine.assistant_runtime import AssistantRuntime  # noqa: E402
-from rat.engine.selected_document_qa import answer_selected_document  # noqa: E402
+from agent_p.engine.assistant_runtime import AssistantRuntime  # noqa: E402
+from agent_p.engine.selected_document_qa import answer_selected_document  # noqa: E402
 
 CASES = [
     ('t04', 'Chapter 14.1 - Virtual memory', 'TLB là gì, nằm ở slide nào?', [11, 12]),

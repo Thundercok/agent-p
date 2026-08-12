@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from rat.crawler.db import Database
-from rat.kernel.capabilities.documents import create_documents_capability
+from agent_p.crawler.db import Database
+from agent_p.kernel.capabilities.documents import create_documents_capability
 
 
 @pytest.fixture

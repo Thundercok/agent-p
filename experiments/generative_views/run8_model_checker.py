@@ -15,7 +15,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1]))
 
 from run7_distractor_check import labelled  # noqa: E402
-from rat.engine.quiz_generator import key_supported_by_quote  # noqa: E402
+from agent_p.engine.quiz_generator import key_supported_by_quote  # noqa: E402
 
 MODEL = "qwen3:4b"
 SCHEMA = {"type": "object", "properties": {"true_options": {"type": "array", "items": {"type": "string", "enum": list("ABCD")}}},

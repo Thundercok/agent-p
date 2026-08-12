@@ -7,10 +7,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from rat.crawler.db import Database
-from rat.kernel.capabilities import build_core_registry
-from rat.kernel.registry import OperationDefinition
-from rat.mcp_server import RatMCPServer
+from agent_p.crawler.db import Database
+from agent_p.kernel.capabilities import build_core_registry
+from agent_p.kernel.registry import OperationDefinition
+from agent_p.mcp_server import RatMCPServer
 
 
 ROOT = Path(__file__).resolve().parents[1]

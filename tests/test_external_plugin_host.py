@@ -5,7 +5,7 @@ from __future__ import annotations
 
 def test_smart_note_coordinator_standalone_lifecycle():
     """Verify SmartNotes work independently of any domain plugin."""
-    from rat.ui.quick_pdf_controller import QuickPDFController
+    from agent_p.ui.quick_pdf_controller import QuickPDFController
 
     ctrl = QuickPDFController(auto_init_finder=False)
     ctrl.ready()

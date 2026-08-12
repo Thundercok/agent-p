@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from rat.engine.assistant_runtime import AssistantRuntime
+from agent_p.engine.assistant_runtime import AssistantRuntime
 
 
 def calculated():

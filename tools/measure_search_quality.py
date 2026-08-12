@@ -2,7 +2,7 @@
 
 The questions name real files, so they live outside the repo:
 
-    ~/.rat/search_quality.json   [{"query": "...", "expect": ["part of a file name"], "source": "user"}]
+    ~/.agent-p/search_quality.json   [{"query": "...", "expect": ["part of a file name"], "source": "user"}]
 
     python tools/measure_search_quality.py --build     index the configured folders first (slow)
     python tools/measure_search_quality.py             score the questions against the index
@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def state_directory():
-    return Path(os.environ.get('RAT_STATE_DIR') or Path.home() / '.rat')
+    return Path(os.environ.get('AGENT_P_STATE_DIR') or Path.home() / '.agent-p')
 
 
 def rank_of(expected, paths):
@@ -72,8 +72,8 @@ def summarize_pages(lines):
 
 def best_page_number(query, path):
     """The page the ask path would open for this question, or None."""
-    from rat.crawler.extractors import extract_document_content
-    from rat.engine.page_match import best_page, query_terms
+    from agent_p.crawler.extractors import extract_document_content
+    from agent_p.engine.page_match import best_page, query_terms
     span = best_page(extract_document_content(str(path)), query_terms(query), question=query, slm_fallback=True)
     return span[0] if span else None
 
@@ -114,7 +114,7 @@ def build_index(index, roots):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--db', type=Path, default=None, help='index file, default the app index')
-    parser.add_argument('--questions', type=Path, default=None, help='default ~/.rat/search_quality.json')
+    parser.add_argument('--questions', type=Path, default=None, help='default ~/.agent-p/search_quality.json')
     parser.add_argument('--build', action='store_true', help='index the configured folders into --db first')
     parser.add_argument('--files', type=Path, default=None, help='folder holding the expected files; scores pages')
     parser.add_argument('--pages-only', action='store_true', help='score pages with --files, without the index')
@@ -126,10 +126,10 @@ def main():
     if args.pages_only:
         search = lambda query: []
     else:
-        from rat.engine.semantic_index import SemanticIndex
+        from agent_p.engine.semantic_index import SemanticIndex
         index = SemanticIndex(args.db or state_directory() / 'semantic-index.sqlite')
         if args.build:
-            from rat.config import config
+            from agent_p.config import config
             build_index(index, config.indexed_directories)
         search = index.search
 

@@ -65,7 +65,7 @@ def prepare(archives, destination, download=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--archives', type=Path, default=ROOT/'artifacts/rat_mini_local_mt_20261027/downloads')
-    parser.add_argument('--destination', type=Path, default=ROOT/'rat/assets/translation')
+    parser.add_argument('--destination', type=Path, default=ROOT/'agent_p/assets/translation')
     parser.add_argument('--download', action='store_true')
     options = parser.parse_args()
     prepare(options.archives, options.destination, options.download)

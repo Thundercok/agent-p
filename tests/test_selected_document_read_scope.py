@@ -1,8 +1,8 @@
 """Exact selected-file permission; actual reads, no model or UI responses."""
 import pytest
 
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AssistantRuntime
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AssistantRuntime
 
 
 def test_selected_read_grant_is_exact_transient_and_does_not_index(tmp_path):

@@ -1,6 +1,6 @@
 """Legacy VGC uses the same arithmetic gate and only certifies source excerpts."""
 
-from rat.engine.vgc import VGCCertificate, VGCCascadeEngine, VGCVerificationStatus, VGCVerifier
+from agent_p.engine.vgc import VGCCertificate, VGCCascadeEngine, VGCVerificationStatus, VGCVerifier
 
 
 def test_program_output_matching_itself_cannot_verify_wrong_expression():

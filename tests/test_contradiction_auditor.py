@@ -3,7 +3,7 @@ try:
     from contradiction_auditor import (V, Ent, Tup, Role, GENERIC_SV, atoms, extract_all, build_index,
                                        audit, audit_text, match, gate, is_telemetry, iv, subset)
 except ImportError:
-    from rat.engine.contradiction_auditor import (V, Ent, Tup, Role, GENERIC_SV, atoms, extract_all, build_index,
+    from agent_p.engine.contradiction_auditor import (V, Ent, Tup, Role, GENERIC_SV, atoms, extract_all, build_index,
                                                  audit, audit_text, match, gate, is_telemetry, iv, subset)
 
 TOEIC = build_index("Yêu cầu tối thiểu TOEIC 600.")

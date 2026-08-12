@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
 
 
 @pytest.mark.parametrize('candidate', ['Tính 2 + 2 = 999', 'unparseable expression = 999'])

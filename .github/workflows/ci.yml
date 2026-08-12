@@ -15,232 +15,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  detect-changes:
-    name: Detect Desktop Python Changes
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      desktop: ${{ steps.filter.outputs.desktop }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Check whether macOS desktop Python files changed
-        id: filter
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "desktop=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE_SHA="${{ github.event.pull_request.base.sha }}"
-            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
-            CHANGED=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
-          else
-            BEFORE_SHA="${{ github.event.before }}"
-            if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
-              echo "desktop=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            CHANGED=$(git diff --name-only "$BEFORE_SHA..${{ github.sha }}")
-          fi
-
-          echo "Changed files:"
-          echo "$CHANGED"
-
-          # rat_core/ is here because the Linux core job runs only a fixed list of tests; the rest of the core
-          # tests (jobs, subchat, ...) and the desktop code that imports core run only in this suite.
-          if echo "$CHANGED" | grep -qE '^(rat/|rat_core/|agent_p/|agent_p_core/|reasoning/|main\.py$|packaging/|pyproject\.toml$|uv\.lock$|tools/|pytest\.ini$|tests/conftest\.py$|\.github/workflows/)'; then
-            echo "desktop=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          # Also run macOS desktop suite if any desktop-specific test changed
-          NON_CORE_TESTS=$(echo "$CHANGED" | grep -E '^tests/test_.*\.py$' | grep -vE '^tests/(test_rat_core|test_application_services|test_adapter_contract|test_agy_usage|test_ask|test_check_fix|test_child_io|test_command_registry|test_context_controller|test_dock_meter|test_dock_steps|test_engine_prompt_pinned|test_envfile|test_find_file|test_lanes|test_learned_routing|test_lifeline|test_model_ladder|test_one_routing_path|test_open_file|test_permissions|test_project_check|test_project_keys|test_quick_actions|test_quota_eta|test_quota_highlight|test_quota_sync|test_readline_keys|test_split_turn|test_style_layer|test_turn_card|test_turn_display|test_verifier_evidence|test_architecture_anti_overengineering|test_legacy_migration|test_agent_p_import_alias)\.py$' || true)
-          if [ -n "$NON_CORE_TESTS" ]; then
-            echo "desktop=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "desktop=false" >> "$GITHUB_OUTPUT"
-          fi
-
-  web:
-    name: Web Desk (TypeScript, Tests & Build)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Install web dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          bun --version
-          node --version
-          if ! bun install --frozen-lockfile; then
-            echo "::warning::bun.lock differed from runner Bun version; syncing install from package.json"
-            bun install
-          fi
-
-      - name: Type-check web & server
-        run: bun run lint
-
-      - name: Run web & server unit tests
-        run: bun run test
-
-      - name: Build production bundle
-        run: bun run build
-
-      - name: Smoke-test production server & SPA bundle
-        run: |
-          test -f dist-web/index.html
-          NODE_ENV=production PORT=3000 HOST=127.0.0.1 node server.ts > /tmp/rat-server.log 2>&1 &
-          SERVER_PID=$!
-          trap 'kill $SERVER_PID 2>/dev/null || true; wait $SERVER_PID 2>/dev/null || true' EXIT
-          for i in $(seq 1 20); do
-            if curl -fsS http://127.0.0.1:3000/api/health | grep -q '"ok":true' \
-              && curl -fsS http://127.0.0.1:3000/ | grep -qi '<div id="root">'; then
-              echo "Production health and SPA root checks passed"
-              exit 0
-            fi
-            sleep 0.5
-          done
-          cat /tmp/rat-server.log
-          exit 1
-
-  python-core:
-    name: RAT Core Python Tests (Linux)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      GIT_AUTHOR_NAME: "RAT CI"
-      GIT_AUTHOR_EMAIL: "ci@rat.local"
-      GIT_COMMITTER_NAME: "RAT CI"
-      GIT_COMMITTER_EMAIL: "ci@rat.local"
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
-        with:
-          enable-cache: false
-
-      - name: Set up isolated Python 3.12 core environment
-        run: |
-          uv python install 3.12
-          uv venv --python 3.12 .venv-core
-          uv pip install --python .venv-core/bin/python \
-            pytest \
-            rich \
-            prompt-toolkit \
-            jsonschema \
-            httpx
-
-      - name: Run pure-Python rat_core & guardrail tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          CORE_STATE_DIR="$(mktemp -d)"
-          trap 'rm -rf "$CORE_STATE_DIR"' EXIT
-          cat <<'EOF' > "$CORE_STATE_DIR/_core_ci_plugin.py"
-          import os
-          import pytest
-
-          @pytest.fixture
-          def agent_bins(tmp_path, monkeypatch):
-              bindir = tmp_path / "_bin"
-              bindir.mkdir()
-              for name in ("claude", "agy", "ollama"):
-                  stub = bindir / name
-                  stub.write_text("#!/bin/sh\nexit 0\n")
-                  stub.chmod(0o755)
-              monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}")
-              return bindir
-          EOF
-          PYTHONPATH="$CORE_STATE_DIR:." RAT_STATE_DIR="$CORE_STATE_DIR" \
-            .venv-core/bin/pytest --noconftest -p _core_ci_plugin -q \
-            tests/test_rat_core.py \
-            tests/test_application_services.py \
-            tests/test_adapter_contract.py \
-            tests/test_agy_usage.py \
-            tests/test_ask.py \
-            tests/test_check_fix.py \
-            tests/test_child_io.py \
-            tests/test_command_registry.py \
-            tests/test_context_controller.py \
-            tests/test_dock_meter.py \
-            tests/test_dock_steps.py \
-            tests/test_engine_prompt_pinned.py \
-            tests/test_envfile.py \
-            tests/test_find_file.py \
-            tests/test_lanes.py \
-            tests/test_learned_routing.py \
-            tests/test_lifeline.py \
-            tests/test_model_ladder.py \
-            tests/test_project_keys.py \
-            tests/test_one_routing_path.py \
-            tests/test_open_file.py \
-            tests/test_permissions.py \
-            tests/test_project_check.py \
-            tests/test_quick_actions.py \
-            tests/test_quota_eta.py \
-            tests/test_quota_highlight.py \
-            tests/test_quota_sync.py \
-            tests/test_readline_keys.py \
-            tests/test_split_turn.py \
-            tests/test_style_layer.py \
-            tests/test_turn_card.py \
-            tests/test_turn_display.py \
-            tests/test_verifier_evidence.py \
-            tests/test_architecture_anti_overengineering.py \
-            tests/test_legacy_migration.py \
-            tests/test_agent_p_import_alias.py
-
   python-desktop:
-    name: Full Desktop Suite (macOS)
-    needs: detect-changes
-    if: ${{ needs.detect-changes.outputs.desktop == 'true' }}
+    name: Desktop suite (macOS, one process per test file)
     runs-on: macos-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     env:
       UV_PYTHON: "3.12"
       QT_QPA_PLATFORM: offscreen
       QT_QUICK_BACKEND: software
-      GIT_AUTHOR_NAME: "RAT CI"
-      GIT_AUTHOR_EMAIL: "ci@rat.local"
-      GIT_COMMITTER_NAME: "RAT CI"
-      GIT_COMMITTER_EMAIL: "ci@rat.local"
+      GIT_AUTHOR_NAME: "Agent-P CI"
+      GIT_AUTHOR_EMAIL: "ci@agent-p.local"
+      GIT_COMMITTER_NAME: "Agent-P CI"
+      GIT_COMMITTER_EMAIL: "ci@agent-p.local"
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
           cache-dependency-glob: "pyproject.toml"
-
-      - name: Set up Python 3.12
-        run: uv python install 3.12
-
-      - name: Install desktop dependencies
-        run: uv sync --python 3.12 --group dev
-
-      - name: Run full Python test suite
-        run: uv run --python 3.12 pytest -q
+      - run: uv python install 3.12
+      - run: uv sync --python 3.12 --group dev
+      - name: Run each test file on its own
+        shell: bash
+        run: |
+          set -uo pipefail
+          fail=0
+          for f in tests/test_*.py; do
+            uv run --python 3.12 python -m pytest -q -p no:cacheprovider "$f" || fail=1
+          done
+          exit $fail

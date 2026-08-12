@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from rat.engine.web_reader import extract_url, fetch_web_summary
+from agent_p.engine.web_reader import extract_url, fetch_web_summary
 
 
 def test_extract_url():
@@ -30,7 +30,7 @@ def test_fetch_web_summary_mocked():
         "socket.getaddrinfo",
         return_value=[(2, 1, 6, "", ("93.184.216.34", 443))],
     ), patch(
-        "rat.engine.web_reader._single_hop_httpx",
+        "agent_p.engine.web_reader._single_hop_httpx",
         return_value=(200, {"content-type": "text/html"}, sample_html),
     ):
         res = fetch_web_summary("https://tech-news.vn/article/123")
@@ -45,8 +45,8 @@ def test_controller_instant_dispatch():
     from PyQt6.QtGui import QGuiApplication
 
     _app = QGuiApplication.instance() or QGuiApplication([])
-    from rat.engine.assistant_runtime import AssistantRuntime
-    from rat.ui.quick_pdf_controller import QuickPDFController
+    from agent_p.engine.assistant_runtime import AssistantRuntime
+    from agent_p.ui.quick_pdf_controller import QuickPDFController
 
     runtime = AssistantRuntime()
     ctrl = QuickPDFController(assistant_runtime=runtime)
@@ -60,7 +60,7 @@ def test_controller_instant_dispatch():
         "summary": "Mô hình chạy trực tiếp trên thiết bị cá nhân.",
     }
     try:
-        with patch("rat.engine.web_reader.fetch_web_summary", return_value=fake_web):
+        with patch("agent_p.engine.web_reader.fetch_web_summary", return_value=fake_web):
             handled = ctrl.submit("tóm tắt https://tech-news.vn/article/123")
         assert handled is True
         snap = ctrl.snapshot
