@@ -79,34 +79,45 @@ def _fzf_pick(
         return None, ""
 
 
+def _browse_items(cur: Path) -> list[tuple[str, str]]:
+    """Rows of the folder browser at `cur`: open here, parent, then subfolders (git repos first)."""
+    items: list[tuple[str, str]] = [("__SELECT__", f"✓ Open here: {cur.name} ({_short_cwd_for(cur)})")]
+    if cur.parent != cur:
+        items.append(("__UP__", "  .. (parent folder)"))
+    try:
+        subdirs = sorted(
+            (p for p in cur.iterdir() if p.is_dir() and not p.name.startswith(".")),
+            key=lambda p: (0 if (p / ".git").exists() else 1, p.name.lower()),
+        )
+    except PermissionError:
+        subdirs = []
+    for d in subdirs:
+        tag = "● " if (d / ".git").exists() else "  "
+        items.append((str(d), f"{tag}{d.name}/"))
+    return items
+
+
+def _browse_step(cur: Path, picked: str | None) -> tuple[Path | None, bool]:
+    """One pick in the folder browser: (folder, done). done with None: cancelled."""
+    if picked is None:
+        return None, True
+    if picked == "__SELECT__":
+        return cur, True
+    if picked == "__UP__":
+        return cur.parent, False
+    nxt = Path(picked)
+    return (nxt if nxt.is_dir() else cur), False
+
+
 def _browse_folders(start_dir: Path) -> Path | None:
+    """Folder browser for code that runs outside the shell's event loop (startup, plain commands)."""
     cur = start_dir.expanduser().resolve()
     while True:
-        items: list[tuple[str, str]] = [("__SELECT__", f"✓ Open here: {cur.name} ({_short_cwd_for(cur)})")]
-        if cur.parent != cur:
-            items.append(("__UP__", "  .. (parent folder)"))
-        try:
-            subdirs = sorted(
-                (p for p in cur.iterdir() if p.is_dir() and not p.name.startswith(".")),
-                key=lambda p: (0 if (p / ".git").exists() else 1, p.name.lower()),
-            )
-        except PermissionError:
-            subdirs = []
-        for d in subdirs:
-            tag = "● " if (d / ".git").exists() else "  "
-            items.append((str(d), f"{tag}{d.name}/"))
-
-        picked, _ = _fzf_pick(f"browse · {_short_cwd_for(cur)}", items)
-        if picked is None:
-            return None
-        if picked == "__SELECT__":
-            return cur
-        if picked == "__UP__":
-            cur = cur.parent
-            continue
-        nxt = Path(picked)
-        if nxt.is_dir():
-            cur = nxt
+        picked, _ = _fzf_pick(f"browse · {_short_cwd_for(cur)}", _browse_items(cur))
+        nxt, done = _browse_step(cur, picked)
+        if done:
+            return nxt
+        cur = nxt  # type: ignore[assignment]
 
 
 _QUICK_ROOTS = ("Downloads", "Desktop", "Documents", "github")

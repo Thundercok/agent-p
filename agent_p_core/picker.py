@@ -79,6 +79,11 @@ def rank_filtered_items(query: str, plain_items: list[tuple[object, str, str]]) 
     return [(k, lbl) for _, _, k, lbl in scored]
 
 
+def _pt_key(expect_key: str) -> str:
+    """fzf-style expect key ("ctrl-x") as a prompt_toolkit key ("c-x"); others pass through ("y")."""
+    return "c-" + expect_key[5:] if expect_key.startswith("ctrl-") else expect_key
+
+
 async def inline_select_async(
     title: str,
     items: list[tuple[str, str]],
@@ -124,21 +129,25 @@ async def inline_select_async(
 
     kb = KeyBindings()
 
-    @kb.add("up")
-    @kb.add("c-p")
     def _up(ev) -> None:
         vis = _filtered()
         if vis:
             state["idx"] = (int(state["idx"]) - 1) % len(vis)
             ev.app.invalidate()
 
-    @kb.add("down")
-    @kb.add("c-n")
     def _down(ev) -> None:
         vis = _filtered()
         if vis:
             state["idx"] = (int(state["idx"]) + 1) % len(vis)
             ev.app.invalidate()
+
+    pt_expect = {_pt_key(ek) for ek in expect_keys}
+    for key in ("up", "c-p"):
+        if key not in pt_expect:  # an expect key wins over ^P/^N as up/down
+            kb.add(key)(_up)
+    for key in ("down", "c-n"):
+        if key not in pt_expect:
+            kb.add(key)(_down)
 
     @kb.add("enter")
     def _accept(ev) -> None:
@@ -163,9 +172,7 @@ async def inline_select_async(
             ev.app.invalidate()
 
     for ek in expect_keys:
-        pt_key = "c-x" if ek == "ctrl-x" else ek
-
-        @kb.add(pt_key)
+        @kb.add(_pt_key(ek))
         def _extra(ev, _ek: str = ek) -> None:
             vis = _filtered()
             if not vis:

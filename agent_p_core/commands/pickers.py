@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from agent_p_core.pastes import collapse
-from agent_p_core.commands.helpers import _browse_folders, _fzf_pick, _pick_effort, _pick_mode, _pick_model
+from agent_p_core.commands.helpers import _browse_folders, _browse_items, _browse_step, _fzf_pick, _short_cwd_for, _pick_effort, _pick_mode, _pick_model
 from agent_p_core.commands.registry import interactive
 from agent_p_core.commands.types import CommandContext, CommandResult
 from agent_p_core.ledger import StateEvent
@@ -210,7 +210,10 @@ async def pick_and_switch_session_async(ctx: CommandContext) -> None:
             f"  ↺ Restore last archived chat: {arch_list[0].title[:28]}",
         ))
 
-    picked, pressed = await inline_select_async("chats (^X archive)", items, expect_keys=("ctrl-x",))
+    picked, pressed = await inline_select_async("chats (^X archive · ^P projects)", items, expect_keys=("ctrl-x", "ctrl-p"))
+    if pressed == "ctrl-p":  # ^O ^P: projects, without taking ^P from readline at the prompt
+        await pick_project_async(ctx)
+        return
     if not picked:
         return
     if picked == "__ARCHIVED__":
@@ -306,13 +309,24 @@ async def pick_archived_chat_async(ctx: CommandContext) -> None:
             print(render_markdown_ansi(t.response.strip() or "_(no response)_"))
 
 
+async def browse_folders_async(start_dir: Path) -> Path | None:
+    """Folder browser inside the shell's event loop (the fzf-less fallback of `_browse_folders` cannot run there)."""
+    cur = start_dir.expanduser().resolve()
+    while True:
+        picked, _ = await inline_select_async(f"browse · {_short_cwd_for(cur)}", _browse_items(cur), max_visible=14)
+        nxt, done = _browse_step(cur, picked)
+        if done:
+            return nxt
+        cur = nxt  # type: ignore[assignment]
+
+
 async def pick_project_async(ctx: CommandContext) -> None:
     projects = ctx.engine.store.discover_projects(ctx.sessions.state)
     items: list[tuple[str, str]] = [("__BROWSE__", "+ Browse folders...")]
     items.extend((str(p), ("▸ " if p == ctx.cwd else "  ") + p.name) for p in projects)
     picked, _ = await inline_select_async("project", items)
     if picked == "__BROWSE__":
-        chosen = _browse_folders(ctx.cwd)
+        chosen = await browse_folders_async(ctx.cwd)
         picked = str(chosen) if chosen is not None else None
     if picked and Path(picked).is_dir():
         target = Path(picked).resolve()
