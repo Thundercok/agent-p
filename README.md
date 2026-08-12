@@ -142,6 +142,8 @@ The desk opens on a woven linen canvas with a warm cream paper look for day and 
 
 ## 3. Architecture
 
+Package boundaries, entry points, startup bootstrap and CI jobs are described in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ```text
 agent-p
 │
