@@ -42,6 +42,7 @@ import {
   indexPdfProgressively,
   openPdfDocument,
 } from "./lib/pdfEngine";
+import { isPageExtracted } from "./lib/pageIndexer";
 import { TinyLmClient } from "./lib/tinyLmClient";
 import {
   deleteStoredPdf,
@@ -431,7 +432,7 @@ export default function App() {
         setIndexedPages(initialPages);
         vectorsRef.current = cachedVectors ? [...cachedVectors] : [];
         const cachedExtractedCount = cachedPages
-          ? cachedPages.filter((p) => p && (p.text.length > 0 || p.headings.length > 0)).length
+          ? cachedPages.filter((p) => isPageExtracted(p)).length
           : 0;
         setIndexedProgress({
           done: cachedExtractedCount,

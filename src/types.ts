@@ -26,6 +26,8 @@ export interface IndexedPage {
   headings: string[];
   captions: string[];
   signals: PageSignals;
+  /** Set once the page's text was extracted (blank pages too), so a resumed index skips it. */
+  extracted?: boolean;
 }
 
 export interface PageChunk {
