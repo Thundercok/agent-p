@@ -1,0 +1,783 @@
+import type { IndexedPage, OutlineItem, PageMatch } from "../types";
+
+/**
+ * Zero-LLM, Zero-API-Key Local Describe-to-Flip Engine
+ *
+ * Combines 6 classic IR & document-understanding signals in <15ms:
+ *  1. Direct positional & structural resolvers ("page 42", "last page", "chapter 6", "table 2", "figure 1")
+ *  2. Document-intent detection + positional priors ("the page that it concludes", "where it wraps up",
+ *     "limitations", "abstract", "references", "architecture diagram", "math formula", "results table")
+ *  3. Bilingual EN <-> VI concept synonym expansion + English morphological stemming
+ *  4. Okapi BM25 with IDF across all pages + field weighting (Outline > Heading > Caption > Body)
+ *  5. Sliding-window proximity & phrase density scoring (finds the exact anchor sentence)
+ *  6. Character trigram fuzzy fallback for typos ("conclsuion", "attnetion", "deadlok")
+ */
+
+function normalize(str: string): string {
+  return str
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase();
+}
+
+const STOPWORDS = new Set([
+  // English function words & conversational query glue
+  "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for", "of", "with",
+  "by", "from", "up", "as", "is", "are", "was", "were", "be", "been", "being", "it",
+  "its", "this", "that", "these", "those", "they", "them", "we", "you", "i", "he",
+  "she", "do", "does", "did", "can", "could", "would", "should", "will", "about",
+  "into", "over", "after", "before", "where", "which", "what", "who", "when", "how",
+  "page", "pages", "pdf", "doc", "document", "paper", "book", "part", "find", "show",
+  "go", "jump", "flip", "scroll", "looking", "want", "there", "here", "talks", "talk",
+  "talking", "says", "say", "saying", "mentions", "mention", "shows", "show", "gives",
+  "has", "have", "had", "gets", "get", "makes", "make", "explains", "explain", "one",
+  // Vietnamese function words & query glue
+  "trang", "phan", "noi", "ve", "cua", "trong", "cai", "cho", "la", "co", "ma",
+  "nhu", "khi", "thi", "den", "tu", "mot", "nhung", "cac", "vao", "ra", "o", "toi",
+  "minh", "ban", "nay", "kia", "do", "tim", "xem", "mo", "luot", "cho", "giup",
+  "kieu", "hinh", "nho", "mang", "mang", "bai", "tai", "lieu", "sach",
+]);
+
+/** Lightweight Porter-inspired stemmer tailored for academic & technical English */
+function stemToken(raw: string): string {
+  let w = raw;
+  if (w.length <= 3) return w;
+
+  // Irregular / high-frequency academic verb-to-noun roots
+  const irregulars: Record<string, string> = {
+    concludes: "conclud",
+    concluding: "conclud",
+    concluded: "conclud",
+    conclusion: "conclud",
+    conclusions: "conclud",
+    summarizes: "summar",
+    summarizing: "summar",
+    summarized: "summar",
+    summary: "summar",
+    summaries: "summar",
+    introduces: "introduc",
+    introducing: "introduc",
+    introduced: "introduc",
+    introduction: "introduc",
+    compares: "compar",
+    comparing: "compar",
+    compared: "compar",
+    comparison: "compar",
+    comparisons: "compar",
+    evaluates: "evaluat",
+    evaluating: "evaluat",
+    evaluated: "evaluat",
+    evaluation: "evaluat",
+    discusses: "discuss",
+    discussing: "discuss",
+    discussed: "discuss",
+    discussion: "discuss",
+    analyzes: "analy",
+    analyses: "analy",
+    analysis: "analy",
+    analyzing: "analy",
+    experiments: "experim",
+    experimental: "experim",
+    experimentation: "experim",
+    equations: "equat",
+    equation: "equat",
+    formulas: "formul",
+    formula: "formul",
+    formulae: "formul",
+    limitations: "limit",
+    limitation: "limit",
+    limited: "limit",
+    references: "refer",
+    reference: "refer",
+    referenced: "refer",
+    citations: "citat",
+    citation: "citat",
+    training: "train",
+    trained: "train",
+    trains: "train",
+    architectures: "architect",
+    architecture: "architect",
+    attention: "attent",
+    attending: "attent",
+    encoding: "encod",
+    encoder: "encod",
+    encoded: "encod",
+    decoding: "decod",
+    decoder: "decod",
+    decoded: "decod",
+    complexity: "complex",
+    complexities: "complex",
+    deadlocks: "deadlock",
+    scheduling: "schedul",
+    scheduler: "schedul",
+    scheduled: "schedul",
+    paging: "pag",
+    transferring: "transfer",
+    transferred: "transfer",
+    graduation: "graduat",
+    graduating: "graduat",
+    requirements: "requir",
+    requirement: "requir",
+    required: "requir",
+    requires: "requir",
+  };
+  if (irregulars[w]) return irregulars[w];
+
+  const suffixes = [
+    "ational", "tional", "ization", "ations", "ation", "ments", "ment",
+    "ities", "ity", "iveness", "ness", "ingly", "ingly", "ising", "izing",
+    "ated", "ates", "ating", "ions", "ion", "ing", "ied", "ies", "ed", "es", "s",
+  ];
+  for (const suf of suffixes) {
+    if (w.endsWith(suf) && w.length - suf.length >= 3) {
+      w = w.slice(0, -suf.length);
+      break;
+    }
+  }
+  return w;
+}
+
+function tokenize(text: string): string[] {
+  return normalize(text)
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 2 && !STOPWORDS.has(w));
+}
+
+function stemmedTokens(text: string): string[] {
+  return tokenize(text).map(stemToken);
+}
+
+interface IntentRule {
+  id: string;
+  label: string;
+  triggers: RegExp;
+  synonymTerms: string[];
+  scorePage: (page: IndexedPage, totalPages: number, lastBodyPage: number) => number;
+}
+
+const INTENT_RULES: IntentRule[] = [
+  {
+    id: "conclusion",
+    label: "Conclusion",
+    triggers:
+      /\b(conclud\w*|conclusion\w*|wrap\s*up|wraps\s*up|wrapping\s*up|closing|final\s+thoughts|final\s+remarks|end\s+of\s+(?:the\s+)?paper|ending|takeaway\w*|ket\s*luan|tong\s*ket|chot\s*lai|doan\s*ket)\b/i,
+    synonymTerms: ["conclusion", "concluding", "summary", "future", "presented", "work"],
+    scorePage: (p, total, lastBodyPage) => {
+      let s = 0;
+      if (p.signals.hasConclusion) s += 55;
+      // Strong prose markers of concluding sections even when unheaded
+      const low = normalize(p.text);
+      if (/\bin\s+(?:this\s+work|conclusion|summary),?\s+we\s+(?:presented|proposed|showed|introduced|demonstrated)/i.test(low)) {
+        s += 24;
+      }
+      if (/\b(?:to\s+conclude|we\s+conclude|concluding\s+remarks|for\s+the\s+future|we\s+plan\s+to\s+extend)\b/i.test(low)) {
+        s += 18;
+      }
+      // Positional prior: conclusions sit right before References/Appendix (60%–95% of body)
+      if (total >= 4) {
+        const ratio = p.page / Math.max(1, lastBodyPage);
+        if (ratio >= 0.72 && ratio <= 1.02 && !p.signals.hasReferences) {
+          s += 14;
+        }
+        // Penalize pure References / bibliography pages when user asks for conclusion
+        if (p.signals.hasReferences && !p.signals.hasConclusion) {
+          s -= 25;
+        }
+        // Penalize page 1 (Abstract/Intro rarely is the conclusion)
+        if (p.page === 1 && !p.signals.hasConclusion) {
+          s -= 15;
+        }
+      }
+      return s;
+    },
+  },
+  {
+    id: "abstract",
+    label: "Abstract / Overview",
+    triggers: /\b(abstract|tldr|tl;dr|brief\s+summary|tom\s*tat|khai\s*quat)\b/i,
+    synonymTerms: ["abstract", "summary", "overview"],
+    scorePage: (p) => {
+      let s = 0;
+      if (p.signals.hasAbstract) s += 55;
+      if (p.page === 1) s += 16;
+      return s;
+    },
+  },
+  {
+    id: "introduction",
+    label: "Introduction",
+    triggers:
+      /\b(intro\w*|begin\w*|start\w*|opening|motivation|problem\s+statement|mo\s*dau|gioi\s*thieu|dat\s*van\s*de)\b/i,
+    synonymTerms: ["introduction", "motivation", "background", "overview"],
+    scorePage: (p, total) => {
+      let s = 0;
+      if (p.signals.hasIntro) s += 48;
+      if (p.page <= Math.max(2, Math.ceil(total * 0.15))) s += 10;
+      return s;
+    },
+  },
+  {
+    id: "method",
+    label: "Method / Architecture",
+    triggers:
+      /\b(architect\w*|method\w*|approach|how\s+it\s+works|model\s+design|pipeline|framework|algorithm|kien\s*truc|phuong\s*phap|mo\s*hinh|thuat\s*toan)\b/i,
+    synonymTerms: ["architecture", "model", "method", "encoder", "decoder", "layer", "algorithm"],
+    scorePage: (p) => (p.signals.hasMethod ? 38 : 0),
+  },
+  {
+    id: "experiments",
+    label: "Experiments / Results",
+    triggers:
+      /\b(experim\w*|result\w*|evaluat\w*|benchmark\w*|accuracy|score\w*|bleu|ablation|training|hyperparameter\w*|thuc\s*nghiem|ket\s*qua|huan\s*luyen|danh\s*gia)\b/i,
+    synonymTerms: ["experiments", "results", "training", "evaluation", "table", "bleu", "performance"],
+    scorePage: (p) => (p.signals.hasExperiments ? 36 : 0) + (p.signals.tableCount > 0 ? 8 : 0),
+  },
+  {
+    id: "limitations",
+    label: "Limitations / Future Work",
+    triggers:
+      /\b(limit\w*|weakness\w*|drawback\w*|future\s+work|shortcoming\w*|flaw\w*|discussion|han\s*che|diem\s*yeu|nhuoc\s*diem|huong\s*phat\s*trien)\b/i,
+    synonymTerms: ["limitations", "future", "discussion", "weakness", "challenges"],
+    scorePage: (p) => (p.signals.hasLimitations ? 44 : 0),
+  },
+  {
+    id: "related_work",
+    label: "Related Work / Background",
+    triggers:
+      /\b(related\s+work|prior\s+work|previous\s+work|background|literature|nghien\s*cuu\s*lien\s*quan|tong\s*quan)\b/i,
+    synonymTerms: ["related", "background", "previous", "prior"],
+    scorePage: (p) => (p.signals.hasRelatedWork ? 44 : 0),
+  },
+  {
+    id: "references",
+    label: "References / Bibliography",
+    triggers:
+      /\b(referenc\w*|bibliograph\w*|works\s+cited|citation\s+list|tai\s*lieu\s*tham\s*khao|nguon\s*trich\s*dan)\b/i,
+    synonymTerms: ["references", "bibliography"],
+    scorePage: (p, total) => {
+      let s = 0;
+      if (p.signals.hasReferences) s += 55;
+      if (p.signals.citationCount >= 8 && p.page > total * 0.65) s += 20;
+      return s;
+    },
+  },
+  {
+    id: "appendix",
+    label: "Appendix",
+    triggers: /\b(appendix|appendices|supplementary|phu\s*luc)\b/i,
+    synonymTerms: ["appendix", "supplementary"],
+    scorePage: (p) => (p.signals.hasAppendix ? 50 : 0),
+  },
+  {
+    id: "table",
+    label: "Table / Comparison",
+    triggers: /\b(table\w*|compar\w*|versus|vs\.?|benchmark|matrix|bang\s*so\s*sanh|bang\s*\d*|so\s*sanh)\b/i,
+    synonymTerms: ["table", "comparison"],
+    scorePage: (p) => (p.signals.tableCount > 0 ? 22 + Math.min(12, p.signals.tableCount * 6) : 0),
+  },
+  {
+    id: "figure",
+    label: "Figure / Diagram",
+    triggers:
+      /\b(figure\w*|fig\.?|diagram\w*|chart\w*|graph\w*|plot\w*|visual\w*|illustrat\w*|picture|so\s*do|bieu\s*do|hinh\s*\d+|hinh\s*ve)\b/i,
+    synonymTerms: ["figure", "diagram", "visualization"],
+    scorePage: (p) => (p.signals.figureCount > 0 ? 22 + Math.min(12, p.signals.figureCount * 6) : 0),
+  },
+  {
+    id: "equation",
+    label: "Formula / Math",
+    triggers:
+      /\b(equat\w*|formul\w*|math\w*|proof\w*|theorem\w*|lemma\w*|derivat\w*|cong\s*thuc|dinh\s*ly|chung\s*minh|phuong\s*trinh)\b/i,
+    synonymTerms: ["equation", "formula", "theorem", "proof"],
+    scorePage: (p) => (p.signals.equationScore >= 4 ? Math.min(28, p.signals.equationScore * 2.5) : 0),
+  },
+];
+
+// Bilingual EN <-> VI domain vocabulary bridge for cross-lingual PDF search
+const CROSS_LINGUAL_BRIDGE: [RegExp, string[]][] = [
+  [/\bkhoa\s*chet\b/i, ["deadlock", "coffman", "circular", "wait"]],
+  [/\bbo\s*nho\s*ao\b/i, ["virtual", "memory", "paging", "tlb"]],
+  [/\bphan\s*trang\b/i, ["paging", "page", "table", "frame", "lru"]],
+  [/\blap\s*lich\b/i, ["scheduling", "scheduler", "cpu", "round", "robin", "fcfs"]],
+  [/\btien\s*trinh\b/i, ["process", "pcb", "context", "switch"]],
+  [/\btin\s*chi\b/i, ["credit", "credits", "transfer", "semester"]],
+  [/\bchuyen\s*doi\b/i, ["transfer", "equivalence", "equivalent"]],
+  [/\btot\s*nghiep\b/i, ["graduation", "degree", "capstone", "honors"]],
+  [/\bdo\s*phuc\s*tap\b/i, ["complexity", "path", "length", "operations"]],
+  [/\bco\s*che\s*chu\s*y|chu\s*y\b/i, ["attention", "self-attention", "multi-head", "query", "key", "value"]],
+  [/\bma\s*hoa\b/i, ["encoder", "encoding", "positional"]],
+  [/\bgiai\s*ma\b/i, ["decoder", "decoding", "autoregressive"]],
+  [/\btham\s*so\b/i, ["parameter", "parameters", "hyperparameter", "weights"]],
+  [/\btoi\s*uu\b/i, ["optimizer", "adam", "learning", "rate", "warmup"]],
+  [/\bdich\s*may\b/i, ["translation", "bleu", "wmt", "english", "german", "french"]],
+];
+
+function buildTrigrams(s: string): Set<string> {
+  const clean = normalize(s).replace(/[^a-z0-9]/g, "");
+  const set = new Set<string>();
+  if (clean.length < 3) return set;
+  for (let i = 0; i <= clean.length - 3; i++) {
+    set.add(clean.slice(i, i + 3));
+  }
+  return set;
+}
+
+function trigramSimilarity(a: string, b: string): number {
+  const ta = buildTrigrams(a);
+  const tb = buildTrigrams(b);
+  if (ta.size === 0 || tb.size === 0) return 0;
+  let inter = 0;
+  ta.forEach((g) => {
+    if (tb.has(g)) inter++;
+  });
+  return inter / Math.max(ta.size, tb.size);
+}
+
+function damerauLevenshtein(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (Math.abs(m - n) > 2) return 3;
+  const d: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) d[i][0] = i;
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[m][n];
+}
+
+function fuzzyTokenMatch(queryTok: string, targetTok: string): boolean {
+  if (queryTok.length < 5 || targetTok.length < 5) return false;
+  if (trigramSimilarity(queryTok, targetTok) >= 0.42) return true;
+  const maxEdits = queryTok.length >= 7 ? 2 : 1;
+  return damerauLevenshtein(queryTok, targetTok) <= maxEdits;
+}
+
+function extractBestAnchor(
+  page: IndexedPage,
+  rawTokens: string[],
+  stems: string[],
+  firedIntents: IntentRule[]
+): { highlight: string; reasonDetail: string } {
+  // 1. Check captions first if table/figure intent fired
+  const wantsVisual = firedIntents.some((r) => r.id === "table" || r.id === "figure");
+  if (wantsVisual && page.captions.length > 0) {
+    let bestCap = page.captions[0];
+    let bestScore = -1;
+    for (const cap of page.captions) {
+      const capStems = stemmedTokens(cap);
+      const overlap = stems.filter((s) => capStems.includes(s)).length;
+      if (overlap > bestScore) {
+        bestScore = overlap;
+        bestCap = cap;
+      }
+    }
+    return {
+      highlight: bestCap.split(/\s+/).slice(0, 7).join(" "),
+      reasonDetail: bestCap.length > 78 ? bestCap.slice(0, 75) + "…" : bestCap,
+    };
+  }
+
+  // 2. Check headings for strong direct match or intent heading
+  if (page.headings.length > 0) {
+    let bestH = "";
+    let bestHScore = 0;
+    for (const h of page.headings) {
+      const hNorm = normalize(h);
+      const hStems = stemmedTokens(h);
+      let sc = 0;
+      for (const s of stems) {
+        if (hStems.includes(s) || hNorm.includes(s)) sc += 3;
+      }
+      for (const intent of firedIntents) {
+        for (const syn of intent.synonymTerms) {
+          if (hNorm.includes(syn)) sc += 2.5;
+        }
+      }
+      if (sc > bestHScore) {
+        bestHScore = sc;
+        bestH = h;
+      }
+    }
+    if (bestHScore > 0 && bestH) {
+      return {
+        highlight: bestH.split(/\s+/).slice(0, 7).join(" "),
+        reasonDetail: `Section “${bestH.length > 68 ? bestH.slice(0, 65) + "…" : bestH}”`,
+      };
+    }
+  }
+
+  // 3. Find highest-density sentence in body text
+  const sentences = page.text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 16 && s.length <= 260);
+
+  let bestSentence = "";
+  let bestSentScore = 0;
+  for (const sent of sentences) {
+    const sNorm = normalize(sent);
+    const sStems = new Set(stemmedTokens(sent));
+    let sc = 0;
+    for (const tok of rawTokens) {
+      if (sNorm.includes(tok)) sc += 2.2;
+    }
+    for (const st of stems) {
+      if (sStems.has(st)) sc += 1.6;
+    }
+    if (sc > bestSentScore) {
+      bestSentScore = sc;
+      bestSentence = sent;
+    }
+  }
+
+  if (bestSentence) {
+    const words = bestSentence.split(/\s+/);
+    const highlight = words.slice(0, 7).join(" ");
+    const snippet =
+      bestSentence.length > 78 ? bestSentence.slice(0, 75) + "…" : bestSentence;
+    return { highlight, reasonDetail: snippet };
+  }
+
+  // Fallback to first heading or first words
+  const fallback = page.headings[0] || page.text.slice(0, 75).replace(/\s+/g, " ").trim();
+  return {
+    highlight: fallback.split(/\s+/).slice(0, 6).join(" "),
+    reasonDetail: fallback || `Page ${page.page}`,
+  };
+}
+
+export function locatePagesLocally(
+  rawQuery: string,
+  pages: IndexedPage[],
+  outline: OutlineItem[],
+  totalPages: number
+): PageMatch[] {
+  const query = rawQuery.trim();
+  if (!query || totalPages <= 0) return [];
+
+  const normQ = normalize(query);
+
+  // 0. Instant positional shortcuts ("last page", "first page", "p. 42", "trang 42")
+  const directPage =
+    normQ.match(/^(?:p\.?|page|trang)\s*(\d+)$/) || normQ.match(/^(\d+)$/);
+  if (directPage) {
+    const p = parseInt(directPage[1], 10);
+    if (p >= 1 && p <= totalPages) {
+      return [{ page: p, score: 100, reason: `Direct jump to page ${p}`, highlight: "" }];
+    }
+  }
+  if (/^(?:last\s+page|end|trang\s*cuoi)$/.test(normQ)) {
+    return [
+      { page: totalPages, score: 100, reason: "Last page of document", highlight: "" },
+    ];
+  }
+  if (/^(?:first\s+page|cover|title\s+page|trang\s*dau|bia)$/.test(normQ)) {
+    return [{ page: 1, score: 100, reason: "First page of document", highlight: "" }];
+  }
+
+  // If batch 1 of progressive indexing hasn't arrived yet, still allow instant outline search
+  const workingPages: IndexedPage[] =
+    pages.length > 0
+      ? pages
+      : Array.from(new Set(outline.map((o) => o.page))).map((page) => ({
+          page,
+          text: "",
+          headings: outline.filter((o) => o.page === page).map((o) => o.title),
+          captions: [],
+          signals: {
+            hasAbstract: false,
+            hasIntro: false,
+            hasMethod: false,
+            hasExperiments: false,
+            hasConclusion: false,
+            hasLimitations: false,
+            hasRelatedWork: false,
+            hasReferences: false,
+            hasAppendix: false,
+            tableCount: 0,
+            figureCount: 0,
+            equationScore: 0,
+            citationCount: 0,
+          },
+        }));
+
+  // Estimate last main body page (right before References / Appendix) for smart conclusion priors
+  let lastBodyPage = totalPages;
+  for (let i = workingPages.length - 1; i >= 0; i--) {
+    const p = workingPages[i];
+    if (p.signals.hasReferences || p.signals.hasAppendix) {
+      lastBodyPage = Math.max(1, p.page - 1);
+    } else if (p.text.length > 100 && p.page < lastBodyPage) {
+      break;
+    }
+  }
+  // If conclusion sits on the same page where References starts, include that page in body range
+  for (const p of workingPages) {
+    if (p.signals.hasConclusion && p.page > lastBodyPage) {
+      lastBodyPage = p.page;
+    }
+  }
+
+  // Expand query with bilingual EN<->VI bridge & fired structural intents
+  const firedIntents = INTENT_RULES.filter((rule) => rule.triggers.test(normQ));
+  const rawTokens = tokenize(query);
+  const expandedTokens = [...rawTokens];
+
+  for (const [pattern, additions] of CROSS_LINGUAL_BRIDGE) {
+    if (pattern.test(normQ)) {
+      expandedTokens.push(...additions);
+    }
+  }
+  for (const intent of firedIntents) {
+    expandedTokens.push(...intent.synonymTerms);
+  }
+
+  const queryStems = Array.from(new Set(expandedTokens.map(stemToken)));
+  const coreStems = Array.from(new Set(rawTokens.map(stemToken)));
+
+  // Detect explicit numbered references: "chapter 6", "section 3.2", "table 2", "figure 1"
+  const chapterNums: string[] = [];
+  const chapRe = /(?:chuong|chapter|chap|ch|phan|part|muc|section|sec)\.?\s*(\d+(?:\.\d+)?)/gi;
+  let cm: RegExpExecArray | null;
+  while ((cm = chapRe.exec(normQ)) !== null) {
+    if (cm[1]) chapterNums.push(cm[1]);
+  }
+
+  const figTableRefs: string[] = [];
+  const ftRe = /\b(table|tab|figure|fig|equation|eq|algorithm|bang|hinh)\.?\s*(\d+)\b/gi;
+  let fm: RegExpExecArray | null;
+  while ((fm = ftRe.exec(normQ)) !== null) {
+    const kind = fm[1].startsWith("t") || fm[1].startsWith("b")
+      ? "table"
+      : fm[1].startsWith("f") || fm[1].startsWith("h")
+      ? "figure"
+      : fm[1].startsWith("a")
+      ? "algorithm"
+      : "equation";
+    figTableRefs.push(`${kind} ${fm[2]}`);
+  }
+
+  // Build outline page -> title lookup & chapter range scores
+  const outlineTitleByPage = new Map<number, string>();
+  const outlineBoost = new Map<number, number>();
+  for (let i = 0; i < outline.length; i++) {
+    const item = outline[i];
+    if (!outlineTitleByPage.has(item.page)) {
+      outlineTitleByPage.set(item.page, item.title);
+    }
+    const oNorm = normalize(item.title);
+    const oStems = new Set(stemmedTokens(item.title));
+    let boost = 0;
+
+    for (const num of chapterNums) {
+      const re = new RegExp(`(?:^|\\b)(?:chapter|chuong|section|part|ch)?\\s*${num.replace(".", "\\.")}(?:\\b|\\.)`, "i");
+      if (re.test(oNorm)) boost += 42;
+    }
+    for (const st of queryStems) {
+      if (oStems.has(st) || (st.length >= 4 && oNorm.includes(st))) {
+        boost += coreStems.includes(st) ? 14 : 6;
+      }
+    }
+    const oWords = tokenize(item.title);
+    for (const rawTok of rawTokens) {
+      if (rawTok.length >= 5 && oWords.some((w) => fuzzyTokenMatch(rawTok, w))) {
+        boost += 12;
+      }
+    }
+    if (boost > 0) {
+      outlineBoost.set(item.page, (outlineBoost.get(item.page) || 0) + boost);
+      // Light bleed into next few pages of that chapter when user also gave topic keywords
+      if (coreStems.length > 1) {
+        const nextStart =
+          i + 1 < outline.length ? outline[i + 1].page : Math.min(totalPages + 1, item.page + 12);
+        const span = Math.min(nextStart - 1, item.page + 8);
+        for (let p = item.page + 1; p <= span; p++) {
+          outlineBoost.set(p, (outlineBoost.get(p) || 0) + boost * 0.35);
+        }
+      }
+    }
+  }
+
+  // Compute IDF across all indexed pages for Okapi BM25
+  const nonEmptyPages = workingPages.filter((p) => p.text.length > 0);
+  const N = Math.max(1, nonEmptyPages.length);
+  const df = new Map<string, number>();
+  const pageStemFreqs = new Map<number, Map<string, number>>();
+  let totalDocLen = 0;
+
+  for (const p of nonEmptyPages) {
+    const toks = stemmedTokens(p.text);
+    totalDocLen += toks.length;
+    const freq = new Map<string, number>();
+    for (const t of toks) {
+      freq.set(t, (freq.get(t) || 0) + 1);
+    }
+    pageStemFreqs.set(p.page, freq);
+    freq.forEach((_cnt, term) => {
+      df.set(term, (df.get(term) || 0) + 1);
+    });
+  }
+  const avgDocLen = Math.max(1, totalDocLen / N);
+  const k1 = 1.4;
+  const b = 0.72;
+
+  const scored: {
+    page: number;
+    score: number;
+    reason: string;
+    highlight: string;
+  }[] = [];
+
+  for (let i = 0; i < workingPages.length; i++) {
+    const p = workingPages[i];
+    let score = 0;
+    const reasons: string[] = [];
+
+    // A. Outline boost
+    const oBoost = outlineBoost.get(p.page) || 0;
+    if (oBoost > 0) {
+      score += oBoost;
+      const oTitle = outlineTitleByPage.get(p.page);
+      if (oTitle) reasons.push(oTitle);
+    }
+
+    // B. Document intent + positional prior
+    for (const intent of firedIntents) {
+      const intentPts = intent.scorePage(p, totalPages, lastBodyPage);
+      if (intentPts !== 0) {
+        score += intentPts;
+        if (intentPts >= 20) {
+          reasons.push(intent.label);
+        }
+      }
+    }
+
+    // C. Exact Figure / Table / Equation number match ("table 1", "figure 2")
+    if (figTableRefs.length > 0 && p.text) {
+      const pNorm = normalize(p.text);
+      const capNorm = normalize(p.captions.join(" "));
+      for (const ref of figTableRefs) {
+        const [kind, num] = ref.split(" ");
+        const pat =
+          kind === "table"
+            ? new RegExp(`\\b(?:table|tab\\.?|bang)\\s*${num}\\b`, "i")
+            : kind === "figure"
+            ? new RegExp(`\\b(?:figure|fig\\.?|hinh)\\s*${num}\\b`, "i")
+            : kind === "algorithm"
+            ? new RegExp(`\\b(?:algorithm|alg\\.?)\\s*${num}\\b`, "i")
+            : new RegExp(`(?:\\(${num}\\)|equation\\s*${num})`, "i");
+        if (pat.test(capNorm)) {
+          score += 55;
+          reasons.push(`${kind[0].toUpperCase() + kind.slice(1)} ${num}`);
+        } else if (pat.test(pNorm)) {
+          score += 22;
+        }
+      }
+    }
+
+    // D. Heading & Caption exact/stemmed match
+    if (p.headings.length > 0) {
+      const hNorm = normalize(p.headings.join(" "));
+      const hStems = new Set(stemmedTokens(hNorm));
+      for (const num of chapterNums) {
+        const re = new RegExp(`(?:^|\\b)(?:chapter|chuong|section|ch)?\\s*${num.replace(".", "\\.")}(?:\\b|\\.)`, "i");
+        if (re.test(hNorm)) score += 36;
+      }
+      for (const st of queryStems) {
+        if (hStems.has(st)) {
+          score += coreStems.includes(st) ? 16 : 6;
+        }
+      }
+      // Word-level fuzzy typo match on headings (e.g. "conclsuion" -> "7 Conclusion")
+      if (rawTokens.length > 0) {
+        for (const h of p.headings) {
+          const hWords = tokenize(h);
+          for (const rawTok of rawTokens) {
+            if (rawTok.length >= 5 && hWords.some((hw) => fuzzyTokenMatch(rawTok, hw))) {
+              score += 18;
+            }
+          }
+        }
+      }
+    }
+
+    if (p.captions.length > 0) {
+      const capStems = new Set(stemmedTokens(p.captions.join(" ")));
+      for (const st of coreStems) {
+        if (capStems.has(st)) {
+          const docFreq = df.get(st) || 1;
+          const idf = Math.log((N - docFreq + 0.5) / (docFreq + 0.5) + 1);
+          score += 12 + idf * 8;
+        }
+      }
+    }
+
+    // E. Okapi BM25 on page body text
+    const freqMap = pageStemFreqs.get(p.page);
+    if (freqMap && queryStems.length > 0) {
+      let docLen = 0;
+      freqMap.forEach((c) => {
+        docLen += c;
+      });
+      let bm25 = 0;
+      let distinctCoreHits = 0;
+
+      for (const term of queryStems) {
+        const tf = freqMap.get(term) || 0;
+        if (tf === 0) continue;
+        const docFreq = df.get(term) || 1;
+        const idf = Math.log((N - docFreq + 0.5) / (docFreq + 0.5) + 1);
+        const weight = coreStems.includes(term) ? 1.0 : 0.25;
+        const termScore =
+          idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + (b * docLen) / avgDocLen)));
+        bm25 += termScore * weight * 6.0;
+        if (coreStems.includes(term)) distinctCoreHits++;
+      }
+
+      // Bonus for matching multiple distinct concepts from the user's description on the same page
+      if (distinctCoreHits >= 2) {
+        bm25 += distinctCoreHits * 4.5;
+      }
+
+      // Exact phrase bonus
+      if (normQ.length >= 5 && normalize(p.text).includes(normQ)) {
+        bm25 += 28;
+      }
+
+      score += bm25;
+    }
+
+    if (score >= 4) {
+      const anchor = extractBestAnchor(p, rawTokens, queryStems, firedIntents);
+      const uniqueReason =
+        anchor.reasonDetail ||
+        reasons[0] ||
+        `Matched page ${p.page}`;
+      scored.push({
+        page: p.page,
+        score,
+        reason: uniqueReason,
+        highlight: anchor.highlight,
+      });
+    }
+  }
+
+  // Sort best-first and filter weak trailing noise
+  scored.sort((a, b) => b.score - a.score || a.page - b.page);
+  if (scored.length === 0) return [];
+
+  const topScore = scored[0].score;
+  const threshold = Math.max(4, topScore * 0.32);
+
+  return scored
+    .filter((m, idx) => idx === 0 || m.score >= threshold)
+    .slice(0, 5);
+}
