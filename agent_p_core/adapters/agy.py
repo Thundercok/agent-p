@@ -21,6 +21,7 @@ from agent_p_core.adapters.base import (
     normalize_tool_verb,
     start_cancel_watcher,
     terminate_process_group,
+    turn_cap_hit,
 )
 from agent_p_core.worktree import capture_diff
 
@@ -286,6 +287,8 @@ class AgyAdapter(AgentAdapter):
             model_calls = 0
             streamed_chars = 0
             live_exact_tokens: int | None = None
+            calls_tokens = 0  # sum of every model call's context: what a long run really re-sends
+            stopped_reason = ""
             base_est = base_ctx_tokens if base_ctx_tokens > 0 else max(4_000, len(task) // 3 + 3_000)
 
             def _current_burn() -> tuple[int, bool]:
@@ -327,6 +330,7 @@ class AgyAdapter(AgentAdapter):
                         _ctx = context_from_usage(_su.get("usage"))  # per model call, not cumulative
                         if _ctx:
                             context = _ctx
+                            calls_tokens += _ctx
                     et = ev.get("event")
                     for container in (ev, ev.get("step_update")):
                         if isinstance(container, dict):
@@ -386,6 +390,13 @@ class AgyAdapter(AgentAdapter):
                             if isinstance(resp, str) and resp.strip():
                                 clean_response = resp.strip()
                                 reported_claims = [x.strip() for x in resp.splitlines() if x.strip()]
+                    if et == "step_update":
+                        cap_note = turn_cap_hit(budget, max(_current_burn()[0], calls_tokens), model_calls)
+                        if cap_note:
+                            stopped_reason = "turn_cap"
+                            logging.getLogger(__name__).info("agy run stopped: %s", cap_note)
+                            terminate_process_group(proc)
+                            break
                 proc.wait(timeout=budget.max_seconds)
             except subprocess.TimeoutExpired:
                 terminate_process_group(proc)
@@ -419,6 +430,7 @@ class AgyAdapter(AgentAdapter):
                 agent_version=self.version(),
                 conversation_id=conv_id,
                 response_text=clean_response,
+                stopped_reason=stopped_reason,
             )
 
         proc_sync = lifeline.popen(

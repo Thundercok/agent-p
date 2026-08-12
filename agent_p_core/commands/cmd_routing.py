@@ -1,11 +1,14 @@
-"""/router (learned routing: mode, stats, warm start) and /gh (this project's GitHub repo, CI and PRs)."""
+"""/router (learned routing: mode, stats, warm start), /ladder (model ladder) and /gh (this project's GitHub repo, CI and PRs)."""
 from __future__ import annotations
 
 import json
 import shutil
 import subprocess
 
-from agent_p_core import github_ctx
+from dataclasses import replace
+
+from agent_p_core import github_ctx, model_ladder
+from agent_p_core.budget_guard import parse_token_amount
 from agent_p_core.commands.registry import command
 from agent_p_core.commands.types import CommandContext, CommandResult
 from agent_p_core.learned_router import MODES, format_stats, rows_from_runlog
@@ -37,6 +40,47 @@ def _cmd_router(line: str, ctx: CommandContext) -> CommandResult | None:
         print(f"{C_MUTED}  learned routing cleared{RESET}")
         return CommandResult()
     print(f"{C_ERROR}  usage: {_ROUTER_USAGE}{RESET}")
+    return CommandResult()
+
+
+_LADDER_USAGE = ("/ladder [big · small · off · top <carbon-high|carbon-medium|hydrogen-low> · ask on|off · "
+                 "cap <light|routine|complex> <N>k · calls <N> · forget · reset]")
+
+
+@command("/ladder", args=("/ladder",))
+def _cmd_ladder(line: str, ctx: CommandContext) -> CommandResult | None:
+    parts = line[len("/ladder"):].strip().lower().split()
+    store, cwd, chat = ctx.engine.store, ctx.cwd, ctx.chat_id
+    cur = model_ladder.load_ladder(store, cwd, chat)
+    new = None
+    if not parts:
+        print(f"{C_ACCENT}  {model_ladder.format_settings(cur)}{RESET}")
+        print(f"{C_MUTED}  {_LADDER_USAGE}{RESET}")
+        return CommandResult()
+    head, rest = parts[0], parts[1:]
+    if head in ("big", "on", "small"):
+        new = replace(cur, enabled=True, profile="small" if head == "small" else "big")
+    elif head == "off":
+        new = replace(cur, enabled=False, grant_rung=None)
+    elif head == "top" and len(rest) == 1 and model_ladder.rung_by_name(rest[0]) is not None:
+        new = replace(cur, ceiling=model_ladder.rung_by_name(rest[0]))
+    elif head == "ask" and rest in (["on"], ["off"]):
+        new = replace(cur, ask=rest[0] == "on")
+    elif head == "cap" and len(rest) == 2 and rest[0] in model_ladder.TIERS and parse_token_amount(rest[1]):
+        new = replace(cur, caps={**cur.caps, rest[0]: parse_token_amount(rest[1])})
+    elif head == "calls" and len(rest) == 1 and rest[0].isdigit() and int(rest[0]) > 0:
+        new = replace(cur, max_model_calls=int(rest[0]))
+    elif head == "forget":
+        new = replace(cur, always_tiers=(), grant_rung=None)
+    elif head == "reset":
+        model_ladder.clear_ladder(store, cwd, chat)
+        print(f"{C_MUTED}  ladder settings cleared for this chat{RESET}")
+        return CommandResult()
+    if new is None:
+        print(f"{C_ERROR}  usage: {_LADDER_USAGE}{RESET}")
+        return CommandResult()
+    model_ladder.save_ladder(store, cwd, chat, new)
+    print(f"{C_ACCENT}  {model_ladder.format_settings(new)}{RESET}")
     return CommandResult()
 
 

@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Literal
 
 from agent_p_core.adapters.base import AgentResult
+from agent_p_core.model_ladder import LadderOffer
 from agent_p_core.permissions import parse_denials
 from agent_p_core.verifier import CheckResult, VerificationReport
 
@@ -50,6 +51,7 @@ class TurnOutcome:
     worktree_branch: str | None = None
     check: CheckResult | None = None  # the project check Agent-P ran after this turn, if any
     rotated_from_tokens: int = 0  # >0: the resumed chat had this many tokens, so this turn started a fresh one
+    ladder_offer: LadderOffer | None = None  # model ladder: a question to put to the user before the next prompt
 
 
 @dataclass(frozen=True)

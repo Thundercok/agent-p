@@ -11,7 +11,16 @@ from pathlib import Path
 
 from agent_p_core import lifeline
 from agent_p_core.adapters.agy import agy_cli_mode, extract_agy_step, summarize_tool_call_stats
-from agent_p_core.adapters.base import AgentResult, Budget, context_from_usage, drain_stderr, emit_tool_hook, start_cancel_watcher, terminate_process_group
+from agent_p_core.adapters.base import (
+    AgentResult,
+    Budget,
+    context_from_usage,
+    drain_stderr,
+    emit_tool_hook,
+    start_cancel_watcher,
+    terminate_process_group,
+    turn_cap_hit,
+)
 from agent_p_core.models import resolve_agy_model_and_effort
 from agent_p_core.worktree import capture_diff
 
@@ -120,6 +129,9 @@ class WarmAgySession:
         context: int | None = None
         turn_cache_read = 0
         exit_code = 0
+        model_calls = 0
+        calls_tokens = 0
+        stopped_reason = ""
 
         stop_watch = start_cancel_watcher(self.proc, cancel_event)
         try:
@@ -144,6 +156,9 @@ class WarmAgySession:
                     _ctx = context_from_usage(_su.get("usage"))  # per model call, not cumulative
                     if _ctx:
                         context = _ctx
+                        calls_tokens += _ctx
+                    if isinstance(_su.get("usage"), dict):
+                        model_calls += 1
                 et = ev.get("event")
                 for container in (ev, ev.get("step_update")):
                     if isinstance(container, dict):
@@ -184,6 +199,13 @@ class WarmAgySession:
                                 if on_step is not None:
                                     verb, h_sum, r_det = extract_agy_step(tname, su, workdir)
                                     on_step(step_idx, verb, h_sum, r_det, st_state, b_tok, b_ex, el)
+                    burn = live_exact_tokens if live_exact_tokens is not None else (base_est + step_idx * 3_500 + streamed_chars // 4)
+                    if turn_cap_hit(budget, max(burn, calls_tokens), model_calls):
+                        # Stop the run; the next turn reopens the session on the same conversation.
+                        self.close()
+                        exit_code = 1
+                        stopped_reason = "turn_cap"
+                        break
                 elif et == "result":
                     res_obj = ev.get("result") or {}
                     if isinstance(res_obj, dict):
@@ -243,6 +265,7 @@ class WarmAgySession:
                 agent_version="warm",
                 conversation_id=self.conversation_id,
                 response_text=clean_response,
+                stopped_reason=stopped_reason,
             ),
             turn_cache_read,
         )
