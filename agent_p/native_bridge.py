@@ -1,5 +1,5 @@
 """
-agent_p.native_bridge — Bridge syncing RAT local search results & stale-revision links
+agent_p.native_bridge — Bridge syncing Agent-P local search results & stale-revision links
 into a local Native (`withnative/native`) SQLite node via Native's MCP stdio protocol.
 """
 from __future__ import annotations
@@ -235,7 +235,7 @@ def _item_to_dict(item: Any) -> Dict[str, Any]:
 def _format_document_body(item: Dict[str, Any], query: str) -> str:
     lines = [
         f"Source path: `{item['file_path']}`",
-        f"Query: `{query}` · RAT score: `{item.get('score', 0.0):.1f}`",
+        f"Query: `{query}` · Agent-P score: `{item.get('score', 0.0):.1f}`",
     ]
     if item.get("page_num"):
         lines.append(f"Page: `{item['page_num']}` · Grounded verified: `{bool(item.get('verified'))}`")
@@ -260,7 +260,7 @@ def sync_items_to_native(
     query: str,
     items: Sequence[Any],
 ) -> Dict[str, Any]:
-    """Sync RAT search result items into Native as Document records with supersedes links."""
+    """Sync Agent-P search result items into Native as Document records with supersedes links."""
     synced_by_path: Dict[str, Dict[str, Any]] = {}
     synced_records: List[Dict[str, Any]] = []
     pending_supersedes: List[Dict[str, str]] = []
@@ -275,15 +275,15 @@ def sync_items_to_native(
         is_stale = bool(vinfo.get("total_versions", 0) > 1 and not vinfo.get("is_latest"))
         title = f"{file_name} (stale)" if is_stale else file_name
         summary = (
-            f"Stale local file superseded by {vinfo.get('latest_file_name')} · synced by RAT for '{query}'"
+            f"Stale local file superseded by {vinfo.get('latest_file_name')} · synced by Agent-P for '{query}'"
             if is_stale
-            else f"Local file synced by RAT for '{query}' ({item.get('modified_formatted') or 'indexed'})"
+            else f"Local file synced by Agent-P for '{query}' ({item.get('modified_formatted') or 'indexed'})"
         )
         rec = client.create_document(
             name=title,
             summary=summary,
             body=_format_document_body(item, query),
-            reason=f"Grounded local document synced from RAT hybrid search for query '{query}'",
+            reason=f"Grounded local document synced from Agent-P hybrid search for query '{query}'",
             idempotency_key=_doc_idempotency_key(file_path),
         )
         rec_id = rec.get("id")
@@ -317,8 +317,8 @@ def sync_items_to_native(
         if latest_entry is None:
             latest_rec = client.create_document(
                 name=src_label,
-                summary=f"Latest local revision superseding {dst_label} · synced by RAT",
-                body=f"Source path: `{rel['latest_path']}`\n\nIdentified by RAT revision detector as the latest version superseding `{dst_label}`.",
+                summary=f"Latest local revision superseding {dst_label} · synced by Agent-P",
+                body=f"Source path: `{rel['latest_path']}`\n\nIdentified by Agent-P revision detector as the latest version superseding `{dst_label}`.",
                 reason=f"Ensure latest local revision exists in Native before linking stale file '{dst_label}'",
                 idempotency_key=_doc_idempotency_key(rel["latest_path"]),
             )
@@ -336,7 +336,7 @@ def sync_items_to_native(
                 source_id=latest_entry["record_id"],
                 target_id=rel["stale_id"],
                 relationship="supersedes",
-                note=f"RAT revision detector flagged '{dst_label}' as older than '{src_label}'",
+                note=f"Agent-P revision detector flagged '{dst_label}' as older than '{src_label}'",
             )
             supersedes_links.append({
                 "source_id": latest_entry["record_id"],
@@ -377,13 +377,13 @@ def default_native_db() -> Path:
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="rat native-sync",
-        description="Sync RAT local hybrid-search hits & stale-revision links into a local Native SQLite node via MCP.",
+        description="Sync Agent-P local hybrid-search hits & stale-revision links into a local Native SQLite node via MCP.",
     )
     parser.add_argument("query", help="Local search query to sync into Native")
     parser.add_argument("--native-bin", default=str(default_native_binary()), help="Path to Native mcp-stdio binary")
     parser.add_argument("--native-db", default=str(default_native_db()), help="Path to Native SQLite database")
-    parser.add_argument("--db", default=None, help="Path to RAT rat_index.db")
-    parser.add_argument("--limit", type=int, default=5, help="Max RAT search hits to sync")
+    parser.add_argument("--db", default=None, help="Path to Agent-P rat_index.db")
+    parser.add_argument("--limit", type=int, default=5, help="Max Agent-P search hits to sync")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Print structured JSON summary")
     args = parser.parse_args(argv)
 

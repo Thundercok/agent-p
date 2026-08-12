@@ -151,7 +151,7 @@ def accessibility_message(trusted: bool, native_helper: bool, selection_chord: s
     if trusted:
         return None
     selection = (f"Reading selected text ({selection_chord}) needs Accessibility; "
-                 "without it RAT only uses text copied in the last 2 minutes.")
+                 "without it Agent-P only uses text copied in the last 2 minutes.")
     if native_helper:
         return "Hotkeys work through the native helper. " + selection
     return "Global hotkeys need Accessibility (native helper missing). " + selection

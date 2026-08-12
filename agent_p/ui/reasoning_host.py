@@ -1,4 +1,4 @@
-"""Explicit composition of an existing engine into the RAT conversation host.
+"""Explicit composition of an existing engine into the Agent-P conversation host.
 
 No provider discovery, model loading, or policy approval occurs here.
 """

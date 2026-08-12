@@ -31,7 +31,7 @@ from agent_p.engine.slm import slm_engine
 from agent_p.engine.sufficiency_evaluator import SufficiencyEvaluator, SufficiencyReport, sufficiency_evaluator
 from agent_p.engine.vector_cache import VectorCache, vector_cache
 
-logger = logging.getLogger("rat.search")
+logger = logging.getLogger("agent_p.search")
 
 
 class SearchEngine:

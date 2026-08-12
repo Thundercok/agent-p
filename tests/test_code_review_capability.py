@@ -143,7 +143,7 @@ def test_render_pr_review_markdown_formatting():
         total_files=1,
     )
 
-    assert "## RAT Automated Code Review" in md
+    assert "## Agent-P Automated Code Review" in md
     assert "CHANGES_REQUESTED" in md
     assert "from collections import deque" in md
     assert "graphs/search.py:3" in md

@@ -255,7 +255,7 @@ class _LatestPDFWorker:
             from agent_p.engine.execution_service import AgentExecutionService
             execution_service = AgentExecutionService(None)
         self._execution_service = execution_service
-        self._thread = threading.Thread(target=self._run, name="rat-quick-pdf", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="agent-p-quick-pdf", daemon=True)
         self._thread.start()
 
     def submit(self, request):
@@ -520,7 +520,7 @@ class QuickPDFController(QObject):
                         except RuntimeError:
                             pass
 
-                threading.Thread(target=scan_catalog, name="rat-quick-catalog-scan", daemon=True).start()
+                threading.Thread(target=scan_catalog, name="agent-p-quick-catalog-scan", daemon=True).start()
 
     def _warm_selected_document_model(self):
         """Start loading the answer model while the user types; a failure here only means a slower first answer."""
@@ -580,7 +580,7 @@ class QuickPDFController(QObject):
         elif view == "settings":
             title = "Cài đặt & Giới thiệu"
         elif view == "cli":
-            title = self._cli_view.get("title") or "RAT " + " ".join(self._cli_argv)
+            title = self._cli_view.get("title") or "Agent-P " + " ".join(self._cli_argv)
         elif view == "error":
             title = "Cần xem lại PDF hoặc yêu cầu."
         else:
@@ -1647,7 +1647,7 @@ class QuickPDFController(QObject):
                 card = {"questions": [], "model_error": str(exc)}
             self._quiz_delivered.emit(job, {**plan, "card": card})
 
-        threading.Thread(target=work, name="rat-quiz", daemon=True).start()
+        threading.Thread(target=work, name="agent-p-quiz", daemon=True).start()
         return True
 
     @pyqtSlot(int, object)
@@ -2123,7 +2123,7 @@ class QuickPDFController(QObject):
         self._cli_serial += 1
         serial, self._cli_argv, self._cli_running = self._cli_serial, argv, True
         self._view, self._expanded, self._unread = "cli", True, False
-        self._status = "Đang chạy: RAT " + " ".join(argv)
+        self._status = "Đang chạy: Agent-P " + " ".join(argv)
         self.changed.emit()
 
         def work():
@@ -2136,7 +2136,7 @@ class QuickPDFController(QObject):
             if not self._closed:
                 self._cli_delivered.emit(serial, spec)
 
-        threading.Thread(target=work, name="rat-cli-view", daemon=True).start()
+        threading.Thread(target=work, name="agent-p-cli-view", daemon=True).start()
         return True
 
     @pyqtSlot("QVariantList", "QVariantList", result=bool)
@@ -2155,7 +2155,7 @@ class QuickPDFController(QObject):
             return
         self._cli_running = False
         self._cli_view = spec
-        self._status = "RAT " + " ".join(self._cli_argv)
+        self._status = "Agent-P " + " ".join(self._cli_argv)
         self.changed.emit()
 
     @pyqtSlot()
@@ -2178,7 +2178,7 @@ class QuickPDFController(QObject):
         self._view = "settings"
         self._expanded = True
         self._unread = False
-        self._status = "Cài đặt & Giới thiệu RAT"
+        self._status = "Cài đặt & Giới thiệu Agent-P"
         self.changed.emit()
 
     @pyqtSlot()

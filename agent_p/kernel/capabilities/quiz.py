@@ -33,7 +33,7 @@ def _read_file_text_for_quiz(file_path: str, page: int) -> tuple[str, int, str]:
 
 
 def create_quiz_capability(db: Any = None) -> Capability:
-    """Create and configure RAT's interactive quiz generation capability."""
+    """Create and configure Agent-P's interactive quiz generation capability."""
     del db
     cap = Capability(
         name="quiz",

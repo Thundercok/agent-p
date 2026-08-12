@@ -1,5 +1,5 @@
 """
-agent_p.config — Configuration management for RAT assistant.
+agent_p.config — Configuration management for Agent-P assistant.
 """
 
 from __future__ import annotations

@@ -9,7 +9,7 @@ import plistlib
 import subprocess
 import sys
 
-logger = logging.getLogger("rat.permissions")
+logger = logging.getLogger("agent_p.permissions")
 
 
 @dataclass(frozen=True)

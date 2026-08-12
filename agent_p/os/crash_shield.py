@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-logger = logging.getLogger("rat.crash_shield")
+logger = logging.getLogger("agent_p.crash_shield")
 
 CRASH_LOG_DIR = Path(os.environ.get("AGENT_P_LOG_DIR") or
                      Path(os.environ.get("AGENT_P_STATE_DIR") or Path.home() / ".agent-p") / "logs").expanduser()

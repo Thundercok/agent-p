@@ -40,7 +40,7 @@ ColumnLayout {
             }
 
             Label {
-                text: "RAT tự động cập nhật và tìm kiếm các tệp trong các thư mục này:"
+                text: "Agent-P tự động cập nhật và tìm kiếm các tệp trong các thư mục này:"
                 font.pixelSize: 12
                 color: desk.muted
                 Layout.fillWidth: true
@@ -231,7 +231,7 @@ ColumnLayout {
             }
 
             Label {
-                text: "RAT (Selective Delegation Agent) · " + (desk.uiBuildLabel || "") + " · Mã nguồn phát hành theo giấy phép MIT."
+                text: "Agent-P (Selective Delegation Agent) · " + (desk.uiBuildLabel || "") + " · Mã nguồn phát hành theo giấy phép MIT."
                 textFormat: Text.PlainText
                 font.pixelSize: 12
                 color: desk.muted

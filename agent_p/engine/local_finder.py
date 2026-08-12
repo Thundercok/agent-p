@@ -1,4 +1,4 @@
-"""Scoped macOS metadata/full-text provider, reusable by any RAT product profile."""
+"""Scoped macOS metadata/full-text provider, reusable by any Agent-P product profile."""
 from __future__ import annotations
 
 from datetime import datetime

@@ -8,7 +8,7 @@ never read). Without that, it comes from earlier steps of the same kind (``clean
 predicts ``clean plain``); a step that runs past that estimate is reported overdue,
 not as zero minutes left.
 
-The machine runs one MLX job at a time, so RAT must not load its own MLX model while
+The machine runs one MLX job at a time, so Agent-P must not load its own MLX model while
 a research job exists, even a paused one (SIGSTOP frees the GPU, not the memory).
 """
 from __future__ import annotations
@@ -182,7 +182,7 @@ def process_table() -> List[Proc]:
 
 
 def research_jobs(table: Sequence[Proc], own_pid: Optional[int] = None) -> List[Proc]:
-    """Processes matching ``pgrep -f "mlx_lm|structured_llm"``, never RAT itself."""
+    """Processes matching ``pgrep -f "mlx_lm|structured_llm"``, never Agent-P itself."""
     own = {own_pid or os.getpid(), os.getppid()}
     return [p for p in table if p.pid not in own and JOB_PATTERN.search(p.command)
             and "pgrep" not in p.command]
@@ -260,7 +260,7 @@ def ensure_no_research_mlx(table: Optional[Sequence[Proc]] = None) -> None:
     if jobs:
         raise ResearchJobRunning(
             f"research_mlx_job_running: pid {jobs[0].pid}. Máy 16 GB chỉ chạy một job MLX; "
-            "đợi run nghiên cứu xong rồi mới nạp model của RAT.")
+            "đợi run nghiên cứu xong rồi mới nạp model của Agent-P.")
 
 
 def monitor_line(status: Optional[RunStatus], tree: Sequence[Proc]) -> str:

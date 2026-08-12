@@ -1,4 +1,4 @@
-"""Run the RAT assistant outside the GUI thread; emit only observed progress."""
+"""Run the Agent-P assistant outside the GUI thread; emit only observed progress."""
 from __future__ import annotations
 
 from PyQt6.QtCore import QThread, pyqtSignal

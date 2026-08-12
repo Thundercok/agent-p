@@ -296,7 +296,7 @@ class MetaReasonerEngine:
         return MetaReasoningResult(
             query=query,
             strategy="Chatbot",
-            badge="RAT",
+            badge="Agent-P",
             answer=ans,
             steps=steps,
             confidence=0.99,
@@ -326,7 +326,7 @@ class MetaReasonerEngine:
                 query=query, strategy="PAL", badge="Chưa kiểm chứng",
                 answer="Chưa đủ dữ kiện hoặc chưa có biểu thức số học được hỗ trợ. "
                        "Hãy cung cấp đầy đủ điểm, số tín chỉ hoặc biểu thức cần tính; "
-                       "RAT không tự điền các giá trị còn thiếu.",
+                       "Agent-P không tự điền các giá trị còn thiếu.",
                 steps=["Không suy ra biểu thức từ bài toán lời văn hoặc tự điền dữ liệu."],
                 confidence=0.0, confidence_kind="not_estimated", tokens=0,
                 latency_ms=(time.time() - t0) * 1000, escalated=False,
@@ -478,7 +478,7 @@ class MetaReasonerEngine:
             if slm_engine.is_service_running():
                 steps.append("Kích hoạt mô hình ngôn ngữ On-Device (Qwen2.5-1.5B qua Apple Silicon Metal).")
                 system_prompt = (
-                    "Bạn là RAT - trợ lý AI học tập thông minh, thân thiện của sinh viên Đại học Tôn Đức Thắng (TDTU). "
+                    "Bạn là Agent-P - trợ lý AI học tập thông minh, thân thiện của sinh viên Đại học Tôn Đức Thắng (TDTU). "
                     "Hãy trả lời câu hỏi sau một cách súc tích, logic, hữu ích, định dạng Markdown rõ ràng bằng tiếng Việt:"
                 )
                 response = slm_engine.generate(

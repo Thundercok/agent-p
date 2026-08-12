@@ -21,7 +21,7 @@ from agent_p.engine.slm import SLMEngine, slm_engine as default_slm
 from agent_p.engine.sufficiency_evaluator import SufficiencyReport
 from agent_p.engine.vector_cache import VectorCache, vector_cache as default_vc
 
-logger = logging.getLogger("rat.corrector")
+logger = logging.getLogger("agent_p.corrector")
 
 
 @dataclass

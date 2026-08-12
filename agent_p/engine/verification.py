@@ -1,4 +1,4 @@
-"""Scoped, headless verification in the existing RAT execution loop.
+"""Scoped, headless verification in the existing Agent-P execution loop.
 
 PASS describes the named check, never the quality of a whole conversation.
 Checkers belong to operation contracts; they are not model-selectable tools.

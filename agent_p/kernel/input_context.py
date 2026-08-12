@@ -1,4 +1,4 @@
-"""Headless trusted image ingress shared by RAT clients, outside model arguments."""
+"""Headless trusted image ingress shared by Agent-P clients, outside model arguments."""
 from dataclasses import dataclass, field
 import hashlib
 import re

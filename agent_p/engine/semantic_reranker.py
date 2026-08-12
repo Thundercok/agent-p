@@ -1,4 +1,4 @@
-"""Offline Semantic & Fuzzy Reranker for RAT Progressive Finder.
+"""Offline Semantic & Fuzzy Reranker for Agent-P Progressive Finder.
 
 Provides offline topic concept expansion, typo-tolerant fuzzy matching,
 and multi-factor heuristic reranking without requiring external model APIs

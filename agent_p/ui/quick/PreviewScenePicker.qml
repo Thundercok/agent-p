@@ -12,7 +12,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: 10
-        Label { text: desk.liveMode ? "RAT · PDF offline" : "RAT · Qt Quick · Nội dung minh họa"; color: desk.muted; font.pixelSize: 12; Layout.fillWidth: desk.liveMode }
+        Label { text: desk.liveMode ? "Agent-P · PDF offline" : "Agent-P · Qt Quick · Nội dung minh họa"; color: desk.muted; font.pixelSize: 12; Layout.fillWidth: desk.liveMode }
         ComboBox {
             id: scenePicker
             objectName: "scenePicker"
@@ -26,7 +26,7 @@ ColumnLayout {
                 {label: "Mặc định · Simple", scene: "idle"},
                 {label: "Simple · Có !", scene: "unread"},
                 {label: "Simple · Đã xem", scene: "folded"},
-                {label: "Khởi động RAT", scene: "startup"},
+                {label: "Khởi động Agent-P", scene: "startup"},
                 {label: "Đang nhận yêu cầu", scene: "receiving"},
                 {label: "Workbench · Đang làm", scene: "working"},
                 {label: "Workbench · Kết quả", scene: "result"}

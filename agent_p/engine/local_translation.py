@@ -54,7 +54,7 @@ def find_translation_directory(custom: Path | str | None = None) -> Path:
         candidates.append(exe.parent / 'agent_p/assets/translation')
     candidates.append(Path(__file__).resolve().parents[2] / 'agent_p/assets/translation')
     candidates.append(Path.home() / 'Library/Application Support/vn.rat.mini/translation')
-    candidates.append(Path.home() / 'Library/Application Support/RAT/translation')
+    candidates.append(Path.home() / 'Library/Application Support/Agent-P/translation')
     for c in candidates:
         if is_local_models_ready(c):
             return c

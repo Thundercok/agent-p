@@ -102,7 +102,7 @@ class GlobalHotkeyManager:
             target=self._monitor_permission_loop,
             args=(self._stop_monitor_event,),
             daemon=True,
-            name="rat-hotkey-permission-monitor",
+            name="agent-p-hotkey-permission-monitor",
         )
         self._monitor_thread.start()
 

@@ -1,5 +1,5 @@
 """
-agent_p.kernel.capabilities.web — Public web reading capability via RAT native web_reader.
+agent_p.kernel.capabilities.web — Public web reading capability via Agent-P native web_reader.
 
 Registers:
 - read_web_page: Fetches a public HTTP(S) URL with per-hop SSRF validation via
@@ -23,14 +23,14 @@ from agent_p.engine.web_reader import (
 from agent_p.kernel.contracts import Artifact, ArtifactAction
 from agent_p.kernel.registry import Capability, OperationDefinition
 
-logger = logging.getLogger("rat.capabilities.web")
+logger = logging.getLogger("agent_p.capabilities.web")
 
 
 def create_web_capability(
     reader: Optional[Callable[..., WebPageResult]] = None,
     enabled: bool = True,
 ) -> Capability:
-    """Create and configure the web capability bundle for RAT using agent_p.engine.web_reader."""
+    """Create and configure the web capability bundle for Agent-P using agent_p.engine.web_reader."""
     page_reader = reader or scrape_web_page
 
     capability = Capability(
@@ -135,7 +135,7 @@ def create_web_capability(
     read_op = OperationDefinition(
         name="read_web_page",
         description=(
-            "Fetch and read the content of a public web page using RAT's native web reader. "
+            "Fetch and read the content of a public web page using Agent-P's native web reader. "
             "Returns extracted text and saves a verified snapshot artifact with source hash and URL. "
             "Only supports public HTTP and HTTPS URLs; local/private addresses and unsafe redirects are blocked."
         ),

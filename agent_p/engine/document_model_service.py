@@ -21,7 +21,7 @@ class ResidentDocumentModel:
         factory = _session_factory or MLXDocumentSession
         self._client = factory(model_path, max_context_tokens=max_context_tokens)
         self.model = self._client.model
-        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='rat-document')
+        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='agent-p-document')
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._closed = False
