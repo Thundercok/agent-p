@@ -166,6 +166,11 @@ export async function loadStoredPdf(id: string): Promise<StoredPdfRecord | null>
         const indexedPages = indexReq.result as IndexedPage[] | undefined;
         const vectors = vecReq.result as PageVectorEntry[] | undefined;
         if (!meta || !rawBytes) {
+          // Metadata without its file (left by an older version) is a dead Recent entry: remove it.
+          if (meta && !rawBytes) {
+            deleteStoredPdf(id).finally(() => resolve(null));
+            return;
+          }
           resolve(null);
           return;
         }
