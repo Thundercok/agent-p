@@ -2,14 +2,12 @@ import * as pdfjsLib from "pdfjs-dist";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { IndexedPage, OutlineItem, PageSignals } from "../types";
+import { pdfDocumentParams } from "./pdfAssets";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 export async function openPdfDocument(bytes: Uint8Array): Promise<PDFDocumentProxy> {
-  const loadingTask = pdfjsLib.getDocument({
-    data: bytes.slice(),
-    useSystemFonts: true,
-  });
+  const loadingTask = pdfjsLib.getDocument(pdfDocumentParams(bytes, import.meta.env.BASE_URL));
   return loadingTask.promise;
 }
 
