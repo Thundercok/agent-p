@@ -7,7 +7,9 @@
     "dev": "tsx server.ts",
     "build": "vite build",
     "start": "node server.ts",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "build:pages": "BASE_PATH=/agent-p/ VITE_PDF_PROXY=off vite build"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

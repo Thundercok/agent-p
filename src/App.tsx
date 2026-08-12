@@ -52,6 +52,7 @@ import {
   saveStoredVectors,
   updateStoredMeta,
 } from "./lib/pdfStorage";
+import { fetchRemotePdf } from "./lib/remotePdf";
 import {
   ContinuousPdfViewer,
   type ContinuousPdfViewerHandle,
@@ -71,7 +72,10 @@ const NIGHT_PAPER_KEY = "pdf_reader_night_paper_v1";
 const SPREAD_KEY = "pdf_reader_spread_v1";
 const LAST_OPEN_KEY = "pdf_reader_last_doc_v1";
 const RECENT_QUERIES_KEY = "pdf_reader_recent_queries_v1";
-const DEMO_BOOK_URL = "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf";
+// Static builds (GitHub Pages) have no download proxy, so they ship their own copy of the demo book.
+const DEMO_BOOK_URL = import.meta.env.VITE_DEMO_PDF
+  ? new URL(`${import.meta.env.BASE_URL}${import.meta.env.VITE_DEMO_PDF}`, window.location.href).href
+  : "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf";
 const DEMO_BOOK_NAME = "Mathematics for Computer Science (MIT, 1048p).pdf";
 
 interface ToastState {
@@ -781,13 +785,11 @@ export default function App() {
     setPdfError(null);
 
     try {
-      const res = await fetch(`/api/fetch-pdf?url=${encodeURIComponent(trimmed)}`, {
+      const res = await fetchRemotePdf(trimmed, {
+        base: import.meta.env.BASE_URL,
+        useProxy: import.meta.env.VITE_PDF_PROXY !== "off",
         signal: abortCtrl.signal,
       });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || `Failed to fetch PDF (${res.status})`);
-      }
 
       const totalBytes = Number(res.headers.get("content-length") || 0);
       let bytes: Uint8Array;
