@@ -4,6 +4,15 @@ Items agreed but not yet scheduled. Newest first.
 
 ## 2026-12-13
 
+### Learned routing, token-saving routes, GitHub context (new, watch after real use)
+- Learned router (`agent_p_core/learned_router.py`): Thompson-sampling bandit per task tier (light · routine · complex) over lanes. Reward: turn completed, not rejected, project check not failed; the user's next prompt being a correction re-counts the turn as a failure. Cost: provider tokens / 200k, weight 0.3 (`AGENT_P_BANDIT_COST`). Old evidence decays 0.98 per update in the tier (`AGENT_P_BANDIT_DECAY`). These numbers are untuned.
+- Modes (`/router <mode>`, `p router <mode>`, `AGENT_P_ROUTER` wins): `order` (learns nothing), `shadow` (default: routes as before, learns, logs its pick in `routing.jsonl` notes), `learned` (picks among the lanes the usual rules allow, after 5 observations in the tier; ollama only competes for light work). `/router fit` warm-starts from `runlog.jsonl`; `/router reset` clears it. State: `router_bandit.json` in the state dir.
+- Token-saving rules in `choose_agent`: (1) sticky lane: when the chat's last turn ran on a stateful lane that still holds a conversation and is healthy, keep it, because a switch resends the history (`AGENT_P_STICKY_ROUTING=0` turns it off); (2) a light question with no local model goes to `agy-cheap` instead of the first premium lane (`AGENT_P_CHEAP_LIGHT=0`).
+- GitHub context (`agent_p_core/github_ctx.py`): only for prompts about GitHub work (PR, CI, workflow, issue, release, `#N`). Adds `[GITHUB] owner/name · branch · workflows` read from `.git`. For a question about a failing CI run it fetches the latest run on the branch with `gh` and attaches its failing log lines, compressed locally (cap 6000 chars). In the `github` workspace (folder named github, or one with `projects.json`) a prompt about projects or naming one gets the live project ids. `AGENT_P_GITHUB=0` turns all of it off.
+- `/gh`: repo, branch, workflows, last 5 runs and open PRs (needs `gh`); in the `github` workspace, each project's GitHub repo and branch.
+- Watch: does shadow mode's pick differ from the fixed order often, and on which tier? Is the correction penalty too noisy (any "try again" counts)? Does sticky routing keep a chat on a lane whose quota is low but still above the floor?
+- Not verified: real `gh run view --log-failed` output size and format on the owner's machine; learned mode on real turns.
+
 ### Status check against the code (main 70bcd95)
 - Done since they were logged: `/projects` (2026-12-09), `/brainstorm` (2026-12-11), the `token_diet.py` split (2026-12-08), lean Claude settings (2026-12-10). Marked below.
 - Still open: the real-DB reranker latency test (2026-12-06). `ARCHITECTURE.md` for `agent_p/` vs `agent_p_core/`, the agy `/usage` reset times and the remaining readline keys were done later the same day.

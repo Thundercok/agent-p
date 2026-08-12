@@ -50,6 +50,8 @@ SLASH_COMMANDS: tuple[tuple[str, str], ...] = (
     ("/sub", "hand one job to a small subchat; its result lands here (/sub <task>)"),
     ("/brainstorm", "isolated ideation chat in architect mode (/brainstorm [topic · back · promote])"),
     ("/projects", "read-only cross-repo file browser (/projects [id] [path], blocks secrets)"),
+    ("/gh", "this project's GitHub repo, latest CI runs and open PRs (in ~/github: every project's repo)"),
+    ("/router", "learned routing: /router [stats · order · shadow · learned · fit · reset]"),
     ("/new", "new chat in this project"),
     ("/p", "switch project or browse folders"),
     ("/p add", "add this folder (or a path) to the projects"),
