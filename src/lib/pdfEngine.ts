@@ -19,7 +19,7 @@ interface RawOutlineNode {
   items?: RawOutlineNode[];
 }
 
-async function resolveDestPage(
+export async function resolveDestPage(
   pdf: PDFDocumentProxy,
   dest: string | unknown[] | null | undefined
 ): Promise<number | null> {
@@ -56,7 +56,7 @@ export async function extractPdfOutline(pdf: PDFDocumentProxy): Promise<OutlineI
     const flat: OutlineItem[] = [];
     async function walk(nodes: RawOutlineNode[], level: number) {
       for (const node of nodes) {
-        if (flat.length >= 300) return;
+        if (flat.length >= 2000) return;
         const title = (node.title || "").replace(/\s+/g, " ").trim();
         const page = await resolveDestPage(pdf, node.dest);
         if (title && page && page >= 1 && page <= pdf.numPages) {
@@ -69,6 +69,16 @@ export async function extractPdfOutline(pdf: PDFDocumentProxy): Promise<OutlineI
     }
     await walk(raw, 0);
     return flat;
+  } catch {
+    return [];
+  }
+}
+
+export async function extractPdfPageLabels(pdf: PDFDocumentProxy): Promise<string[]> {
+  try {
+    const labels = await pdf.getPageLabels();
+    if (!Array.isArray(labels) || labels.length !== pdf.numPages) return [];
+    return labels.map((l, i) => (typeof l === "string" && l.trim() ? l.trim() : String(i + 1)));
   } catch {
     return [];
   }
@@ -265,14 +275,10 @@ export async function indexPdfProgressively(
   pdf: PDFDocumentProxy,
   existingPages: IndexedPage[] | undefined,
   onProgress: (indexedCount: number, total: number, pages: IndexedPage[]) => void,
-  signal: AbortSignal
+  signal: AbortSignal,
+  onCheckpoint?: (pages: IndexedPage[]) => void
 ): Promise<IndexedPage[]> {
   const total = pdf.numPages;
-
-  if (existingPages && existingPages.length === total) {
-    onProgress(total, total, existingPages);
-    return existingPages;
-  }
 
   const emptySignals: PageSignals = {
     hasAbstract: false,
@@ -290,36 +296,67 @@ export async function indexPdfProgressively(
     citationCount: 0,
   };
 
-  const pages: IndexedPage[] = Array.from({ length: total }, (_, i) => ({
-    page: i + 1,
-    text: "",
-    headings: [],
-    captions: [],
-    signals: emptySignals,
-  }));
+  // Reuse any previously extracted pages (even partial checkpoints from an interrupted 1,000p book!)
+  const pages: IndexedPage[] = Array.from({ length: total }, (_, i) => {
+    const cached = existingPages?.[i];
+    if (cached && cached.page === i + 1) return cached;
+    return {
+      page: i + 1,
+      text: "",
+      headings: [],
+      captions: [],
+      signals: emptySignals,
+    };
+  });
 
-  const BATCH_SIZE = 10;
-  for (let start = 1; start <= total; start += BATCH_SIZE) {
+  const alreadyExtracted = (p: IndexedPage) =>
+    p.text.length > 0 || p.headings.length > 0 || p.captions.length > 0;
+
+  let doneCount = pages.reduce((acc, p) => acc + (alreadyExtracted(p) ? 1 : 0), 0);
+  const missingPageNums: number[] = [];
+  for (let p = 1; p <= total; p++) {
+    if (!alreadyExtracted(pages[p - 1])) missingPageNums.push(p);
+  }
+
+  // If 95%+ already cached (some blank cover/separator pages genuinely have no text), treat as complete
+  if (existingPages && existingPages.length === total && doneCount >= Math.floor(total * 0.95)) {
+    onProgress(total, total, pages);
+    return pages;
+  }
+
+  if (doneCount > 0) {
+    onProgress(doneCount, total, pages);
+  }
+
+  const BATCH_SIZE = 12;
+  let lastCheckpoint = doneCount;
+
+  for (let idx = 0; idx < missingPageNums.length; idx += BATCH_SIZE) {
     if (signal.aborted) return pages;
-    const end = Math.min(total, start + BATCH_SIZE - 1);
-    const batch: Promise<void>[] = [];
-    for (let p = start; p <= end; p++) {
-      batch.push(
-        extractIndexedPage(pdf, p)
-          .then((indexed) => {
-            pages[p - 1] = indexed;
-          })
-          .catch(() => {
-            // keep empty placeholder on broken page
-          })
-      );
-    }
+    const slice = missingPageNums.slice(idx, idx + BATCH_SIZE);
+    const batch: Promise<void>[] = slice.map((p) =>
+      extractIndexedPage(pdf, p)
+        .then((indexed) => {
+          pages[p - 1] = indexed;
+        })
+        .catch(() => {
+          // keep empty placeholder on broken page
+        })
+    );
     await Promise.all(batch);
     if (signal.aborted) return pages;
-    onProgress(end, total, pages);
+    doneCount = Math.min(total, doneCount + slice.length);
+    onProgress(doneCount, total, pages);
+
+    if (onCheckpoint && doneCount - lastCheckpoint >= 120) {
+      lastCheckpoint = doneCount;
+      onCheckpoint([...pages]);
+    }
+
     await new Promise((r) => setTimeout(r, 0));
   }
 
+  onProgress(total, total, pages);
   return pages;
 }
 

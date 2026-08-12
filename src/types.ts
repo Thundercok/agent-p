@@ -28,6 +28,51 @@ export interface IndexedPage {
   signals: PageSignals;
 }
 
+export interface PageChunk {
+  page: number;
+  chunkIndex: number;
+  heading: string;
+  text: string;
+}
+
+/** Compact Int8-quantized 384-dim neural embedding for a PDF passage (~384 bytes/chunk) */
+export interface PageVectorEntry {
+  page: number;
+  chunkIndex: number;
+  heading: string;
+  text: string;
+  vector: Int8Array;
+}
+
+export interface TinyLmState {
+  phase: "idle" | "loading" | "embedding" | "ready" | "error";
+  downloadPct: number;
+  embeddedPages: number;
+  totalPages: number;
+  rerankerReady: boolean;
+  error?: string;
+}
+
+export type HighlightColor = "yellow" | "green" | "blue" | "rose";
+
+export interface SavedHighlight {
+  id: string;
+  page: number;
+  text: string;
+  color: HighlightColor;
+  note?: string;
+  createdAt: number;
+}
+
+export interface PageNote {
+  id: string;
+  page: number;
+  content: string;
+  source?: "user" | "lm";
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface StoredPdfMeta {
   id: string;
   fileName: string;
@@ -36,13 +81,17 @@ export interface StoredPdfMeta {
   lastPage: number;
   zoom: number;
   pinnedPages: number[];
+  highlights?: SavedHighlight[];
+  notes?: PageNote[];
   openedAt: number;
+  sourceUrl?: string;
 }
 
 export interface StoredPdfRecord {
   meta: StoredPdfMeta;
   bytes: Uint8Array;
   indexedPages?: IndexedPage[];
+  vectors?: PageVectorEntry[];
 }
 
 export interface PageMatch {

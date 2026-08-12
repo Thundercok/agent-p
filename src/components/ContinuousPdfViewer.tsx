@@ -1,42 +1,250 @@
 import React, {
   forwardRef,
+  useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import { TextLayer } from "pdfjs-dist";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
+import type { HighlightColor, SavedHighlight } from "../types";
+import { resolveDestPage } from "../lib/pdfEngine";
 
 export interface ContinuousPdfViewerHandle {
   scrollToPage: (page: number, smooth?: boolean) => void;
+  getFitWidthZoom: (spreadOverride?: boolean) => number;
+  highlightCurrentSelection: (color?: HighlightColor) => boolean;
 }
 
 interface ContinuousPdfViewerProps {
   pdfProxy: PDFDocumentProxy;
   zoom: number;
+  rotation: number;
+  nightPaper: boolean;
+  twoPageSpread: boolean;
   initialPage: number;
   highlightPage: number | null;
   highlightPhrase: string;
+  highlightSeq: number;
+  savedHighlights: SavedHighlight[];
   onVisiblePageChange: (page: number) => void;
+  onInternalLinkJump?: (targetPage: number) => void;
+  onWheelZoom?: (delta: number) => void;
+  onAddHighlight?: (page: number, text: string, color: HighlightColor) => void;
+  onRecolorHighlight?: (id: string, color: HighlightColor) => void;
+  onDeleteHighlight?: (id: string) => void;
+  onEditHighlightNote?: (highlightId: string) => void;
+  onAddNoteFromSelection?: (page: number, text: string) => void;
+  onCopiedText?: () => void;
+  onExplainSelection?: (page: number, selectedText: string) => void;
+  onFindDefinition?: (page: number, selectedText: string) => void;
 }
+
+type PdfLinkBox =
+  | {
+      kind: "internal";
+      id: string;
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+      targetPage: number;
+    }
+  | {
+      kind: "external";
+      id: string;
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+      url: string;
+      hostLabel: string;
+    };
 
 interface PdfPageSlotProps {
   pdfProxy: PDFDocumentProxy;
   pageNumber: number;
   zoom: number;
+  rotation: number;
+  nightPaper: boolean;
+  inView: boolean;
   fallbackWidth: number;
   fallbackHeight: number;
   isActiveTarget: boolean;
   highlightPhrase: string;
+  highlightSeq: number;
+  pageHighlights: SavedHighlight[];
   registerNode: (page: number, el: HTMLDivElement | null) => void;
+  onInternalLinkJump?: (targetPage: number) => void;
 }
+
+const EMPTY_HIGHLIGHTS: SavedHighlight[] = [];
+const ALL_HL_CLASSES = [
+  "pdf-match-span",
+  "pdf-hl-yellow",
+  "pdf-hl-green",
+  "pdf-hl-blue",
+  "pdf-hl-rose",
+];
 
 function normalizeStr(s: string): string {
   return s
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
     .toLowerCase();
+}
+
+/**
+ * Rejoins soft line-break hyphens from PDF.js TextLayer selections
+ * (e.g. "mathemat-\nical" -> "mathematical") without touching real compound words.
+ */
+function cleanPdfSelectionText(raw: string): string {
+  return raw
+    .replace(/([A-Za-zÀ-ỹ]{2,})-\s*\n+\s*([a-zà-ỹ]{2,})/g, "$1$2")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function parseSafeExternalUrl(raw: unknown): { url: string; hostLabel: string } | null {
+  if (typeof raw !== "string" || !raw.trim()) return null;
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    return {
+      url: parsed.toString(),
+      hostLabel: parsed.hostname.replace(/^www\./, ""),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Locates the best contiguous cluster of TextLayer spans matching `phrase`,
+ * applies `cssClass` (and optional `highlightId` for on-page click popovers),
+ * and returns the first matched span element.
+ */
+function markBestSpanCluster(
+  spans: HTMLElement[],
+  normSpans: string[],
+  phrase: string,
+  cssClass: string,
+  highlightId?: string
+): HTMLElement | null {
+  const clean = phrase.trim();
+  if (!clean || spans.length === 0) return null;
+
+  const words = normalizeStr(clean)
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 2)
+    .slice(0, 14);
+  if (words.length === 0) return null;
+
+  const windowSize = Math.min(18, Math.max(2, words.length + 3));
+  let bestStart = -1;
+  let bestEnd = -1;
+  let bestScore = 0;
+
+  for (let i = 0; i < normSpans.length; i++) {
+    if (!normSpans[i]) continue;
+    let combined = "";
+    const endLimit = Math.min(normSpans.length, i + windowSize);
+    for (let j = i; j < endLimit; j++) {
+      if (!normSpans[j]) continue;
+      combined = combined ? `${combined} ${normSpans[j]}` : normSpans[j];
+
+      let matchedWords = 0;
+      for (const w of words) {
+        if (combined.includes(w)) matchedWords++;
+      }
+      if (matchedWords === 0) continue;
+
+      const spanCount = j - i + 1;
+      const density = matchedWords / words.length;
+      const exactBonus = combined.includes(words.slice(0, 3).join(" ")) ? 1.5 : 0;
+      const score = density * 10 + exactBonus - spanCount * 0.14;
+
+      if (score > bestScore && matchedWords >= Math.min(2, words.length)) {
+        bestScore = score;
+        bestStart = i;
+        bestEnd = j;
+      }
+    }
+  }
+
+  let firstMatchEl: HTMLElement | null = null;
+  if (bestStart !== -1 && bestEnd >= bestStart) {
+    for (let k = bestStart; k <= bestEnd; k++) {
+      if (normSpans[k]) {
+        spans[k].classList.add(cssClass);
+        if (highlightId) spans[k].dataset.hlId = highlightId;
+        if (!firstMatchEl) firstMatchEl = spans[k];
+      }
+    }
+  } else {
+    const primary = words[0];
+    for (let k = 0; k < normSpans.length; k++) {
+      if (primary.length >= 4 && normSpans[k].includes(primary)) {
+        spans[k].classList.add(cssClass);
+        if (highlightId) spans[k].dataset.hlId = highlightId;
+        firstMatchEl = spans[k];
+        break;
+      }
+    }
+  }
+
+  return firstMatchEl;
+}
+
+function applyAllHighlights(
+  container: HTMLElement,
+  activePhrase: string,
+  pageHighlights: SavedHighlight[],
+  scrollToActive: boolean
+): void {
+  const spans = Array.from(container.querySelectorAll("span"));
+  if (spans.length === 0) return;
+
+  for (const span of spans) {
+    span.classList.remove(...ALL_HL_CLASSES);
+    delete span.dataset.hlId;
+  }
+
+  if (!activePhrase.trim() && pageHighlights.length === 0) return;
+
+  // Strip line-break hyphens from span text too so de-hyphenated highlights still match cleanly
+  const normSpans = spans.map((s) =>
+    normalizeStr((s.textContent || "").replace(/-\s*$/, "")).trim()
+  );
+
+  // 1. Apply persistent user highlights (tagged with data-hl-id for direct click popover)
+  for (const hl of pageHighlights) {
+    markBestSpanCluster(spans, normSpans, hl.text, `pdf-hl-${hl.color}`, hl.id);
+  }
+
+  // 2. Apply active search / focus highlight and scroll directly to that passage if off-screen
+  if (activePhrase.trim()) {
+    const firstMatchEl = markBestSpanCluster(spans, normSpans, activePhrase, "pdf-match-span");
+    if (scrollToActive && firstMatchEl) {
+      const rect = firstMatchEl.getBoundingClientRect();
+      const outOfView = rect.top < 72 || rect.bottom > window.innerHeight - 160;
+      if (outOfView) {
+        firstMatchEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  }
+}
+
+interface RawLinkAnnotation {
+  subtype?: string;
+  dest?: string | unknown[] | null;
+  url?: string;
+  unsafeUrl?: string;
+  rect?: number[];
 }
 
 const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
@@ -44,50 +252,62 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
     pdfProxy,
     pageNumber,
     zoom,
+    rotation,
+    nightPaper,
+    inView,
     fallbackWidth,
     fallbackHeight,
     isActiveTarget,
     highlightPhrase,
+    highlightSeq,
+    pageHighlights,
     registerNode,
+    onInternalLinkJump,
   }) => {
     const slotRef = useRef<HTMLDivElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const textLayerRef = useRef<HTMLDivElement | null>(null);
-    const [inView, setInView] = useState(false);
-    const [size, setSize] = useState<{ w: number; h: number }>({
-      w: Math.round(fallbackWidth * zoom),
-      h: Math.round(fallbackHeight * zoom),
+    const [links, setLinks] = useState<PdfLinkBox[]>([]);
+
+    const isRotatedSideways = rotation % 180 !== 0;
+    const estW = Math.round((isRotatedSideways ? fallbackHeight : fallbackWidth) * zoom);
+    const estH = Math.round((isRotatedSideways ? fallbackWidth : fallbackHeight) * zoom);
+
+    const [size, setSize] = useState<{ w: number; h: number }>({ w: estW, h: estH });
+
+    const highlightRef = useRef<{
+      active: boolean;
+      phrase: string;
+      saved: SavedHighlight[];
+    }>({
+      active: isActiveTarget,
+      phrase: highlightPhrase,
+      saved: pageHighlights,
     });
+    highlightRef.current = {
+      active: isActiveTarget,
+      phrase: highlightPhrase,
+      saved: pageHighlights,
+    };
 
     useEffect(() => {
-      setSize({
-        w: Math.round(fallbackWidth * zoom),
-        h: Math.round(fallbackHeight * zoom),
-      });
-    }, [fallbackWidth, fallbackHeight, zoom]);
+      setSize({ w: estW, h: estH });
+    }, [estW, estH]);
 
     useEffect(() => {
       const el = slotRef.current;
       registerNode(pageNumber, el);
-      if (!el) return;
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const entry = entries[0];
-          if (entry) setInView(entry.isIntersecting);
-        },
-        { rootMargin: "900px 0px" }
-      );
-      observer.observe(el);
-
       return () => {
-        observer.disconnect();
         registerNode(pageNumber, null);
       };
     }, [pageNumber, registerNode]);
 
+    // Canvas + TextLayer + Clickable Internal & External Link Annotations
     useEffect(() => {
-      if (!inView) return;
+      if (!inView) {
+        setLinks([]);
+        return;
+      }
 
       let cancelled = false;
       let renderTask: RenderTask | null = null;
@@ -102,7 +322,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
           const page = await pdfProxy.getPage(pageNumber);
           if (cancelled) return;
 
-          const viewport = page.getViewport({ scale: zoom });
+          const viewport = page.getViewport({ scale: zoom, rotation });
           const w = Math.floor(viewport.width);
           const h = Math.floor(viewport.height);
           setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
@@ -136,7 +356,78 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
           await textLayerInstance.render();
           if (cancelled) return;
 
-          applyHighlight(textContainer, isActiveTarget ? highlightPhrase : "");
+          applyAllHighlights(
+            textContainer,
+            highlightRef.current.active ? highlightRef.current.phrase : "",
+            highlightRef.current.saved,
+            highlightRef.current.active && Boolean(highlightRef.current.phrase)
+          );
+
+          // Extract both internal TOC/cross-reference links AND safe external http(s) URLs
+          try {
+            const annots = (await page.getAnnotations({ intent: "display" })) as RawLinkAnnotation[];
+            if (cancelled) return;
+            const linkAnnots = annots
+              .filter(
+                (a) =>
+                  a.subtype === "Link" &&
+                  (a.dest || a.url || a.unsafeUrl) &&
+                  Array.isArray(a.rect) &&
+                  a.rect.length === 4
+              )
+              .slice(0, 140);
+
+            if (linkAnnots.length > 0) {
+              const resolvedBoxes: PdfLinkBox[] = [];
+              const destTargets = await Promise.all(
+                linkAnnots.map((a) => (a.dest ? resolveDestPage(pdfProxy, a.dest) : Promise.resolve(null)))
+              );
+              if (cancelled) return;
+
+              for (let i = 0; i < linkAnnots.length; i++) {
+                const annot = linkAnnots[i];
+                const rect = viewport.convertToViewportRectangle(annot.rect!);
+                const left = Math.min(rect[0], rect[2]);
+                const top = Math.min(rect[1], rect[3]);
+                const width = Math.abs(rect[2] - rect[0]);
+                const height = Math.abs(rect[3] - rect[1]);
+                if (width < 4 || height < 4) continue;
+
+                const targetPage = destTargets[i];
+                if (targetPage && targetPage !== pageNumber) {
+                  resolvedBoxes.push({
+                    kind: "internal",
+                    id: `${pageNumber}-in-${i}`,
+                    left,
+                    top,
+                    width,
+                    height,
+                    targetPage,
+                  });
+                  continue;
+                }
+
+                const ext = parseSafeExternalUrl(annot.url || annot.unsafeUrl);
+                if (ext) {
+                  resolvedBoxes.push({
+                    kind: "external",
+                    id: `${pageNumber}-ext-${i}`,
+                    left,
+                    top,
+                    width,
+                    height,
+                    url: ext.url,
+                    hostLabel: ext.hostLabel,
+                  });
+                }
+              }
+              setLinks(resolvedBoxes);
+            } else {
+              setLinks([]);
+            }
+          } catch {
+            // Ignore malformed annotation layers
+          }
         } catch (err: unknown) {
           const name = err instanceof Error ? err.name : "";
           if (name !== "RenderingCancelledException" && !cancelled) {
@@ -163,21 +454,33 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
             // ignore
           }
         }
+        const c = canvasRef.current;
+        if (c) {
+          c.width = 0;
+          c.height = 0;
+        }
       };
-    }, [inView, pdfProxy, pageNumber, zoom, isActiveTarget, highlightPhrase]);
+    }, [inView, pdfProxy, pageNumber, zoom, rotation]);
 
-    // Fast highlight update without re-rendering canvas when highlight changes on already-rendered page
+    // Zero-flash highlight update when search match, highlightSeq, OR saved highlights change
     useEffect(() => {
       if (!inView || !textLayerRef.current) return;
-      applyHighlight(textLayerRef.current, isActiveTarget ? highlightPhrase : "");
-    }, [inView, isActiveTarget, highlightPhrase]);
+      applyAllHighlights(
+        textLayerRef.current,
+        isActiveTarget ? highlightPhrase : "",
+        pageHighlights,
+        isActiveTarget && Boolean(highlightPhrase)
+      );
+    }, [inView, isActiveTarget, highlightPhrase, highlightSeq, pageHighlights]);
 
     return (
       <div
         ref={slotRef}
         data-page-number={pageNumber}
         style={{ width: size.w, height: size.h }}
-        className={`relative mx-auto bg-white transition-shadow duration-200 pdf-page-shadow ${
+        className={`relative shrink-0 transition-shadow duration-200 pdf-page-shadow ${
+          nightPaper ? "bg-[#1c1c1c]" : "bg-white"
+        } ${
           isActiveTarget
             ? "ring-2 ring-[#2563eb] ring-offset-4 ring-offset-[#f4f4f4] dark:ring-[#60a5fa] dark:ring-offset-[#111111]"
             : ""
@@ -185,8 +488,49 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
       >
         {inView ? (
           <>
-            <canvas ref={canvasRef} className="block" />
+            <canvas
+              ref={canvasRef}
+              className={`block ${nightPaper ? "pdf-night-canvas" : ""}`}
+            />
             <div ref={textLayerRef} className="textLayer" />
+            {links.length > 0 && (
+              <div className="pointer-events-none absolute inset-0 z-[3]">
+                {links.map((link) =>
+                  link.kind === "internal" && onInternalLinkJump ? (
+                    <button
+                      key={link.id}
+                      type="button"
+                      onClick={() => onInternalLinkJump(link.targetPage)}
+                      title={`Jump to p.${link.targetPage}`}
+                      aria-label={`Jump to page ${link.targetPage}`}
+                      style={{
+                        left: link.left,
+                        top: link.top,
+                        width: link.width,
+                        height: link.height,
+                      }}
+                      className="pointer-events-auto absolute cursor-pointer rounded-[2px] transition-colors hover:bg-[#2563eb]/15 focus:outline-none focus:ring-1 focus:ring-[#2563eb]"
+                    />
+                  ) : link.kind === "external" ? (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`Open ${link.hostLabel} ↗`}
+                      aria-label={`Open external link ${link.hostLabel}`}
+                      style={{
+                        left: link.left,
+                        top: link.top,
+                        width: link.width,
+                        height: link.height,
+                      }}
+                      className="pointer-events-auto absolute cursor-pointer rounded-[2px] transition-colors hover:bg-[#16a34a]/15 hover:underline focus:outline-none focus:ring-1 focus:ring-[#16a34a]"
+                    />
+                  ) : null
+                )}
+              </div>
+            )}
           </>
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs font-code text-[#a3a3a3]">
@@ -198,158 +542,669 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
   }
 );
 
-function applyHighlight(container: HTMLElement, phrase: string) {
-  const spans = Array.from(container.querySelectorAll("span"));
-  for (const span of spans) {
-    span.classList.remove("pdf-match-span");
-  }
-  const clean = phrase.trim();
-  if (!clean || spans.length === 0) return;
-
-  const words = normalizeStr(clean)
-    .split(/[^a-z0-9]+/)
-    .filter((w) => w.length >= 3);
-  if (words.length === 0) return;
-
-  // Find contiguous spans whose combined text best contains the target phrase words
-  const normPhrase = normalizeStr(clean);
-  let matchedAny = false;
-  for (const span of spans) {
-    const txt = normalizeStr(span.textContent || "");
-    if (!txt) continue;
-    if (normPhrase.includes(txt) && txt.length >= 5) {
-      span.classList.add("pdf-match-span");
-      matchedAny = true;
-    }
-  }
-  if (!matchedAny) {
-    for (const span of spans) {
-      const txt = normalizeStr(span.textContent || "");
-      if (!txt) continue;
-      let hits = 0;
-      for (const w of words) {
-        if (txt.includes(w)) hits++;
-      }
-      if (hits >= Math.min(2, words.length)) {
-        span.classList.add("pdf-match-span");
-      }
-    }
-  }
-}
+const HIGHLIGHT_SWATCHES: { color: HighlightColor; bg: string; label: string }[] = [
+  { color: "yellow", bg: "bg-[#facc15]", label: "Yellow highlight" },
+  { color: "green", bg: "bg-[#4ade80]", label: "Green highlight" },
+  { color: "blue", bg: "bg-[#60a5fa]", label: "Blue highlight" },
+  { color: "rose", bg: "bg-[#fb7185]", label: "Rose highlight" },
+];
 
 export const ContinuousPdfViewer = forwardRef<
   ContinuousPdfViewerHandle,
   ContinuousPdfViewerProps
->(({ pdfProxy, zoom, initialPage, highlightPage, highlightPhrase, onVisiblePageChange }, ref) => {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const pageNodesRef = useRef<Map<number, HTMLDivElement>>(new Map());
-  const [baseDims, setBaseDims] = useState<{ w: number; h: number }>({ w: 612, h: 792 });
-  const initialJumpDoneRef = useRef<PDFDocumentProxy | null>(null);
+>(
+  (
+    {
+      pdfProxy,
+      zoom,
+      rotation,
+      nightPaper,
+      twoPageSpread,
+      initialPage,
+      highlightPage,
+      highlightPhrase,
+      highlightSeq,
+      savedHighlights,
+      onVisiblePageChange,
+      onInternalLinkJump,
+      onWheelZoom,
+      onAddHighlight,
+      onRecolorHighlight,
+      onDeleteHighlight,
+      onEditHighlightNote,
+      onAddNoteFromSelection,
+      onCopiedText,
+      onExplainSelection,
+      onFindDefinition,
+    },
+    ref
+  ) => {
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const pageNodesRef = useRef<Map<number, HTMLDivElement>>(new Map());
+    const sharedObserverRef = useRef<IntersectionObserver | null>(null);
+    const [visiblePages, setVisiblePages] = useState<Set<number>>(
+      () => new Set([initialPage, Math.max(1, initialPage - 1), Math.min(pdfProxy.numPages, initialPage + 1)])
+    );
+    const [baseDims, setBaseDims] = useState<{ w: number; h: number }>({ w: 612, h: 792 });
+    const [dimsLoadedFor, setDimsLoadedFor] = useState<PDFDocumentProxy | null>(null);
+    const initialJumpDoneRef = useRef<PDFDocumentProxy | null>(null);
+    const visiblePageRef = useRef<number>(initialPage);
+    const scrollOffsetRatioRef = useRef<number>(0);
+    const scrollLockUntilRef = useRef<number>(0);
+    const prevLayoutKeyRef = useRef<string>(`${zoom}|${rotation}|${twoPageSpread}`);
 
-  useEffect(() => {
-    let active = true;
-    pdfProxy
-      .getPage(1)
-      .then((p) => {
-        if (!active) return;
-        const vp = p.getViewport({ scale: 1 });
-        setBaseDims({ w: vp.width, h: vp.height });
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [pdfProxy]);
+    const [selectionBar, setSelectionBar] = useState<{
+      text: string;
+      page: number;
+      x: number;
+      y: number;
+      placeBelow: boolean;
+    } | null>(null);
 
-  const registerNode = React.useCallback((page: number, el: HTMLDivElement | null) => {
-    if (el) pageNodesRef.current.set(page, el);
-    else pageNodesRef.current.delete(page);
-  }, []);
+    const [clickedHighlight, setClickedHighlight] = useState<{
+      hl: SavedHighlight;
+      x: number;
+      y: number;
+      placeBelow: boolean;
+    } | null>(null);
 
-  const scrollToPage = React.useCallback((page: number, smooth = true) => {
-    const target = pageNodesRef.current.get(page);
-    if (target) {
+    // Group saved highlights by page & index by id for O(1) click lookup
+    const { highlightsByPage, highlightsById } = useMemo(() => {
+      const byPage = new Map<number, SavedHighlight[]>();
+      const byId = new Map<string, SavedHighlight>();
+      for (const hl of savedHighlights) {
+        byId.set(hl.id, hl);
+        const list = byPage.get(hl.page);
+        if (list) list.push(hl);
+        else byPage.set(hl.page, [hl]);
+      }
+      return { highlightsByPage: byPage, highlightsById: byId };
+    }, [savedHighlights]);
+
+    const highlightsByIdRef = useRef(highlightsById);
+    highlightsByIdRef.current = highlightsById;
+
+    // Close on-page highlight popover if that highlight was deleted
+    useEffect(() => {
+      if (clickedHighlight && !highlightsById.has(clickedHighlight.hl.id)) {
+        setClickedHighlight(null);
+      } else if (clickedHighlight) {
+        const fresh = highlightsById.get(clickedHighlight.hl.id);
+        if (fresh && fresh !== clickedHighlight.hl) {
+          setClickedHighlight((prev) => (prev ? { ...prev, hl: fresh } : null));
+        }
+      }
+    }, [highlightsById, clickedHighlight]);
+
+    // One single shared IntersectionObserver for all 1,000+ pages
+    useEffect(() => {
+      const scroller = containerRef.current;
+      if (!scroller) return;
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          setVisiblePages((prev) => {
+            let changed = false;
+            const next = new Set(prev);
+            for (const entry of entries) {
+              const p = Number((entry.target as HTMLElement).dataset.pageNumber);
+              if (!p) continue;
+              if (entry.isIntersecting) {
+                if (!next.has(p)) {
+                  next.add(p);
+                  changed = true;
+                }
+              } else {
+                if (next.has(p)) {
+                  next.delete(p);
+                  changed = true;
+                }
+              }
+            }
+            return changed ? next : prev;
+          });
+        },
+        { root: scroller, rootMargin: "900px 0px" }
+      );
+
+      sharedObserverRef.current = observer;
+      pageNodesRef.current.forEach((node) => observer.observe(node));
+
+      return () => {
+        observer.disconnect();
+        sharedObserverRef.current = null;
+      };
+    }, [pdfProxy]);
+
+    useEffect(() => {
+      let active = true;
+      pdfProxy
+        .getPage(1)
+        .then((p) => {
+          if (!active) return;
+          const vp = p.getViewport({ scale: 1 });
+          setBaseDims({ w: vp.width, h: vp.height });
+          setDimsLoadedFor(pdfProxy);
+        })
+        .catch(() => {
+          if (active) setDimsLoadedFor(pdfProxy);
+        });
+      return () => {
+        active = false;
+      };
+    }, [pdfProxy]);
+
+    const registerNode = useCallback((page: number, el: HTMLDivElement | null) => {
+      const prev = pageNodesRef.current.get(page);
+      if (prev && sharedObserverRef.current) {
+        sharedObserverRef.current.unobserve(prev);
+      }
+      if (el) {
+        pageNodesRef.current.set(page, el);
+        sharedObserverRef.current?.observe(el);
+      } else {
+        pageNodesRef.current.delete(page);
+      }
+    }, []);
+
+    const scrollToPage = useCallback((page: number, smooth = true) => {
+      const target = pageNodesRef.current.get(page);
+      if (!target) return;
+      const dist = Math.abs(page - visiblePageRef.current);
+      const useSmooth = smooth && dist <= 12;
+      visiblePageRef.current = page;
+      scrollOffsetRatioRef.current = 0;
+      scrollLockUntilRef.current = performance.now() + (useSmooth ? 420 : 150);
       target.scrollIntoView({
-        behavior: smooth ? "smooth" : "auto",
+        behavior: useSmooth ? "smooth" : "auto",
         block: "start",
       });
-    }
-  }, []);
+    }, []);
 
-  useImperativeHandle(ref, () => ({ scrollToPage }), [scrollToPage]);
+    const getFitWidthZoom = useCallback(
+      (spreadOverride?: boolean) => {
+        const scroller = containerRef.current;
+        const effectiveBaseW = rotation % 180 !== 0 ? baseDims.h : baseDims.w;
+        if (!scroller || effectiveBaseW <= 0) return 1.1;
+        const isSpread = spreadOverride ?? twoPageSpread;
+        const available = Math.max(320, scroller.clientWidth - 72);
+        const totalBaseW = isSpread ? effectiveBaseW * 2 + 16 : effectiveBaseW;
+        const fit = available / totalBaseW;
+        return Math.max(0.55, Math.min(2.2, +fit.toFixed(2)));
+      },
+      [baseDims.w, baseDims.h, rotation, twoPageSpread]
+    );
 
-  // Auto-resume at initialPage once document mounts
-  useEffect(() => {
-    if (initialJumpDoneRef.current === pdfProxy) return;
-    initialJumpDoneRef.current = pdfProxy;
-    if (initialPage > 1) {
-      const timer = setTimeout(() => {
-        scrollToPage(initialPage, false);
-      }, 60);
-      return () => clearTimeout(timer);
-    }
-  }, [pdfProxy, initialPage, scrollToPage]);
+    const highlightCurrentSelection = useCallback(
+      (color: HighlightColor = "yellow"): boolean => {
+        if (!onAddHighlight) return false;
+        const scroller = containerRef.current;
+        const sel = window.getSelection();
+        if (!scroller || !sel || sel.isCollapsed) return false;
+        const anchorNode = sel.anchorNode;
+        if (!anchorNode || !scroller.contains(anchorNode)) return false;
+        const text = cleanPdfSelectionText(sel.toString());
+        if (text.length < 2) return false;
+        const anchorEl =
+          anchorNode.nodeType === Node.ELEMENT_NODE
+            ? (anchorNode as HTMLElement)
+            : anchorNode.parentElement;
+        const pageHost = anchorEl?.closest("[data-page-number]") as HTMLElement | null;
+        const pageNum = pageHost ? parseInt(pageHost.dataset.pageNumber || "1", 10) : visiblePageRef.current;
+        setSelectionBar(null);
+        sel.removeAllRanges();
+        onAddHighlight(pageNum, text, color);
+        return true;
+      },
+      [onAddHighlight]
+    );
 
-  // Track currently visible page on scroll
-  useEffect(() => {
-    const scroller = containerRef.current;
-    if (!scroller) return;
+    useImperativeHandle(
+      ref,
+      () => ({ scrollToPage, getFitWidthZoom, highlightCurrentSelection }),
+      [scrollToPage, getFitWidthZoom, highlightCurrentSelection]
+    );
 
-    let rafId = 0;
-    const handleScroll = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
+    // Preserve exact fractional reading offset inside the active page across zoom, rotation & spread toggles!
+    useLayoutEffect(() => {
+      const key = `${zoom}|${rotation}|${twoPageSpread}`;
+      if (prevLayoutKeyRef.current === key) return;
+      prevLayoutKeyRef.current = key;
+
+      const scroller = containerRef.current;
+      const anchorPage = visiblePageRef.current;
+      const node = pageNodesRef.current.get(anchorPage);
+      if (!scroller || !node) return;
+
+      const ratio = Math.max(0, Math.min(0.95, scrollOffsetRatioRef.current));
+      scrollLockUntilRef.current = performance.now() + 260;
+
+      const raf = requestAnimationFrame(() => {
         const scrollerRect = scroller.getBoundingClientRect();
-        const midY = scrollerRect.top + scrollerRect.height * 0.35;
-        let closestPage = 1;
-        let closestDist = Infinity;
-
-        pageNodesRef.current.forEach((node, pageNum) => {
-          const rect = node.getBoundingClientRect();
-          const center = rect.top + rect.height / 2;
-          const dist = Math.abs(center - midY);
-          if (dist < closestDist) {
-            closestDist = dist;
-            closestPage = pageNum;
-          }
-        });
-
-        onVisiblePageChange(closestPage);
+        const nodeRect = node.getBoundingClientRect();
+        const nodeTopInScroller = nodeRect.top - scrollerRect.top + scroller.scrollTop;
+        scroller.scrollTop = Math.max(0, nodeTopInScroller + ratio * nodeRect.height - 24);
       });
-    };
+      return () => cancelAnimationFrame(raf);
+    }, [zoom, rotation, twoPageSpread]);
 
-    scroller.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      scroller.removeEventListener("scroll", handleScroll);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, [onVisiblePageChange]);
+    // Auto-resume at initialPage AFTER true page dimensions load
+    useEffect(() => {
+      if (dimsLoadedFor !== pdfProxy) return;
+      if (initialJumpDoneRef.current === pdfProxy) return;
+      initialJumpDoneRef.current = pdfProxy;
+      visiblePageRef.current = initialPage;
+      if (initialPage > 1) {
+        const raf = requestAnimationFrame(() => {
+          scrollToPage(initialPage, false);
+        });
+        return () => cancelAnimationFrame(raf);
+      }
+    }, [dimsLoadedFor, pdfProxy, initialPage, scrollToPage]);
 
-  const pages = Array.from({ length: pdfProxy.numPages }, (_, i) => i + 1);
+    // O(log N) binary search scroll-spy + fractional within-page offset tracking
+    useEffect(() => {
+      const scroller = containerRef.current;
+      if (!scroller) return;
 
-  return (
-    <div
-      ref={containerRef}
-      className="flex-1 overflow-y-auto px-4 py-7 sm:px-8"
-    >
-      <div className="flex flex-col items-center gap-5 pb-16">
-        {pages.map((pageNum) => (
-          <PdfPageSlot
-            key={`${pdfProxy.fingerprints[0]}-${pageNum}`}
-            pdfProxy={pdfProxy}
-            pageNumber={pageNum}
-            zoom={zoom}
-            fallbackWidth={baseDims.w}
-            fallbackHeight={baseDims.h}
-            isActiveTarget={highlightPage === pageNum}
-            highlightPhrase={highlightPhrase}
-            registerNode={registerNode}
-          />
-        ))}
+      const totalPages = pdfProxy.numPages;
+      let rafId = 0;
+
+      const handleScroll = () => {
+        if (performance.now() < scrollLockUntilRef.current) return;
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          if (performance.now() < scrollLockUntilRef.current) return;
+
+          const scrollerRect = scroller.getBoundingClientRect();
+          const midY = scrollerRect.top + scrollerRect.height * 0.35;
+
+          let lo = 1;
+          let hi = totalPages;
+          while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            const node = pageNodesRef.current.get(mid);
+            if (!node) break;
+            const rect = node.getBoundingClientRect();
+            if (rect.bottom < midY) {
+              lo = mid + 1;
+            } else {
+              hi = mid;
+            }
+          }
+
+          let closestPage = lo;
+          let closestDist = Infinity;
+          for (let p = Math.max(1, lo - 2); p <= Math.min(totalPages, lo + 2); p++) {
+            const node = pageNodesRef.current.get(p);
+            if (!node) continue;
+            const rect = node.getBoundingClientRect();
+            const center = rect.top + rect.height / 2;
+            const dist = Math.abs(center - midY);
+            if (dist < closestDist) {
+              closestDist = dist;
+              closestPage = p;
+            }
+          }
+
+          const activeNode = pageNodesRef.current.get(closestPage);
+          if (activeNode) {
+            const r = activeNode.getBoundingClientRect();
+            const offsetPx = scrollerRect.top + 24 - r.top;
+            scrollOffsetRatioRef.current = Math.max(
+              0,
+              Math.min(0.95, offsetPx / Math.max(1, r.height))
+            );
+          }
+
+          visiblePageRef.current = closestPage;
+          onVisiblePageChange(closestPage);
+        });
+      };
+
+      scroller.addEventListener("scroll", handleScroll, { passive: true });
+      return () => {
+        scroller.removeEventListener("scroll", handleScroll);
+        if (rafId) cancelAnimationFrame(rafId);
+      };
+    }, [pdfProxy.numPages, onVisiblePageChange]);
+
+    // Ctrl / Cmd + Mousewheel (and trackpad pinch) smoothly zooms the PDF
+    useEffect(() => {
+      const scroller = containerRef.current;
+      if (!scroller || !onWheelZoom) return;
+
+      const handleWheel = (e: WheelEvent) => {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          const step = e.deltaY < 0 ? 0.1 : -0.1;
+          onWheelZoom(step);
+        }
+      };
+
+      scroller.addEventListener("wheel", handleWheel, { passive: false });
+      return () => scroller.removeEventListener("wheel", handleWheel);
+    }, [onWheelZoom]);
+
+    // Selection bar + On-page highlight click popover detection
+    useEffect(() => {
+      const scroller = containerRef.current;
+      if (!scroller) return;
+
+      const handleMouseUp = (e: MouseEvent) => {
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed) {
+          setClickedHighlight(null);
+          const text = cleanPdfSelectionText(sel.toString());
+          if (text.length < 3 || text.length > 750) {
+            setSelectionBar(null);
+            return;
+          }
+          const anchorNode = sel.anchorNode;
+          if (!anchorNode || !scroller.contains(anchorNode)) {
+            setSelectionBar(null);
+            return;
+          }
+          const anchorEl =
+            anchorNode.nodeType === Node.ELEMENT_NODE
+              ? (anchorNode as HTMLElement)
+              : anchorNode.parentElement;
+          const pageHost = anchorEl?.closest("[data-page-number]") as HTMLElement | null;
+          const pageNum = pageHost ? parseInt(pageHost.dataset.pageNumber || "1", 10) : 1;
+
+          try {
+            const rect = sel.getRangeAt(0).getBoundingClientRect();
+            if (rect.width === 0 && rect.height === 0) {
+              setSelectionBar(null);
+              return;
+            }
+            const x = Math.max(195, Math.min(window.innerWidth - 195, rect.left + rect.width / 2));
+            const placeBelow = rect.top < 110;
+            const y = placeBelow ? rect.bottom + 10 : rect.top - 10;
+            setSelectionBar({ text, page: pageNum, x, y, placeBelow });
+          } catch {
+            setSelectionBar(null);
+          }
+          return;
+        }
+
+        // Collapsed click: check if user clicked directly on an existing persistent highlight
+        setSelectionBar(null);
+        const target = e.target as HTMLElement | null;
+        const hlSpan = target?.closest?.("[data-hl-id]") as HTMLElement | null;
+        if (hlSpan && hlSpan.dataset.hlId) {
+          const hl = highlightsByIdRef.current.get(hlSpan.dataset.hlId);
+          if (hl) {
+            const rect = hlSpan.getBoundingClientRect();
+            const x = Math.max(130, Math.min(window.innerWidth - 130, rect.left + rect.width / 2));
+            const placeBelow = rect.top < 110;
+            const y = placeBelow ? rect.bottom + 8 : rect.top - 8;
+            setClickedHighlight({ hl, x, y, placeBelow });
+            return;
+          }
+        }
+        setClickedHighlight(null);
+      };
+
+      const clearPopovers = () => {
+        setSelectionBar(null);
+        setClickedHighlight(null);
+      };
+      const handleSelectionChange = () => {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed) setSelectionBar(null);
+      };
+
+      scroller.addEventListener("mouseup", handleMouseUp);
+      scroller.addEventListener("scroll", clearPopovers, { passive: true });
+      document.addEventListener("selectionchange", handleSelectionChange);
+
+      return () => {
+        scroller.removeEventListener("mouseup", handleMouseUp);
+        scroller.removeEventListener("scroll", clearPopovers);
+        document.removeEventListener("selectionchange", handleSelectionChange);
+      };
+    }, []);
+
+    // Build rows: single-page column OR book-style facing two-page spreads (cover 1, then 2-3, 4-5…)
+    const pageRows = useMemo(() => {
+      const total = pdfProxy.numPages;
+      if (!twoPageSpread || total <= 1) {
+        return Array.from({ length: total }, (_, i) => [i + 1]);
+      }
+      const rows: number[][] = [[1]];
+      for (let p = 2; p <= total; p += 2) {
+        if (p + 1 <= total) rows.push([p, p + 1]);
+        else rows.push([p]);
+      }
+      return rows;
+    }, [pdfProxy.numPages, twoPageSpread]);
+
+    return (
+      <div
+        ref={containerRef}
+        className="relative flex-1 overflow-auto px-4 py-7 sm:px-8"
+      >
+        <div className="flex min-w-max flex-col items-center gap-5 pb-56">
+          {pageRows.map((row) => (
+            <div
+              key={row.join("-")}
+              className="flex items-start justify-center gap-4"
+            >
+              {row.map((pageNum) => (
+                <PdfPageSlot
+                  key={`${pdfProxy.fingerprints[0]}-${pageNum}`}
+                  pdfProxy={pdfProxy}
+                  pageNumber={pageNum}
+                  zoom={zoom}
+                  rotation={rotation}
+                  nightPaper={nightPaper}
+                  inView={visiblePages.has(pageNum)}
+                  fallbackWidth={baseDims.w}
+                  fallbackHeight={baseDims.h}
+                  isActiveTarget={highlightPage === pageNum}
+                  highlightPhrase={highlightPhrase}
+                  highlightSeq={highlightSeq}
+                  pageHighlights={highlightsByPage.get(pageNum) || EMPTY_HIGHLIGHTS}
+                  registerNode={registerNode}
+                  onInternalLinkJump={onInternalLinkJump}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+
+        {/* Floating Selection Bar: Highlight (4 colors) · Note · Copy · Explain · Where defined? */}
+        {selectionBar && (
+          <div
+            style={{ left: selectionBar.x, top: selectionBar.y }}
+            onMouseDown={(e) => e.preventDefault()}
+            className={`fixed z-40 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-[#262626] bg-[#171717] px-1.5 py-1 text-xs text-white shadow-xl dark:border-[#404040] dark:bg-[#242424] ${
+              selectionBar.placeBelow ? "" : "-translate-y-full"
+            }`}
+          >
+            {onAddHighlight && (
+              <div className="flex items-center gap-1 px-1">
+                {HIGHLIGHT_SWATCHES.map((sw) => (
+                  <button
+                    key={sw.color}
+                    type="button"
+                    title={`${sw.label} (H for yellow)`}
+                    aria-label={sw.label}
+                    onClick={() => {
+                      const { page, text } = selectionBar;
+                      setSelectionBar(null);
+                      window.getSelection()?.removeAllRanges();
+                      onAddHighlight(page, text, sw.color);
+                    }}
+                    className={`h-4 w-4 rounded-full ${sw.bg} ring-1 ring-white/30 transition-transform hover:scale-125`}
+                  />
+                ))}
+              </div>
+            )}
+
+            {onAddNoteFromSelection && (
+              <>
+                <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const { page, text } = selectionBar;
+                    setSelectionBar(null);
+                    window.getSelection()?.removeAllRanges();
+                    onAddNoteFromSelection(page, text);
+                  }}
+                  className="rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:bg-white/15"
+                >
+                  Note
+                </button>
+              </>
+            )}
+
+            <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => {
+                const { text } = selectionBar;
+                navigator.clipboard
+                  ?.writeText(text)
+                  .then(() => onCopiedText?.())
+                  .catch(() => undefined);
+                setSelectionBar(null);
+                window.getSelection()?.removeAllRanges();
+              }}
+              className="rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:bg-white/15"
+            >
+              Copy
+            </button>
+
+            {onExplainSelection && (
+              <>
+                <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const { page, text } = selectionBar;
+                    setSelectionBar(null);
+                    window.getSelection()?.removeAllRanges();
+                    onExplainSelection(page, text);
+                  }}
+                  className="rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:bg-white/15"
+                >
+                  Explain
+                </button>
+              </>
+            )}
+
+            {onFindDefinition && (
+              <>
+                <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const { page, text } = selectionBar;
+                    setSelectionBar(null);
+                    window.getSelection()?.removeAllRanges();
+                    onFindDefinition(page, text);
+                  }}
+                  className="rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:bg-white/15"
+                >
+                  Where defined?
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Direct On-Page Highlight Popover (click any highlighted passage to recolor, note, copy, or remove) */}
+        {clickedHighlight && !selectionBar && (
+          <div
+            style={{ left: clickedHighlight.x, top: clickedHighlight.y }}
+            onMouseDown={(e) => e.preventDefault()}
+            className={`fixed z-40 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-[#262626] bg-[#171717] px-1.5 py-1 text-xs text-white shadow-xl dark:border-[#404040] dark:bg-[#242424] ${
+              clickedHighlight.placeBelow ? "" : "-translate-y-full"
+            }`}
+          >
+            {onRecolorHighlight && (
+              <div className="flex items-center gap-1 px-1">
+                {HIGHLIGHT_SWATCHES.map((sw) => {
+                  const isCurrent = clickedHighlight.hl.color === sw.color;
+                  return (
+                    <button
+                      key={sw.color}
+                      type="button"
+                      title={`Change to ${sw.color}`}
+                      aria-label={`Change highlight color to ${sw.color}`}
+                      onClick={() => {
+                        onRecolorHighlight(clickedHighlight.hl.id, sw.color);
+                      }}
+                      className={`h-4 w-4 rounded-full ${sw.bg} transition-transform hover:scale-125 ${
+                        isCurrent ? "ring-2 ring-white" : "ring-1 ring-white/25"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            )}
+
+            {(onEditHighlightNote || onAddNoteFromSelection) && (
+              <>
+                <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const { id, page, text } = clickedHighlight.hl;
+                    setClickedHighlight(null);
+                    if (onEditHighlightNote) {
+                      onEditHighlightNote(id);
+                    } else {
+                      onAddNoteFromSelection?.(page, text);
+                    }
+                  }}
+                  className="rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:bg-white/15"
+                >
+                  {clickedHighlight.hl.note ? "Edit note" : "Note"}
+                </button>
+              </>
+            )}
+
+            <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard
+                  ?.writeText(clickedHighlight.hl.text)
+                  .then(() => onCopiedText?.())
+                  .catch(() => undefined);
+                setClickedHighlight(null);
+              }}
+              className="rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:bg-white/15"
+            >
+              Copy
+            </button>
+
+            {onDeleteHighlight && (
+              <>
+                <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const id = clickedHighlight.hl.id;
+                    setClickedHighlight(null);
+                    onDeleteHighlight(id);
+                  }}
+                  className="rounded-md px-2 py-1 text-[11px] font-medium text-[#fca5a5] whitespace-nowrap transition-colors hover:bg-[#dc2626]/25"
+                >
+                  Remove
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </div>
-    </div>
-  );
-});
+    );
+  }
+);
 
 ContinuousPdfViewer.displayName = "ContinuousPdfViewer";

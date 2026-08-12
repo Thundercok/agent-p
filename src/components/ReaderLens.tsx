@@ -1,0 +1,367 @@
+import React, { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  BookmarkPlus,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Copy,
+  CornerDownRight,
+  Loader2,
+  RotateCcw,
+  SendHorizontal,
+  Square,
+  X,
+} from "lucide-react";
+import type { PageMatch } from "../types";
+
+export interface ReaderLensProps {
+  visible: boolean;
+  mode: "flip" | "explain" | "definition";
+  promptLabel: string;
+  targetPage: number | null;
+  jumpBackPage: number | null;
+  matches: PageMatch[];
+  activeMatchIdx: number;
+  streamText: string;
+  isStreaming: boolean;
+  genDownloadPct: number | null;
+  genError: string | null;
+  error: string | null;
+  onSelectMatch: (idx: number) => void;
+  onJumpBack: () => void;
+  onStop: () => void;
+  onRetryGen: () => void;
+  onAskFollowUp: (question: string) => void;
+  onSaveToNotes?: (page: number, content: string) => void;
+  onExplainPage: (page: number) => void;
+  onClose: () => void;
+}
+
+export const ReaderLens: React.FC<ReaderLensProps> = ({
+  visible,
+  mode,
+  promptLabel,
+  targetPage,
+  jumpBackPage,
+  matches,
+  activeMatchIdx,
+  streamText,
+  isStreaming,
+  genDownloadPct,
+  genError,
+  error,
+  onSelectMatch,
+  onJumpBack,
+  onStop,
+  onRetryGen,
+  onAskFollowUp,
+  onSaveToNotes,
+  onExplainPage,
+  onClose,
+}) => {
+  const [followUp, setFollowUp] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [savedNote, setSavedNote] = useState(false);
+  const [minimized, setMinimized] = useState(false);
+
+  // Auto-expand whenever a new prompt or mode triggers
+  useEffect(() => {
+    setMinimized(false);
+    setSavedNote(false);
+  }, [promptLabel, mode, visible]);
+
+  if (!visible) return null;
+
+  const activeMatch = matches[activeMatchIdx] || null;
+  const headingLabel =
+    mode === "explain"
+      ? `Page ${targetPage ?? ""}`
+      : mode === "definition"
+      ? `First introduced on p.${targetPage ?? ""}`
+      : targetPage
+      ? `Flipped to p.${targetPage}`
+      : "Reader Lens";
+
+  const handleCopy = () => {
+    const textToCopy = streamText || activeMatch?.reason || "";
+    if (!textToCopy) return;
+    navigator.clipboard
+      ?.writeText(textToCopy)
+      .then(() => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1500);
+      })
+      .catch(() => undefined);
+  };
+
+  return (
+    <section
+      aria-label="Local language model reading lens"
+      className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 rounded-xl border border-[#e0e0e0] bg-[#ffffff]/96 shadow-[0_12px_40px_rgba(0,0,0,0.12)] backdrop-blur-md dark:border-[#2e2e2e] dark:bg-[#181818]/96 dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+    >
+      {/* Top Row: Context + Jump-Back + Controls */}
+      <div
+        className={`flex items-center justify-between gap-3 px-3.5 py-2 ${
+          minimized ? "" : "border-b border-[#eeeeee] dark:border-[#262626]"
+        }`}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="font-code shrink-0 text-[11px] font-medium text-[#2563eb] dark:text-[#60a5fa]">
+            {headingLabel}
+          </span>
+          {matches.length > 1 && minimized && (
+            <span className="font-code shrink-0 text-[10px] text-[#8a8a8a]">
+              ({activeMatchIdx + 1}/{matches.length})
+            </span>
+          )}
+          {promptLabel && (
+            <span className="truncate text-xs text-[#737373] dark:text-[#a3a3a3]">
+              · “{promptLabel}”
+            </span>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {jumpBackPage !== null && jumpBackPage !== targetPage && (
+            <button
+              type="button"
+              onClick={onJumpBack}
+              className="mr-1 inline-flex h-6 items-center gap-1 rounded-md border border-[#e5e5e5] bg-[#f7f7f7] px-2 text-[11px] font-medium text-[#171717] transition-colors hover:bg-[#ececec] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ededed] dark:hover:bg-[#2d2d2d]"
+            >
+              <ArrowLeft className="h-3 w-3" />
+              Back to p.{jumpBackPage}
+            </button>
+          )}
+
+          {isStreaming ? (
+            <button
+              type="button"
+              onClick={onStop}
+              title="Stop generating"
+              className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
+            >
+              <Square className="h-2.5 w-2.5 fill-current" />
+              Stop
+            </button>
+          ) : streamText && !minimized ? (
+            <>
+              {onSaveToNotes && targetPage && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSaveToNotes(targetPage, streamText);
+                    setSavedNote(true);
+                    window.setTimeout(() => setSavedNote(false), 1800);
+                  }}
+                  title={`Save summary into page ${targetPage} notes`}
+                  className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] text-[#525252] hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
+                >
+                  {savedNote ? (
+                    <>
+                      <Check className="h-3 w-3 text-[#16a34a]" />
+                      Saved
+                    </>
+                  ) : (
+                    <>
+                      <BookmarkPlus className="h-3 w-3" />
+                      Save note
+                    </>
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleCopy}
+                title="Copy explanation"
+                aria-label="Copy explanation"
+                className="inline-flex h-6 w-6 items-center justify-center rounded text-[#737373] hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
+              >
+                {copied ? <Check className="h-3 w-3 text-[#16a34a]" /> : <Copy className="h-3 w-3" />}
+              </button>
+            </>
+          ) : null}
+
+          {matches.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => onSelectMatch(activeMatchIdx - 1)}
+                aria-label="Previous matching page"
+                className="inline-flex h-6 w-6 items-center justify-center rounded text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectMatch(activeMatchIdx + 1)}
+                aria-label="Next matching page"
+                className="inline-flex h-6 w-6 items-center justify-center rounded text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMinimized((m) => !m)}
+            title={minimized ? "Expand lens" : "Minimize lens to see bottom of page"}
+            aria-label={minimized ? "Expand reader lens" : "Minimize reader lens"}
+            className="inline-flex h-6 w-6 items-center justify-center rounded text-[#737373] hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
+          >
+            {minimized ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close reader lens"
+            className="inline-flex h-6 w-6 items-center justify-center rounded text-[#737373] hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Body: Live Streamed Tiny LM Explanation or Error (hidden when minimized) */}
+      {!minimized && (
+      <div className="px-4 py-3">
+        {error ? (
+          <p className="text-xs text-[#dc2626] dark:text-[#f87171]">{error}</p>
+        ) : (
+          <div className="space-y-2.5">
+            {genDownloadPct !== null && genDownloadPct < 100 && !streamText && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] text-[#737373] dark:text-[#a3a3a3]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Loader2 className="h-3 w-3 animate-spin text-[#2563eb] dark:text-[#60a5fa]" />
+                    Loading SmolLM2-135M locally (cached in browser after first run)…
+                  </span>
+                  <span className="font-code">{genDownloadPct}%</span>
+                </div>
+                <div className="h-1 w-full overflow-hidden rounded-full bg-[#eeeeee] dark:bg-[#262626]">
+                  <div
+                    className="h-full bg-[#2563eb] transition-all duration-200 dark:bg-[#60a5fa]"
+                    style={{ width: `${Math.max(4, genDownloadPct)}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {streamText ? (
+              <p className="text-[13px] leading-relaxed text-[#171717] dark:text-[#ededed]">
+                {streamText}
+                {isStreaming && (
+                  <span
+                    aria-hidden="true"
+                    className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-[#2563eb] align-middle dark:bg-[#60a5fa]"
+                  />
+                )}
+              </p>
+            ) : isStreaming && genDownloadPct === null ? (
+              <p className="inline-flex items-center gap-2 text-xs text-[#737373] dark:text-[#a3a3a3]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2563eb] dark:text-[#60a5fa]" />
+                Reading page {targetPage}…
+              </p>
+            ) : activeMatch ? (
+              <p className="text-[13px] leading-relaxed text-[#404040] dark:text-[#d4d4d4]">
+                {activeMatch.reason}
+              </p>
+            ) : null}
+
+            {genError && !isStreaming && (
+              <div className="flex items-center justify-between gap-2 rounded-md border border-[#fde68a] bg-[#fffbeb] px-2.5 py-1.5 text-[11px] text-[#92400e] dark:border-[#78350f] dark:bg-[#271b0d] dark:text-[#fcd34d]">
+                <span className="truncate">Local summary paused: {genError}</span>
+                <button
+                  type="button"
+                  onClick={onRetryGen}
+                  className="inline-flex shrink-0 items-center gap-1 font-medium underline"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {/* Candidate Page Switcher */}
+            {matches.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f0f0f0] pt-2.5 dark:border-[#242424]">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {matches.map((m, idx) => {
+                    const active = idx === activeMatchIdx;
+                    return (
+                      <button
+                        key={`${m.page}-${idx}`}
+                        type="button"
+                        onClick={() => onSelectMatch(idx)}
+                        title={m.reason}
+                        className={`inline-flex max-w-[210px] items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] transition-colors ${
+                          active
+                            ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8] dark:border-[#60a5fa] dark:bg-[#172554]/50 dark:text-[#93c5fd]"
+                            : "border-[#e5e5e5] bg-[#fafafa] text-[#525252] hover:bg-[#f0f0f0] dark:border-[#2e2e2e] dark:bg-[#202020] dark:text-[#a3a3a3] dark:hover:bg-[#2a2a2a]"
+                        }`}
+                      >
+                        <span className="font-code shrink-0 font-semibold">p.{m.page}</span>
+                        <span className="truncate">{m.reason}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {targetPage && mode !== "explain" && !isStreaming && (
+                  <button
+                    type="button"
+                    onClick={() => onExplainPage(targetPage)}
+                    className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-[#525252] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:text-[#ededed]"
+                  >
+                    <CornerDownRight className="h-3 w-3" />
+                    Summarize full p.{targetPage}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Inline 1-line Follow-Up Question scoped to the active page */}
+            {targetPage && !isStreaming && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = followUp.trim();
+                  if (!q) return;
+                  setFollowUp("");
+                  onAskFollowUp(q);
+                }}
+                className="flex items-center gap-2 border-t border-[#f0f0f0] pt-2 dark:border-[#242424]"
+              >
+                <input
+                  type="text"
+                  value={followUp}
+                  onChange={(e) => setFollowUp(e.target.value)}
+                  placeholder={`Ask a follow-up about p.${targetPage}…`}
+                  aria-label={`Ask a follow-up about page ${targetPage}`}
+                  className="h-7 flex-1 rounded-md border border-[#e5e5e5] bg-[#f8f8f8] px-2.5 text-xs text-[#171717] placeholder:text-[#8a8a8a] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#202020] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
+                />
+                <button
+                  type="submit"
+                  disabled={!followUp.trim()}
+                  aria-label="Send follow-up"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#171717] text-white transition-opacity disabled:opacity-30 dark:bg-[#ededed] dark:text-[#111111]"
+                >
+                  <SendHorizontal className="h-3.5 w-3.5" />
+                </button>
+              </form>
+            )}
+          </div>
+        )}
+      </div>
+      )}
+    </section>
+  );
+};

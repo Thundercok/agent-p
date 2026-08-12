@@ -10,7 +10,9 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "express": "^4.21.2",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.475.0",
     "pdfjs-dist": "^4.10.38",
     "react": "^19.0.0",
