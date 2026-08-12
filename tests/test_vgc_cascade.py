@@ -3,7 +3,7 @@ tests/test_vgc_cascade.py — Verification tests for Verified Generation Cascade
 """
 
 import unittest
-from rat.engine.vgc import (
+from agent_p.engine.vgc import (
     VGCCertificate,
     VGCVerificationStatus,
     VGCVerifier,

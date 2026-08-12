@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import pytest
 from watchdog.observers.api import BaseObserver, EventEmitter
 
-from rat.crawler import watcher as watcher_module
+from agent_p.crawler import watcher as watcher_module
 
 
 class FakeObserver:

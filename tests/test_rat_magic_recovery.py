@@ -4,11 +4,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AgentStep, AssistantRuntime
-from rat.engine.completion import ExecutionJournal, TurnContract, reconcile_turn
-from rat.engine.runtime_context import collect_runtime_context
-from rat.kernel.contracts import Artifact
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AgentStep, AssistantRuntime
+from agent_p.engine.completion import ExecutionJournal, TurnContract, reconcile_turn
+from agent_p.engine.runtime_context import collect_runtime_context
+from agent_p.kernel.contracts import Artifact
 
 
 @pytest.fixture

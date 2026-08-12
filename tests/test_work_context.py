@@ -3,8 +3,8 @@ import json
 from unittest.mock import MagicMock
 
 import pytest
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
-from rat.engine.work_notes import WorkNotebook
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.engine.work_notes import WorkNotebook
 
 
 def test_quotes_have_provenance_and_paraphrases_remain_suggestions():
@@ -103,7 +103,7 @@ def test_runtime_notes_reach_followup_as_sourced_context():
 
 
 def test_work_selection_only_accepts_real_results_and_can_clear_the_surface():
-    from rat.kernel.contracts import Artifact
+    from agent_p.kernel.contracts import Artifact
     runtime = AssistantRuntime(db=MagicMock(), use_live_model=False)
     for name, kind in [('schedule', 'schedule'), ('files', 'document_search')]:
         runtime.artifact_store.put(Artifact(name, kind))
@@ -208,7 +208,7 @@ def test_direct_input_records_artifact_provenance_and_interaction_turn():
 
 def test_dsa_six_turn_shared_conversation_core_contract():
     """Fixture contract test for the 6-turn DSA Binary Search flow on the shared core."""
-    from rat.ui.chat_session import ConversationHistory
+    from agent_p.ui.chat_session import ConversationHistory
 
     history = ConversationHistory()
     runtime = AssistantRuntime(

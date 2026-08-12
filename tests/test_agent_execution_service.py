@@ -20,11 +20,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
-from rat.engine.execution import ExecutionRequest
-from rat.engine.execution_service import AgentExecutionService
-from rat.kernel.contracts import ExecutionEvent
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.engine.execution import ExecutionRequest
+from agent_p.engine.execution_service import AgentExecutionService
+from agent_p.kernel.contracts import ExecutionEvent
 
 
 @pytest.fixture
@@ -170,8 +170,8 @@ def test_cooperative_cancellation_during_execution(service_env):
 def test_headless_integrity_no_qt_required():
     # Verify that AgentExecutionService and ExecutionRequest can be imported and instantiated
     # without initializing a QGuiApplication.
-    from rat.engine.execution_service import AgentExecutionService
-    from rat.engine.execution import ExecutionRequest
+    from agent_p.engine.execution_service import AgentExecutionService
+    from agent_p.engine.execution import ExecutionRequest
     assert AgentExecutionService is not None
     assert ExecutionRequest is not None
 
@@ -187,7 +187,7 @@ def test_continuation_rejects_stale_note_revision_before_dispatch(service_env):
 
 
 def test_requested_action_verification_fail_does_not_emit_completed(service_env):
-    from rat.engine.verification import VerificationReport, VerificationStatus
+    from agent_p.engine.verification import VerificationReport, VerificationStatus
     service, runtime, _ = service_env
     class Reject:
         def check_execution(self, evidence):
@@ -293,7 +293,7 @@ def test_failed_verification_never_completes(service_env):
 
 
 def test_language_retry_answer_is_verified(service_env, monkeypatch):
-    from rat.engine.verification import VerificationSession
+    from agent_p.engine.verification import VerificationSession
     service, runtime, _ = service_env
     english = "The total of this is forty two for you"
     answers = iter([english, "Kết quả là 99"])

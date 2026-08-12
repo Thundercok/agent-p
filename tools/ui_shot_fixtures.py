@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal
 
-from rat.ui.quick_pdf_controller import QuickPDFController
+from agent_p.ui.quick_pdf_controller import QuickPDFController
 
 LIVE_STATES = ("answer", "page", "search", "finder", "apps", "reading", "busy", "error")
 LIVE_WIDTHS = (520, 700)

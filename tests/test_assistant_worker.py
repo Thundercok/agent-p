@@ -5,9 +5,9 @@ import time
 from PyQt6.QtTest import QTest
 from PyQt6.QtGui import QGuiApplication
 
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
-from rat.ui.assistant_worker import AssistantWorker
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.ui.assistant_worker import AssistantWorker
 
 
 def test_worker_does_not_block_ui_and_cancellation_discards_inflight_answer(tmp_path):

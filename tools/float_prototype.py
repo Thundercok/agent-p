@@ -54,9 +54,9 @@ from WebKit import (
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from rat.os.hotkey_chords import CHORDS, DEFAULT_CHORD  # noqa: E402
+from agent_p.os.hotkey_chords import CHORDS, DEFAULT_CHORD  # noqa: E402
 
-HOTKEY_HELPER = ROOT / "rat/bin/rat-hotkey"
+HOTKEY_HELPER = ROOT / "agent_p/bin/rat-hotkey"
 # The page's localStorage belongs to this port, so changing it hides saved files and notes.
 PORT = 3987
 URL = f"http://127.0.0.1:{PORT}/"

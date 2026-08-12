@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 
 import pytest
 
-from rat.engine.web_reader import (
+from agent_p.engine.web_reader import (
     WebEmptyContentError,
     WebHTTPError,
     WebReaderError,
@@ -25,11 +25,11 @@ from rat.engine.web_reader import (
     scrape_web_page,
     validate_public_url,
 )
-from rat.kernel.capabilities import build_default_registry
-from rat.kernel.capabilities.views import view_web_page_snapshot
-from rat.kernel.capabilities.web import create_web_capability
-from rat.kernel.contracts import ArtifactStore
-from rat.kernel.dispatcher import ActionDispatcher
+from agent_p.kernel.capabilities import build_default_registry
+from agent_p.kernel.capabilities.views import view_web_page_snapshot
+from agent_p.kernel.capabilities.web import create_web_capability
+from agent_p.kernel.contracts import ArtifactStore
+from agent_p.kernel.dispatcher import ActionDispatcher
 
 
 class _FakeStreamResponse:

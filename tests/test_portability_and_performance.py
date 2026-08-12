@@ -14,14 +14,14 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
-from rat.config import config
-from rat.crawler.db import Database
-from rat.crawler.indexer import Indexer
-from rat.engine.context_parser import ContextParser
-from rat.engine.embedder import LocalEmbedder
-from rat.engine.hybrid_search import SearchEngine
-from rat.engine.qa_engine import DocumentQAEngine
-from rat.engine.slm import SLMEngine
+from agent_p.config import config
+from agent_p.crawler.db import Database
+from agent_p.crawler.indexer import Indexer
+from agent_p.engine.context_parser import ContextParser
+from agent_p.engine.embedder import LocalEmbedder
+from agent_p.engine.hybrid_search import SearchEngine
+from agent_p.engine.qa_engine import DocumentQAEngine
+from agent_p.engine.slm import SLMEngine
 
 
 class TestPortabilityAndPerformance(unittest.TestCase):
@@ -288,7 +288,7 @@ class TestPortabilityAndPerformance(unittest.TestCase):
 
     def test_watcher_filters_unsupported_extensions(self) -> None:
         """Verify watcher handler ignores unsupported extensions and non-files."""
-        from rat.crawler.watcher import RatFileEventHandler
+        from agent_p.crawler.watcher import RatFileEventHandler
         handler = RatFileEventHandler(Indexer(db=self.db))
         try:
             self.assertFalse(handler._should_handle("some/file.tmp"))

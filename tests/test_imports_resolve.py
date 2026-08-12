@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGES = ("rat", "reasoning", "document_intake")
+PACKAGES = ("agent_p", "reasoning", "document_intake")
 
 # First-party top-level names: a dangling import of one of these is always our bug.
 FIRST_PARTY_TOP = {p.name for p in ROOT.iterdir() if p.is_dir() and (p / "__init__.py").exists()}

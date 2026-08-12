@@ -8,8 +8,8 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List
 
-from rat.engine.page_match import STOPWORDS
-from rat.engine.quiz_generator import _normalize_for_grounding, compile_quiz_items
+from agent_p.engine.page_match import STOPWORDS
+from agent_p.engine.quiz_generator import _normalize_for_grounding, compile_quiz_items
 
 
 def _split_factual_statements(source_text: str) -> List[str]:

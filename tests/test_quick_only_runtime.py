@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_production_python_does_not_import_qtwidgets():
-    for path in (ROOT / 'rat').rglob('*.py'):
+    for path in (ROOT / 'agent_p').rglob('*.py'):
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.ImportFrom):
                 assert not (node.module or '').startswith('PyQt6.QtWidgets'), path
@@ -19,8 +19,8 @@ def test_production_python_does_not_import_qtwidgets():
 
 def test_production_desk_and_native_action_model_with_widgets_import_blocked(tmp_path):
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
-               RAT_STATE_DIR=str(tmp_path), RAT_DB_PATH=str(tmp_path / 'index.db'),
-               RAT_LOG_DIR=str(tmp_path / 'logs'))
+               AGENT_P_STATE_DIR=str(tmp_path), AGENT_P_DB_PATH=str(tmp_path / 'index.db'),
+               AGENT_P_LOG_DIR=str(tmp_path / 'logs'))
     code = '''
 import importlib.abc, sys
 class NoWidgets(importlib.abc.MetaPathFinder):
@@ -30,9 +30,9 @@ class NoWidgets(importlib.abc.MetaPathFinder):
 sys.meta_path.insert(0, NoWidgets())
 from PyQt6.QtCore import QCoreApplication, QEvent, QUrl
 from PyQt6.QtGui import QGuiApplication, QAction
-from rat.ui.quick_app import create_quick_desk
-from rat.os.native_menu import NativeMenu, NativeStatusItem
-from rat.os.app import ResidentApplication
+from agent_p.ui.quick_app import create_quick_desk
+from agent_p.os.native_menu import NativeMenu, NativeStatusItem
+from agent_p.os.app import ResidentApplication
 app = QGuiApplication([])
 view, controller = create_quick_desk()
 assert view is not None

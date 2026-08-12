@@ -1,8 +1,8 @@
 """Page choice for a question over page-marked document text."""
 import json
 
-from rat.engine.page_match import best_page, page_window, query_terms
-from rat.engine.selected_document_qa import answer_selected_document, MAX_READ_CHARS
+from agent_p.engine.page_match import best_page, page_window, query_terms
+from agent_p.engine.selected_document_qa import answer_selected_document, MAX_READ_CHARS
 from tests.test_selected_document_qa import env  # noqa: F401  (fixture)
 
 PAGES = {
@@ -40,7 +40,7 @@ def test_hyphenated_compound_terms_and_two_digit_numbers_are_preserved():
 
 
 def test_slm_fallback_translates_paraphrase_only_when_lexical_match_is_absent(monkeypatch):
-    import rat.engine.page_match as pm
+    import agent_p.engine.page_match as pm
 
     deck = "\n".join([
         "--- Page 1 ---\nTitle Slide",
@@ -104,7 +104,7 @@ def _expand_result(response):
 
 
 def test_expansion_reports_how_its_window_was_located(env, monkeypatch):  # noqa: F811
-    import rat.engine.page_match as pm
+    import agent_p.engine.page_match as pm
     monkeypatch.setattr(pm, 'translate_query_terms_slm', lambda q, model_client=None: [])
     runtime, path, client = env
     _index_pages(runtime, path)
@@ -117,8 +117,8 @@ def test_expansion_reports_how_its_window_was_located(env, monkeypatch):  # noqa
 
 
 def test_unlocated_window_can_be_answered_without_the_model(env, monkeypatch):  # noqa: F811
-    import rat.engine.page_match as pm
-    import rat.engine.selected_document_qa as sdq
+    import agent_p.engine.page_match as pm
+    import agent_p.engine.selected_document_qa as sdq
     monkeypatch.setattr(pm, 'translate_query_terms_slm', lambda q, model_client=None: [])
     monkeypatch.setattr(sdq, 'unlocated_reply',
                         lambda located, filename, page_marked: 'KHÔNG THẤY' if located != 'page' else None)
@@ -130,7 +130,7 @@ def test_unlocated_window_can_be_answered_without_the_model(env, monkeypatch):  
 
 
 def test_unlocated_reply_refuses_unless_the_topic_was_found():
-    from rat.engine.selected_document_qa import unlocated_reply
+    from agent_p.engine.selected_document_qa import unlocated_reply
     for located in ('page', 'excerpt', 'phrase'):
         assert unlocated_reply(located, 'deck.pdf') is None
     for located in ('word', 'opening', 'offset', None):
@@ -139,7 +139,7 @@ def test_unlocated_reply_refuses_unless_the_topic_was_found():
 
 
 def test_question_that_only_shares_a_function_word_is_refused(env, monkeypatch):  # noqa: F811
-    import rat.engine.page_match as pm
+    import agent_p.engine.page_match as pm
     monkeypatch.setattr(pm, 'translate_query_terms_slm', lambda q, model_client=None: [])
     runtime, path, client = env
     _index_pages(runtime, path)

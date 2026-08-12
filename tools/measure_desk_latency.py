@@ -56,7 +56,7 @@ def measure(runs):
     (home / 'Documents').mkdir()
     for name, text in SAMPLES.items():
         (home / 'Documents' / name).write_text(text * 5, encoding='utf-8')
-    os.environ.update(HOME=str(home), RAT_STATE_DIR=str(home / 'state'))
+    os.environ.update(HOME=str(home), AGENT_P_STATE_DIR=str(home / 'state'))
     sys.path.insert(0, str(ROOT))
 
     from PyQt6.QtCore import QObject, Qt
@@ -64,7 +64,7 @@ def measure(runs):
     from PyQt6.QtTest import QTest
 
     app = QGuiApplication([sys.argv[0]])
-    from rat.ui.quick_app import create_quick_desk
+    from agent_p.ui.quick_app import create_quick_desk
 
     def wait_until(done, timeout=20.0):
         deadline = time.perf_counter() + timeout

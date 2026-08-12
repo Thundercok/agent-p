@@ -6,8 +6,8 @@ These checks are not live UI acceptance or model-quality evidence.
 """
 import pytest
 
-from rat.engine.selected_document_qa import selected_document_messages, INPUT_BYTE_BUDGET
-from rat.ui.chat_session import ConversationHistory
+from agent_p.engine.selected_document_qa import selected_document_messages, INPUT_BYTE_BUDGET
+from agent_p.ui.chat_session import ConversationHistory
 
 QUESTION = 'Từ trích đoạn PDF đang chọn, nêu tên bài và nhóm nghiên cứu bằng 2 dòng ngắn. Tối đa 50 từ, trả lời tiếng Việt.'
 PUBLIC_REPLY = ('Bài: Chain-of-Thought Prompting Elicits Reasoning in Large Language Models  \n'

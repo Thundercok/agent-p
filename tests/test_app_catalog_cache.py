@@ -5,7 +5,7 @@ from pathlib import Path
 import time
 import pytest
 
-from rat.engine.app_resolver import Application, ApplicationCatalog, revalidate_application_bundle
+from agent_p.engine.app_resolver import Application, ApplicationCatalog, revalidate_application_bundle
 from tests.test_progressive_search import app_bundle
 
 
