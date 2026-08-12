@@ -41,6 +41,9 @@ jobs:
           set -uo pipefail
           fail=0
           for f in tests/test_*.py; do
-            uv run --python 3.12 python -m pytest -q -p no:cacheprovider "$f" || fail=1
+            if ! uv run --python 3.12 python -m pytest -q -p no:cacheprovider "$f"; then
+              echo "::error file=$f::pytest failed for $f (exit $?)"
+              fail=1
+            fi
           done
           exit $fail
