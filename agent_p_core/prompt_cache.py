@@ -37,13 +37,63 @@ class DedupResult:
 
 # Process-local session fingerprint registry: session_key -> { target_key -> FingerprintEntry }
 _SESSION_FINGERPRINTS: dict[str, dict[str, FingerprintEntry]] = {}
+# Process-local resumed-conversation context hashes: conv_key -> {"state": sha, "instructions": sha}
+_RESUMED_CONTEXT_HASHES: dict[str, dict[str, str]] = {}
 
 
 def clear_session_fingerprints(session_id: str | None = None) -> None:
     if session_id is None:
         _SESSION_FINGERPRINTS.clear()
+        _RESUMED_CONTEXT_HASHES.clear()
     else:
         _SESSION_FINGERPRINTS.pop(session_id, None)
+        prefix = f"{session_id}:"
+        for k in [k for k in _RESUMED_CONTEXT_HASHES if k.startswith(prefix)]:
+            _RESUMED_CONTEXT_HASHES.pop(k, None)
+
+
+def filter_unchanged_resumed_context(
+    conv_key: str,
+    *,
+    state_block: str = "",
+    project_instructions: str = "",
+    bypass: bool = False,
+) -> tuple[str, str, int]:
+    """Omit state_block and project_instructions on resumed threads when unchanged since last send."""
+    if bypass or not conv_key:
+        return state_block, project_instructions, 0
+    seen = _RESUMED_CONTEXT_HASHES.get(conv_key, {})
+    saved = 0
+
+    eff_state = state_block
+    if state_block.strip():
+        if seen.get("state") == content_sha256(state_block.strip()):
+            saved += estimate_tokens(state_block.strip())
+            eff_state = ""
+
+    eff_inst = project_instructions
+    if project_instructions.strip():
+        if seen.get("instructions") == content_sha256(project_instructions.strip()):
+            saved += estimate_tokens(project_instructions.strip())
+            eff_inst = ""
+
+    return eff_state, eff_inst, saved
+
+
+def record_resumed_context(
+    conv_key: str,
+    *,
+    state_block: str = "",
+    project_instructions: str = "",
+) -> None:
+    """Record hashes of state_block and project_instructions sent on `conv_key`."""
+    if not conv_key:
+        return
+    entry = _RESUMED_CONTEXT_HASHES.setdefault(conv_key, {})
+    if state_block.strip():
+        entry["state"] = content_sha256(state_block.strip())
+    if project_instructions.strip():
+        entry["instructions"] = content_sha256(project_instructions.strip())
 
 
 def content_sha256(text: str) -> str:

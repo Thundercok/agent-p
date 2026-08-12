@@ -28,6 +28,8 @@ class RunLogEntry:
     token_source: str = ""  # where `tokens` came from: actual (provider usage) | none (not reported) | "" (row predates this field)
     est_tokens: int | None = None  # len/4 estimate of prompt + response, for every call
     completed: bool | None = None  # exit 0 and not rejected by verification
+    context_action: str = ""  # context_controller action for resumed stateful turns
+    context_saved_tokens: int = 0  # estimated uncached-equivalent tokens saved by context reset
 
     def with_timestamp(self) -> RunLogEntry:
         if self.timestamp:
