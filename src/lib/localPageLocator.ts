@@ -827,9 +827,9 @@ export function locatePagesLocally(
 
     // E. Okapi BM25 on page body text
     const freqMap = pageStemFreqs.get(p.page);
+    let bm25 = 0;
     if (freqMap && queryStems.length > 0) {
       const docLen = pageDocLens.get(p.page) || 1;
-      let bm25 = 0;
       let distinctCoreHits = 0;
 
       for (const term of queryStems) {
@@ -848,8 +848,11 @@ export function locatePagesLocally(
       if (distinctCoreHits >= 2) {
         bm25 += distinctCoreHits * 4.5;
       }
+    }
 
-      // Exact phrase bonus (normal unquoted query OR high-priority explicit "quoted phrases")
+    // Exact phrase bonus: also for phrases made only of common words ("it is what it is")
+    if (p.text.length > 0) {
+      // (normal unquoted query OR high-priority explicit "quoted phrases")
       const pageNormClean = normalize(p.text).replace(/\s+/g, " ");
       if (exactPhrases.length > 0) {
         let matchedQuoted = 0;
@@ -866,9 +869,8 @@ export function locatePagesLocally(
       } else if (normQ.length >= 5 && pageNormClean.includes(normQ)) {
         bm25 += 28;
       }
-
-      score += bm25;
     }
+    score += bm25;
 
     if (score >= 4) {
       const anchor = extractBestAnchor(p, rawTokens, queryStems, firedIntents);
