@@ -1,4 +1,4 @@
-"""Explicit composition of an existing engine into the RAT conversation host.
+"""Explicit composition of an existing engine into the Agent-P conversation host.
 
 No provider discovery, model loading, or policy approval occurs here.
 """
@@ -6,7 +6,7 @@ from __future__ import annotations
 
 
 def install_reasoning_engine(app, engine, *, allow_synthetic_policy=False):
-    from reasoning.bundle import validate_policy_bundle
+    from agent_p.reasoning.bundle import validate_policy_bundle
 
     controller = getattr(engine, "_controller", None)
     if controller is None or controller.bundle is None:

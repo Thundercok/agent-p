@@ -10,7 +10,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set
 
-logger = logging.getLogger("rat.rrf")
+logger = logging.getLogger("agent_p.rrf")
 
 
 @dataclass

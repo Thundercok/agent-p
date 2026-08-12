@@ -1,4 +1,4 @@
-"""Experimental learned RAT stopping predictor; independent of the NCKH study.
+"""Experimental learned Agent-P stopping predictor; independent of the NCKH study.
 
 An unfitted controller passes model decisions through. Fitting requires reviewed
 paired continuation outcomes and disjoint train/calibration/test groups. Presence

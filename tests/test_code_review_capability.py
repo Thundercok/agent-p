@@ -1,5 +1,5 @@
 """
-tests/test_code_review_capability.py — Verification of RAT Code Review Capability.
+tests/test_code_review_capability.py — Verification of Agent-P Code Review Capability.
 
 Tests unified diff parsing, multi-lens inspection (missing imports, boundary invariants,
 hygiene, secrets), GitHub PR markdown rendering, and registry integration.
@@ -143,7 +143,7 @@ def test_render_pr_review_markdown_formatting():
         total_files=1,
     )
 
-    assert "## RAT Automated Code Review" in md
+    assert "## Agent-P Automated Code Review" in md
     assert "CHANGES_REQUESTED" in md
     assert "from collections import deque" in md
     assert "graphs/search.py:3" in md

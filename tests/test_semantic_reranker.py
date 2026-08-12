@@ -61,9 +61,9 @@ def test_compute_fuzzy_score():
 
 
 def test_reranker_real_db_latency():
-    db_path = Path.home() / ".agent-p" / "rat_index.db"
+    db_path = Path.home() / ".agent-p" / "agent_p_index.db"
     if not db_path.exists():
-        pytest.skip("real ~/.agent-p/rat_index.db not found")
+        pytest.skip("real ~/.agent-p/agent_p_index.db not found")
 
     reranker = SemanticFuzzyReranker(str(db_path))
     

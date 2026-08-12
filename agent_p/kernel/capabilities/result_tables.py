@@ -1,4 +1,4 @@
-"""Small RAT-AI-02 slice: model-selected tables whose cells bind to real results."""
+"""Small slice: model-selected tables whose cells bind to real results."""
 from __future__ import annotations
 
 import copy

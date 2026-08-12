@@ -59,7 +59,7 @@ from agent_p.engine.completion import (
     OUTCOME_SCHEMA,
 )
 
-logger = logging.getLogger("rat.assistant_runtime")
+logger = logging.getLogger("agent_p.assistant_runtime")
 
 
 # =============================================================================
@@ -243,7 +243,7 @@ class AssistantRuntime:
                     future.set_exception(exc)
 
             self._warmup_future = future
-            threading.Thread(target=run, name="rat-ollama-warmup", daemon=True).start()
+            threading.Thread(target=run, name="agent-p-ollama-warmup", daemon=True).start()
             return future
 
     def close(self) -> None:

@@ -1,6 +1,6 @@
 """Paper desk: a folder of arXiv PDFs, indexed and questioned with page citations.
 
-No parallel stack: PDFs go into RAT's own index (``Indexer.index_single_file``) so
+No parallel stack: PDFs go into Agent-P's own index (``Indexer.index_single_file``) so
 the hybrid search finds them; pages come from ``document_intake.pdf.read_pdf``; page
 passages are ranked with ``qa_engine.extract_relevant_paragraphs`` and answered by
 ``qa_engine.answer_question`` with the cloud turned off. Citations are the extracted
@@ -19,7 +19,7 @@ def papers_dir() -> Path:
 
 
 def add_papers(paths: Iterable[str], folder: Optional[Path] = None, *, index_file=None) -> List[Dict]:
-    """Copy PDFs into the paper folder and index each one in RAT's database."""
+    """Copy PDFs into the paper folder and index each one in Agent-P's database."""
     folder = folder or papers_dir()
     folder.mkdir(parents=True, exist_ok=True)
     if index_file is None:
@@ -64,7 +64,7 @@ def ask_papers(question: str, folder: Optional[Path] = None, *, max_papers: int 
                score: Optional[Callable] = None, answer: Optional[Callable] = None) -> Dict:
     papers = list_papers(folder)
     if not papers:
-        raise ValueError("Bàn bài báo đang trống. Thả PDF vào hoặc chạy: rat papers add <tệp.pdf>.")
+        raise ValueError("Bàn bài báo đang trống. Thả PDF vào hoặc chạy: agent-p papers add <tệp.pdf>.")
     if score is None or answer is None:
         from agent_p.engine.qa_engine import qa_engine
         score = score or qa_engine.extract_relevant_paragraphs

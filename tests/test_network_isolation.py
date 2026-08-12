@@ -19,7 +19,7 @@ import pytest
 
 from agent_p.config import Config
 from agent_p.os.diagnostics import collect_system_diagnostics
-from reasoning.reasoning_strategies import safe_calculate
+from agent_p.reasoning.reasoning_strategies import safe_calculate
 
 
 def _is_loopback(addr: any) -> bool:

@@ -1,5 +1,5 @@
 """
-agent_p.kernel — Shared interaction kernel for RAT.
+agent_p.kernel — Shared interaction kernel for Agent-P.
 
 Implements:
 - Shared capability & operation contracts

@@ -12,7 +12,7 @@ from agent_p.engine.contradiction_auditor import (
     ContradictionReport,
 )
 from agent_p.kernel.contracts import SourceEvidence
-from agent_p.ui.icon_provider import RatIconProvider
+from agent_p.ui.icon_provider import IconProvider
 
 
 def get_or_create_app():
@@ -168,10 +168,10 @@ class TestContradictionAuditor:
         assert report.claims_checked_count == 0
 
 
-class TestRatIconProvider:
+class TestIconProvider:
     def test_provider_loads_native_app_icon(self):
         app = get_or_create_app()
-        provider = RatIconProvider()
+        provider = IconProvider()
 
         # Test on standard macOS system applications
         test_apps = [
@@ -192,7 +192,7 @@ class TestRatIconProvider:
 
     def test_provider_normalizes_paths_and_caches(self):
         app = get_or_create_app()
-        provider = RatIconProvider(max_cache_entries=4)
+        provider = IconProvider(max_cache_entries=4)
 
         # Path without leading slash
         pix1, size1 = provider.requestPixmap("Applications/Safari.app", QSize(64, 64))
@@ -206,7 +206,7 @@ class TestRatIconProvider:
 
     def test_provider_fallback_on_missing_file(self):
         app = get_or_create_app()
-        provider = RatIconProvider()
+        provider = IconProvider()
         pix, size = provider.requestPixmap("/non_existent/fake_app.app", QSize(64, 64))
         assert not pix.isNull()
         assert size.width() == 64 and size.height() == 64

@@ -30,7 +30,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Label {
             Layout.fillWidth: true
-            text: "RAT " + (desk.liveSnapshot.cliCommand || "")
+            text: "Agent-P " + (desk.liveSnapshot.cliCommand || "")
             textFormat: Text.PlainText
             elide: Text.ElideRight
             color: desk.muted

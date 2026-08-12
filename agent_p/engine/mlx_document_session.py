@@ -2,7 +2,7 @@
 
 No UI, service, automatic download or provider fallback. Keep one prepared
 document prefix; each question generates a fresh answer from its own cache copy.
-The research backends and default RAT model selection do not use this module.
+The research backends and default Agent-P model selection do not use this module.
 """
 from __future__ import annotations
 

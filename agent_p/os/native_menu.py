@@ -58,7 +58,7 @@ class NativeStatusItem(QObject):
         self._native_menu = None
 
     def setPrimaryAction(self, callback):
-        """Opt-in single left click; existing RAT status menus stay unchanged."""
+        """Opt-in single left click; existing Agent-P status menus stay unchanged."""
         self._primary_action = callback
 
     def setContextMenu(self, menu):
@@ -145,15 +145,15 @@ class NativeStatusItem(QObject):
         self._target.owner = self
         self._status = NSStatusBar.systemStatusBar().statusItemWithLength_(NSVariableStatusItemLength)
         button = self._status.button()
-        image = NSImage.imageWithSystemSymbolName_accessibilityDescription_('magnifyingglass', 'RAT Desk')
+        image = NSImage.imageWithSystemSymbolName_accessibilityDescription_('magnifyingglass', 'Agent-P Desk')
         if image is not None:
             image.setTemplate_(True)
             button.setImage_(image)
             button.setTitle_(self._badge_text)
         else:
-            button.setTitle_('RAT')
+            button.setTitle_("Agent-P")
         button.setToolTip_(self._tooltip)
-        menu = NSMenu.alloc().initWithTitle_('RAT')
+        menu = NSMenu.alloc().initWithTitle_("Agent-P")
         menu.setAutoenablesItems_(False)
         menu.setDelegate_(self._target)
         self._rebuild_menu(menu)

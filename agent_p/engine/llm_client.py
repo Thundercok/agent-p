@@ -16,7 +16,7 @@ from agent_p.config import config
 from agent_p.engine.context_parser import remove_accents
 from agent_p.engine.slm import NUM_CTX
 
-logger = logging.getLogger("rat.llm")
+logger = logging.getLogger("agent_p.llm")
 
 
 class LLMClient:

@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from agent_p.engine.context_parser import ParsedContext, remove_accents
 from agent_p.engine.llm_client import LLMClient
 
-logger = logging.getLogger("rat.reranker")
+logger = logging.getLogger("agent_p.reranker")
 
 
 def format_relative_time(timestamp: float) -> str:

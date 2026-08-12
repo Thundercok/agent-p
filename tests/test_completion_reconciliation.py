@@ -1,4 +1,4 @@
-"""tests.test_rat_completion_reconciliation — Headless fixtures verifying ADR-003 reconciliation contract.
+"""tests.test_completion_reconciliation — Headless fixtures verifying ADR-003 reconciliation contract.
 
 Covers:
 1. Omitted outcome (model claims saved/done in prose without executing tool)

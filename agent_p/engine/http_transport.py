@@ -54,7 +54,7 @@ def post_json(url, payload, *, timeout, should_cancel, headers=None, ssl_context
                         pass
                 return
 
-    watcher = threading.Thread(target=watch, name="rat-model-request", daemon=True)
+    watcher = threading.Thread(target=watch, name="agent-p-model-request", daemon=True)
     try:
         check()
         watcher.start()

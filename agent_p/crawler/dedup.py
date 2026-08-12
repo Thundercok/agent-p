@@ -16,7 +16,7 @@ from agent_p.config import config
 from agent_p.crawler.db import Database
 from agent_p.engine.reranker import format_file_size, format_relative_time
 
-logger = logging.getLogger("rat.dedup")
+logger = logging.getLogger("agent_p.dedup")
 
 
 def normalize_stem_for_versioning(file_name: str) -> str:

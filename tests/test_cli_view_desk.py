@@ -1,4 +1,4 @@
-"""CLI-to-UI on the real desk: "/rat ..." (or "/p ...") in the composer renders the command's ViewSpec."""
+"""CLI-to-UI on the real desk: "/agent-p ..." (or "/p ...") in the composer renders the command's ViewSpec."""
 from __future__ import annotations
 
 from PyQt6.QtQuick import QQuickItem
@@ -11,7 +11,7 @@ def test_composer_command_renders_and_buttons_rerun_view_commands(quick_env, tmp
     monkeypatch.setenv("AGENT_P_RESEARCH_REPO", str(research_repo(tmp_path)))
     monkeypatch.setattr("agent_p.config.AGENT_P_DIR", tmp_path / "state")
     controller, root = quick_env.controller, quick_env.root
-    submit_draft(quick_env.view, root, "/rat label demo_run")
+    submit_draft(quick_env.view, root, "/agent-p label demo_run")
     wait_for(lambda: controller.snapshot["view"] == "cli" and not controller.snapshot["cliBusy"])
     spec = controller.snapshot["cliView"]
     assert spec["title"] == "Gán nhãn · demo_run"

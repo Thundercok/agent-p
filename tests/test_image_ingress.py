@@ -1,4 +1,4 @@
-"""Unit tests for RAT image drop & clipboard ingress (Roadmap step 2.4)."""
+"""Unit tests for Agent-P image drop & clipboard ingress (Roadmap step 2.4)."""
 import os
 from pathlib import Path
 import time
@@ -118,7 +118,7 @@ def test_main_desk_image_drop_attaches_ocr_context_and_quick_prompts(tmp_path, m
         view.setInitialProperties({
             "liveController": controller,
             "reduceMotion": True,
-            "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/rat_mascot_cutout.png")),
+            "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/mascot_cutout.png")),
         })
         view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
         assert view.status() == QQuickView.Status.Ready, [e.toString() for e in view.errors()]

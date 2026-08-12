@@ -1,4 +1,4 @@
-"""Tests for RAT-FIND-01: Agentic Progressive Finder Capability and FinderVerifier.
+"""Tests for Agentic Progressive Finder Capability and FinderVerifier.
 
 Verifies:
 1. find_file_or_app reasoning tool execution via ActionDispatcher.
@@ -28,7 +28,7 @@ from agent_p.kernel.capabilities.views import view_finder_results
 from agent_p.kernel.contracts import Artifact
 
 
-def create_fixture_app(root: Path, name: str, bundle_id: str = "com.rat.fixture", executable: bool = True) -> Path:
+def create_fixture_app(root: Path, name: str, bundle_id: str = "com.agent-p.fixture", executable: bool = True) -> Path:
     app_path = root / f"{name}.app"
     macos_dir = app_path / "Contents" / "MacOS"
     macos_dir.mkdir(parents=True, exist_ok=True)

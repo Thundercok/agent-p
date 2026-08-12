@@ -59,7 +59,7 @@ def image_from_url(value, origin='dropped_file'):
             raise ValueError('macOS chưa chuyển xong file ảnh. Hãy chờ ảnh lưu rồi thả lại.')
         path = Path(str(resolved.path()))
     if path.suffix.lower() not in IMAGE_SUFFIXES:
-        raise ValueError('Hãy thả ảnh PNG, JPG, WebP, BMP hoặc TIFF vào RAT.')
+        raise ValueError('Hãy thả ảnh PNG, JPG, WebP, BMP hoặc TIFF vào Agent-P.')
     try:
         if not path.is_file():
             raise ValueError('Chưa đọc được file ảnh. Hãy thả ảnh đã lưu từ Desktop hoặc Finder.')
@@ -80,7 +80,7 @@ def image_from_mime(mime, *, clipboard=False):
     """Snapshot a user-initiated drop/paste before its QMimeData expires."""
     urls = list(mime.urls()) if mime.hasUrls() else []
     if len(urls) > 1:
-        raise ValueError('Hãy thả từng ảnh một để RAT dịch.')
+        raise ValueError('Hãy thả từng ảnh một để Agent-P dịch.')
     errors = []
     if urls:
         try:
@@ -106,7 +106,7 @@ def image_from_mime(mime, *, clipboard=False):
                     errors.append(exc)
     if errors:
         raise errors[-1]
-    raise ValueError('Chưa nhận được dữ liệu ảnh. Hãy chờ ảnh lưu rồi thả file PNG vào RAT.')
+    raise ValueError('Chưa nhận được dữ liệu ảnh. Hãy chờ ảnh lưu rồi thả file PNG vào Agent-P.')
 
 
 def parse_pasted_mime_content(mime, clipboard_text: str = '') -> dict:
@@ -135,7 +135,7 @@ def parse_pasted_mime_content(mime, clipboard_text: str = '') -> dict:
 def parse_image_url_input(url_or_urls, origin: str = 'dropped') -> tuple[any, str, str | None]:
     if origin == 'dropped':
         if len(url_or_urls) != 1:
-            return None, '', 'Hãy thả từng ảnh một để RAT dịch.'
+            return None, '', 'Hãy thả từng ảnh một để Agent-P dịch.'
         target = url_or_urls[0]
     else:
         target = url_or_urls

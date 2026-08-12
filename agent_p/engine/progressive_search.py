@@ -532,8 +532,8 @@ class SearchCoordinator:
         self._current = None
         self._counter = 0
         self._closed = False
-        self._fast = _LatestWorker('rat-finder-fast', search.close_connection)
-        self._semantic = _LatestWorker('rat-finder-semantic', search.close_connection) if search.semantic else None
+        self._fast = _LatestWorker('agent-p-finder-fast', search.close_connection)
+        self._semantic = _LatestWorker('agent-p-finder-semantic', search.close_connection) if search.semantic else None
 
     def is_current(self, query_id):
         with self._lock:

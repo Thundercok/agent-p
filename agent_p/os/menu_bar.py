@@ -64,7 +64,7 @@ class SystemTrayManager:
         self._init_tray()
 
     def _init_tray(self) -> None:
-        self.tray_icon.setToolTip("RAT — Trợ lý sinh viên & công việc macOS")
+        self.tray_icon.setToolTip("Agent-P — Trợ lý sinh viên & công việc macOS")
         menu = NativeMenu()
 
         # Check Accessibility permission
@@ -84,7 +84,7 @@ class SystemTrayManager:
         refresh_permission_action()
 
         # Search & Desk Quick Actions
-        action_spotlight = QAction(f"✨ Mở RAT Desk ({config.get_hotkey_display()})", menu)
+        action_spotlight = QAction(f"✨ Mở Agent-P Desk ({config.get_hotkey_display()})", menu)
         if self.on_open_spotlight:
             action_spotlight.triggered.connect(self.on_open_spotlight)
         menu.addAction(action_spotlight)
@@ -158,7 +158,7 @@ class SystemTrayManager:
         menu.addSeparator()
 
         # Quit
-        action_quit = QAction("❌ Thoát RAT", menu)
+        action_quit = QAction("❌ Thoát Agent-P", menu)
         if self.on_quit:
             action_quit.triggered.connect(self.on_quit)
         else:
@@ -200,7 +200,7 @@ class SystemTrayManager:
         set_launch_at_login(checked)
         status_str = "bật" if checked else "tắt"
         self.tray_icon.showMessage(
-            "RAT — Khởi động cùng macOS",
+            "Agent-P — Khởi động cùng macOS",
             f"Đã {status_str} tự động chạy ngầm khi đăng nhập hệ thống!",
             NativeStatusItem.MessageIcon.Information,
             2000
@@ -215,7 +215,7 @@ class SystemTrayManager:
         logger.info("Asynchronous rescan triggered from Menu Bar tray.")
         self.action_rescan.setEnabled(False)
         self.tray_icon.showMessage(
-            "RAT — Bắt đầu quét",
+            "Agent-P — Bắt đầu quét",
             "Đang quét kho tệp tin trong nền (QoS Background)...",
             NativeStatusItem.MessageIcon.Information,
             2000
@@ -227,7 +227,7 @@ class SystemTrayManager:
     def _on_rescan_finished(self, indexed: int, total: int) -> None:
         self.action_rescan.setEnabled(True)
         self.tray_icon.showMessage(
-            "RAT — Quét hoàn tất",
+            "Agent-P — Quét hoàn tất",
             f"Đã cập nhật chỉ mục {indexed}/{total} tệp tin an toàn!",
             NativeStatusItem.MessageIcon.Information,
             3000
@@ -240,7 +240,7 @@ class SystemTrayManager:
             embedder.evict()
             msg = "Đã giải phóng ~300MB RAM thành công!" if was_loaded else "Bộ nhớ RAM mô hình đã ở trạng thái trống (Idle)."
             self.tray_icon.showMessage(
-                "RAT — Quản trị Bộ nhớ RAM",
+                "Agent-P — Quản trị Bộ nhớ RAM",
                 msg,
                 NativeStatusItem.MessageIcon.Information,
                 2500,

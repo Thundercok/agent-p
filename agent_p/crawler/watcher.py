@@ -17,10 +17,10 @@ from watchdog.observers import Observer
 from agent_p.config import SUPPORTED_EXTENSIONS, config, is_on_battery, set_thread_qos_background
 from agent_p.crawler.indexer import Indexer
 
-logger = logging.getLogger("rat.watcher")
+logger = logging.getLogger("agent_p.watcher")
 
 
-class RatFileEventHandler(FileSystemEventHandler):
+class FileEventHandler(FileSystemEventHandler):
     """Event handler for filesystem changes with debouncing."""
 
     def __init__(
@@ -47,7 +47,7 @@ class RatFileEventHandler(FileSystemEventHandler):
                 return
             self._stop_event.clear()
             self._worker_thread = threading.Thread(
-                target=self._process_queue, daemon=True, name="rat-indexing-queue"
+                target=self._process_queue, daemon=True, name="agent-p-indexing-queue"
             )
             self._worker_thread.start()
 
@@ -151,7 +151,7 @@ class FolderWatcher:
     def __init__(self, indexer: Optional[Indexer] = None) -> None:
         self.indexer = indexer or Indexer()
         self.observer = Observer()
-        self.handler = RatFileEventHandler(self.indexer, autostart=False)
+        self.handler = FileEventHandler(self.indexer, autostart=False)
         self.is_running = False
         self._lifecycle_lock = threading.Lock()
         self._stop_event = threading.Event()
@@ -175,7 +175,7 @@ class FolderWatcher:
                 target=self._start_internal,
                 args=(target_dirs,),
                 daemon=True,
-                name="rat-filesystem-watcher",
+                name="agent-p-filesystem-watcher",
             )
             self._startup_thread.start()
 

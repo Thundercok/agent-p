@@ -1,7 +1,7 @@
 """
 agent_p.os.hotkey — System-Wide Global Hotkey Listener for macOS.
 
-The default backend is the native Carbon helper (agent_p/bin/rat-hotkey), which needs no Accessibility
+The default backend is the native Carbon helper (agent_p/bin/agent-p-hotkey), which needs no Accessibility
 permission. pynput is only a fallback for environments where the helper binary is missing.
 """
 
@@ -52,7 +52,7 @@ def native_helper_available() -> bool:
     if sys.platform != "darwin":
         return False
     base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
-    return (base / "agent_p/bin/rat-hotkey").is_file()
+    return (base / "agent_p/bin/agent-p-hotkey").is_file()
 
 
 class GlobalHotkeyManager:
@@ -102,7 +102,7 @@ class GlobalHotkeyManager:
             target=self._monitor_permission_loop,
             args=(self._stop_monitor_event,),
             daemon=True,
-            name="rat-hotkey-permission-monitor",
+            name="agent-p-hotkey-permission-monitor",
         )
         self._monitor_thread.start()
 
@@ -129,7 +129,7 @@ class GlobalHotkeyManager:
     def _start_native(self) -> bool:
         if not native_helper_available():
             self.status = "unavailable"
-            self.last_error = "rat-hotkey helper not found"
+            self.last_error = "agent-p-hotkey helper not found"
             self._running = False
             logger.warning("Native hotkey helper unavailable on this platform or build.")
             return False

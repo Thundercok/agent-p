@@ -1,4 +1,4 @@
-"""Measure how fast the RAT desk answers, so visual work cannot slow it down unnoticed.
+"""Measure how fast the Agent-P desk answers, so visual work cannot slow it down unnoticed.
 
 Runs the real QML desk on a temporary home with sample files and never opens anything.
 The global hotkey path through macOS is not covered: timing starts when the desk is asked to show.
@@ -51,7 +51,7 @@ def summarize(samples):
 
 
 def measure(runs):
-    home = Path(tempfile.mkdtemp(prefix='rat-latency-'))
+    home = Path(tempfile.mkdtemp(prefix='agent-p-latency-'))
     (home / 'state').mkdir()
     (home / 'Documents').mkdir()
     for name, text in SAMPLES.items():

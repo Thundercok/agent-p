@@ -1,5 +1,5 @@
 """
-tests/test_interaction_kernel.py — Acceptance scenario verification for RAT interaction kernel.
+tests/test_interaction_kernel.py — Acceptance scenario verification for Agent-P interaction kernel.
 
 Verifies the 9 core acceptance scenarios specified in the handoff:
 1. Partial natal request -> InputRequest -> complete -> computed chart inline, no feature QMainWindow.

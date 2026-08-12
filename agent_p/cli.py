@@ -34,7 +34,7 @@ def cmd_index(directories: Optional[List[str]] = None, purge: bool = False) -> N
             return
 
     target_dirs = directories if directories else config.indexed_directories
-    console.print(Panel.fit(f"[bold cyan]'RAT' File Indexer[/bold cyan]\nQuét các thư mục: {', '.join(target_dirs)}", border_style="cyan"))
+    console.print(Panel.fit(f"[bold cyan]Agent-P File Indexer[/bold cyan]\nQuét các thư mục: {', '.join(target_dirs)}", border_style="cyan"))
 
     files = indexer.discover_files(target_dirs)
     total = len(files)
@@ -105,7 +105,7 @@ def cmd_search(
     console.print(Panel(header, title="True Hybrid Search (RRF + HyDE)", border_style="blue"))
 
     if not results:
-        console.print("[yellow]Không tìm thấy tệp nào khớp với mô tả của bạn. Hãy thử quét lại (`rat index`) hoặc mô tả khác.[/yellow]")
+        console.print("[yellow]Không tìm thấy tệp nào khớp với mô tả của bạn. Hãy thử quét lại (`agent-p index`) hoặc mô tả khác.[/yellow]")
         return
 
     table = Table(show_header=True, header_style="bold cyan", border_style="dim")
@@ -167,7 +167,7 @@ def cmd_ask(file_query: str, question: str) -> None:
         f"📄 [bold white]{top_file.file_name}[/bold white]\n"
         f"[dim]{top_file.file_path}[/dim]\n"
         f"❓ Câu hỏi: [bold yellow]{question}[/bold yellow]",
-        title="🧠 'RAT' In-Situ Document Assistant",
+        title="🧠 Agent-P In-Situ Document Assistant",
         border_style="blue"
     ))
 
@@ -201,7 +201,7 @@ def cmd_ask_file(file_path, model_path, *, db_path=None, questions=None,
         if not path.is_absolute() or not path.is_file():
             raise ValueError('Cần đường dẫn tuyệt đối tới tệp đang tồn tại.')
         if not database.get_document_by_path(str(path)):
-            raise ValueError('Tệp chưa có trong chỉ mục RAT; hãy lập chỉ mục thư mục đã chọn trước.')
+            raise ValueError('Tệp chưa có trong chỉ mục Agent-P; hãy lập chỉ mục thư mục đã chọn trước.')
 
     try:
         database = Database(db_path or config.db_path, read_only=True)
@@ -327,7 +327,7 @@ def cmd_stats() -> None:
     slm_status = "🟢 Hoạt động (qwen2.5:1.5b)" if slm_engine.is_model_installed() else "🟡 Chưa sẵn sàng"
 
     console.print(Panel.fit(
-        f"[bold cyan]'RAT' Search Engine Status[/bold cyan]\n\n"
+        f"[bold cyan]Agent-P Search Engine Status[/bold cyan]\n\n"
         f"• Tổng số tệp trong chỉ mục: [bold white]{stats['total_files']}[/bold white]\n"
         f"• Dung lượng nội dung: [bold white]{size_mb:.2f} MB[/bold white]\n"
         f"• Bộ não SLM cục bộ: [bold green]{slm_status}[/bold green]\n"
@@ -349,7 +349,7 @@ def cmd_review(
     cap = create_code_review_capability()
 
     if target:
-        console.print(Panel.fit(f"[bold cyan]RAT Code Review — GitHub PR {target}[/bold cyan]", border_style="cyan"))
+        console.print(Panel.fit(f"[bold cyan]Agent-P Code Review — GitHub PR {target}[/bold cyan]", border_style="cyan"))
         try:
             res = cap.operations["review_github_pr"].handler({
                 "pr_target": target,
@@ -361,7 +361,7 @@ def cmd_review(
             return
     else:
         scope = "staged (--cached)" if staged else "working tree (unstaged)"
-        console.print(Panel.fit(f"[bold cyan]RAT Code Review — Local Diff ({scope})[/bold cyan]", border_style="cyan"))
+        console.print(Panel.fit(f"[bold cyan]Agent-P Code Review — Local Diff ({scope})[/bold cyan]", border_style="cyan"))
         try:
             res = cap.operations["review_local_diff"].handler({
                 "staged": staged,
@@ -430,7 +430,7 @@ def cmd_doctor(as_json: bool = False) -> int:
     )
 
     console.print(Panel.fit(
-        f"[bold cyan]🩺 RAT System Doctor & Diagnostics[/bold cyan]\n"
+        f"[bold cyan]🩺 Agent-P System Doctor & Diagnostics[/bold cyan]\n"
         f"Overall Health: {status_fmt}",
         border_style="cyan"
     ))
@@ -485,10 +485,10 @@ def main() -> None:
         from agent_p.cli_views import main as view_main
         raise SystemExit(view_main(sys.argv[1:]))
     parser = argparse.ArgumentParser(
-        prog="rat",
-        description="RAT — Smart Local File Finder with Context Engineering & SLM",
-        epilog="Lệnh có view (in ra terminal, --json, hoặc mở trên desk bằng `rat ui <lệnh>`): "
-               "runs, papers, label, labels, tool (thêm --json cho agent). Ví dụ: rat runs; rat papers ask \"...\"; rat label <run>; rat ui runs",
+        prog="agent-p",
+        description="Agent-P — Smart Local File Finder with Context Engineering & SLM",
+        epilog="Lệnh có view (in ra terminal, --json, hoặc mở trên desk bằng `agent-p ui <lệnh>`): "
+               "runs, papers, label, labels, tool (thêm --json cho agent). Ví dụ: agent-p runs; agent-p papers ask \"...\"; agent-p label <run>; agent-p ui runs",
     )
     subparsers = parser.add_subparsers(dest="command")
 
@@ -513,9 +513,14 @@ def main() -> None:
     file_parser = subparsers.add_parser("ask-file", help="Chat offline about one exact indexed file using native MLX")
     file_parser.add_argument("file_path", help="Absolute path of an already indexed file")
     file_parser.add_argument("--model-path", required=True, help="Complete local MLX model directory; no downloads")
-    file_parser.add_argument("--db", help="Existing RAT index database")
+    file_parser.add_argument("--db", help="Existing Agent-P index database")
     file_parser.add_argument("-q", "--question", action="append", help="Repeat for batch questions; omit for interactive chat")
     file_parser.add_argument("--max-context-tokens", type=int, default=4096)
+
+    pages_parser = subparsers.add_parser("pages", help="Find PDF pages containing every word of a query")
+    pages_parser.add_argument("pdf", help="Path to a PDF")
+    pages_parser.add_argument("query", help="Words that must all appear on the page")
+    pages_parser.add_argument("-n", "--limit", type=int, default=5, help="Max pages")
 
     # Dedup & Version Tree command
     subparsers.add_parser("dedup", help="Find duplicate files and document revision trees")
@@ -545,6 +550,8 @@ def main() -> None:
     elif args.command == "ask-file":
         raise SystemExit(cmd_ask_file(args.file_path, args.model_path, db_path=args.db,
             questions=args.question, max_context_tokens=args.max_context_tokens))
+    elif args.command == "pages":
+        raise SystemExit(cmd_pages(args.pdf, args.query, limit=args.limit))
     elif args.command == "dedup":
         cmd_dedup()
     elif args.command == "status":
@@ -555,6 +562,22 @@ def main() -> None:
         raise SystemExit(cmd_doctor(as_json=args.json))
     else:
         parser.print_help()
+
+
+def cmd_pages(pdf, query, limit=5):
+    from pathlib import Path
+    from agent_p.engine.book_pages import BookPageError, search_pages
+    try:
+        result = search_pages(Path(pdf), query, limit=limit)
+    except (BookPageError, ValueError, OSError) as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    for item in result["items"]:
+        snippet = " ".join(item["snippet"].split())[:120]
+        print(f"page {item['page']} ({item['page_label']}): {snippet}")
+    if not result["items"]:
+        print("no page contains all those words")
+    return 0
 
 
 if __name__ == "__main__":
