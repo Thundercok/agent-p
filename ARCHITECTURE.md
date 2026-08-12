@@ -100,8 +100,6 @@ Notes:
   happens the next time one of the bootstrapped entry points runs *(inferred)*.
 - Finding 1 in `docs/ARCHITECTURE_AUDIT_2026-12.md` ("Import-time initialization and migration") describes the code
   before this change.
-- The comment in `agent_p/__init__.py` still says importing `agent_p_core` applies the env bridge and migration.
-  Since the bootstrap change that import has no side effects; the comment is out of date.
 
 ## CI
 
