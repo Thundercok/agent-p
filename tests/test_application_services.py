@@ -1,11 +1,11 @@
-"""Tests for the versioned Agent-P execution application boundary."""
+"""Tests for the versioned RAT execution application boundary."""
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
 
-from agent_p_core.application import AgentPApplication
-from agent_p_core.execution_contracts import ExecutionEvent, ExecutionRequest, ExecutionResponse
+from rat_core.application import RatApplication
+from rat_core.execution_contracts import ExecutionEvent, ExecutionRequest, ExecutionResponse
 
 
 def test_request_validation_covers_operation_requirements(tmp_path):
@@ -20,9 +20,9 @@ def test_request_validation_covers_operation_requirements(tmp_path):
 def test_contract_envelopes_are_versioned():
     event = ExecutionEvent("progress", {"phase": "running"})
     response = ExecutionResponse("single", True, {"winner": {"agent": "claude"}})
-    assert event.to_dict()["schema"] == "agent_p.execution-event/1"
+    assert event.to_dict()["schema"] == "rat.execution-event/1"
     assert event.to_dict()["data"]["phase"] == "running"
-    assert response.to_dict()["schema"] == "agent_p.execution/1"
+    assert response.to_dict()["schema"] == "rat.execution/1"
 
 
 def test_chat_turn_dispatches_through_engine_and_normalizes_callbacks(tmp_path):
@@ -35,7 +35,7 @@ def test_chat_turn_dispatches_through_engine_and_normalizes_callbacks(tmp_path):
         response_text="done", worktree_path=None, worktree_branch=None,
     )
     engine.execute_chat_turn.return_value = outcome
-    app = AgentPApplication(engine)
+    app = RatApplication(engine)
     events = []
     request = ExecutionRequest("chat_turn", "hello", tmp_path, chat_id="chat-1",
                                state=object(), pinned_agent="claude")
@@ -49,7 +49,7 @@ def test_chat_turn_dispatches_through_engine_and_normalizes_callbacks(tmp_path):
 
 
 def test_application_rejects_missing_workspace(tmp_path):
-    app = AgentPApplication(Mock())
+    app = RatApplication(Mock())
     request = ExecutionRequest("single", "hello", tmp_path / "missing")
     with pytest.raises(ValueError, match="Workspace does not exist"):
         app.execute(request)
@@ -68,11 +68,11 @@ def test_single_task_uses_facade_dispatch_and_legacy_json_shape(tmp_path):
     engine = Mock()
     engine.choose_agent.return_value = SimpleNamespace(agent="claude", triaged_local=False)
     engine.execute_once.return_value = _outcome()
-    response = AgentPApplication(engine).execute(
+    response = RatApplication(engine).execute(
         ExecutionRequest("single", "implement feature", tmp_path, pinned_agent="claude")
     )
     assert response.ok
-    assert response.payload["schema"] == "agent_p.execution/1"
+    assert response.payload["schema"] == "rat.execution/1"
     assert response.payload["winner"]["agent"] == "claude"
     engine.execute_once.assert_called_once()
 
@@ -85,10 +85,10 @@ def test_race_task_uses_engine_race_and_emits_versioned_progress(tmp_path):
         return [winner], winner
     engine.execute_race.side_effect = race
     events = []
-    response = AgentPApplication(engine).execute(
+    response = RatApplication(engine).execute(
         ExecutionRequest("race", "compare approaches", tmp_path, race_agents=("claude", "ollama")),
         on_event=events.append,
     )
     assert response.payload["mode"] == "race"
-    assert events[0].schema == "agent_p.execution-event/1"
+    assert events[0].schema == "rat.execution-event/1"
     assert events[0].data == {"phase": "running", "lane": "claude"}
