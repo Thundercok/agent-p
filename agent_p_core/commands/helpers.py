@@ -197,10 +197,20 @@ def _build_completer():
         def get_completions(self, document, complete_event):
             text = document.text_before_cursor
             if text.startswith("/"):
+                from agent_p_core.picker import fuzzy_match_score
+
                 low = text.lower()
-                for cmd, desc in SLASH_COMMANDS:
+                scored: list[tuple[int, int, str, str]] = []
+                for idx, (cmd, desc) in enumerate(SLASH_COMMANDS):
                     if cmd.startswith(low):
-                        yield Completion(cmd, start_position=-len(text), display_meta=desc)
+                        scored.append((-30_000, idx, cmd, desc))
+                    else:
+                        sc = fuzzy_match_score(low, f"{cmd} {desc}")
+                        if sc is not None and (low[1:] in cmd or len(low) >= 3):
+                            scored.append((-sc, idx, cmd, desc))
+                scored.sort(key=lambda t: (t[0], t[1]))
+                for _, _, cmd, desc in scored:
+                    yield Completion(cmd, start_position=-len(text), display_meta=desc)
                 return
             word = document.get_word_before_cursor(WORD=True)
             if word.startswith("@"):
@@ -272,8 +282,6 @@ def _catalog_projects() -> list[tuple[str, Path]]:
         if target.is_dir():
             out.append((str(p.get("id") or target.name), target))
     return out
-
-    return _WakeupCompleter()
 
 
 def _list_ollama_models() -> list[str]:

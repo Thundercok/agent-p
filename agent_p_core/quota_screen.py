@@ -97,10 +97,13 @@ def build_quota_report(store: WorkspaceStore, cfg: WakeupConfig, now: float | No
             age = max(0, int(now - upd)) if isinstance(upd, (int, float)) else None
             source = "estimated" if d7 is not None else "none"
             spent = int(entry.get("spent_tokens") or 0)
-            d7_reset = None  # Antigravity does not report the weekly reopen time
-            # Same rule as effective_agy_quota: the 5h window reopens 5h after the last reading.
-            h5_reset = max(0.0, _FIVE_HOURS_S - age) if age is not None and h5 is not None else None
-            h5_exact = False
+            # `agy /usage` prints when each window reopens; syncs before that change, and manual /quota writes, have none.
+            d7_reset = _until(entry.get("seven_day_resets_at"), now)
+            h5_reset = _until(entry.get("five_hour_resets_at"), now)
+            h5_exact = h5_reset is not None
+            if h5_reset is None and age is not None and h5 is not None:
+                # Same rule as effective_agy_quota: without a printed time, the 5h window reopens 5h after the reading.
+                h5_reset = max(0.0, _FIVE_HOURS_S - age)
         store.record_quota_sample(pool, h5, d7, now=now)
         out.append(
             PoolQuota(

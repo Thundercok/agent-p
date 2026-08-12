@@ -60,7 +60,6 @@ ERROR_MESSAGES = {
     "not_pdf": "Hãy chọn một tệp PDF.",
     "pdf_too_large": "Luồng này nhận PDF tối đa 64 MiB. Hãy chọn một phần tài liệu nhỏ hơn.",
     "encrypted_pdf": "PDF yêu cầu mật khẩu. Hãy chọn bản đã mở khóa.",
-    "page_search_unavailable": "Chưa cài page-finder nên chưa tìm được trang.",
     "invalid_pdf": "PDF hỏng hoặc không đọc được cấu trúc. Hãy chọn lại hoặc xuất lại PDF.",
     "empty_pdf": "PDF này không có trang nào.",
     "pdf_engine_unavailable": "Bộ đọc PDF hoặc thành phần giải mã cần thiết chưa có sẵn.",

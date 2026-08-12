@@ -9,28 +9,55 @@ import subprocess
 import tempfile
 import threading
 import time
+from datetime import datetime, timedelta, timezone
 from typing import Callable
 
 _LINE = re.compile(
-    r"^(Gemini Models|Claude and GPT models)\s+(Weekly|Five Hour) Limit Remaining\s+(\d+)%|"
+    r"^(Gemini Models|Claude and GPT models)\s+(Weekly|Five Hour) Limit Remaining\s+(\d+)%([^\n]*)|"
     r"^(Gemini Models|Claude and GPT models)\s+(Weekly|Five Hour) Limit Remaining\s+disabled",
     re.M,
 )
+# The reset column as `agy /usage` prints it: "2026-12-13 11:02 +07" (local time plus a UTC offset in hours).
+_RESET = re.compile(r"^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) ([+-])(\d{2})(?::?(\d{2}))?$")
 _LANE = {"Gemini Models": "agy-gemini", "Claude and GPT models": "agy-claude"}
 _SYNC_LOCK = threading.Lock()
 _SYNC_IN_FLIGHT = False
 _LAST_ATTEMPT_TS = 0.0
 
 
+def parse_reset_time(text: str | None) -> int | None:
+    """Epoch seconds for a reset column like "2026-12-13 11:02 +07"; None when absent or in another format."""
+    m = _RESET.match((text or "").strip())
+    if not m:
+        return None
+    year, month, day, hour, minute, sign, off_h, off_m = m.groups()
+    offset = timedelta(hours=int(off_h), minutes=int(off_m or 0))
+    try:
+        local = datetime(int(year), int(month), int(day), int(hour), int(minute),
+                         tzinfo=timezone(-offset if sign == "-" else offset))
+    except ValueError:
+        return None
+    return int(local.timestamp())
+
+
 def parse_usage(text: str) -> dict[str, dict[str, int | None]]:
-    """Return {lane: {"seven_day_rem": int|None, "five_hour_rem": int|None}}."""
+    """Return {lane: {"seven_day_rem", "five_hour_rem", "seven_day_resets_at", "five_hour_resets_at"}}.
+
+    Remaining values are percentages; reset values are epoch seconds. Each is None when the line is missing,
+    the window is disabled, or the reset column is absent or unreadable.
+    """
     out: dict[str, dict[str, int | None]] = {}
     for m in _LINE.finditer(text):
-        group, window, pct = (m.group(1), m.group(2), m.group(3)) if m.group(1) else (m.group(4), m.group(5), None)
-        key = "seven_day_rem" if window == "Weekly" else "five_hour_rem"
-        out.setdefault(_LANE[group], {"seven_day_rem": None, "five_hour_rem": None})[key] = (
-            int(pct) if pct is not None else None
-        )
+        if m.group(1):
+            group, window, pct, reset = m.group(1), m.group(2), m.group(3), m.group(4)
+        else:
+            group, window, pct, reset = m.group(5), m.group(6), None, None
+        prefix = "seven_day" if window == "Weekly" else "five_hour"
+        row = out.setdefault(_LANE[group], {
+            "seven_day_rem": None, "five_hour_rem": None, "seven_day_resets_at": None, "five_hour_resets_at": None,
+        })
+        row[f"{prefix}_rem"] = int(pct) if pct is not None else None
+        row[f"{prefix}_resets_at"] = parse_reset_time(reset)
     return out
 
 
@@ -50,7 +77,11 @@ def sync_to_store(store, timeout: float = 30.0) -> dict[str, tuple[int, int | No
         h5 = v["five_hour_rem"]
         if h5 is None and d7 == 0:
             h5 = 0  # exhausted week pauses the 5h window
-        store.write_agy_limit(lane, d7, h5)
+        store.write_agy_limit(
+            lane, d7, h5,
+            seven_day_resets_at=v.get("seven_day_resets_at"),
+            five_hour_resets_at=v.get("five_hour_resets_at"),
+        )
         saved[lane] = (d7, h5)
     return saved
 

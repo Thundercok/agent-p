@@ -35,6 +35,50 @@ def _run_app_sync_or_raise(app: Application) -> object:
     raise RuntimeError("Use async picker inside a running asyncio event loop.")
 
 
+def fuzzy_match_score(query: str, text: str) -> int | None:
+    """Return higher score for stronger match (exact/prefix > all-terms > ordered subsequence), or None."""
+    q = query.lower().strip()
+    if not q:
+        return 0
+    low = text.lower()
+    if q in low:
+        pos = low.find(q)
+        bonus = 20_000 if pos == 0 else (15_000 if low[pos - 1] in " /_-:.[(" else 10_000)
+        return bonus - pos - (len(low) // 4)
+    terms = q.split()
+    if len(terms) > 1 and all(t in low for t in terms):
+        return 5_000 - sum(low.find(t) for t in terms) - (len(low) // 4)
+    compact = "".join(terms)
+    pos = -1
+    prev_pos = -2
+    score = 1_000
+    for ch in compact:
+        nxt = low.find(ch, pos + 1)
+        if nxt < 0:
+            return None
+        if nxt == prev_pos + 1:
+            score += 35
+        if nxt == 0 or low[nxt - 1] in " /_-:.[(":
+            score += 25
+        score -= (nxt - pos)
+        prev_pos = nxt
+        pos = nxt
+    return score - (len(low) // 8)
+
+
+def rank_filtered_items(query: str, plain_items: list[tuple[object, str, str]]) -> list[tuple[object, str]]:
+    q = query.lower().strip()
+    if not q:
+        return [(k, lbl) for k, lbl, _ in plain_items]
+    scored: list[tuple[int, int, object, str]] = []
+    for idx, (k, lbl, pl) in enumerate(plain_items):
+        sc = fuzzy_match_score(q, pl)
+        if sc is not None:
+            scored.append((-sc, idx, k, lbl))
+    scored.sort(key=lambda t: (t[0], t[1]))
+    return [(k, lbl) for _, _, k, lbl in scored]
+
+
 async def inline_select_async(
     title: str,
     items: list[tuple[str, str]],
@@ -49,11 +93,7 @@ async def inline_select_async(
     plain_items = [(k, lbl, _strip_ansi(lbl).lower()) for k, lbl in items]
 
     def _filtered() -> list[tuple[str, str]]:
-        q = str(state["query"]).lower().strip()
-        if not q:
-            return [(k, lbl) for k, lbl, _ in plain_items]
-        terms = q.split()
-        return [(k, lbl) for k, lbl, pl in plain_items if all(t in pl for t in terms)]
+        return rank_filtered_items(str(state["query"]), plain_items)  # type: ignore[return-value]
 
     def _render() -> ANSI:
         q = str(state["query"])
@@ -178,11 +218,7 @@ async def inline_multiselect_async(
     plain_items = [(k, lbl, _strip_ansi(lbl).lower()) for k, lbl in items]
 
     def _filtered() -> list[tuple[str, str]]:
-        q = str(state["query"]).lower().strip()
-        if not q:
-            return [(k, lbl) for k, lbl, _ in plain_items]
-        terms = q.split()
-        return [(k, lbl) for k, lbl, pl in plain_items if all(t in pl for t in terms)]
+        return rank_filtered_items(str(state["query"]), plain_items)  # type: ignore[return-value]
 
     def _render() -> ANSI:
         q = str(state["query"])
@@ -402,11 +438,7 @@ async def inline_agent_palette_async(
         return quota_lines[pair]
 
     def _filtered():
-        q = str(state["query"]).lower().strip()
-        if not q:
-            return [(pair, lbl) for pair, lbl, _ in plain_entries]
-        terms = q.split()
-        return [(pair, lbl) for pair, lbl, pl in plain_entries if all(t in pl for t in terms)]
+        return rank_filtered_items(str(state["query"]), plain_entries)
 
     def _render() -> ANSI:
         q = str(state["query"])

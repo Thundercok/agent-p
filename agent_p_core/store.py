@@ -33,6 +33,7 @@ class WakeupState:
     lean_mode: bool = True
     assist_mode: bool = True
     turbo: bool = False  # auto-answer asks with the recommended option and auto-allow blocked tools
+    compact_dock: bool = True
     diet_paused: bool = False
     diet_stats: dict[str, int] | None = None
     diet_events: list[dict] | None = None
@@ -72,6 +73,8 @@ class SessionTurn:
     breakdown: dict[str, int] | None = None
     # Project check outcome for this turn: True/False when a check ran, None when it did not.
     check_passed: bool | None = None
+    # Path to the turn's raw execution JSON log for `/replay`.
+    raw_path: str = ""
 
     @classmethod
     def make(
@@ -88,6 +91,7 @@ class SessionTurn:
         denied: list[dict] | None = None,
         breakdown: dict[str, int] | None = None,
         check_passed: bool | None = None,
+        raw_path: str = "",
     ) -> "SessionTurn":
         return cls(
             timestamp=datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -103,6 +107,7 @@ class SessionTurn:
             denied=list(denied or []),
             breakdown=dict(breakdown) if breakdown else None,
             check_passed=check_passed,
+            raw_path=raw_path,
         )
 
 
@@ -148,6 +153,7 @@ class WorkspaceStore(QuotaCache):
                 lean_mode=bool(data.get("lean_mode", True)),
                 assist_mode=bool(data.get("assist_mode", True)),
                 turbo=bool(data.get("turbo", False)),
+                compact_dock=bool(data.get("compact_dock", True)),
                 diet_paused=bool(data.get("diet_paused", False)),
                 diet_stats={str(k): int(v) for k, v in data.get("diet_stats", {}).items()} if isinstance(data.get("diet_stats"), dict) else {},
                 diet_events=[x for x in data.get("diet_events") if isinstance(x, dict)][-20:] if isinstance(data.get("diet_events"), list) else [],
@@ -199,6 +205,7 @@ class WorkspaceStore(QuotaCache):
                     "lean_mode": state.lean_mode,
                     "assist_mode": state.assist_mode,
                     "turbo": state.turbo,
+                    "compact_dock": state.compact_dock,
                     "diet_paused": state.diet_paused,
                     "diet_stats": state.diet_stats or {},
                     "diet_events": (state.diet_events or [])[-20:],
@@ -544,6 +551,7 @@ class WorkspaceStore(QuotaCache):
                             else None
                         ),
                         check_passed=d.get("check_passed") if isinstance(d.get("check_passed"), bool) else None,
+                        raw_path=str(d.get("raw_path") or ""),
                     )
                 )
             except Exception:

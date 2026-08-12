@@ -726,6 +726,33 @@ def test_toolbar_cache_avoids_repeated_probes(tmp_path: Path, monkeypatch) -> No
     assert calls == 2
 
 
+def test_toolbar_budget_alert_is_cached_with_the_dock(tmp_path: Path, monkeypatch) -> None:
+    from agent_p_core.budget_guard import ChatBudget, save_chat_budget
+    from agent_p_core.config import WakeupConfig
+    from agent_p_core.engine import WakeupEngine
+    from agent_p_core.shell import _format_toolbar, _invalidate_toolbar_cache
+    from agent_p_core.store import SessionTurn
+
+    _invalidate_toolbar_cache()
+    monkeypatch.chdir(tmp_path)
+    eng = WakeupEngine(WakeupConfig(state_dir=tmp_path / "state"))
+    eng.store.append_turn(tmp_path, SessionTurn.make("ollama", "p", "r", "ok", tokens=900), chat_id="default")
+    save_chat_budget(eng.store, tmp_path, "default", ChatBudget(cap_tokens=1000))
+    calls = 0
+    orig_load_turns = eng.store.load_turns
+
+    def counted_load_turns(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        return orig_load_turns(*args, **kwargs)
+
+    monkeypatch.setattr(eng.store, "load_turns", counted_load_turns)
+    t1 = _format_toolbar(eng, "ollama", "default")
+    t2 = _format_toolbar(eng, "ollama", "default")
+    assert "budget 90%" in t1
+    assert t1 == t2 and calls == 2  # health + spent tokens, once each per cache fill
+
+
 def test_enforced_modes_effort_and_action_intent_routing(tmp_path: Path) -> None:
     from agent_p_core.adapters import AgyAdapter, ClaudeCodeAdapter, get_adapter
     from agent_p_core.adapters.agy import agy_cli_mode, summarize_tool_call
@@ -1005,13 +1032,15 @@ def test_execution_manager_concurrent_queue_cancel_and_view_replay(tmp_path: Pat
     assert st2 == "started"
 
     # Wait for p2 to finish while viewing p1 -> p2 becomes unread
-    deadline = time.monotonic() + 2.0
-    while rt.is_running(session_key(p2, "c2")) and time.monotonic() < deadline:
-        time.sleep(0.02)
-
+    # The worker leaves _runs before it queues TurnFinishedEvent, so keep draining until the event lands.
     out_p1: list[str] = []
-    view.drain_events(session_key(p1, "c1"), out_p1.append)
-    assert any("proj2" in ln and "ready" in ln for ln in out_p1)
+    deadline = time.monotonic() + 2.0
+    while time.monotonic() < deadline:
+        view.drain_events(session_key(p1, "c1"), out_p1.append)
+        if not rt.is_running(session_key(p2, "c2")) and any("proj2" in ln and "ready" in ln for ln in out_p1):
+            break
+        time.sleep(0.02)
+    assert any("proj2" in ln and "ready" in ln for ln in out_p1), f"events={out_p1!r}; last_errors={rt._last_errors!r}"
     assert sm.is_unread(p2, "c2") is True
 
     # Switching to p2 replays the unread reply and clears unread

@@ -53,13 +53,15 @@ jobs:
           echo "Changed files:"
           echo "$CHANGED"
 
-          if echo "$CHANGED" | grep -qE '^(agent_p/|reasoning/|main\.py$|packaging/|pyproject\.toml$|tools/|pytest\.ini$|tests/conftest\.py$)'; then
+          # agent_p_core/ is here because the Linux core job runs only a fixed list of tests; the rest of the core
+          # tests (jobs, legacy migration, subchat, ...) and the desktop code that imports core run only in this suite.
+          if echo "$CHANGED" | grep -qE '^(agent_p/|agent_p_core/|reasoning/|main\.py$|packaging/|pyproject\.toml$|uv\.lock$|tools/|pytest\.ini$|tests/conftest\.py$|\.github/workflows/)'; then
             echo "desktop=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           # Also run macOS desktop suite if any desktop-specific test changed
-          NON_CORE_TESTS=$(echo "$CHANGED" | grep -E '^tests/test_.*\.py$' | grep -vE '^tests/(test_agent_p_core|test_adapter_contract|test_agy_usage|test_ask|test_check_fix|test_child_io|test_command_registry|test_dock_meter|test_dock_steps|test_engine_prompt_pinned|test_envfile|test_find_file|test_lanes|test_lifeline|test_one_routing_path|test_open_file|test_permissions|test_project_check|test_quick_actions|test_quota_eta|test_quota_highlight|test_quota_sync|test_split_turn|test_style_layer|test_turn_card|test_turn_display|test_verifier_evidence|test_architecture_anti_overengineering)\.py$' || true)
+          NON_CORE_TESTS=$(echo "$CHANGED" | grep -E '^tests/test_.*\.py$' | grep -vE '^tests/(test_agent_p_core|test_application_services|test_adapter_contract|test_agy_usage|test_ask|test_check_fix|test_child_io|test_command_registry|test_dock_meter|test_dock_steps|test_engine_prompt_pinned|test_envfile|test_find_file|test_lanes|test_learned_routing|test_lifeline|test_one_routing_path|test_open_file|test_permissions|test_project_check|test_quick_actions|test_quota_eta|test_quota_highlight|test_quota_sync|test_readline_keys|test_split_turn|test_style_layer|test_turn_card|test_turn_display|test_verifier_evidence|test_architecture_anti_overengineering)\.py$' || true)
           if [ -n "$NON_CORE_TESTS" ]; then
             echo "desktop=true" >> "$GITHUB_OUTPUT"
           else
@@ -174,6 +176,7 @@ jobs:
           PYTHONPATH="$CORE_STATE_DIR:." AGENT_P_STATE_DIR="$CORE_STATE_DIR" \
             .venv-core/bin/pytest --noconftest -p _core_ci_plugin -q \
             tests/test_agent_p_core.py \
+            tests/test_application_services.py \
             tests/test_adapter_contract.py \
             tests/test_agy_usage.py \
             tests/test_ask.py \
@@ -186,6 +189,7 @@ jobs:
             tests/test_envfile.py \
             tests/test_find_file.py \
             tests/test_lanes.py \
+            tests/test_learned_routing.py \
             tests/test_lifeline.py \
             tests/test_one_routing_path.py \
             tests/test_open_file.py \
@@ -195,6 +199,7 @@ jobs:
             tests/test_quota_eta.py \
             tests/test_quota_highlight.py \
             tests/test_quota_sync.py \
+            tests/test_readline_keys.py \
             tests/test_split_turn.py \
             tests/test_style_layer.py \
             tests/test_turn_card.py \

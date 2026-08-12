@@ -35,7 +35,7 @@ def _cmd_verify(line: str, ctx: CommandContext) -> CommandResult | None:
     return CommandResult()
 
 
-@command("/diff")
+@command("/diff", "/d")
 def _cmd_diff(line: str, ctx: CommandContext) -> CommandResult | None:
     store = ctx.engine.store
     turns = store.load_turns(ctx.cwd, chat_id=ctx.chat_id, limit=1)
@@ -50,13 +50,14 @@ def _cmd_diff(line: str, ctx: CommandContext) -> CommandResult | None:
     return CommandResult()
 
 
-@command("/open", args=("/open",))
+@command("/open", "/o", args=("/open", "/o"))
 def _cmd_open(line: str, ctx: CommandContext) -> CommandResult | None:
     store = ctx.engine.store
     from agent_p_core.commands.open_file import run_open
 
     last = store.load_turns(ctx.cwd, chat_id=ctx.chat_id, limit=1)
-    run_open(line[5:], last[-1].diff if last else "", ctx.cwd)
+    target_arg = line.partition(" ")[2].strip()
+    run_open(target_arg, last[-1].diff if last else "", ctx.cwd)
     return CommandResult()
 
 
@@ -230,7 +231,7 @@ def _cmd_commit(line: str, ctx: CommandContext) -> CommandResult | None:
     return CommandResult()
 
 
-@command("/undo")
+@command("/undo", "/u")
 def _cmd_undo(line: str, ctx: CommandContext) -> CommandResult | None:
     store = ctx.engine.store
     if not (ctx.cwd / ".git").exists():
@@ -313,7 +314,13 @@ def _cmd_split(line: str, ctx: CommandContext) -> CommandResult | None:
 
 @command("/steps")
 def _cmd_steps(line: str, ctx: CommandContext) -> CommandResult | None:
+    from agent_p_core.ui import dock
+
     skey = session_key(ctx.cwd, ctx.chat_id)
+    if ctx.runtime.is_running(skey) and not dock.live_steps_enabled():
+        dock._STEPS_EXPANDED = not dock._STEPS_EXPANDED  # mid-turn with folded steps: show or hide the dock tree
+        print(f"{C_MUTED}  steps {'shown' if dock._STEPS_EXPANDED else 'hidden'} in the dock{RESET}")
+        return CommandResult()
     entry = ctx.view.last_steps.get(skey)
     if not entry:
         print(f"{C_MUTED}  no recorded steps for this session yet{RESET}")
@@ -328,7 +335,7 @@ def _cmd_steps(line: str, ctx: CommandContext) -> CommandResult | None:
     return CommandResult()
 
 
-@command("/apply")
+@command("/apply", "/ap")
 def _cmd_apply(line: str, ctx: CommandContext) -> CommandResult | None:
     wt_info = ctx.sessions.get_last_worktree(ctx.cwd, ctx.chat_id)
     if wt_info is None:

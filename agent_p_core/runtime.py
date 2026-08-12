@@ -1,18 +1,20 @@
 """Concurrent per-session execution manager and Option A paragraph stream buffer."""
 from __future__ import annotations
 
+import os
 import queue
 import threading
-from functools import partial
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Union
 
-from agent_p_core import jobs
 from agent_p_core.outcomes import TurnOutcome
 
+from agent_p_core.adapters.base import normalize_tool_verb
 from agent_p_core.engine import WakeupEngine
+from agent_p_core.application import AgentPApplication
+from agent_p_core.execution_contracts import ExecutionRequest
 
 from agent_p_core.intent import expand_file_attachments
 from agent_p_core.session import QueuedMessage, SessionConfig, SessionManager, session_key
@@ -120,6 +122,8 @@ class ToolEvent:
     tokens: int
     exact: bool
     elapsed: float
+    ins: int = 0
+    dels: int = 0
 
 
 @dataclass(frozen=True)
@@ -154,6 +158,7 @@ class StepRecord:
 
 
 def format_step_phrase(verb: str, summary: str, running: bool) -> str:
+    verb = normalize_tool_verb(verb) if verb else "run"
     s = summary.strip()
     if s:
         s = s[0].lower() + s[1:] if len(s) > 1 and s[1].islower() else s
@@ -165,6 +170,10 @@ def format_step_phrase(verb: str, summary: str, running: bool) -> str:
         return f"Editing {s}" if running else f"Edited {s}"
     if verb == "search":
         return f"Searching {s}" if running else f"Searched {s}"
+    if verb == "plan":
+        return f"Planning {s}" if running else f"Planned {s}"
+    if verb == "delegate":
+        return f"Delegating {s}" if running else f"Delegated {s}"
     return (f"Running {verb} {s}" if running else f"Ran {verb} {s}").strip()
 
 
@@ -201,6 +210,7 @@ class _ActiveRun:
     steps: list[StepRecord] = field(default_factory=list)
     # monotonic time of the last sign of life from the agent (token count, tool, text, step)
     last_activity_at: float = field(default_factory=time.monotonic)
+    steer_queue: queue.Queue[str] | None = None
     thread: threading.Thread | None = None
 
 
@@ -209,6 +219,7 @@ class ExecutionManager:
 
     def __init__(self, engine: WakeupEngine, sessions: SessionManager) -> None:
         self.engine = engine
+        self.application = AgentPApplication(engine)
         self.sessions = sessions
         self.event_queue: queue.Queue[RuntimeEvent] = queue.Queue()
         self._lock = threading.RLock()
@@ -218,6 +229,11 @@ class ExecutionManager:
     def is_running(self, skey: str) -> bool:
         with self._lock:
             return skey in self._runs
+
+    def has_live_steer(self, skey: str) -> bool:
+        with self._lock:
+            run = self._runs.get(skey)
+            return bool(run is not None and run.steer_queue is not None and run.thread is not None and run.thread.is_alive())
 
     def working_count(self) -> int:
         with self._lock:
@@ -260,6 +276,7 @@ class ExecutionManager:
         use_worktree: bool = False,
         split: tuple[str, str] | None = None,
         bypass_diet: bool = False,
+        bypass_budget: bool = False,
     ) -> tuple[Literal["started", "queued"], QueuedMessage | None, list[tuple[Path, int, bool]]]:
         """Start a turn, or queue it behind the running one. `split=(planner, editor)` runs it as /split."""
         from agent_p_core.prompt_cache import deduplicate_attachment_blocks
@@ -323,20 +340,46 @@ class ExecutionManager:
             from_queue=False,
             split=split,
             bypass_diet=eff_bypass,
+            bypass_budget=bypass_budget,
         )
         return "started", None, attached
 
-    def deliver_finished_jobs(self) -> int:
-        """Send each finished `p job` back to its chat: at once when the chat is idle, else behind the running turn."""
-        sent = 0
-        for record in jobs.claim_finished(self.engine.cfg.state_dir / "jobs"):
-            proj = Path(record["project"])
-            if not proj.is_dir():
-                continue
-            self.sessions.enqueue(proj.resolve(), record["chat_id"], jobs.result_message(record))
-            self.drain_next_queued(proj, record["chat_id"])
-            sent += 1
-        return sent
+    def steer(
+        self,
+        project_dir: Path,
+        chat_id: str,
+        prompt: str,
+        config: SessionConfig | None = None,
+        bypass_diet: bool = False,
+    ) -> Literal["steered_live", "stop_and_steer", "started"]:
+        """Steer an active run: inject via live Claude stream-json if open, else stop cleanly and resume immediately."""
+        proj = project_dir.resolve()
+        skey = session_key(proj, chat_id)
+        cfg = config or self.sessions.get_config(proj, chat_id)
+        self.engine.store.ensure_chat(proj, chat_id, prompt)
+
+        with self._lock:
+            run = self._runs.get(skey)
+            if (
+                run is not None
+                and run.steer_queue is not None
+                and run.thread is not None
+                and run.thread.is_alive()
+                and not run.cancel_event.is_set()
+            ):
+                run.steer_queue.put(prompt)
+                run.last_activity_at = time.monotonic()
+                run.preview = f"steer: {prompt.strip().splitlines()[0][:48]}"
+                return "steered_live"
+            had_active = run is not None
+
+        if had_active:
+            self.cancel_session(skey, join_timeout=2.0)
+            with self._lock:
+                self._runs.pop(skey, None)
+
+        self.submit(proj, chat_id, prompt, config=cfg, bypass_diet=bypass_diet)
+        return "stop_and_steer" if had_active else "started"
 
     def drain_next_queued(self, project_dir: Path, chat_id: str) -> bool:
         proj = project_dir.resolve()
@@ -364,6 +407,7 @@ class ExecutionManager:
         from_queue: bool,
         split: tuple[str, str] | None = None,
         bypass_diet: bool = False,
+        bypass_budget: bool = False,
     ) -> None:
         skey = session_key(project_dir, chat_id)
         recent_t = self.engine.store.load_turns(project_dir, chat_id=chat_id, limit=5)
@@ -375,6 +419,11 @@ class ExecutionManager:
         )
         title = self.engine.store.get_chat_title(project_dir, chat_id, turns=recent_t) or chat_id[:8]
         cancel_ev = threading.Event()
+        use_live_steer = (
+            dec.agent in ("claude", "claude_code")
+            and os.environ.get("AGENT_P_CLAUDE_STREAM_INPUT", "1") != "0"
+        )
+        steer_q: queue.Queue[str] | None = queue.Queue() if use_live_steer else None
         run = _ActiveRun(
             session_key=skey,
             project_dir=project_dir,
@@ -383,6 +432,7 @@ class ExecutionManager:
             agent=dec.agent,
             mode=cfg.mode,
             cancel_event=cancel_ev,
+            steer_queue=steer_q,
         )
         with self._lock:
             self._last_errors.pop(skey, None)
@@ -414,10 +464,14 @@ class ExecutionManager:
                     run.tokens_exact = exact
                     run.step = step_i
 
-            def _on_tool(step_i: int, verb: str, detail: str, tok_n: int, exact: bool, el: float) -> None:
+            def _on_tool(
+                step_i: int, verb: str, detail: str, tok_n: int, exact: bool, el: float,
+                ins: int = 0, dels: int = 0,
+            ) -> None:
                 nonlocal had_streamed
                 if cancel_ev.is_set():
                     return
+                verb = normalize_tool_verb(verb)
                 flushed = pbuf.flush()
                 if flushed:
                     had_streamed = True
@@ -428,7 +482,7 @@ class ExecutionManager:
                     run.tokens_exact = exact
                     run.step = step_i
                     run.preview = f"{verb} {detail}".strip() or verb
-                self.event_queue.put(ToolEvent(skey, step_i, verb, detail, tok_n, exact, el))
+                self.event_queue.put(ToolEvent(skey, step_i, verb, detail, tok_n, exact, el, ins=ins, dels=dels))
 
             def _on_delta(chunk: str) -> None:
                 nonlocal had_streamed
@@ -447,6 +501,7 @@ class ExecutionManager:
             def _on_step(step_id: int, verb: str, h_sum: str, r_det: str, st_state: str, tok_n: int, exact: bool, el: float) -> None:
                 if cancel_ev.is_set():
                     return
+                norm_v = normalize_tool_verb(verb) if verb and verb != "focus" else verb
                 with self._lock:
                     run.last_activity_at = time.monotonic()
                     run.tokens = tok_n
@@ -460,7 +515,7 @@ class ExecutionManager:
                         if existing.step_id == step_id:
                             run.steps[idx_s] = StepRecord(
                                 step_id=step_id,
-                                verb=verb or existing.verb,
+                                verb=norm_v or existing.verb,
                                 summary=h_sum or existing.summary,
                                 raw_detail=r_det or existing.raw_detail,
                                 status=status,
@@ -469,30 +524,36 @@ class ExecutionManager:
                             break
                     else:
                         if verb:
-                            run.steps.append(StepRecord(step_id, verb, h_sum, r_det, status, el))
+                            run.steps.append(StepRecord(step_id, norm_v, h_sum, r_det, status, el))
 
             try:
-                turn_fn = self.engine.execute_chat_turn
-                if split:
-                    turn_fn = partial(self.engine.execute_split, planner=split[0], editor=split[1])
-                with jobs.for_chat(self.engine.cfg.state_dir, project_dir, chat_id):
-                    outcome = turn_fn(
-                        expanded_prompt,
-                        project_dir,
-                        chat_id,
-                        self.sessions.state,
-                        pinned_agent=cfg.agent,
-                        model=cfg.model,
-                        effort=cfg.effort,
-                        mode=cfg.mode,
-                        on_delta=_on_delta,
-                        on_progress=_on_progress,
-                        on_tool=_on_tool,
-                        on_step=_on_step,
-                        use_worktree=use_worktree,
-                        cancel_event=cancel_ev,
-                        bypass_diet=bypass_diet,
-                    )
+                def _on_application_event(event) -> None:
+                    data = event.data
+                    if event.type == "delta":
+                        _on_delta(str(data.get("text") or ""))
+                    elif event.type == "progress":
+                        _on_progress(int(data.get("tokens") or 0), bool(data.get("exact")), int(data.get("step") or 0))
+                    elif event.type == "tool":
+                        _on_tool(int(data.get("step") or 0), str(data.get("verb") or ""),
+                                 str(data.get("detail") or ""), int(data.get("tokens") or 0),
+                                 bool(data.get("exact")), float(data.get("elapsed") or 0),
+                                 ins=int(data.get("ins") or 0), dels=int(data.get("dels") or 0))
+                    elif event.type == "step":
+                        _on_step(int(data.get("step_id") or 0), str(data.get("verb") or ""),
+                                 str(data.get("summary") or ""), str(data.get("detail") or ""),
+                                 str(data.get("status") or ""), int(data.get("tokens") or 0),
+                                 bool(data.get("exact")), float(data.get("elapsed") or 0))
+                response = self.application.execute(
+                    ExecutionRequest(
+                        operation="chat_turn", prompt=expanded_prompt, workdir=project_dir,
+                        chat_id=chat_id, state=self.sessions.state, pinned_agent=cfg.agent,
+                        model=cfg.model, effort=cfg.effort, mode=cfg.mode,
+                        bypass_diet=bypass_diet, bypass_budget=bypass_budget, use_worktree=use_worktree,
+                        cancel_event=cancel_ev, steer_queue=steer_q, split=split,
+                    ),
+                    on_event=_on_application_event,
+                )
+                outcome = response.native_result
                 if outcome.worktree_path is not None and outcome.result.diff.strip():
                     self.sessions.set_last_worktree(
                         project_dir, chat_id, outcome.worktree_path, outcome.worktree_branch or "", outcome.result.diff
@@ -597,7 +658,10 @@ class ExecutionManager:
             winner: TurnOutcome | None = None
             err_msg: str | None = None
             try:
-                _outcomes, winner = self.engine.execute_race(agents, prompt, proj)
+                response = self.application.execute(
+                    ExecutionRequest(operation="race", prompt=prompt, workdir=proj, race_agents=tuple(agents))
+                )
+                _outcomes, winner = response.native_result
             except Exception as exc:
                 err_msg = str(exc)
             finally:
@@ -621,5 +685,11 @@ class ExecutionManager:
                 r.thread.join(timeout=join_timeout)
         try:
             self.engine.warm_pool.close_all()
+        except Exception:
+            pass
+        try:
+            from agent_p_core.watcher import get_watch_manager
+
+            get_watch_manager().stop_all()
         except Exception:
             pass
