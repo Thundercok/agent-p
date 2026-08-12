@@ -314,7 +314,13 @@ def _cmd_split(line: str, ctx: CommandContext) -> CommandResult | None:
 
 @command("/steps")
 def _cmd_steps(line: str, ctx: CommandContext) -> CommandResult | None:
+    from agent_p_core.ui import dock
+
     skey = session_key(ctx.cwd, ctx.chat_id)
+    if ctx.runtime.is_running(skey) and not dock.live_steps_enabled():
+        dock._STEPS_EXPANDED = not dock._STEPS_EXPANDED  # mid-turn with folded steps: show or hide the dock tree
+        print(f"{C_MUTED}  steps {'shown' if dock._STEPS_EXPANDED else 'hidden'} in the dock{RESET}")
+        return CommandResult()
     entry = ctx.view.last_steps.get(skey)
     if not entry:
         print(f"{C_MUTED}  no recorded steps for this session yet{RESET}")

@@ -88,7 +88,7 @@ async def run_doctor_async(ctx: CommandContext) -> None:
 
 
 def ref_into_draft(ctx: CommandContext) -> None:
-    """^F and /ref: browse for any file or folder and add it to the draft as `@path`."""
+    """/ref: browse for any file or folder and add it to the draft as `@path`."""
     from agent_p_core.commands.helpers import _browse_pick_path
 
     picked = _browse_pick_path()

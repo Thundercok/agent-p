@@ -39,7 +39,7 @@ _STEPS_EXPANDED: bool = True
 
 def live_steps_enabled() -> bool:
     """Print each tool call in the scrollback as it happens (default). WAKEUP_LIVE_STEPS=0 folds them into one
-    summary line, and the dock shows them as a tree (^E) instead."""
+    summary line, and the dock shows them as a tree (/steps folds it) instead."""
     return os.environ.get("WAKEUP_LIVE_STEPS", "1") != "0"
 
 
@@ -363,11 +363,11 @@ def running_line(runtime, skey: str, cols: int) -> str:
 
 
 def _running_tree(runtime, skey: str, now: float, cols: int) -> list[str]:
-    """With steps folded (WAKEUP_LIVE_STEPS=0): the spinner line and, on ^E, the last steps as a tree."""
+    """With steps folded (WAKEUP_LIVE_STEPS=0): the spinner line and the last steps as a tree (/steps folds it)."""
     snap = runtime.get_snapshot(skey)
     if snap is None:
         return []
-    lines = [_headline(snap, now, f"{'▾' if _STEPS_EXPANDED else '▸'}  (^E steps · ^C stop)")]
+    lines = [_headline(snap, now, f"{'▾' if _STEPS_EXPANDED else '▸'}  (/steps · ^C stop)")]
     has_preview = bool(snap.preview and snap.preview != "thinking…")
     if _STEPS_EXPANDED and snap.steps:
         vis_steps = snap.steps[-4:]
