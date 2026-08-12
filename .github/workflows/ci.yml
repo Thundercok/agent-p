@@ -53,7 +53,9 @@ jobs:
           echo "Changed files:"
           echo "$CHANGED"
 
-          if echo "$CHANGED" | grep -qE '^(agent_p/|reasoning/|main\.py$|packaging/|pyproject\.toml$|tools/|pytest\.ini$|tests/conftest\.py$)'; then
+          # agent_p_core/ is here because the Linux core job runs only a fixed list of tests; the rest of the core
+          # tests (jobs, legacy migration, subchat, ...) and the desktop code that imports core run only in this suite.
+          if echo "$CHANGED" | grep -qE '^(agent_p/|agent_p_core/|reasoning/|main\.py$|packaging/|pyproject\.toml$|uv\.lock$|tools/|pytest\.ini$|tests/conftest\.py$|\.github/workflows/)'; then
             echo "desktop=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
