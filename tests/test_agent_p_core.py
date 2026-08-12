@@ -1032,12 +1032,14 @@ def test_execution_manager_concurrent_queue_cancel_and_view_replay(tmp_path: Pat
     assert st2 == "started"
 
     # Wait for p2 to finish while viewing p1 -> p2 becomes unread
-    deadline = time.monotonic() + 2.0
-    while rt.is_running(session_key(p2, "c2")) and time.monotonic() < deadline:
-        time.sleep(0.02)
-
+    # The worker leaves _runs before it queues TurnFinishedEvent, so keep draining until the event lands.
     out_p1: list[str] = []
-    view.drain_events(session_key(p1, "c1"), out_p1.append)
+    deadline = time.monotonic() + 2.0
+    while time.monotonic() < deadline:
+        view.drain_events(session_key(p1, "c1"), out_p1.append)
+        if not rt.is_running(session_key(p2, "c2")) and any("proj2" in ln and "ready" in ln for ln in out_p1):
+            break
+        time.sleep(0.02)
     assert any("proj2" in ln and "ready" in ln for ln in out_p1), f"events={out_p1!r}; last_errors={rt._last_errors!r}"
     assert sm.is_unread(p2, "c2") is True
 
