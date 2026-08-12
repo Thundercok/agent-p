@@ -16,7 +16,7 @@ from PyQt6.QtGui import QGuiApplication, QAbstractFileIconProvider
 logger = logging.getLogger("agent_p.ui.icon_provider")
 
 
-class RatIconProvider(QQuickImageProvider):
+class IconProvider(QQuickImageProvider):
     """
     Supplies native macOS application and file icons to QML via `image://icon/<file_path>`.
     Utilizes system icon services (via QAbstractFileIconProvider) with high-res Retina scaling
@@ -113,10 +113,10 @@ class RatIconProvider(QQuickImageProvider):
         painter.end()
         return fallback
 
-    _registered_instances: list[RatIconProvider] = []
+    _registered_instances: list[IconProvider] = []
 
     @classmethod
-    def register(cls, engine, name: str = "icon") -> RatIconProvider:
+    def register(cls, engine, name: str = "icon") -> IconProvider:
         """Helper to register this provider on a QQmlEngine with reference pinning."""
         provider = cls()
         cls._registered_instances.append(provider)

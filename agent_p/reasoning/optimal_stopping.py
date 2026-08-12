@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 try:
-    from reasoning.reasoning_env import LADDER, LLMBackend, ReasoningAction as A, complexity_features
+    from agent_p.reasoning.reasoning_env import LADDER, LLMBackend, ReasoningAction as A, complexity_features
 except ImportError:
     from reasoning_env import LADDER, LLMBackend, ReasoningAction as A, complexity_features
 
@@ -265,7 +265,7 @@ class OptimalStoppingPolicy:
         feats = complexity_features(query)
         if self.entry_predictor is not None:
             try:
-                from reasoning.entry_predictor import EntryChoice
+                from agent_p.reasoning.entry_predictor import EntryChoice
             except ImportError:
                 from entry_predictor import EntryChoice
 

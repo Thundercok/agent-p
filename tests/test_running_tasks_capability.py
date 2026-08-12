@@ -121,7 +121,7 @@ def test_classify_load_thresholds():
 
 
 def test_runs_through_the_dispatcher_and_builds_a_view():
-    """The path the assistant and `rat tool run` use: contract validation, artifact, then view."""
+    """The path the assistant and `agent-p tool run` use: contract validation, artifact, then view."""
     from agent_p.kernel.contracts import ArtifactStore
     from agent_p.kernel.dispatcher import ActionDispatcher
     from agent_p.kernel.view_spec import StandardViewProvider

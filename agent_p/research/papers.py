@@ -64,7 +64,7 @@ def ask_papers(question: str, folder: Optional[Path] = None, *, max_papers: int 
                score: Optional[Callable] = None, answer: Optional[Callable] = None) -> Dict:
     papers = list_papers(folder)
     if not papers:
-        raise ValueError("Bàn bài báo đang trống. Thả PDF vào hoặc chạy: rat papers add <tệp.pdf>.")
+        raise ValueError("Bàn bài báo đang trống. Thả PDF vào hoặc chạy: agent-p papers add <tệp.pdf>.")
     if score is None or answer is None:
         from agent_p.engine.qa_engine import qa_engine
         score = score or qa_engine.extract_relevant_paragraphs

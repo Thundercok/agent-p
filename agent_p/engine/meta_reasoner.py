@@ -18,9 +18,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from reasoning.entry_predictor import EntryChoice, EntryPredictor
-from reasoning.optimal_stopping import OptimalStoppingPolicy
-from reasoning.runtime import OnlineReasoningController
+from agent_p.reasoning.entry_predictor import EntryChoice, EntryPredictor
+from agent_p.reasoning.optimal_stopping import OptimalStoppingPolicy
+from agent_p.reasoning.runtime import OnlineReasoningController
 from agent_p.engine.vgc import (
     VGCCertificate,
     VGCVerificationResult,
@@ -28,8 +28,8 @@ from agent_p.engine.vgc import (
     VGCVerifier,
     vgc_engine,
 )
-from reasoning.reasoning_env import LADDER, ReasoningAction as A, complexity_features
-from reasoning.reasoning_strategies import (
+from agent_p.reasoning.reasoning_env import LADDER, ReasoningAction as A, complexity_features
+from agent_p.reasoning.reasoning_strategies import (
     extract_answer,
     extract_code,
     majority_vote,
@@ -533,7 +533,7 @@ def build_composed_meta_reasoner(
         raise ValueError("A policy bundle is required for composed meta-reasoner execution")
     if policy is None:
         raise ValueError("A fitted policy instance matching the bundle is required")
-    from reasoning.bundle import validate_policy_bundle
+    from agent_p.reasoning.bundle import validate_policy_bundle
     validate_policy_bundle(bundle, policy, backend, allow_synthetic=allow_synthetic)
     controller = OnlineReasoningController(
         backend,

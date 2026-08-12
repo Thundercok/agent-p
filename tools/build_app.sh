@@ -6,7 +6,7 @@ set -euo pipefail
 cd "${0:A:h}/.."
 
 uv run --python 3.12 python -c "from agent_p.engine.local_translation import find_translation_directory as f, is_local_models_ready as r; import sys; sys.exit(0 if r(f()) else 1)" \
-  || { echo "Missing translation models: run tools/prepare_rat_translation_models.py first." >&2; exit 1; }
+  || { echo "Missing translation models: run tools/prepare_translation_models.py first." >&2; exit 1; }
 
 uv run --python 3.12 --group dev pyinstaller --noconfirm --clean \
   --workpath build/pyinstaller --distpath dist packaging/AgentP.spec

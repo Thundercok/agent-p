@@ -21,8 +21,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 try:
-    from reasoning.optimal_stopping import CalibrationData, OptimalStoppingPolicy
-    from reasoning.reasoning_env import LLMBackend, ReasoningAction as A, complexity_features
+    from agent_p.reasoning.optimal_stopping import CalibrationData, OptimalStoppingPolicy
+    from agent_p.reasoning.reasoning_env import LLMBackend, ReasoningAction as A, complexity_features
 except ImportError:
     from optimal_stopping import CalibrationData, OptimalStoppingPolicy
     from reasoning_env import LLMBackend, ReasoningAction as A, complexity_features

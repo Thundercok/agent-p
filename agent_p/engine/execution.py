@@ -7,7 +7,7 @@ import hashlib
 import json
 from typing import Any, Dict, Optional
 
-CONTEXT_ADAPTER_SCHEMA_VERSION = "rat.context_adapter/v1"
+CONTEXT_ADAPTER_SCHEMA_VERSION = "agent-p.context_adapter/v1"
 
 
 def build_execution_context_snapshot(
@@ -193,7 +193,7 @@ class ExecutionRequest:
     max_strategy_invocations: int | None = None
     max_underlying_requests: int | None = None
     max_generated_tokens: int | None = None
-    # Envelope extensions (rat.agent_request/v1)
+    # Envelope extensions (agent-p.agent_request/v1)
     conversation_id: str | None = None
     turn_id: str | None = None
     origin: str = "chat"
@@ -269,9 +269,9 @@ class ExecutionRequest:
         return copy.deepcopy(self._snapshot)
 
     def to_agent_request_dict(self) -> Dict[str, Any]:
-        """Serialize into rat.agent_request/v1 schema."""
+        """Serialize into agent-p.agent_request/v1 schema."""
         return {
-            "schema_version": "rat.agent_request/v1",
+            "schema_version": "agent-p.agent_request/v1",
             "conversation_id": self.conversation_id,
             "turn_id": self.turn_id,
             "execution_id": self.execution_id,

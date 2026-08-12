@@ -22,7 +22,7 @@ from agent_p.kernel.registry import CapabilityRegistry
 logger = logging.getLogger("agent_p.mcp")
 
 SUPPORTED_PROTOCOL_VERSIONS = ("2025-03-26", "2024-11-05")
-SERVER_INFO = {"name": "rat", "version": "0.1.0"}
+SERVER_INFO = {"name": "agent-p", "version": "0.1.0"}
 
 
 def _jsonrpc_result(req_id: Any, result: Dict[str, Any]) -> Dict[str, Any]:
@@ -64,7 +64,7 @@ def _serialize_dispatch(operation: str, result: Any) -> Dict[str, Any]:
     return payload
 
 
-class RatMCPServer:
+class AgentPMCPServer:
     """Stateful MCP JSON-RPC handler backed by a Agent-P CapabilityRegistry and ActionDispatcher."""
 
     def __init__(
@@ -179,8 +179,8 @@ class RatMCPServer:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(prog="rat mcp", description="Run Agent-P as an MCP stdio server.")
-    parser.add_argument("--db", default=None, help="Path to rat_index.db (default from config)")
+    parser = argparse.ArgumentParser(prog="agent-p mcp", description="Run Agent-P as an MCP stdio server.")
+    parser.add_argument("--db", default=None, help="Path to agent_p_index.db (default from config)")
     parser.add_argument("--no-web", action="store_true", help="Disable web reading tool")
     args = parser.parse_args(argv)
 
@@ -195,7 +195,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         if db_target:
             db = Database(db_target, read_only=Path(db_target).is_file())
         registry = build_core_registry(db=db, enable_web=not args.no_web)
-        server = RatMCPServer(registry=registry)
+        server = AgentPMCPServer(registry=registry)
 
     try:
         return server.serve_streams(sys.stdin, real_stdout)

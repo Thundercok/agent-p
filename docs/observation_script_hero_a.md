@@ -24,8 +24,8 @@ Thay đổi so với §6, ghi lại cho minh bạch: §6 đo ba việc khác nha
 ## Chuẩn bị (trước buổi, không tính vào 30 phút)
 
 - Chưa có `.dmg`, nên buổi đầu chạy trên Mac của chủ RAT. **Thời gian cài đặt chưa đo được ở các buổi này**; ghi rõ là lỗ hổng, đo riêng khi có bản cài.
-- Tài liệu: thư mục slide và giáo trình của một môn cả hai đều học (ví dụ 502044 Tổ chức máy tính). Chưa dùng file riêng của người tham gia: RAT chưa có lệnh gỡ một file khỏi chỉ mục (`rat index --purge` chỉ dọn file bị loại trừ, nhạy cảm hoặc nhị phân, không dọn file đã xoá), nên nội dung của họ sẽ nằm lại trong chỉ mục.
-- Slide môn này còn một bản sao một phần ở `SchoolAppCoreRazor/1/schoolworks/to-chuc-may-tinh/`. Chỉ `rat index` thư mục `dump/schoolworks/to-chuc-may-tinh/`, để đáp án V2 chỉ nằm ở một nơi. Sau đó chạy `rat doctor`, cắm sạc, mở Ollama.
+- Tài liệu: thư mục slide và giáo trình của một môn cả hai đều học (ví dụ 502044 Tổ chức máy tính). Chưa dùng file riêng của người tham gia: RAT chưa có lệnh gỡ một file khỏi chỉ mục (`agent-p index --purge` chỉ dọn file bị loại trừ, nhạy cảm hoặc nhị phân, không dọn file đã xoá), nên nội dung của họ sẽ nằm lại trong chỉ mục.
+- Slide môn này còn một bản sao một phần ở `SchoolAppCoreRazor/1/schoolworks/to-chuc-may-tinh/`. Chỉ `agent-p index` thư mục `dump/schoolworks/to-chuc-may-tinh/`, để đáp án V2 chỉ nằm ở một nơi. Sau đó chạy `rat doctor`, cắm sạc, mở Ollama.
 - **Máy không chạy job nặng.** Ngay trước buổi, chạy:
   `sysctl -n vm.loadavg; memory_pressure | tail -1; ps -axo pcpu,comm -r | head -5`
   Chỉ bắt đầu khi đủ cả ba điều kiện:

@@ -76,7 +76,7 @@ _GLOBAL_DB_LOCK = threading.RLock()
 
 
 class Database:
-    """Thread-safe SQLite database manager for rat search index."""
+    """Thread-safe SQLite database manager for Agent-P search index."""
 
     def __init__(self, db_path: str, read_only: bool = False) -> None:
         self.db_path = db_path

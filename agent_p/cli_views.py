@@ -10,7 +10,7 @@ dropped file paths to a command; ``refresh_seconds`` on the first summary re-run
 These specs are not artifact views: ``artifact_id`` is ``cli:<command>`` and the
 registry's action validation does not apply.
 
-For agents, ``--json`` prints one envelope ``{"schema": "rat.cli/1", "command", "ok",
+For agents, ``--json`` prints one envelope ``{"schema": "agent-p.cli/1", "command", "ok",
 "exit_code", "data", "view"}``. ``data`` holds the command's raw result and is the part
 to parse; ``view`` is the ViewSpec for display. Commands never prompt. Exit codes: 0 ok,
 1 failed, 2 bad usage, 3 refused on purpose (label desk locked, wrong run, MLX guard).
@@ -26,7 +26,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from agent_p.kernel.view_spec import ViewBlock, ViewSpec
 
 VIEW_COMMANDS = ("runs", "papers", "label", "labels", "tool", "tasks")
-SCHEMA = "rat.cli/1"
+SCHEMA = "agent-p.cli/1"
 EXIT_OK, EXIT_FAILED, EXIT_USAGE, EXIT_REFUSED = 0, 1, 2, 3
 Result = Tuple[ViewSpec, Any]
 
@@ -61,7 +61,7 @@ def view_runs(args) -> Result:
     repo = research_repo()
     if args.action in ("pause", "resume"):
         if not args.run:
-            raise Refused(f"Ghi tên run: rat runs {args.action} <run>. Không ghi tên thì không gửi tín hiệu, "
+            raise Refused(f"Ghi tên run: agent-p runs {args.action} <run>. Không ghi tên thì không gửi tín hiệu, "
                           "để không dừng nhầm một run khác.")
         try:
             sent = runs.signal_run(repo, args.run, args.action)
@@ -135,7 +135,7 @@ def view_papers(args) -> Result:
     if args.action == "ask":
         question = " ".join(args.items).strip()
         if not question:
-            raise ValueError("Cần câu hỏi: rat papers ask \"...\"")
+            raise ValueError("Cần câu hỏi: agent-p papers ask \"...\"")
         result = papers.ask_papers(question)
         return _spec("papers", f"Hỏi bài báo · {question}", [
             ViewBlock("summary", {"title": question, "text": result["answer"], "badge": result["engine"]}),
@@ -146,7 +146,7 @@ def view_papers(args) -> Result:
     listed = papers.list_papers()
     return _spec("papers", "Bàn bài báo", [
         ViewBlock("summary", {"title": "Bàn bài báo", "text": f"{len(listed)} PDF trong {papers.papers_dir()}. "
-                              "Thả PDF vào đây để thêm; hỏi bằng: /rat papers ask <câu hỏi>"}),
+                              "Thả PDF vào đây để thêm; hỏi bằng: /agent-p papers ask <câu hỏi>"}),
         ViewBlock("table", {"headers": ["Tệp"], "rows": [[p.name] for p in listed]}),
         _commands(drop_argv=drop)]), {"dir": str(papers.papers_dir()), "papers": [p.name for p in listed]}
 
@@ -237,7 +237,7 @@ def view_tool(args) -> Result:
                 for cap in registry.list_capabilities() for op in cap.operations.values()]
         return _spec("tool", "Thao tác của Agent-P", [
             ViewBlock("summary", {"title": "Thao tác đã đăng ký",
-                                  "text": f"{len(rows)} thao tác. Chạy: rat tool run <tên> --args '{{...}}'"}),
+                                  "text": f"{len(rows)} thao tác. Chạy: agent-p tool run <tên> --args '{{...}}'"}),
             ViewBlock("table", {"headers": ["Nhóm", "Thao tác", "Mô tả"], "rows": rows})]), {
             "operations": [{"capability": r[0], "operation": r[1], "description": r[2]} for r in rows]}
     if not registry.has_operation(args.operation):
@@ -272,7 +272,7 @@ def view_tasks(args) -> Result:
 # ---- parsing, running, rendering ---------------------------------------------------
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="rat", add_help=True)
+    parser = argparse.ArgumentParser(prog="agent-p", add_help=True)
     parser.add_argument("--json", action="store_true", help="In ViewSpec dạng JSON")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("runs", help="Theo dõi run nghiên cứu; tạm dừng/tiếp tục job MLX")

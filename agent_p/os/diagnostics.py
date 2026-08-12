@@ -74,7 +74,7 @@ def run_session(argv=None):
             stream.write(json.dumps({'kind': str(kind), 'message': message}, ensure_ascii=False) + '\n')
     previous_handler = qInstallMessageHandler(qt_message)
     app = QGuiApplication.instance() or QGuiApplication(sys.argv)
-    app.setProperty('rat_diagnostic_session', str(session))
+    app.setProperty("agent_p_diagnostic_session", str(session))
     identity = runtime_identity()
     (session / 'identity.json').write_text(json.dumps(identity, indent=2) + '\n')
     print(json.dumps({'diagnostic_session': str(session), 'identity': identity}), flush=True)
@@ -105,7 +105,7 @@ def run_session(argv=None):
         outcome = {'status': 'exited', 'exit_code': code}
         return code
     except Exception as exc:
-        logging.getLogger('rat.diagnostics').exception('Native startup failed')
+        logging.getLogger('agent_p.diagnostics').exception('Native startup failed')
         outcome = {'status': 'startup_error', 'error_type': type(exc).__name__, 'error': str(exc)}
         raise
     finally:
@@ -137,9 +137,9 @@ def local_model_assets() -> dict:
 def model_asset_problems(info: dict) -> list[str]:
     problems = []
     if not info.get("translation_ready"):
-        problems.append("Translation models missing: run tools/prepare_rat_translation_models.py.")
+        problems.append("Translation models missing: run tools/prepare_translation_models.py.")
     if not info.get("embedding_bundled"):
-        problems.append("Bundled embedding model missing: run tools/prepare_rat_embedding_model.py.")
+        problems.append("Bundled embedding model missing: run tools/prepare_embedding_model.py.")
     if sys.platform == "darwin" and not info.get("mlx_installed"):
         problems.append("mlx-lm not installed: run `uv sync`.")
     return problems

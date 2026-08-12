@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def prepare(archives, destination, download=False):
-    lock = json.loads((ROOT/'tools/rat_translation_models.lock.json').read_text())
+    lock = json.loads((ROOT/'tools/translation_models.lock.json').read_text())
     archives.mkdir(parents=True, exist_ok=True)
     destination.mkdir(parents=True, exist_ok=True)
     manifest = {'schema_version': 1, 'engine': lock['runtime'], 'models': {}}
@@ -58,13 +58,13 @@ def prepare(archives, destination, download=False):
         'OPUS-MT — Building open translation services for the World. EAMT 2020.\n'
         'Models licensed CC-BY-4.0: https://creativecommons.org/licenses/by/4.0/\n'
         'Source: https://www.argosopentech.com/argospm/index/\n'
-        'RAT omits Stanza data and runs the unchanged int8 CTranslate2 model files.\n'
+        'Agent-P omits Stanza data and runs the unchanged int8 CTranslate2 model files.\n'
         'Exact package URLs, hashes and per-file hashes: manifest.json.\n')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--archives', type=Path, default=ROOT/'artifacts/rat_mini_local_mt_20261027/downloads')
+    parser.add_argument('--archives', type=Path, default=ROOT/'artifacts/mini_local_mt_20261027/downloads')
     parser.add_argument('--destination', type=Path, default=ROOT/'agent_p/assets/translation')
     parser.add_argument('--download', action='store_true')
     options = parser.parse_args()

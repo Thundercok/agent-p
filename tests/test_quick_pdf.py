@@ -97,7 +97,7 @@ def test_real_qml_search_read_copy_back_error_and_draft(app, controller, tmp_pat
     view.engine().warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({"liveController": controller, "reduceMotion": True,
-                               "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/rat_mascot_cutout.png"))})
+                               "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/mascot_cutout.png"))})
     view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready, [e.toString() for e in view.errors()]
     root = view.rootObject()
@@ -243,7 +243,7 @@ def test_compact_surface_startup_busy_and_error(app, tmp_path, monkeypatch):
     view.engine().warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
     view.setInitialProperties({"liveController": control, "reduceMotion": True,
-                               "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/rat_mascot_cutout.png"))})
+                               "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/mascot_cutout.png"))})
     view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready
     root = view.rootObject()

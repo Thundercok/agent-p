@@ -20,7 +20,7 @@ from agent_p.crawler.indexer import Indexer
 logger = logging.getLogger("agent_p.watcher")
 
 
-class RatFileEventHandler(FileSystemEventHandler):
+class FileEventHandler(FileSystemEventHandler):
     """Event handler for filesystem changes with debouncing."""
 
     def __init__(
@@ -151,7 +151,7 @@ class FolderWatcher:
     def __init__(self, indexer: Optional[Indexer] = None) -> None:
         self.indexer = indexer or Indexer()
         self.observer = Observer()
-        self.handler = RatFileEventHandler(self.indexer, autostart=False)
+        self.handler = FileEventHandler(self.indexer, autostart=False)
         self.is_running = False
         self._lifecycle_lock = threading.Lock()
         self._stop_event = threading.Event()

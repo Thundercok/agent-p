@@ -29,9 +29,9 @@ class HotkeyRegistration:
         self.ready = False
         self.protocol_error = ''
         base = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[2]))
-        helper = base / 'agent_p/bin/rat-hotkey'
+        helper = base / 'agent_p/bin/agent-p-hotkey'
         if not helper.is_file():
-            raise OSError('Thiếu rat-hotkey; cần build native helper trước khi chạy Mini.')
+            raise OSError('Thiếu agent-p-hotkey; cần build native helper trước khi chạy Mini.')
         self.process = QProcess(QCoreApplication.instance())
         self._hold_timer = QTimer(self.process)
         self._hold_timer.setSingleShot(True)

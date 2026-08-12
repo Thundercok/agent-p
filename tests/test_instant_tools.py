@@ -1,4 +1,4 @@
-"""Test suite for RAT built-in instant tools: Web Reader and Timetable."""
+"""Test suite for Agent-P built-in instant tools: Web Reader and Timetable."""
 
 from unittest.mock import patch
 

@@ -1,4 +1,4 @@
-"""Qt bridge for explicitly selected PDFs and shared RAT-CoT execution."""
+"""Qt bridge for explicitly selected PDFs and shared Agent-P reasoning execution."""
 from __future__ import annotations
 
 import copy
@@ -2105,7 +2105,7 @@ class QuickPDFController(QObject):
             argv = shlex.split(text.strip())
         except ValueError:
             return []
-        while argv and argv[0].lower() in ("/rat", "/p", "rat"):
+        while argv and argv[0].lower() in ("/agent-p", "/p", "agent-p"):
             argv = argv[1:]
         return argv
 

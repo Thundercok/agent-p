@@ -75,7 +75,7 @@ if res['results']:
 }
 
 # Optional: Ctrl + G widget for terminal fuzzy search
-function _rat_fuzzy_widget() {
+function _agent_p_fuzzy_widget() {
     local query
     read -r "query?🔍 Tìm kiếm với Agent-P: "
     if [ -n "$query" ]; then
@@ -96,8 +96,8 @@ if res['results']:
 }
 
 if [[ -n "$ZSH_VERSION" ]]; then
-    zle -N _rat_fuzzy_widget
-    bindkey '^G' _rat_fuzzy_widget
+    zle -N _agent_p_fuzzy_widget
+    bindkey '^G' _agent_p_fuzzy_widget
 fi
 # === End of Agent-P Shell Integration ===
 """

@@ -1,4 +1,4 @@
-"""Source copying, lineage and revision limits for the RAT-AI-02 table slice."""
+"""Source copying, lineage and revision limits for the table slice."""
 import sys
 import subprocess
 

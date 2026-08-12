@@ -62,7 +62,7 @@ class MacImagePromises(QObject):
             raise ValueError('Hãy thả từng ảnh một để Agent-P dịch.')
         from Foundation import NSURL, NSOperationQueue
         key = uuid4().hex
-        temporary = tempfile.TemporaryDirectory(prefix='rat-mini-drop-')
+        temporary = tempfile.TemporaryDirectory(prefix='agent-p-drop-')
         queue = NSOperationQueue.alloc().init()
         queue.setMaxConcurrentOperationCount_(1)
         timer = QTimer(self)

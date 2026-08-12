@@ -79,7 +79,7 @@ QtObject {
     readonly property int motionBase: reduceMotion ? 0 : 140
     readonly property int motionSlow: reduceMotion ? 0 : 220
 
-    // ---------- Chuột's answer card (v8 mock, docs/mock/rat_desk_v8.html) ----------
+    // ---------- Chuột's answer card (v8 mock, docs/mock/desk_v8.html) ----------
     // Only the answer path reads these for now; every other view keeps the sage tokens above.
     // Three moods: dusk and blush are light, night is dark. Night follows the system's dark mode so the
     // card matches the sage views around it; `moodChoice` lets a setting pick blush (or force one) later.

@@ -1,4 +1,4 @@
-"""Verify RAT's crawler extractors integrate cleanly with the external `verified-document-intake` package."""
+"""Verify Agent-P's crawler extractors integrate cleanly with the external `verified-document-intake` package."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def _make_pdf(path, texts=("First page contents", "Second page contents"), passw
     writer.write(path)
 
 
-def test_rat_digital_fallback_keeps_page_markers(tmp_path, monkeypatch):
+def test_digital_fallback_keeps_page_markers(tmp_path, monkeypatch):
     from agent_p.crawler import extractors
 
     path = tmp_path / "test.pdf"
@@ -44,7 +44,7 @@ def test_rat_digital_fallback_keeps_page_markers(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("data", [b"", b"not a PDF", b"%PDF-1.7\ntruncated"])
-def test_rat_returns_empty_on_corrupt_pdf(tmp_path, monkeypatch, data):
+def test_returns_empty_on_corrupt_pdf(tmp_path, monkeypatch, data):
     from agent_p.crawler import extractors
 
     monkeypatch.setattr(extractors.platform, "system", lambda: "Linux")
@@ -53,7 +53,7 @@ def test_rat_returns_empty_on_corrupt_pdf(tmp_path, monkeypatch, data):
     assert extractors.extract_text_from_pdf(str(path)) == ""
 
 
-def test_rat_returns_empty_on_encrypted_or_blank_pdf(tmp_path, monkeypatch):
+def test_returns_empty_on_encrypted_or_blank_pdf(tmp_path, monkeypatch):
     from agent_p.crawler import extractors
 
     monkeypatch.setattr(extractors.platform, "system", lambda: "Linux")
@@ -66,7 +66,7 @@ def test_rat_returns_empty_on_encrypted_or_blank_pdf(tmp_path, monkeypatch):
     assert extractors.extract_text_from_pdf(str(scanned)) == ""
 
 
-def test_rat_pdf_output_limit_includes_metadata_and_markers(tmp_path, monkeypatch):
+def test_pdf_output_limit_includes_metadata_and_markers(tmp_path, monkeypatch):
     from agent_p.crawler import extractors
 
     path = tmp_path / "digital.pdf"

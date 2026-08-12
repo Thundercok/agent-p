@@ -1,5 +1,5 @@
 """
-tests/test_code_review_capability.py — Verification of RAT Code Review Capability.
+tests/test_code_review_capability.py — Verification of Agent-P Code Review Capability.
 
 Tests unified diff parsing, multi-lens inspection (missing imports, boundary invariants,
 hygiene, secrets), GitHub PR markdown rendering, and registry integration.

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
 PROTOCOL_VERSION = "2025-03-26"
-CLIENT_INFO = {"name": "rat-native-bridge", "version": "0.1.0"}
+CLIENT_INFO = {"name": "agent-p-native-bridge", "version": "0.1.0"}
 _SENSITIVE_NAME_PATTERNS = (
     "firebase-adminsdk",
     "service-account",
@@ -54,13 +54,13 @@ def _disambiguate_pair(latest_name: str, latest_path: str, stale_name: str, stal
 
 def _doc_idempotency_key(file_path: str) -> str:
     digest = hashlib.sha256(file_path.encode("utf-8", errors="ignore")).hexdigest()[:24]
-    return f"rat:doc:{digest}"
+    return f"agent-p:doc:{digest}"
 
 
 def _link_idempotency_key(source_id: str, target_id: str, relationship: str) -> str:
     raw = f"{source_id}:{relationship}:{target_id}"
     digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
-    return f"rat:link:{digest}"
+    return f"agent-p:link:{digest}"
 
 
 class NativeMCPClient:
@@ -376,13 +376,13 @@ def default_native_db() -> Path:
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="rat native-sync",
+        prog="agent-p native-sync",
         description="Sync Agent-P local hybrid-search hits & stale-revision links into a local Native SQLite node via MCP.",
     )
     parser.add_argument("query", help="Local search query to sync into Native")
     parser.add_argument("--native-bin", default=str(default_native_binary()), help="Path to Native mcp-stdio binary")
     parser.add_argument("--native-db", default=str(default_native_db()), help="Path to Native SQLite database")
-    parser.add_argument("--db", default=None, help="Path to Agent-P rat_index.db")
+    parser.add_argument("--db", default=None, help="Path to Agent-P agent_p_index.db")
     parser.add_argument("--limit", type=int, default=5, help="Max Agent-P search hits to sync")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Print structured JSON summary")
     args = parser.parse_args(argv)

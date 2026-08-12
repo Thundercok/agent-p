@@ -39,7 +39,7 @@ def normalize_chat_request(query: str) -> str:
     for _ in range(3):
         previous = text
         text = re.sub(
-            r"^(?:(?:chào|chao|hello|hi|hey)\s+)?(?:chuột|chuot|rat|agentp|p)"
+            r"^(?:(?:chào|chao|hello|hi|hey)\s+)?(?:chuột|chuot|agentp|p)"
             r"(?:\s+(?:ơi|oi))?(?:\s*[,!:]\s*|\s+|$)",
             "", text, flags=re.I,
         )
