@@ -6,7 +6,7 @@ Items agreed but not yet scheduled. Newest first.
 
 ### Status check against the code (main 70bcd95)
 - Done since they were logged: `/projects` (2026-12-09), `/brainstorm` (2026-12-11), the `token_diet.py` split (2026-12-08), lean Claude settings (2026-12-10). Marked below.
-- Still open: agy `/usage` reset times (2026-12-06), the remaining readline keys (2026-12-10), the real-DB reranker latency test (2026-12-06). `ARCHITECTURE.md` for `agent_p/` vs `agent_p_core/` was added later the same day.
+- Still open: the remaining readline keys (2026-12-10), the real-DB reranker latency test (2026-12-06). `ARCHITECTURE.md` for `agent_p/` vs `agent_p_core/` and the agy `/usage` reset times were done later the same day.
 - Grown back: `engine.py` is 851 lines (529 after the 2026-12-08 split), `store.py` 720 (586).
 
 ### CI (done)
@@ -132,7 +132,7 @@ Items agreed but not yet scheduled. Newest first.
 ### ~~Verify quota sync end to end~~ (done 2026-12-08)
 - Live check: claude 79%/43% vs real 79/44; agy-gemini 20/90 vs real 21/89. Found and fixed: the Claude probe returned nothing when `claude -p` exited 1 (max-turns) in the repo folder; it now runs in a temp folder and reads stdout whatever the exit code.
 - The prepaid ledger (`.rat_prepaid_quota.json`) is the web desk's own budget, not a provider quota: no sync needed. The file is ignored and not tracked.
-- Not done: agy `/usage` prints reset times that Agent-P does not parse yet.
+- ~~Not done: agy `/usage` prints reset times that Agent-P does not parse yet.~~ Done 2026-12-13: `parse_usage` reads the reset column, `/quota sync` stores it, the quota screen shows the printed reopen time, and a passed reset reopens the window in `effective_agy_quota`.
 
 ### Housekeeping
 - ~~Run the full test suite on a normal machine.~~ Done 2026-12-08: all pass except `test_semantic_reranker.py::test_reranker_real_db_latency` (latency assert on the real DB).
