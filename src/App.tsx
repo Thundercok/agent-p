@@ -887,6 +887,8 @@ export default function App() {
 
   const handleDeleteRecent = async (id: string) => {
     if (activeMetaRef.current?.id === id) {
+      // Stop indexing/embedding the deleted PDF so nothing keeps working on, or saving for, it.
+      indexAbortRef.current?.abort();
       if (metaSaveTimerRef.current) {
         window.clearTimeout(metaSaveTimerRef.current);
         metaSaveTimerRef.current = null;
