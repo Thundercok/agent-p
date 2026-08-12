@@ -138,10 +138,32 @@ function stemToken(raw: string): string {
   return w;
 }
 
+const CJK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const CJK_RUNS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu;
+
+/**
+ * Words of any script (Latin with accents folded, Cyrillic, Greek, Korean…). Chinese and
+ * Japanese have no spaces between words, so their runs become overlapping two-character tokens.
+ */
 function tokenize(text: string): string[] {
-  return normalize(text)
-    .split(/[^a-z0-9]+/)
-    .filter((w) => w.length >= 2 && !STOPWORDS.has(w));
+  const out: string[] = [];
+  for (const word of normalize(text).normalize("NFC").split(/[^\p{L}\p{N}]+/u)) {
+    if (!word) continue;
+    if (!CJK_CHAR.test(word)) {
+      if (word.length >= 2 && !STOPWORDS.has(word)) out.push(word);
+      continue;
+    }
+    for (const run of word.match(CJK_RUNS) || []) {
+      if (CJK_CHAR.test(run)) {
+        const chars = Array.from(run);
+        if (chars.length === 1) out.push(run);
+        for (let i = 0; i + 1 < chars.length; i++) out.push(chars[i] + chars[i + 1]);
+      } else if (run.length >= 2 && !STOPWORDS.has(run)) {
+        out.push(run);
+      }
+    }
+  }
+  return out;
 }
 
 function stemmedTokens(text: string): string[] {
