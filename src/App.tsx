@@ -61,7 +61,17 @@ import {
   setModelConsent,
   type ModelConsent,
 } from "./lib/modelConsent";
+import { initialDarkMode, systemPrefersDark } from "./lib/theme";
 import { friendlyModelError, looksVietnamese, trimToSentence } from "./lib/aiText";
+import {
+  adoptRemoteMeta,
+  buildBackup,
+  mergeBackup,
+  parseBackup,
+  readRecentQueries,
+  recentQueriesKey,
+  requestPersistentStorage,
+} from "./lib/backup";
 import {
   deleteStoredPdf,
   listStoredPdfs,
@@ -96,7 +106,8 @@ const THEME_KEY = "pdf_reader_theme_v1";
 const NIGHT_PAPER_KEY = "pdf_reader_night_paper_v1";
 const SPREAD_KEY = "pdf_reader_spread_v1";
 const LAST_OPEN_KEY = "pdf_reader_last_doc_v1";
-const RECENT_QUERIES_KEY = "pdf_reader_recent_queries_v1";
+const PERSIST_WARNED_KEY = "agentp.persistWarned";
+const NIGHT_PAPER_TIP_KEY = "agentp.nightPaperTip";
 // Static builds (GitHub Pages) have no download proxy, so they ship their own copy of the demo book.
 // When the mirror step failed, a static build hides the demo instead of offering a broken link.
 const DEMO_BOOK_URL = demoBookUrl({
@@ -116,12 +127,25 @@ interface ToastState {
 
 export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(() => {
+    let stored: string | null = null;
     try {
-      return localStorage.getItem(THEME_KEY) === "dark";
+      stored = localStorage.getItem(THEME_KEY);
     } catch {
-      return false;
+      // ignore
     }
+    return initialDarkMode(stored, systemPrefersDark());
   });
+  /** True once the reader picked light or dark themselves; until then the system decides. */
+  const themeChosenRef = useRef<boolean>(
+    (() => {
+      try {
+        const v = localStorage.getItem(THEME_KEY);
+        return v === "dark" || v === "light";
+      } catch {
+        return false;
+      }
+    })()
+  );
   const [nightPaper, setNightPaper] = useState<boolean>(() => {
     try {
       return localStorage.getItem(NIGHT_PAPER_KEY) !== "off";
@@ -169,15 +193,7 @@ export default function App() {
   } | null>(null);
   const [highlightSeq, setHighlightSeq] = useState(0);
   const [searchFocused, setSearchFocused] = useState(false);
-  const [recentQueries, setRecentQueries] = useState<string[]>(() => {
-    try {
-      const raw = sessionStorage.getItem(RECENT_QUERIES_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed.filter((s) => typeof s === "string").slice(0, 6) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [recentQueries, setRecentQueries] = useState<string[]>([]);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
@@ -290,12 +306,24 @@ export default function App() {
     const root = document.documentElement;
     if (darkMode) root.classList.add("dark");
     else root.classList.remove("dark");
+    if (!themeChosenRef.current) return;
     try {
       localStorage.setItem(THEME_KEY, darkMode ? "dark" : "light");
     } catch {
       // ignore
     }
   }, [darkMode]);
+
+  // Follow the system's light/dark setting until the reader picks one.
+  useEffect(() => {
+    if (typeof matchMedia !== "function") return;
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (!themeChosenRef.current) setDarkMode(e.matches);
+    };
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
 
   useEffect(() => {
     try {
@@ -350,6 +378,41 @@ export default function App() {
     setPdfError(null);
   }, [pdfError, pdfProxy, showToast]);
 
+  // Tabs showing the same PDF tell each other about saved highlights, notes and pins.
+  const metaChannelRef = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("agentp-meta");
+    metaChannelRef.current = channel;
+    channel.onmessage = (event: MessageEvent<{ meta?: StoredPdfMeta }>) => {
+      const remote = event.data?.meta;
+      if (!remote || typeof remote.id !== "string") return;
+      const local = activeMetaRef.current;
+      if (local && local.id === remote.id) {
+        const merged = adoptRemoteMeta(local, remote);
+        activeMetaRef.current = merged;
+        if (pendingMetaRef.current?.id === merged.id) {
+          pendingMetaRef.current = adoptRemoteMeta(pendingMetaRef.current, remote);
+        }
+        setActiveMeta(merged);
+      }
+      setRecentFiles((prev) => prev.map((f) => (f.id === remote.id ? adoptRemoteMeta(f, remote) : f)));
+    };
+    return () => {
+      channel.close();
+      metaChannelRef.current = null;
+    };
+  }, []);
+
+  const persistMeta = useCallback((meta: StoredPdfMeta) => {
+    updateStoredMeta(meta);
+    try {
+      metaChannelRef.current?.postMessage({ meta });
+    } catch {
+      // A closed channel only means other tabs won't hear about this save.
+    }
+  }, []);
+
   const flushPendingMetaSave = useCallback(() => {
     if (metaSaveTimerRef.current) {
       window.clearTimeout(metaSaveTimerRef.current);
@@ -358,10 +421,10 @@ export default function App() {
     const pending = pendingMetaRef.current;
     if (pending) {
       pendingMetaRef.current = null;
-      updateStoredMeta(pending);
+      persistMeta(pending);
       setRecentFiles((prev) => prev.map((f) => (f.id === pending.id ? pending : f)));
     }
-  }, []);
+  }, [persistMeta]);
 
   // Flush any pending debounced reading position before tab close or backgrounding
   useEffect(() => {
@@ -381,6 +444,62 @@ export default function App() {
     setRecentFiles(list);
     return list;
   }, []);
+
+  const backupInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleBackupAnnotations = useCallback(async () => {
+    flushPendingMetaSave();
+    try {
+      const metas = await listStoredPdfs();
+      const backup = buildBackup(metas);
+      const blob = new Blob([JSON.stringify(backup, null, 1)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `agent-p-backup-${backup.exportedAt.slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(`Saved highlights and notes for ${metas.length} PDF${metas.length === 1 ? "" : "s"} (PDF files not included)`);
+    } catch {
+      showToast("Couldn't make the backup file. Try again.");
+    }
+  }, [flushPendingMetaSave, showToast]);
+
+  const handleImportBackup = useCallback(
+    async (file: File) => {
+      flushPendingMetaSave();
+      try {
+        const backup = parseBackup(await file.text());
+        const result = mergeBackup(await listStoredPdfs(), backup);
+        for (const meta of result.updated) persistMeta(meta);
+        const active = activeMetaRef.current;
+        const updatedActive = active && result.updated.find((m) => m.id === active.id);
+        if (updatedActive) {
+          activeMetaRef.current = { ...active, ...updatedActive, lastPage: active.lastPage, zoom: active.zoom };
+          setActiveMeta(activeMetaRef.current);
+        }
+        await refreshRecentList();
+        const { highlights, notes, pins } = result.added;
+        const parts = [
+          `${highlights} highlight${highlights === 1 ? "" : "s"}`,
+          `${notes} note${notes === 1 ? "" : "s"}`,
+          `${pins} pinned page${pins === 1 ? "" : "s"}`,
+        ];
+        let message = highlights + notes + pins > 0 ? `Added ${parts.join(", ")}.` : "Nothing new to add.";
+        if (result.missing.length > 0) {
+          const names = result.missing.slice(0, 3).join(", ");
+          const more = result.missing.length > 3 ? ` and ${result.missing.length - 3} more` : "";
+          message += ` Open these PDFs on this device once, then import again: ${names}${more}.`;
+        }
+        showToast(message, { durationMs: result.missing.length > 0 ? 10000 : 4000 });
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "Couldn't read that backup file.", { durationMs: 6000 });
+      }
+    },
+    [flushPendingMetaSave, persistMeta, refreshRecentList, showToast]
+  );
 
   const mountPdf = useCallback(
     async (
@@ -433,6 +552,20 @@ export default function App() {
           // (or private browsing) still opens, it just isn't remembered for next time.
           try {
             await saveStoredPdf(normalizedMeta, bytes);
+            // Ask once that the browser keep saved PDFs, highlights and notes when space runs low.
+            void requestPersistentStorage(navigator.storage).then((outcome) => {
+              if (outcome !== "denied") return;
+              try {
+                if (localStorage.getItem(PERSIST_WARNED_KEY)) return;
+                localStorage.setItem(PERSIST_WARNED_KEY, "1");
+              } catch {
+                return;
+              }
+              showToast(
+                "This browser may clear saved PDFs when space runs low. You can back up highlights and notes from the start screen.",
+                { durationMs: 8000 }
+              );
+            });
           } catch {
             showToast("Opened, but browser storage is full, so this PDF won't be in Recent next time.", {
               durationMs: 6000,
@@ -453,6 +586,12 @@ export default function App() {
         setCurrentPage(normalizedMeta.lastPage);
         setPageInput(String(normalizedMeta.lastPage));
         setZoom(normalizedMeta.zoom || 1.1);
+        setRotation([90, 180, 270].includes(normalizedMeta.rotation ?? 0) ? normalizedMeta.rotation! : 0);
+        try {
+          setRecentQueries(readRecentQueries(localStorage.getItem(recentQueriesKey(normalizedMeta.id))));
+        } catch {
+          setRecentQueries([]);
+        }
         setLoadingPdf(false);
         setDownloadProgress(null);
 
@@ -652,7 +791,7 @@ export default function App() {
 
       if (immediate) {
         pendingMetaRef.current = null;
-        updateStoredMeta(updated);
+        persistMeta(updated);
         setRecentFiles((prev) =>
           prev.map((f) => (f.id === updated.id ? updated : f))
         );
@@ -663,13 +802,13 @@ export default function App() {
       metaSaveTimerRef.current = window.setTimeout(() => {
         metaSaveTimerRef.current = null;
         pendingMetaRef.current = null;
-        updateStoredMeta(updated);
+        persistMeta(updated);
         setRecentFiles((prev) =>
           prev.map((f) => (f.id === updated.id ? updated : f))
         );
       }, 350);
     },
-    []
+    [persistMeta]
   );
 
   const handleVisiblePageChange = useCallback(
@@ -1272,8 +1411,9 @@ export default function App() {
         0,
         6
       );
+      const docId = activeMetaRef.current?.id;
       try {
-        sessionStorage.setItem(RECENT_QUERIES_KEY, JSON.stringify(next));
+        if (docId) localStorage.setItem(recentQueriesKey(docId), JSON.stringify(next));
       } catch {
         // ignore
       }
@@ -1877,7 +2017,8 @@ export default function App() {
                       onClick={() => {
                         setRecentQueries([]);
                         try {
-                          sessionStorage.removeItem(RECENT_QUERIES_KEY);
+                          const docId = activeMetaRef.current?.id;
+                          if (docId) localStorage.removeItem(recentQueriesKey(docId));
                         } catch {
                           // ignore
                         }
@@ -2047,7 +2188,11 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setRotation((r) => (r + 90) % 360)}
+                onClick={() => {
+                  const next = (rotation + 90) % 360;
+                  setRotation(next);
+                  scheduleMetaSave({ rotation: next });
+                }}
                 title="Rotate pages 90° clockwise"
                 aria-label="Rotate pages"
                 className={`hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
@@ -2114,7 +2259,26 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setDarkMode((d) => !d)}
+            onClick={() => {
+              themeChosenRef.current = true;
+              const next = !darkMode;
+              setDarkMode(next);
+              if (next && pdfProxy) {
+                try {
+                  if (!localStorage.getItem(NIGHT_PAPER_TIP_KEY)) {
+                    localStorage.setItem(NIGHT_PAPER_TIP_KEY, "1");
+                    showToast(
+                      nightPaper
+                        ? "Dark mode darkens the PDF pages too. The half-circle button next to the moon shows the original pages."
+                        : "The half-circle button next to the moon darkens the PDF pages too.",
+                      { durationMs: 7000 }
+                    );
+                  }
+                } catch {
+                  // ignore
+                }
+              }
+            }}
             aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
             className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
           >
@@ -2379,6 +2543,37 @@ export default function App() {
                   </div>
                 </div>
               )}
+
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[#737373] dark:text-[#a3a3a3]">
+                {recentFiles.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleBackupAnnotations}
+                    className="hover:text-[#171717] hover:underline dark:hover:text-[#ededed]"
+                  >
+                    Back up highlights and notes
+                  </button>
+                )}
+                {recentFiles.length > 0 && <span aria-hidden="true">·</span>}
+                <button
+                  type="button"
+                  onClick={() => backupInputRef.current?.click()}
+                  className="hover:text-[#171717] hover:underline dark:hover:text-[#ededed]"
+                >
+                  Import a backup
+                </button>
+                <input
+                  ref={backupInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) void handleImportBackup(file);
+                  }}
+                />
+              </div>
             </div>
 
             <footer className="text-xs text-[#8a8a8a] dark:text-[#666666]">
