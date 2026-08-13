@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useRef } from "react";
 import { X } from "lucide-react";
+import { isApplePlatform, shortcutLabel } from "../lib/readerKeys";
+import { useFocusTrap } from "../lib/useFocusTrap";
 
 interface ShortcutsModalProps {
   open: boolean;
@@ -10,10 +12,11 @@ const SHORTCUT_GROUPS: { title: string; items: { keys: string[]; label: string }
   {
     title: "Navigation",
     items: [
-      { keys: ["⌘K", "/"], label: "Describe or search for a page" },
+      { keys: ["Mod+K", "/"], label: "Describe or search for a page" },
       { keys: ["G"], label: "Jump to page number or book label" },
       { keys: ["←", "→"], label: "Previous / next page (or [ / ])" },
       { keys: ["Alt+←", "Alt+→"], label: "Back / forward in reading history" },
+      { keys: ["Home", "End"], label: "First / last page" },
     ],
   },
   {
@@ -22,7 +25,7 @@ const SHORTCUT_GROUPS: { title: string; items: { keys: string[]; label: string }
       { keys: ["S"], label: "Toggle contents & study sidebar" },
       { keys: ["0"], label: "Fit page to width" },
       { keys: ["2"], label: "Toggle single page / two-page spread" },
-      { keys: ["⌘+", "⌘-"], label: "Zoom in / out (or Ctrl + scroll)" },
+      { keys: ["Mod++", "Mod+-"], label: "Zoom the PDF in / out (or Ctrl + scroll)" },
       { keys: ["E"], label: "Explain current page locally" },
     ],
   },
@@ -38,7 +41,10 @@ const SHORTCUT_GROUPS: { title: string; items: { keys: string[]; label: string }
 ];
 
 export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose }) => {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useFocusTrap(dialogRef, open);
   if (!open) return null;
+  const apple = isApplePlatform(typeof navigator === "undefined" ? undefined : navigator);
 
   return (
     <div
@@ -49,6 +55,8 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose })
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]"
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md rounded-xl border border-[#e5e5e5] bg-[#ffffff] shadow-2xl dark:border-[#2e2e2e] dark:bg-[#161616]"
       >
@@ -85,7 +93,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose })
                           key={k}
                           className="font-code rounded border border-[#e0e0e0] bg-[#f7f7f7] px-1.5 py-0.5 text-[10px] font-medium text-[#171717] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ededed]"
                         >
-                          {k}
+                          {shortcutLabel(k, apple)}
                         </kbd>
                       ))}
                     </div>

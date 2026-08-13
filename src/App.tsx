@@ -1476,7 +1476,10 @@ export default function App() {
       const dialogOpen = shortcutsOpen || exportOpen;
 
       if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === "k" || e.key.toLowerCase() === "f")) {
-        if (pdfProxy) {
+        // A second Ctrl+F while the search box already has focus opens the browser's own
+        // find bar, which counts exact matches on the rendered pages.
+        const searchHasFocus = target !== null && target === searchInputRef.current;
+        if (pdfProxy && !(e.key.toLowerCase() === "f" && searchHasFocus)) {
           e.preventDefault();
           searchInputRef.current?.focus();
           searchInputRef.current?.select();
@@ -1523,26 +1526,32 @@ export default function App() {
         setShortcutsOpen(false);
         return;
       }
+      // Zoom keys zoom the PDF, also while typing in the search box (they type nothing there).
+      if (pdfProxy && !dialogOpen && (e.metaKey || e.ctrlKey) && !e.altKey) {
+        if (e.key === "=" || e.key === "+") {
+          e.preventDefault();
+          handleWheelZoom(0.15);
+          return;
+        }
+        if (e.key === "-") {
+          e.preventDefault();
+          handleWheelZoom(-0.15);
+          return;
+        }
+      }
+
       if (!shouldHandleReaderShortcut(target, { dialogOpen }) || !pdfProxy) return;
 
-      if ((e.metaKey || e.ctrlKey) && (e.key === "=" || e.key === "+")) {
+      // Alt+arrows stay inside the reader even with no history, so they never leave the app.
+      if (e.altKey && e.key === "ArrowLeft") {
         e.preventDefault();
-        handleWheelZoom(0.15);
+        if (backStack.length > 0) handleGoBack();
+        else showToast("No earlier page in your reading history");
         return;
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === "-") {
+      if (e.altKey && e.key === "ArrowRight") {
         e.preventDefault();
-        handleWheelZoom(-0.15);
-        return;
-      }
-      if (e.altKey && e.key === "ArrowLeft" && backStack.length > 0) {
-        e.preventDefault();
-        handleGoBack();
-        return;
-      }
-      if (e.altKey && e.key === "ArrowRight" && forwardStack.length > 0) {
-        e.preventDefault();
-        handleGoForward();
+        if (forwardStack.length > 0) handleGoForward();
         return;
       }
 
@@ -1557,6 +1566,12 @@ export default function App() {
       } else if (e.key === "ArrowLeft" || e.key === "[") {
         e.preventDefault();
         jumpToPage(currentPage - (twoPageSpread && currentPage > 2 ? 2 : 1));
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        jumpToPage(1);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        jumpToPage(pdfProxy.numPages);
       } else if (e.key === "0") {
         e.preventDefault();
         handleFitWidth();

@@ -57,3 +57,29 @@ export function scrubberKeyTarget(key: string, currentPage: number, totalPages: 
   next = Math.max(1, Math.min(totalPages, next));
   return next === currentPage ? null : next;
 }
+
+/** True on macOS and iOS, where shortcuts use ⌘ instead of Ctrl. */
+export function isApplePlatform(
+  nav: { platform?: string; userAgent?: string; userAgentData?: { platform?: string } } | undefined
+): boolean {
+  if (!nav) return false;
+  const p = nav.userAgentData?.platform || nav.platform || nav.userAgent || "";
+  return /mac|iphone|ipad|ipod/i.test(p);
+}
+
+/** Writes a shortcut such as "Mod+K" the way this platform's keyboard says it. */
+export function shortcutLabel(keys: string, apple: boolean): string {
+  return keys.replace(/Mod\+/g, apple ? "⌘" : "Ctrl+");
+}
+
+/**
+ * Where Tab should land inside a dialog so focus never leaves it: from the last control forward
+ * goes to the first, and from the first backward goes to the last. Null means let Tab move.
+ */
+export function focusTrapTarget(count: number, currentIndex: number, shiftKey: boolean): number | null {
+  if (count === 0) return null;
+  if (currentIndex < 0) return shiftKey ? count - 1 : 0;
+  if (!shiftKey && currentIndex === count - 1) return 0;
+  if (shiftKey && currentIndex === 0) return count - 1;
+  return null;
+}
