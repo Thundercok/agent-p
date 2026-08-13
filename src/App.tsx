@@ -55,7 +55,13 @@ import {
   saveStoredVectors,
   updateStoredMeta,
 } from "./lib/pdfStorage";
-import { demoBookUrl, fetchRemotePdf, fileNameFromUrl } from "./lib/remotePdf";
+import {
+  MAX_LINK_PDF_BYTES,
+  demoBookUrl,
+  fetchRemotePdf,
+  fileNameFromUrl,
+  readPdfBody,
+} from "./lib/remotePdf";
 import {
   ContinuousPdfViewer,
   type ContinuousPdfViewerHandle,
@@ -801,47 +807,18 @@ export default function App() {
         signal: abortCtrl.signal,
       });
 
-      const totalBytes = Number(res.headers.get("content-length") || 0);
-      let bytes: Uint8Array;
-
-      if (res.body) {
-        const reader = res.body.getReader();
-        const chunks: Uint8Array[] = [];
-        let received = 0;
-        let lastUiTick = 0;
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (!value) continue;
-          chunks.push(value);
-          received += value.byteLength;
+      let lastUiTick = 0;
+      const bytes = await readPdfBody(res, {
+        maxBytes: MAX_LINK_PDF_BYTES,
+        onProgress: (loaded, total) => {
           const now = performance.now();
           if (now - lastUiTick > 80) {
             lastUiTick = now;
-            setDownloadProgress({
-              loaded: received,
-              total: totalBytes,
-              fileName: displayFileName,
-            });
+            setDownloadProgress({ loaded, total, fileName: displayFileName });
           }
-        }
-
-        bytes = new Uint8Array(received);
-        let offset = 0;
-        for (const chunk of chunks) {
-          bytes.set(chunk, offset);
-          offset += chunk.byteLength;
-        }
-        setDownloadProgress({
-          loaded: received,
-          total: totalBytes || received,
-          fileName: displayFileName,
-        });
-      } else {
-        const buf = await res.arrayBuffer();
-        bytes = new Uint8Array(buf);
-      }
+        },
+      });
+      setDownloadProgress({ loaded: bytes.byteLength, total: bytes.byteLength, fileName: displayFileName });
 
       const existingByFile = recentFiles.find(
         (f) => f.fileName === displayFileName && f.fileSize === bytes.byteLength

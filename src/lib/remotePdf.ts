@@ -106,3 +106,57 @@ export function demoBookUrl(opts: {
   if (opts.demoPdf) return new URL(`${opts.base}${opts.demoPdf}`, opts.pageHref).href;
   return opts.useProxy ? ORIGINAL_DEMO_BOOK_URL : null;
 }
+
+/** Largest PDF the reader downloads from a link (a local file has no limit). */
+export const MAX_LINK_PDF_BYTES = 200 * 1024 * 1024;
+
+function tooLarge(maxBytes: number): Error {
+  return new Error(
+    `This PDF is too large to open from a link (over ${Math.round(maxBytes / (1024 * 1024))} MB). Download it, then use Open file.`
+  );
+}
+
+/**
+ * Reads a downloaded PDF into memory, reporting progress and stopping as soon as it passes
+ * `maxBytes`, so a huge or endless download cannot exhaust the tab's memory.
+ */
+export async function readPdfBody(
+  res: Response,
+  opts: { maxBytes: number; onProgress?: (received: number, total: number) => void }
+): Promise<Uint8Array> {
+  const declared = Number(res.headers.get("content-length") || 0);
+  if (declared > opts.maxBytes) {
+    await res.body?.cancel().catch(() => undefined);
+    throw tooLarge(opts.maxBytes);
+  }
+  const chunks: Uint8Array[] = [];
+  let received = 0;
+  if (res.body) {
+    const reader = res.body.getReader();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      received += value.byteLength;
+      if (received > opts.maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw tooLarge(opts.maxBytes);
+      }
+      chunks.push(value);
+      opts.onProgress?.(received, declared);
+    }
+  } else {
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (buf.byteLength > opts.maxBytes) throw tooLarge(opts.maxBytes);
+    chunks.push(buf);
+    received = buf.byteLength;
+    opts.onProgress?.(received, declared);
+  }
+  const bytes = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
