@@ -103,6 +103,7 @@ import { ReaderLens } from "./components/ReaderLens";
 import { HeaderMoreMenu } from "./components/HeaderMoreMenu";
 import { friendlyOpenError, normalizeLinkInput, openingLabel } from "./lib/openText";
 import { pushToast, removeToast } from "./lib/toastQueue";
+import { exactFind, exactFindLabel, quotedPhrase } from "./lib/exactFind";
 import { ReadingScrubber } from "./components/ReadingScrubber";
 import { ShortcutsModal } from "./components/ShortcutsModal";
 
@@ -1474,6 +1475,37 @@ export default function App() {
       if (searchConsent === "unset" && pendingEmbedRef.current) setSearchOfferVisible(true);
 
       try {
+        // A query that is one quoted phrase is an exact find: every page with those exact words,
+        // in reading order, starting from the page being read.
+        const phrase = quotedPhrase(cleanQuery);
+        if (phrase) {
+          const exact = exactFind(indexedPagesRef.current, phrase, originPage);
+          if (exact.matches.length > 0) {
+            const startPage = exact.matches[exact.startIndex].page;
+            const stillReading =
+              indexedProgress.total > 0 && indexedProgress.done < indexedProgress.total
+                ? ` (pages 1–${indexedProgress.done} read so far)`
+                : "";
+            waitingForIndexRef.current = null;
+            setSearchError(null);
+            setMatches(exact.matches);
+            setActiveMatchIdx(exact.startIndex);
+            setHighlightSeq((s) => s + 1);
+            navigateWithHistory(startPage, originPage);
+            genSeqRef.current++;
+            lm?.stopGeneration();
+            setStreamText("");
+            setGenError(null);
+            setExplainAsk(false);
+            setIsStreaming(false);
+            setLensMode("flip");
+            setLensPromptLabel(exactFindLabel(exact) + stillReading);
+            setLensTargetPage(startPage);
+            setLensOpen(true);
+            return;
+          }
+        }
+
         const found = lm
           ? await lm.searchHybrid(
               cleanQuery,
@@ -2622,9 +2654,9 @@ export default function App() {
               <div className="space-y-1 text-left text-xs text-[#525252] dark:text-[#a3a3a3]">
                 <p className="font-medium">Once a PDF is open, try searching for:</p>
                 <ul className="list-disc space-y-0.5 pl-5">
-                  <li>"proof by induction"</li>
-                  <li>"the table comparing the results"</li>
-                  <li>"where entropy is defined"</li>
+                  <li>the table comparing the results</li>
+                  <li>where entropy is defined</li>
+                  <li>"proof by induction" in quotes, to find those exact words and count them</li>
                 </ul>
                 <p>Select any text to highlight it, add a note, or ask what it means.</p>
               </div>
