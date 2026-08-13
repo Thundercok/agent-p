@@ -131,13 +131,15 @@ function localDateStamp(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** File name for the download: keeps letters of any language, drops characters unsafe in names. */
 function cleanFileSlug(fileName: string): string {
   return (
     fileName
+      .normalize("NFC")
       .replace(/\.pdf$/i, "")
-      .replace(/[^a-zA-Z0-9._-]+/g, "_")
+      .replace(/[^\p{L}\p{M}\p{N}._-]+/gu, "_")
       .replace(/^_+|_+$/g, "")
-      .slice(0, 64) || "study_summary"
+      .replace(/^(.{0,64}).*$/su, "$1") || "study_summary"
   );
 }
 
