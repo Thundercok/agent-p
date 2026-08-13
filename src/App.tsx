@@ -326,6 +326,14 @@ export default function App() {
     []
   );
 
+  // The error box lives on the empty "Open a PDF" screen. While a document is open, show
+  // the same message as a toast so a failed open is not silent.
+  useEffect(() => {
+    if (!pdfError || !pdfProxy) return;
+    showToast(pdfError, { durationMs: 7000 });
+    setPdfError(null);
+  }, [pdfError, pdfProxy, showToast]);
+
   const flushPendingMetaSave = useCallback(() => {
     if (metaSaveTimerRef.current) {
       window.clearTimeout(metaSaveTimerRef.current);
