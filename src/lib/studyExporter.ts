@@ -1,4 +1,4 @@
-import { jsPDF } from "jspdf";
+import type { jsPDF as JsPdfDoc } from "jspdf";
 import type {
   HighlightColor,
   IndexedPage,
@@ -143,11 +143,23 @@ function cleanFileSlug(fileName: string): string {
   );
 }
 
+/** Code points covered by the bundled DejaVu Sans subset (public/fonts). */
+const UNICODE_FONT_COVERAGE =
+  /[\u0009\u000A\u000D\u0020-\u007E\u00A0-\u04FF\u1E00-\u1EFF\u2000-\u23FF\u2460-\u24FF\u25A0-\u25FF\u27C0-\u27EF\u2980-\u2AFF\uFB00-\uFB06]/u;
+
 /**
- * Replaces smart typography & symbols outside WinAnsi so jsPDF's built-in Helvetica
- * renders cleanly without garbled glyphs.
+ * Prepares text for the PDF. With the embedded Unicode font, Vietnamese, Greek and math symbols
+ * are kept and only characters the font lacks (for example CJK) become U+FFFD. Without it
+ * (font download failed), smart typography is replaced so built-in Helvetica can draw it.
  */
-function pdfSafeText(input: string): string {
+export function pdfSafeText(input: string, unicodeFont = false): string {
+  if (unicodeFont) {
+    return Array.from(input.normalize("NFC"), (ch) =>
+      UNICODE_FONT_COVERAGE.test(ch) ? ch : "\uFFFD"
+    )
+      .join("")
+      .replace(/\uFFFD+/g, "\uFFFD");
+  }
   return input
     .replace(/đ/g, "d")
     .replace(/Đ/g, "D")
@@ -167,6 +179,38 @@ function pdfSafeText(input: string): string {
       const stripped = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       return /^[\x20-\x7E]+$/.test(stripped) ? stripped : "";
     });
+}
+
+/** Base64 TrueType data for the export font; null means fall back to built-in Helvetica. */
+export interface StudyPdfFonts {
+  regular: string;
+  bold: string;
+}
+
+const UNICODE_FONT_FAMILY = "DejaVuSans";
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(binary);
+}
+
+async function fetchExportFonts(): Promise<StudyPdfFonts | null> {
+  try {
+    const base = import.meta.env.BASE_URL || "/";
+    const load = async (file: string) => {
+      const res = await fetch(`${base}fonts/${file}`);
+      if (!res.ok) throw new Error(`font ${res.status}`);
+      return bytesToBase64(new Uint8Array(await res.arrayBuffer()));
+    };
+    const [regular, bold] = await Promise.all([load("DejaVuSans.ttf"), load("DejaVuSans-Bold.ttf")]);
+    return { regular, bold };
+  } catch {
+    return null;
+  }
 }
 
 export function buildStudyMarkdown(
@@ -275,13 +319,16 @@ export function downloadStudyMarkdown(
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function downloadStudyPdf(
+/** Lays out the study summary; jsPDF is passed in so the library loads only when exporting. */
+export function buildStudyPdf(
+  JsPdf: typeof JsPdfDoc,
+  fonts: StudyPdfFonts | null,
   meta: StoredPdfMeta,
   outline: OutlineItem[],
   indexedPages: IndexedPage[],
   pageLabels: string[],
   options: ExportOptions
-): void {
+): JsPdfDoc {
   const { bundles, pinCount, hlCount, noteCount } = buildBundles(
     meta,
     outline,
@@ -289,7 +336,20 @@ export function downloadStudyPdf(
     pageLabels,
     options
   );
-  const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
+  const doc = new JsPdf({ unit: "pt", format: "a4", orientation: "portrait" });
+  const unicode = fonts !== null;
+  if (fonts) {
+    doc.addFileToVFS("DejaVuSans.ttf", fonts.regular);
+    doc.addFont("DejaVuSans.ttf", UNICODE_FONT_FAMILY, "normal");
+    doc.addFileToVFS("DejaVuSans-Bold.ttf", fonts.bold);
+    doc.addFont("DejaVuSans-Bold.ttf", UNICODE_FONT_FAMILY, "bold");
+  }
+  // The subset has no italic face, so italic text uses the regular face.
+  const setFont = (style: "normal" | "bold" | "italic") => {
+    if (unicode) doc.setFont(UNICODE_FONT_FAMILY, style === "bold" ? "bold" : "normal");
+    else doc.setFont("helvetica", style);
+  };
+  const safe = (text: string) => pdfSafeText(text, unicode);
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -306,8 +366,8 @@ export function downloadStudyPdf(
   };
 
   // Document Header
-  const title = pdfSafeText(meta.fileName.replace(/\.pdf$/i, ""));
-  doc.setFont("helvetica", "bold");
+  const title = safe(meta.fileName.replace(/\.pdf$/i, ""));
+  setFont("bold");
   doc.setFontSize(17);
   doc.setTextColor(23, 23, 23);
   const titleLines = doc.splitTextToSize(title, maxWidth) as string[];
@@ -322,11 +382,11 @@ export function downloadStudyPdf(
     ? `pp.${options.pageFrom ?? 1}-${options.pageTo ?? meta.pageCount}  |  `
     : "";
 
-  doc.setFont("helvetica", "normal");
+  setFont("normal");
   doc.setFontSize(9.5);
   doc.setTextColor(110, 110, 110);
   doc.text(
-    pdfSafeText(
+    safe(
       `Study Summary  |  ${scopePart}${pinCount} pinned  |  ${hlCount} highlights  |  ${noteCount} notes  |  ${dateStr}`
     ),
     marginX,
@@ -340,7 +400,7 @@ export function downloadStudyPdf(
   y += 20;
 
   if (bundles.length === 0) {
-    doc.setFont("helvetica", "italic");
+    setFont("italic");
     doc.setFontSize(10.5);
     doc.setTextColor(120, 120, 120);
     doc.text("No pinned pages, highlights, or notes selected for export.", marginX, y);
@@ -352,10 +412,10 @@ export function downloadStudyPdf(
     // Chapter / Section header when section changes
     if (b.sectionTitle && b.sectionTitle !== lastSection) {
       ensureSpace(34);
-      doc.setFont("helvetica", "bold");
+      setFont("bold");
       doc.setFontSize(12.5);
       doc.setTextColor(37, 99, 235);
-      const secLines = doc.splitTextToSize(pdfSafeText(b.sectionTitle), maxWidth) as string[];
+      const secLines = doc.splitTextToSize(safe(b.sectionTitle), maxWidth) as string[];
       doc.text(secLines, marginX, y);
       y += secLines.length * 16 + 6;
       lastSection = b.sectionTitle;
@@ -366,18 +426,18 @@ export function downloadStudyPdf(
     const pageHeading = b.printedLabel
       ? `Page ${b.page} (Book p.${b.printedLabel})`
       : `Page ${b.page}`;
-    doc.setFont("helvetica", "bold");
+    setFont("bold");
     doc.setFontSize(10.5);
     doc.setTextColor(23, 23, 23);
-    doc.text(pdfSafeText(b.pinned ? `${pageHeading}  [Pinned]` : pageHeading), marginX, y);
+    doc.text(safe(b.pinned ? `${pageHeading}  [Pinned]` : pageHeading), marginX, y);
     y += 15;
 
     // Optional page excerpt for pinned pages
     if (b.pinned && b.excerpt) {
-      doc.setFont("helvetica", "italic");
+      setFont("italic");
       doc.setFontSize(9.2);
       doc.setTextColor(95, 95, 95);
-      const exLines = doc.splitTextToSize(pdfSafeText(b.excerpt), maxWidth - 8) as string[];
+      const exLines = doc.splitTextToSize(safe(b.excerpt), maxWidth - 8) as string[];
       ensureSpace(exLines.length * 12.5 + 8);
       doc.text(exLines, marginX + 4, y);
       y += exLines.length * 12.5 + 8;
@@ -386,11 +446,11 @@ export function downloadStudyPdf(
     // Highlights with colored vertical accent stripe (paginates safely even for long multi-paragraph highlights)
     for (const hl of b.highlights) {
       const textLines = doc.splitTextToSize(
-        pdfSafeText(`"${hl.text.replace(/\s+/g, " ")}"`),
+        safe(`"${hl.text.replace(/\s+/g, " ")}"`),
         maxWidth - 20
       ) as string[];
       const noteLines = hl.note?.trim()
-        ? (doc.splitTextToSize(pdfSafeText(`Note: ${hl.note.trim()}`), maxWidth - 20) as string[])
+        ? (doc.splitTextToSize(safe(`Note: ${hl.note.trim()}`), maxWidth - 20) as string[])
         : [];
       const [r, g, bl] = COLOR_RGB[hl.color];
 
@@ -408,7 +468,7 @@ export function downloadStudyPdf(
         doc.setFillColor(r, g, bl);
         doc.rect(marginX + 2, y - 9, 3, chunkH + 2, "F");
 
-        doc.setFont("helvetica", "normal");
+        setFont("normal");
         doc.setFontSize(10);
         doc.setTextColor(32, 32, 32);
         doc.text(chunk, marginX + 14, y);
@@ -430,7 +490,7 @@ export function downloadStudyPdf(
           doc.setFillColor(r, g, bl);
           doc.rect(marginX + 2, y - 8, 3, chunkH + 1, "F");
 
-          doc.setFont("helvetica", "italic");
+          setFont("italic");
           doc.setFontSize(9.2);
           doc.setTextColor(85, 85, 85);
           doc.text(chunk, marginX + 14, y);
@@ -445,7 +505,7 @@ export function downloadStudyPdf(
     for (const note of b.notes) {
       const label = note.source === "lm" ? "[Local LM] " : "Note: ";
       const noteLines = doc.splitTextToSize(
-        pdfSafeText(`${label}${note.content.trim()}`),
+        safe(`${label}${note.content.trim()}`),
         maxWidth - 20
       ) as string[];
 
@@ -462,7 +522,7 @@ export function downloadStudyPdf(
         doc.setFillColor(246, 247, 249);
         doc.roundedRect(marginX, y - 10, maxWidth, boxHeight, 3, 3, "F");
 
-        doc.setFont("helvetica", "normal");
+        setFont("normal");
         doc.setFontSize(9.6);
         doc.setTextColor(35, 35, 35);
         doc.text(chunk, marginX + 10, y + 2);
@@ -478,7 +538,7 @@ export function downloadStudyPdf(
   const totalOutPages = doc.getNumberOfPages();
   for (let i = 1; i <= totalOutPages; i++) {
     doc.setPage(i);
-    doc.setFont("helvetica", "normal");
+    setFont("normal");
     doc.setFontSize(8.5);
     doc.setTextColor(145, 145, 145);
     doc.text("PDF Reader · Huynh Nhat Huy", marginX, pageHeight - 26);
@@ -487,5 +547,18 @@ export function downloadStudyPdf(
     });
   }
 
+  return doc;
+}
+
+/** Loads jsPDF and the Unicode font on demand, then saves the summary PDF. */
+export async function downloadStudyPdf(
+  meta: StoredPdfMeta,
+  outline: OutlineItem[],
+  indexedPages: IndexedPage[],
+  pageLabels: string[],
+  options: ExportOptions
+): Promise<void> {
+  const [{ jsPDF }, fonts] = await Promise.all([import("jspdf"), fetchExportFonts()]);
+  const doc = buildStudyPdf(jsPDF, fonts, meta, outline, indexedPages, pageLabels, options);
   doc.save(`${cleanFileSlug(meta.fileName)}-summary.pdf`);
 }
