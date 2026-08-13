@@ -82,6 +82,8 @@ export interface StoredPdfMeta {
   pageCount: number;
   lastPage: number;
   zoom: number;
+  /** True once the user picked a zoom; until then the reader keeps fit-to-width. */
+  zoomChosen?: boolean;
   pinnedPages: number[];
   highlights?: SavedHighlight[];
   notes?: PageNote[];

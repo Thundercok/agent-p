@@ -119,6 +119,9 @@ export const ReadingScrubber: React.FC<ReadingScrubberProps> = ({
         isDragging ? "h-2.5" : "h-1.5 hover:h-2.5"
       }`}
     >
+      {/* Taller invisible hit area, so a thumb can grab the 6 px bar on a phone */}
+      <span aria-hidden="true" className="absolute inset-x-0 -top-1.5 -bottom-1.5 pointer-coarse:-top-3 pointer-coarse:-bottom-4" />
+
       {/* Active Progress Fill */}
       <div
         className="pointer-events-none h-full bg-[#2563eb]/75 transition-[width] duration-75 dark:bg-[#60a5fa]/75"
