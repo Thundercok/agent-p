@@ -1,0 +1,54 @@
+/**
+ * Models are downloaded only after the reader agrees, with the size shown first.
+ * Sizes are the real file sizes (bytes) of what the browser fetches.
+ */
+export type ModelKind = "search" | "explain";
+export type ModelConsent = "yes" | "no" | "unset";
+
+/** public/models/potion-base-2M: model.bin 2,007,920 + vocab.txt 219,690. */
+export const SEARCH_MODEL_BYTES = 2_227_610;
+
+/**
+ * SmolLM2-135M-Instruct q4f16 weights (117,691,126) + tokenizer.json (2,104,556) + the ONNX
+ * runtime WebAssembly file (26,861,777 in this build). Small config files are not counted.
+ */
+export const EXPLAIN_MODEL_BYTES = 117_691_126 + 2_104_556 + 26_861_777;
+
+const KEYS: Record<ModelKind, string> = {
+  search: "agentp.modelConsent.search",
+  explain: "agentp.modelConsent.explain",
+};
+
+export function getModelConsent(kind: ModelKind, storage: Pick<Storage, "getItem"> | null = safeStorage()): ModelConsent {
+  try {
+    const v = storage?.getItem(KEYS[kind]);
+    return v === "yes" || v === "no" ? v : "unset";
+  } catch {
+    return "unset";
+  }
+}
+
+export function setModelConsent(
+  kind: ModelKind,
+  value: Exclude<ModelConsent, "unset">,
+  storage: Pick<Storage, "setItem"> | null = safeStorage()
+): void {
+  try {
+    storage?.setItem(KEYS[kind], value);
+  } catch {
+    // Private mode: the choice lasts for this page only.
+  }
+}
+
+export function formatModelSize(bytes: number): string {
+  const mb = bytes / 1_000_000;
+  return mb >= 10 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
+}
+
+function safeStorage(): Storage | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
