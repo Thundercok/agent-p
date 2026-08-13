@@ -12,3 +12,13 @@ export function definitionQuery(selectedText: string): string {
     .trim();
   return `"${term}" definition defined`;
 }
+
+/**
+ * The question the lens asks for a match. In "Where defined?" mode it is the
+ * definition question about the whole selected term, not the shortened label
+ * shown in the lens header.
+ */
+export function lensQuestion(mode: "flip" | "explain" | "definition", text: string): string {
+  if (mode === "definition") return `Where is "${text.slice(0, 80)}" defined?`;
+  return text;
+}
