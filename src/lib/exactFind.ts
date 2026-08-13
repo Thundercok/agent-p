@@ -18,7 +18,7 @@ export function quotedPhrase(query: string): string | null {
 }
 
 function fold(text: string): string {
-  return text.toLocaleLowerCase().replace(/\s+/g, " ");
+  return text.normalize("NFC").toLocaleLowerCase().replace(/\s+/g, " ");
 }
 
 export function countOccurrences(haystack: string, phrase: string): number {
