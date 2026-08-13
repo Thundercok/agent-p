@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { matchesStudyQuery } from "../lib/studyFilter";
+import { matchesOutlineQuery, matchesStudyQuery } from "../lib/studyFilter";
 import {
   Bookmark,
   BookOpen,
@@ -267,12 +267,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
       const matched: { item: OutlineItem; origIdx: number }[] = [];
       for (let i = 0; i < effectiveOutline.length; i++) {
         const item = effectiveOutline[i];
-        const label = pageLabels[item.page - 1] || "";
-        if (
-          item.title.toLowerCase().includes(q) ||
-          String(item.page).includes(q) ||
-          (label && label.toLowerCase() === q)
-        ) {
+        if (matchesOutlineQuery(q, { title: item.title, page: item.page, label: pageLabels[item.page - 1] })) {
           matched.push({ item, origIdx: i });
         }
       }
