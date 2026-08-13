@@ -47,6 +47,7 @@ import { definitionQuery } from "./lib/searchQueries";
 import { isPageJumpQuery } from "./lib/localPageLocator";
 import { stepZoom } from "./lib/zoom";
 import { planLocalReopen } from "./lib/openFlow";
+import { shouldRetryPendingSearch, type PendingSearchReason } from "./lib/searchRetry";
 import { isFileDrag } from "./lib/dragFiles";
 import { isTypingTarget, shouldHandleReaderShortcut } from "./lib/readerKeys";
 import { resolvePageInput } from "./lib/pageInput";
@@ -1173,6 +1174,7 @@ export default function App() {
   );
 
   const waitingForIndexRef = useRef<string | null>(null);
+  const waitingReasonRef = useRef<PendingSearchReason>("indexing");
 
   const recordRecentQuery = useCallback((q: string) => {
     const clean = q.trim();
@@ -1233,6 +1235,7 @@ export default function App() {
 
           if (indexedProgress.total > 0 && indexedProgress.done < indexedProgress.total) {
             waitingForIndexRef.current = cleanQuery;
+            waitingReasonRef.current = "indexing";
             setSearchError(
               `No match in pages 1–${indexedProgress.done} yet — still indexing (${indexedProgress.done}/${indexedProgress.total})…`
             );
@@ -1243,6 +1246,7 @@ export default function App() {
             );
           } else if (lmState.phase === "loading" || lmState.phase === "embedding") {
             waitingForIndexRef.current = cleanQuery;
+            waitingReasonRef.current = "model";
             setSearchError("Local LM is finishing setup — will re-check automatically…");
           } else {
             waitingForIndexRef.current = null;
@@ -1516,8 +1520,11 @@ export default function App() {
     if (
       pdfProxy &&
       waitingForIndexRef.current &&
-      indexDone &&
-      (lmState.phase === "ready" || lmState.phase === "error")
+      shouldRetryPendingSearch({
+        reason: waitingReasonRef.current,
+        indexDone,
+        lmPhase: lmState.phase,
+      })
     ) {
       const pending = waitingForIndexRef.current;
       waitingForIndexRef.current = null;
