@@ -60,7 +60,8 @@ interface ContentsSidebarProps {
   onOpenExport: () => void;
   onOpenRecent: (id: string) => void;
   onDeleteRecent: (id: string) => void;
-  onOpenDemoBook: () => void;
+  /** Missing when this build cannot load the demo book. */
+  onOpenDemoBook?: () => void;
   onOpenRemoteUrl: (url: string) => void;
 }
 
@@ -957,6 +958,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
         {tab === "recent" && (
           <div className="space-y-2">
             <div className="space-y-1.5">
+{onOpenDemoBook && (
               <button
                 type="button"
                 onClick={onOpenDemoBook}
@@ -970,6 +972,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                   </p>
                 </div>
               </button>
+              )}
 
               <button
                 type="button"
