@@ -71,3 +71,22 @@ export async function fetchRemotePdf(rawUrl: string, opts: RemotePdfOptions): Pr
   }
   return res;
 }
+
+/** A readable file name for a PDF opened from a link ("Attention%20Is.pdf" -> "Attention Is.pdf"). */
+export function fileNameFromUrl(rawUrl: string): string {
+  let last: string;
+  try {
+    last = new URL(rawUrl).pathname.split("/").pop() || "";
+  } catch {
+    return "document.pdf";
+  }
+  let name = last;
+  try {
+    name = decodeURIComponent(last);
+  } catch {
+    // keep the raw segment when it holds a broken escape
+  }
+  name = name.replace(/[\\/]/g, "_").replace(/[\u0000-\u001f]/g, "").trim();
+  if (!name) return "document.pdf";
+  return name.toLowerCase().endsWith(".pdf") ? name : `${name}.pdf`;
+}
