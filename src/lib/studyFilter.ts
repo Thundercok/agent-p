@@ -13,7 +13,8 @@ export function matchesStudyQuery(
 ): boolean {
   const q = fold(rawQuery).replace(/\s+/g, " ");
   if (!q) return true;
-  const ref = q.match(/^(?:p\.?|page|trang)?\s*(\d+|[ivxlcdm]+)$/);
+  // "pi" or "pill" are words to search for, not "p" + a Roman page label.
+  const ref = q.match(/^(?:(?:p\.|page|trang)\s*|p\s+)?(\d+|[ivxlcdm]+)$/) || q.match(/^p(\d+)$/);
   if (ref) {
     const token = ref[1];
     if (/^\d+$/.test(token) && Number(token) === item.page) return true;
