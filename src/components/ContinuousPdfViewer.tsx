@@ -12,6 +12,7 @@ import { TextLayer } from "pdfjs-dist";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import type { HighlightColor, SavedHighlight } from "../types";
 import { resolveDestPage } from "../lib/pdfEngine";
+import { findHighlightSpans, normalizeForMatch } from "../lib/spanMatch";
 
 export interface ContinuousPdfViewerHandle {
   scrollToPage: (page: number, smooth?: boolean) => void;
@@ -90,14 +91,6 @@ const ALL_HL_CLASSES = [
   "pdf-hl-rose",
 ];
 
-function normalizeStr(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/gi, "d")
-    .toLowerCase();
-}
-
 /**
  * Rejoins soft line-break hyphens from PDF.js TextLayer selections
  * (e.g. "mathemat-\nical" -> "mathematical") without touching real compound words.
@@ -135,68 +128,16 @@ function markBestSpanCluster(
   cssClass: string,
   highlightId?: string
 ): HTMLElement | null {
-  const clean = phrase.trim();
-  if (!clean || spans.length === 0) return null;
-
-  const words = normalizeStr(clean)
-    .split(/[^a-z0-9]+/)
-    .filter((w) => w.length >= 2)
-    .slice(0, 14);
-  if (words.length === 0) return null;
-
-  const windowSize = Math.min(18, Math.max(2, words.length + 3));
-  let bestStart = -1;
-  let bestEnd = -1;
-  let bestScore = 0;
-
-  for (let i = 0; i < normSpans.length; i++) {
-    if (!normSpans[i]) continue;
-    let combined = "";
-    const endLimit = Math.min(normSpans.length, i + windowSize);
-    for (let j = i; j < endLimit; j++) {
-      if (!normSpans[j]) continue;
-      combined = combined ? `${combined} ${normSpans[j]}` : normSpans[j];
-
-      let matchedWords = 0;
-      for (const w of words) {
-        if (combined.includes(w)) matchedWords++;
-      }
-      if (matchedWords === 0) continue;
-
-      const spanCount = j - i + 1;
-      const density = matchedWords / words.length;
-      const exactBonus = combined.includes(words.slice(0, 3).join(" ")) ? 1.5 : 0;
-      const score = density * 10 + exactBonus - spanCount * 0.14;
-
-      if (score > bestScore && matchedWords >= Math.min(2, words.length)) {
-        bestScore = score;
-        bestStart = i;
-        bestEnd = j;
-      }
-    }
-  }
-
+  if (!phrase.trim() || spans.length === 0) return null;
+  const hit = findHighlightSpans(normSpans, phrase);
+  if (!hit) return null;
   let firstMatchEl: HTMLElement | null = null;
-  if (bestStart !== -1 && bestEnd >= bestStart) {
-    for (let k = bestStart; k <= bestEnd; k++) {
-      if (normSpans[k]) {
-        spans[k].classList.add(cssClass);
-        if (highlightId) spans[k].dataset.hlId = highlightId;
-        if (!firstMatchEl) firstMatchEl = spans[k];
-      }
-    }
-  } else {
-    const primary = words[0];
-    for (let k = 0; k < normSpans.length; k++) {
-      if (primary.length >= 4 && normSpans[k].includes(primary)) {
-        spans[k].classList.add(cssClass);
-        if (highlightId) spans[k].dataset.hlId = highlightId;
-        firstMatchEl = spans[k];
-        break;
-      }
-    }
+  for (let k = hit.start; k <= hit.end; k++) {
+    if (!normSpans[k]) continue;
+    spans[k].classList.add(cssClass);
+    if (highlightId) spans[k].dataset.hlId = highlightId;
+    if (!firstMatchEl) firstMatchEl = spans[k];
   }
-
   return firstMatchEl;
 }
 
@@ -218,7 +159,7 @@ function applyAllHighlights(
 
   // Strip line-break hyphens from span text too so de-hyphenated highlights still match cleanly
   const normSpans = spans.map((s) =>
-    normalizeStr((s.textContent || "").replace(/-\s*$/, "")).trim()
+    normalizeForMatch((s.textContent || "").replace(/-\s*$/, "")).trim()
   );
 
   // 1. Apply persistent user highlights (tagged with data-hl-id for direct click popover)
