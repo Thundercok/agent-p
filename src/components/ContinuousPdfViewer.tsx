@@ -13,6 +13,7 @@ import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import type { HighlightColor, SavedHighlight } from "../types";
 import { resolveDestPage } from "../lib/pdfEngine";
 import { findHighlightSpans, normalizeForMatch } from "../lib/spanMatch";
+import { ZOOM_MIN } from "../lib/zoom";
 
 export interface ContinuousPdfViewerHandle {
   scrollToPage: (page: number, smooth?: boolean) => void;
@@ -671,7 +672,7 @@ export const ContinuousPdfViewer = forwardRef<
         const available = Math.max(320, scroller.clientWidth - 72);
         const totalBaseW = isSpread ? effectiveBaseW * 2 + 16 : effectiveBaseW;
         const fit = available / totalBaseW;
-        return Math.max(0.55, Math.min(2.2, +fit.toFixed(2)));
+        return Math.max(ZOOM_MIN, Math.min(2.2, +fit.toFixed(2)));
       },
       [baseDims.w, baseDims.h, rotation, twoPageSpread]
     );

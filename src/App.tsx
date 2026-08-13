@@ -45,6 +45,7 @@ import {
 import { isPageExtracted } from "./lib/pageIndexer";
 import { definitionQuery } from "./lib/searchQueries";
 import { isPageJumpQuery } from "./lib/localPageLocator";
+import { stepZoom } from "./lib/zoom";
 import { isTypingTarget, shouldHandleReaderShortcut } from "./lib/readerKeys";
 import { resolvePageInput } from "./lib/pageInput";
 import { lmStateForNewDocument } from "./lib/lmState";
@@ -716,7 +717,7 @@ export default function App() {
   const handleWheelZoom = useCallback(
     (delta: number) => {
       setZoom((prev) => {
-        const next = Math.max(0.6, Math.min(2.4, +(prev + delta).toFixed(2)));
+        const next = stepZoom(prev, delta);
         scheduleMetaSave({ zoom: next });
         return next;
       });
@@ -1873,7 +1874,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  const next = Math.max(0.55, +(zoom - 0.15).toFixed(2));
+                  const next = stepZoom(zoom, -0.15);
                   setZoom(next);
                   scheduleMetaSave({ zoom: next });
                 }}
@@ -1893,7 +1894,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  const next = Math.min(2.4, +(zoom + 0.15).toFixed(2));
+                  const next = stepZoom(zoom, 0.15);
                   setZoom(next);
                   scheduleMetaSave({ zoom: next });
                 }}
