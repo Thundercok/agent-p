@@ -46,6 +46,7 @@ import { isPageExtracted } from "./lib/pageIndexer";
 import { definitionQuery } from "./lib/searchQueries";
 import { isPageJumpQuery } from "./lib/localPageLocator";
 import { stepZoom } from "./lib/zoom";
+import { planLocalReopen } from "./lib/openFlow";
 import { isFileDrag } from "./lib/dragFiles";
 import { isTypingTarget, shouldHandleReaderShortcut } from "./lib/readerKeys";
 import { resolvePageInput } from "./lib/pageInput";
@@ -738,8 +739,8 @@ export default function App() {
         (f) => f.fileName === file.name && f.fileSize === file.size
       );
       if (existing) {
-        const stored = await loadStoredPdf(existing.id);
-        await mountPdf(existing, bytes, stored?.indexedPages, stored?.vectors, false);
+        const plan = planLocalReopen(existing, await loadStoredPdf(existing.id));
+        await mountPdf(plan.meta, bytes, plan.indexedPages, plan.vectors, plan.persist);
         return;
       }
 
