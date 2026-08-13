@@ -1,4 +1,3 @@
-import * as pdfjsLib from "pdfjs-dist";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { IndexedPage, OutlineItem, PageSignals } from "../types";
@@ -6,9 +5,25 @@ import { pdfDocumentParams } from "./pdfAssets";
 import { indexPagesProgressively } from "./pageIndexer";
 import { joinPageLines } from "./pageText";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+type PdfjsModule = typeof import("pdfjs-dist");
+let pdfjsPromise: Promise<PdfjsModule> | null = null;
+
+/** Loads pdf.js on first use, so the start screen does not download it. */
+export function loadPdfjs(): Promise<PdfjsModule> {
+  if (!pdfjsPromise) {
+    pdfjsPromise = import("pdfjs-dist").then((lib) => {
+      lib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+      return lib;
+    });
+    pdfjsPromise.catch(() => {
+      pdfjsPromise = null;
+    });
+  }
+  return pdfjsPromise;
+}
 
 export async function openPdfDocument(bytes: Uint8Array): Promise<PDFDocumentProxy> {
+  const pdfjsLib = await loadPdfjs();
   const loadingTask = pdfjsLib.getDocument(pdfDocumentParams(bytes, import.meta.env.BASE_URL));
   return loadingTask.promise;
 }
