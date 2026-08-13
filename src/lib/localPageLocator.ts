@@ -180,8 +180,9 @@ function tokenize(text: string): string[] {
     }
     for (const run of word.match(CJK_RUNS) || []) {
       if (CJK_CHAR.test(run)) {
+        // Single characters too, so a one-character query (树, 猫) can match inside a longer word.
         const chars = Array.from(run);
-        if (chars.length === 1) out.push(run);
+        for (const ch of chars) out.push(ch);
         for (let i = 0; i + 1 < chars.length; i++) out.push(chars[i] + chars[i + 1]);
       } else if (run.length >= 2 && !STOPWORDS.has(run)) {
         out.push(run);
@@ -598,6 +599,8 @@ export function locatePagesLocally(
 ): PageMatch[] {
   const query = rawQuery.trim();
   if (!query || totalPages <= 0) return [];
+  // Pages extracted on demand can land before the first index batch, leaving holes.
+  if (pages.includes(undefined as unknown as IndexedPage)) pages = pages.filter(Boolean);
 
   // Extract explicit quoted exact phrases e.g. "strong induction"
   const exactPhrases: string[] = [];
@@ -908,7 +911,7 @@ export function locatePagesLocally(
           // Heavily penalize pages missing an explicitly quoted phrase
           bm25 *= 0.25;
         }
-      } else if (normQ.length >= 5 && pageNormClean.includes(normQ)) {
+      } else if ((normQ.length >= 5 || CJK_CHAR.test(normQ)) && pageNormClean.includes(normQ)) {
         bm25 += 28;
       }
     }
