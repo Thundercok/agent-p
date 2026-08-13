@@ -129,10 +129,14 @@ export function mergeBackup(local: StoredPdfMeta[], backup: BackupFile): MergeRe
   const updated: StoredPdfMeta[] = [];
   const added = { highlights: 0, notes: 0, pins: 0 };
   const missing: string[] = [];
+  // Several backup entries can match one local PDF (the same file opened from disk and from a
+  // link), so each merges into what the earlier ones already produced.
+  const working = new Map<string, StoredPdfMeta>();
   for (const doc of backup.documents) {
-    const target =
+    const found =
       local.find((m) => m.id === doc.id) ??
       local.find((m) => m.fileName === doc.fileName && m.fileSize === doc.fileSize && m.pageCount === doc.pageCount);
+    const target = found ? working.get(found.id) ?? found : undefined;
     if (!target) {
       missing.push(doc.fileName);
       continue;
@@ -168,9 +172,10 @@ export function mergeBackup(local: StoredPdfMeta[], backup: BackupFile): MergeRe
     added.pins += pins.size - before;
     const changed = highlights.length !== (target.highlights || []).length || notesChanged || pins.size !== before;
     if (changed) {
-      updated.push({ ...target, highlights, notes, pinnedPages: [...pins].sort((a, b) => a - b) });
+      working.set(target.id, { ...target, highlights, notes, pinnedPages: [...pins].sort((a, b) => a - b) });
     }
   }
+  updated.push(...working.values());
   return { updated, added, missing };
 }
 
