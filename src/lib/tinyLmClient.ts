@@ -130,15 +130,7 @@ export class TinyLmClient {
         // A worker that threw at load or ran out of memory never answers again: drop it so the
         // next request spawns a fresh one instead of waiting forever on a dead one.
         if (this.worker !== worker) return;
-        worker.terminate();
-        this.worker = null;
-        this.initPromise = null;
-        this.encoderReady = false;
-        this.rerankerReady = false;
-        this.generatorReady = false;
-        const pending = [...this.pending.values()];
-        this.pending.clear();
-        pending.forEach((req) => req.reject(new Error(message)));
+        this.dropWorker(new Error(message));
       };
       worker.addEventListener("error", (err) => {
         (err as Event).preventDefault?.();
@@ -601,9 +593,22 @@ export class TinyLmClient {
     return String(res.text || "");
   }
 
-  dispose() {
+  /** Terminates the worker, forgets loaded models and fails every request still waiting on it. */
+  private dropWorker(reason: Error) {
     this.worker?.terminate();
     this.worker = null;
+    this.initPromise = null;
+    this.encoderReady = false;
+    this.rerankerReady = false;
+    this.generatorReady = false;
+    const pending = [...this.pending.values()];
     this.pending.clear();
+    pending.forEach((req) => req.reject(reason));
+  }
+
+  dispose() {
+    this.dropWorker(
+      Object.assign(new Error("The local model was closed."), { name: "AbortError" })
+    );
   }
 }
