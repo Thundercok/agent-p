@@ -45,6 +45,7 @@ import {
 import { isPageExtracted } from "./lib/pageIndexer";
 import { definitionQuery } from "./lib/searchQueries";
 import { isTypingTarget, shouldHandleReaderShortcut } from "./lib/readerKeys";
+import { resolvePageInput } from "./lib/pageInput";
 import { TinyLmClient } from "./lib/tinyLmClient";
 import {
   deleteStoredPdf,
@@ -683,18 +684,7 @@ export default function App() {
   const resolvePageInputToPdfPage = useCallback(
     (raw: string): number | null => {
       if (!pdfProxy) return null;
-      const clean = raw.trim();
-      if (!clean) return null;
-      const labels = pageLabelsRef.current;
-      if (labels.length === pdfProxy.numPages && !/^\d+$/.test(clean)) {
-        const idx = labels.findIndex((l) => l.toLowerCase() === clean.toLowerCase());
-        if (idx !== -1) return idx + 1;
-      }
-      const n = parseInt(clean, 10);
-      if (!Number.isNaN(n) && n >= 1 && n <= pdfProxy.numPages) {
-        return n;
-      }
-      return null;
+      return resolvePageInput(raw, pdfProxy.numPages, pageLabelsRef.current);
     },
     [pdfProxy]
   );
