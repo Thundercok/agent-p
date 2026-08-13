@@ -248,8 +248,16 @@ export async function extractIndexedPage(
   const headings: string[] = [];
   const captions: string[] = [];
 
-  const numberedHeadingRe =
-    /^(?:(?:chapter|chuong|part|section|appendix|phan|muc)\s+[\dA-Z]+(?:\.\d+)*|\d+(?:\.\d+){0,3}\.?\s+[A-ZÀ-Ỹ])/i;
+  // "3 Results", "2.1 Setup", "Chapter 4", "Part II": the word after a number, and the label after
+  // a keyword, must be capitalised; "2 the result was…" and "Part of the data…" are body text.
+  const numberedHeadingRe = /^\d+(?:\.\d+){0,3}\.?\s+\p{Lu}/u;
+  const keywordHeadingRe =
+    /^(?:chapter|chuong|part|section|appendix|phan|muc)\s+(?:\d+(?:\.\d+)*|[A-Z]|[IVXLC]+)\.?(?:\s|:|$)/;
+  const looksLikeNumberedHeading = (t: string) =>
+    numberedHeadingRe.test(t) ||
+    keywordHeadingRe.test(
+      normalizeAscii(t.split(/\s+/)[0] || "") + t.slice((t.split(/\s+/)[0] || "").length)
+    );
   const standaloneHeadingRe =
     /^(?:abstract|introduction|background|related work|methodology|methods?|architecture|experiments?|results?|evaluation|discussion|limitations?|future work|conclusions?|acknowledg?ments?|references|bibliography|appendix|summary|ket luan|tong ket|mo dau|gioi thieu|phuong phap|ket qua|tai lieu tham khao|phu luc)\b/i;
   const captionRe = /^(?:table|tab\.|figure|fig\.|algorithm|listing|bang|hinh)\s*\d+[\.:—–\-\s]/i;
@@ -262,7 +270,7 @@ export async function extractIndexedPage(
 
     const isShort = t.length >= 3 && t.length <= 120;
     const isLargerFont = line.fontSize >= medianFont * 1.14;
-    const looksNumbered = numberedHeadingRe.test(t) && t.length <= 105;
+    const looksNumbered = looksLikeNumberedHeading(t) && t.length <= 105;
     const looksStandalone = standaloneHeadingRe.test(normalizeAscii(t)) && t.length <= 65;
 
     if (isShort && (isLargerFont || looksNumbered || looksStandalone)) {
