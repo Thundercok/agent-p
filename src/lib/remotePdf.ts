@@ -118,7 +118,8 @@ function tooLarge(maxBytes: number): Error {
 
 /**
  * Reads a downloaded PDF into memory, reporting progress and stopping as soon as it passes
- * `maxBytes`, so a huge or endless download cannot exhaust the tab's memory.
+ * `maxBytes`, so a huge or endless download cannot exhaust the tab's memory. A response that is
+ * not a PDF (a sign-in or error page) is refused with a plain message.
  */
 export async function readPdfBody(
   res: Response,
@@ -158,5 +159,20 @@ export async function readPdfBody(
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
+  if (!looksLikePdf(bytes)) throw new Error(NOT_A_PDF);
   return bytes;
+}
+
+export const NOT_A_PDF =
+  "That link returned a web page or another file, not a PDF. Open the link in your browser to check it, or download the PDF and use Open file.";
+
+/** PDF files start with "%PDF-" within their first kilobyte (the proxy applies the same check). */
+export function looksLikePdf(bytes: Uint8Array): boolean {
+  const head = bytes.subarray(0, 1024);
+  for (let i = 0; i + 4 < head.length; i++) {
+    if (head[i] === 0x25 && head[i + 1] === 0x50 && head[i + 2] === 0x44 && head[i + 3] === 0x46 && head[i + 4] === 0x2d) {
+      return true;
+    }
+  }
+  return false;
 }
