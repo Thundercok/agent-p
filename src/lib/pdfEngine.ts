@@ -131,10 +131,10 @@ function computePageSignals(
   const testHeadingOrStart = (re: RegExp) =>
     re.test(hNorm) || re.test(textNorm.slice(0, 650));
 
-  const tableMatches = text.match(/\b(?:table|tab\.|bang)\s*\d+/gi) || [];
-  const figMatches = text.match(/\b(?:figure|fig\.|hinh|diagram)\s*\d+/gi) || [];
-  const captionTables = captions.filter((c) => /^(?:table|tab\.|bang)\b/i.test(c)).length;
-  const captionFigs = captions.filter((c) => /^(?:figure|fig\.|hinh)\b/i.test(c)).length;
+  const tableMatches = textNorm.match(/\b(?:table|tab\.|bang)\s*\d+/gi) || [];
+  const figMatches = textNorm.match(/\b(?:figure|fig\.|hinh|diagram)\s*\d+/gi) || [];
+  const captionTables = captions.filter((c) => /^(?:table|tab\.|bang)\b/i.test(normalizeAscii(c))).length;
+  const captionFigs = captions.filter((c) => /^(?:figure|fig\.|hinh)\b/i.test(normalizeAscii(c))).length;
 
   const mathSymbols =
     (text.match(/[=∑∏∫√≈≠≤≥∈∀∃∞αβγδεθλμσπτφω]|softmax|argmax|argmin|\(\d{1,2}\)\s*$/gm) || [])
@@ -279,7 +279,7 @@ export async function extractIndexedPage(
 
   for (const line of lines) {
     const t = line.text;
-    if (captionRe.test(t) && t.length <= 260) {
+    if (captionRe.test(normalizeAscii(t)) && t.length <= 260) {
       captions.push(t);
     }
 
