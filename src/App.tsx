@@ -20,6 +20,7 @@ import {
   RotateCw,
   Search,
   Sun,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
@@ -49,7 +50,7 @@ import { stepZoom } from "./lib/zoom";
 import { planLocalReopen } from "./lib/openFlow";
 import { shouldRetryPendingSearch, type PendingSearchReason } from "./lib/searchRetry";
 import { isFileDrag } from "./lib/dragFiles";
-import { isTypingTarget, shouldHandleReaderShortcut } from "./lib/readerKeys";
+import { isApplePlatform, isTypingTarget, shortcutLabel, shouldHandleReaderShortcut } from "./lib/readerKeys";
 import { resolvePageInput } from "./lib/pageInput";
 import { lmStateForNewDocument } from "./lib/lmState";
 import { TinyLmClient } from "./lib/tinyLmClient";
@@ -100,6 +101,8 @@ import {
 import { ExportModal } from "./components/ExportModal";
 import { ReaderLens } from "./components/ReaderLens";
 import { HeaderMoreMenu } from "./components/HeaderMoreMenu";
+import { friendlyOpenError, normalizeLinkInput, openingLabel } from "./lib/openText";
+import { pushToast, removeToast } from "./lib/toastQueue";
 import { ReadingScrubber } from "./components/ReadingScrubber";
 import { ShortcutsModal } from "./components/ShortcutsModal";
 
@@ -109,6 +112,9 @@ const SPREAD_KEY = "pdf_reader_spread_v1";
 const LAST_OPEN_KEY = "pdf_reader_last_doc_v1";
 const PERSIST_WARNED_KEY = "agentp.persistWarned";
 const NIGHT_PAPER_TIP_KEY = "agentp.nightPaperTip";
+const SELECTION_TIP_KEY = "agentp.selectionTip";
+const DEMO_BOOK_BYTES = Number(import.meta.env.VITE_DEMO_PDF_BYTES || 0);
+const PDF_PROXY_ON = import.meta.env.VITE_PDF_PROXY !== "off";
 // Static builds (GitHub Pages) have no download proxy, so they ship their own copy of the demo book.
 // When the mirror step failed, a static build hides the demo instead of offering a broken link.
 const DEMO_BOOK_URL = demoBookUrl({
@@ -169,6 +175,8 @@ export default function App() {
   const [outline, setOutline] = useState<OutlineItem[]>([]);
   const [pageLabels, setPageLabels] = useState<string[]>([]);
   const [loadingPdf, setLoadingPdf] = useState(false);
+  const [openingInfo, setOpeningInfo] = useState<{ name: string; bytes: number | null } | null>(null);
+  const openGenRef = useRef(0);
   const [downloadProgress, setDownloadProgress] = useState<{
     loaded: number;
     total: number;
@@ -196,7 +204,7 @@ export default function App() {
   const [highlightSeq, setHighlightSeq] = useState(0);
   const [searchFocused, setSearchFocused] = useState(false);
   const [recentQueries, setRecentQueries] = useState<string[]>([]);
-  const [toast, setToast] = useState<ToastState | null>(null);
+  const [toasts, setToasts] = useState<ToastState[]>([]);
   const [dragOver, setDragOver] = useState(false);
 
   // Multi-step Back / Forward reading history stack
@@ -257,7 +265,6 @@ export default function App() {
   const downloadAbortRef = useRef<AbortController | null>(null);
   const metaSaveTimerRef = useRef<number | null>(null);
   const pendingMetaRef = useRef<StoredPdfMeta | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
   const toastSeqRef = useRef(0);
   const activeMetaRef = useRef<StoredPdfMeta | null>(null);
   const tinyLmRef = useRef<TinyLmClient | null>(null);
@@ -355,19 +362,18 @@ export default function App() {
 
   const showToast = useCallback(
     (message: string, opts?: { undoLabel?: string; onUndo?: () => void; durationMs?: number }) => {
-      if (toastTimerRef.current) {
-        window.clearTimeout(toastTimerRef.current);
-      }
       const id = ++toastSeqRef.current;
-      setToast({
-        id,
-        message,
-        undoLabel: opts?.undoLabel,
-        onUndo: opts?.onUndo,
-      });
-      toastTimerRef.current = window.setTimeout(() => {
-        setToast((cur) => (cur?.id === id ? null : cur));
-      }, opts?.durationMs ?? (opts?.onUndo ? 4500 : 1900));
+      setToasts((list) =>
+        pushToast(list, {
+          id,
+          message,
+          undoLabel: opts?.undoLabel,
+          onUndo: opts?.onUndo,
+        })
+      );
+      window.setTimeout(() => {
+        setToasts((list) => removeToast(list, id));
+      }, opts?.durationMs ?? (opts?.onUndo ? 6000 : 1900));
     },
     []
   );
@@ -513,12 +519,19 @@ export default function App() {
     ) => {
       flushPendingMetaSave();
       setLoadingPdf(true);
+      setOpeningInfo((cur) => cur ?? { name: meta.fileName, bytes: meta.fileSize || bytes.byteLength });
       setPdfError(null);
+      const openGen = ++openGenRef.current;
 
       try {
         // Open first: a file that fails to open must leave the current document as it was
         // (its matches, history, rotation and background indexing).
         const proxy = await openPdfDocument(bytes);
+        if (openGen !== openGenRef.current) {
+          // The user pressed Cancel while the file was opening.
+          proxy.destroy().catch(() => undefined);
+          return;
+        }
         indexAbortRef.current?.abort();
         tinyLmRef.current?.stopGeneration();
         setMatches([]);
@@ -596,7 +609,16 @@ export default function App() {
           setRecentQueries([]);
         }
         setLoadingPdf(false);
+        setOpeningInfo(null);
         setDownloadProgress(null);
+        try {
+          if (!localStorage.getItem(SELECTION_TIP_KEY)) {
+            localStorage.setItem(SELECTION_TIP_KEY, "1");
+            showToast("Tip: select text to highlight it, add a note, or ask what it means.", { durationMs: 7000 });
+          }
+        } catch {
+          // ignore
+        }
 
         refreshRecentList();
 
@@ -736,12 +758,10 @@ export default function App() {
           }
         });
       } catch (err) {
-        setPdfError(
-          err instanceof Error
-            ? err.message
-            : "Could not read this file. Make sure it is a valid, unencrypted PDF."
-        );
+        if (openGen !== openGenRef.current) return;
+        setPdfError(friendlyOpenError(err));
         setLoadingPdf(false);
+        setOpeningInfo(null);
       }
     },
     [refreshRecentList, showToast]
@@ -927,7 +947,11 @@ export default function App() {
         setPdfError("Please choose a valid .pdf file.");
         return;
       }
+      setOpeningInfo({ name: file.name, bytes: file.size });
+      setLoadingPdf(true);
+      const startGen = openGenRef.current;
       const bytes = new Uint8Array(await file.arrayBuffer());
+      if (startGen !== openGenRef.current) return;
       // Reuse existing record ID if same filename + exact size so reading memory is preserved
       const existing = recentFiles.find(
         (f) => f.fileName === file.name && f.fileSize === file.size
@@ -955,21 +979,24 @@ export default function App() {
 
   const handleOpenRecent = useCallback(
     async (id: string) => {
+      const listed = recentFiles.find((f) => f.id === id);
+      if (listed) setOpeningInfo({ name: listed.fileName, bytes: listed.fileSize });
       const stored = await loadStoredPdf(id);
       if (!stored) {
         showToast("That PDF is no longer saved in this browser. Open the file again to read it.", {
           durationMs: 6000,
         });
+        setOpeningInfo(null);
         refreshRecentList();
         return;
       }
       await mountPdf(stored.meta, stored.bytes, stored.indexedPages, stored.vectors, false);
     },
-    [mountPdf, showToast, refreshRecentList]
+    [mountPdf, showToast, refreshRecentList, recentFiles]
   );
 
   const handleOpenRemoteUrl = async (rawUrl: string, customFileName?: string) => {
-    const trimmed = rawUrl.trim();
+    const trimmed = normalizeLinkInput(rawUrl);
     if (!trimmed) return;
 
     // Deduplicate remote URLs so reopening the same book keeps reading position & cached vectors
@@ -1045,11 +1072,13 @@ export default function App() {
     } catch (err) {
       if ((err as Error)?.name === "AbortError") {
         setLoadingPdf(false);
+        setOpeningInfo(null);
         setDownloadProgress(null);
         return;
       }
       setPdfError(err instanceof Error ? err.message : "Could not load remote PDF.");
       setLoadingPdf(false);
+      setOpeningInfo(null);
       setDownloadProgress(null);
     }
   };
@@ -1942,11 +1971,11 @@ export default function App() {
                     ? ` (${chapterContext.pagesLeft}p left in section)`
                     : ""
                 } — click to open Table of Contents`}
-                className="flex max-w-full items-center gap-1.5 text-left text-[10px] leading-tight text-[#737373] hover:text-[#2563eb] dark:text-[#8a8a8a] dark:hover:text-[#60a5fa]"
+                className="flex max-w-full items-center gap-1.5 text-left text-[11px] leading-tight text-[#737373] hover:text-[#2563eb] dark:text-[#8a8a8a] dark:hover:text-[#60a5fa]"
               >
                 <span className="truncate">{chapterContext.title}</span>
                 {chapterContext.pagesLeft !== null && (
-                  <span className="font-code shrink-0 text-[9.5px] opacity-75">
+                  <span className="font-code shrink-0 text-[11px] opacity-75">
                     · {chapterContext.pagesLeft === 0 ? "end" : `${chapterContext.pagesLeft}p left`}
                   </span>
                 )}
@@ -1975,22 +2004,25 @@ export default function App() {
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => window.setTimeout(() => setSearchFocused(false), 140)}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Ask or describe a page… e.g. 'the page that it concludes' (⌘K)"
+                placeholder={`Describe a page… (${shortcutLabel("Mod+K", isApplePlatform(typeof navigator === "undefined" ? undefined : navigator))})`}
                 aria-label="Ask or describe the page to jump to"
-                className="h-8 w-full rounded-lg border border-[#e5e5e5] bg-[#f8f8f8] pl-8 pr-24 text-xs text-[#171717] placeholder:text-[#737373] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:placeholder:text-[#8a8a8a] dark:focus:border-[#60a5fa] dark:focus:bg-[#161616]"
+                className={`h-8 w-full rounded-lg border border-[#e5e5e5] bg-[#f8f8f8] pl-8 ${isIndexing || lmState.phase === "loading" || lmState.phase === "embedding" ? "pr-44" : "pr-24"} text-xs text-[#171717] placeholder:text-[#737373] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:placeholder:text-[#8a8a8a] dark:focus:border-[#60a5fa] dark:focus:bg-[#161616]`}
               />
 
               <div className="absolute right-2 flex items-center gap-1.5">
                 {isIndexing ? (
-                  <span className="font-code text-[10px] text-[#737373] dark:text-[#a3a3a3]">
-                    {indexedProgress.done}/{indexedProgress.total}
+                  <span
+                    title="Reading the PDF's text so you can search it"
+                    className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]"
+                  >
+                    Indexing {indexedProgress.done}/{indexedProgress.total}
                   </span>
                 ) : lmState.phase === "loading" ? (
-                  <span className="font-code text-[10px] text-[#737373] dark:text-[#a3a3a3]">
+                  <span className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
                     Search model {lmState.downloadPct}%
                   </span>
                 ) : lmState.phase === "embedding" ? (
-                  <span className="font-code text-[10px] text-[#737373] dark:text-[#a3a3a3]">
+                  <span className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
                     Reading pages {lmState.embeddedPages}/{lmState.totalPages}
                   </span>
                 ) : null}
@@ -2019,7 +2051,7 @@ export default function App() {
                   onMouseDown={(e) => e.preventDefault()}
                   className="absolute left-0 right-0 top-9 z-40 overflow-hidden rounded-lg border border-[#e5e5e5] bg-[#ffffff] py-1 shadow-lg dark:border-[#2e2e2e] dark:bg-[#1a1a1a]"
                 >
-                  <div className="flex items-center justify-between px-3 py-1 text-[10px] text-[#8a8a8a]">
+                  <div className="flex items-center justify-between px-3 py-1 text-[11px] text-[#6b6b6b]">
                     <span>Recent searches</span>
                     <button
                       type="button"
@@ -2048,7 +2080,7 @@ export default function App() {
                       }}
                       className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-[#404040] transition-colors hover:bg-[#f4f4f4] dark:text-[#d4d4d4] dark:hover:bg-[#242424]"
                     >
-                      <Clock className="h-3 w-3 shrink-0 text-[#8a8a8a]" />
+                      <Clock className="h-3 w-3 shrink-0 text-[#6b6b6b]" />
                       <span className="truncate">{rq}</span>
                     </button>
                   ))}
@@ -2138,7 +2170,7 @@ export default function App() {
                   / {pdfProxy.numPages}
                 </span>
                 {showPrintedLabel && (
-                  <span className="hidden xl:inline font-code text-[10px] text-[#8a8a8a]">
+                  <span className="hidden xl:inline font-code text-[11px] text-[#6b6b6b]">
                     ({currentPrintedLabel})
                   </span>
                 )}
@@ -2442,7 +2474,22 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <p className="text-xs text-[#737373] dark:text-[#a3a3a3]">Opening PDF…</p>
+              <div className="max-w-xs space-y-2 text-center">
+                <p className="truncate text-xs text-[#525252] dark:text-[#a3a3a3]">
+                  {openingInfo ? openingLabel(openingInfo.name, openingInfo.bytes) : "Opening PDF…"}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    openGenRef.current += 1;
+                    setLoadingPdf(false);
+                    setOpeningInfo(null);
+                  }}
+                  className="text-xs text-[#525252] underline hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:text-[#ededed]"
+                >
+                  Cancel
+                </button>
+              </div>
             )}
           </div>
         ) : pdfProxy && activeMeta ? (
@@ -2484,9 +2531,12 @@ export default function App() {
                 <h1 className="text-xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
                   Open a PDF
                 </h1>
-                <p className="text-sm leading-relaxed text-[#666666] dark:text-[#a3a3a3]">
-                  Drop any PDF here—even a 900-page textbook. Describe what you remember
+                <p className="text-sm leading-relaxed text-[#525252] dark:text-[#a3a3a3]">
+                  Drop any PDF here, even a 900-page textbook. Describe what you remember
                   about a page and jump straight to it.
+                </p>
+                <p className="text-xs text-[#525252] dark:text-[#a3a3a3]">
+                  Your PDFs stay in this browser. Nothing is uploaded.
                 </p>
               </div>
 
@@ -2503,7 +2553,7 @@ export default function App() {
                   className="inline-flex items-center gap-2 rounded-lg bg-[#171717] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#333333] dark:bg-[#ededed] dark:text-[#111111] dark:hover:bg-[#d4d4d4]"
                 >
                   <Upload className="h-4 w-4" />
-                  Choose PDF file
+                  Open PDF
                 </button>
 
                 <div className="flex items-center gap-3 text-xs text-[#737373] dark:text-[#a3a3a3]">
@@ -2523,7 +2573,9 @@ export default function App() {
                         onClick={() => handleOpenRemoteUrl(DEMO_BOOK_URL, DEMO_BOOK_NAME)}
                         className="font-medium text-[#2563eb] hover:underline dark:text-[#60a5fa]"
                       >
-                        Load 1,048-page MIT textbook (demo)
+                        {DEMO_BOOK_BYTES > 0
+                          ? `Try a 1,048-page MIT textbook (demo, ${formatBytes(DEMO_BOOK_BYTES)})`
+                          : "Try a 1,048-page MIT textbook (demo)"}
                       </button>
                     </>
                   )}
@@ -2539,11 +2591,16 @@ export default function App() {
                   className="flex items-center gap-2 pt-1"
                 >
                   <input
-                    type="url"
+                    type="text"
+                    inputMode="url"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
                     required
+                    aria-label="PDF link"
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
-                    placeholder="https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+                    placeholder="Paste a PDF link, e.g. example.com/paper.pdf"
                     className="h-9 flex-1 rounded-lg border border-[#d4d4d4] bg-[#ffffff] px-3 text-xs text-[#171717] focus:border-[#2563eb] focus:outline-none dark:border-[#333333] dark:bg-[#1a1a1a] dark:text-[#ededed]"
                   />
                   <button
@@ -2555,18 +2612,35 @@ export default function App() {
                 </form>
               )}
 
+              {showUrlForm && !PDF_PROXY_ON && (
+                <p className="text-left text-xs text-[#525252] dark:text-[#a3a3a3]">
+                  Many sites don't let other websites download their PDFs. If a link fails, download the
+                  file and open it with Open PDF.
+                </p>
+              )}
+
+              <div className="space-y-1 text-left text-xs text-[#525252] dark:text-[#a3a3a3]">
+                <p className="font-medium">Once a PDF is open, try searching for:</p>
+                <ul className="list-disc space-y-0.5 pl-5">
+                  <li>"proof by induction"</li>
+                  <li>"the table comparing the results"</li>
+                  <li>"where entropy is defined"</li>
+                </ul>
+                <p>Select any text to highlight it, add a note, or ask what it means.</p>
+              </div>
+
               {recentFiles.length > 0 && (
                 <div className="border-t border-[#e5e5e5] pt-5 text-left dark:border-[#262626]">
                   <p className="mb-2 text-xs font-medium text-[#737373] dark:text-[#a3a3a3]">
                     Resume reading
                   </p>
-                  <div className="space-y-1">
-                    {recentFiles.slice(0, 4).map((f) => (
+                  <div className="max-h-72 space-y-1 overflow-y-auto">
+                    {recentFiles.map((f) => (
+                      <div key={f.id} className="flex items-center gap-1">
                       <button
-                        key={f.id}
                         type="button"
                         onClick={() => handleOpenRecent(f.id)}
-                        className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-[#eaeaea] dark:hover:bg-[#1e1e1e]"
+                        className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-[#eaeaea] dark:hover:bg-[#1e1e1e]"
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <FileText className="h-3.5 w-3.5 shrink-0 text-[#737373]" />
@@ -2578,6 +2652,20 @@ export default function App() {
                           p.{f.lastPage}/{f.pageCount} · {formatBytes(f.fileSize)}
                         </span>
                       </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${f.fileName} from this browser`}
+                        title="Remove from this browser"
+                        onClick={() => {
+                          if (window.confirm(`Remove "${f.fileName}" and its highlights and notes from this browser?`)) {
+                            void handleDeleteRecent(f.id);
+                          }
+                        }}
+                        className="shrink-0 rounded-md p-2 text-[#737373] hover:bg-[#eaeaea] hover:text-[#b91c1c] dark:hover:bg-[#1e1e1e] dark:hover:text-[#fca5a5]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -2615,7 +2703,7 @@ export default function App() {
               </div>
             </div>
 
-            <footer className="text-xs text-[#8a8a8a] dark:text-[#666666]">
+            <footer className="text-xs text-[#6b6b6b] dark:text-[#666666]">
               Huynh Nhat Huy
             </footer>
           </main>
@@ -2694,32 +2782,50 @@ export default function App() {
       {/* Keyboard Shortcuts Reference Modal (?) */}
       <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
+      {/* Screen readers hear search results and errors, not only toasts */}
+      <p className="sr-only" aria-live="polite" role="status">
+        {searching
+          ? "Searching"
+          : searchError
+            ? searchError
+            : lastSearchedQuery
+              ? matches.length > 0
+                ? `${matches.length} matching ${matches.length === 1 ? "page" : "pages"}. Best match on page ${matches[0].page}.`
+                : "No matching pages."
+              : ""}
+      </p>
+
       {/* Quiet Auto-Dismissing Micro-Toast with Undo Support */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-4 left-4 z-40 flex items-center gap-2.5 rounded-lg border border-[#262626] bg-[#171717] px-3 py-1.5 text-xs text-white shadow-lg dark:border-[#3a3a3a] dark:bg-[#242424]"
-        >
-          <span>{toast.message}</span>
-          {toast.onUndo && (
-            <button
-              type="button"
-              onClick={() => {
-                toast.onUndo?.();
-                setToast(null);
-              }}
-              className="font-medium text-[#60a5fa] hover:underline"
-            >
-              {toast.undoLabel || "Undo"}
-            </button>
-          )}
-        </div>
-      )}
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed bottom-4 left-4 right-4 z-40 flex flex-col items-start gap-2 sm:right-auto"
+      >
+        {toasts.map((toast) => (
+          <div
+            key={toast.id}
+            className="pointer-events-auto flex max-w-full items-center gap-2.5 rounded-lg border border-[#262626] bg-[#171717] px-3 py-1.5 text-xs text-white shadow-lg dark:border-[#3a3a3a] dark:bg-[#242424]"
+          >
+            <span>{toast.message}</span>
+            {toast.onUndo && (
+              <button
+                type="button"
+                onClick={() => {
+                  toast.onUndo?.();
+                  setToasts((list) => removeToast(list, toast.id));
+                }}
+                className="shrink-0 py-1 font-medium text-[#60a5fa] hover:underline"
+              >
+                {toast.undoLabel || "Undo"}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
 
       {/* Subtle Bottom Colophon + Keyboard Shortcuts Button when reading */}
       {pdfProxy && activeMeta && (
-        <div className="fixed bottom-2.5 right-4 z-10 flex items-center gap-2.5 text-[11px] text-[#8a8a8a]/80 dark:text-[#666666]">
+        <div className="fixed bottom-2.5 right-4 z-10 flex items-center gap-2.5 text-[11px] text-[#6b6b6b]/80 dark:text-[#666666]">
           <button
             type="button"
             onClick={() => setShortcutsOpen(true)}
@@ -2728,7 +2834,7 @@ export default function App() {
             className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition-colors hover:bg-[#e5e5e5]/70 hover:text-[#171717] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
           >
             <Keyboard className="h-3 w-3" />
-            <span className="font-code text-[10px]">?</span>
+            <span className="font-code text-[11px]">?</span>
           </button>
           <span className="pointer-events-none select-none">Huynh Nhat Huy</span>
         </div>

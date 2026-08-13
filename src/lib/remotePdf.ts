@@ -16,7 +16,7 @@ export interface RemotePdfOptions {
 }
 
 export const DIRECT_DOWNLOAD_BLOCKED =
-  "This site doesn't let browsers download its PDFs directly. Download the file, then use Open file.";
+  "This site doesn't let browsers download its PDFs directly. Download the file to your device, then open it with the Open PDF button.";
 
 export function proxyRequestUrl(rawUrl: string, base: string): string {
   const prefix = base.endsWith("/") ? base : `${base}/`;
@@ -112,7 +112,7 @@ export const MAX_LINK_PDF_BYTES = 200 * 1024 * 1024;
 
 function tooLarge(maxBytes: number): Error {
   return new Error(
-    `This PDF is too large to open from a link (over ${Math.round(maxBytes / (1024 * 1024))} MB). Download it, then use Open file.`
+    `This PDF is too large to open from a link (over ${Math.round(maxBytes / (1024 * 1024))} MB). Download it to your device, then open it with the Open PDF button.`
   );
 }
 
@@ -164,7 +164,7 @@ export async function readPdfBody(
 }
 
 export const NOT_A_PDF =
-  "That link returned a web page or another file, not a PDF. Open the link in your browser to check it, or download the PDF and use Open file.";
+  "That link returned a web page or another file, not a PDF. Open the link in your browser to check it, or download the PDF and open it with the Open PDF button.";
 
 /** PDF files start with "%PDF-" within their first kilobyte (the proxy applies the same check). */
 export function looksLikePdf(bytes: Uint8Array): boolean {

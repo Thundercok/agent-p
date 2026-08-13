@@ -458,21 +458,21 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
         <div className="space-y-1.5 border-b border-[#eeeeee] px-2.5 py-2 dark:border-[#242424]">
           {effectiveOutline.length > 8 && (
             <div className="relative flex items-center">
-              <Search className="pointer-events-none absolute left-2.5 h-3 w-3 text-[#8a8a8a]" />
+              <Search className="pointer-events-none absolute left-2.5 h-3 w-3 text-[#6b6b6b]" />
               <input
                 type="text"
                 value={tocFilter}
                 onChange={(e) => setTocFilter(e.target.value)}
                 placeholder={`Filter ${effectiveOutline.length} sections…`}
                 aria-label="Filter table of contents"
-                className="h-7 w-full rounded-md border border-[#e5e5e5] bg-[#f8f8f8] pl-7 pr-6 text-[11px] text-[#171717] placeholder:text-[#8a8a8a] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
+                className="h-7 w-full rounded-md border border-[#e5e5e5] bg-[#f8f8f8] pl-7 pr-6 text-[11px] text-[#171717] placeholder:text-[#6b6b6b] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
               />
               {tocFilter && (
                 <button
                   type="button"
                   onClick={() => setTocFilter("")}
                   aria-label="Clear filter"
-                  className="absolute right-1.5 text-[#8a8a8a] hover:text-[#171717] dark:hover:text-[#ededed]"
+                  className="absolute right-1.5 text-[#6b6b6b] hover:text-[#171717] dark:hover:text-[#ededed]"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -480,7 +480,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
             </div>
           )}
           {hasExpandableToc && !tocFilter.trim() && (
-            <div className="flex items-center justify-end gap-2 text-[10px] text-[#737373] dark:text-[#8a8a8a]">
+            <div className="flex items-center justify-end gap-2 text-[11px] text-[#737373] dark:text-[#8a8a8a]">
               <button
                 type="button"
                 onClick={expandAllToc}
@@ -505,21 +505,21 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
         <div className="space-y-2 border-b border-[#eeeeee] px-2.5 py-2.5 dark:border-[#242424]">
           <div className="flex items-center gap-1.5">
             <div className="relative flex flex-1 items-center">
-              <Search className="pointer-events-none absolute left-2.5 h-3 w-3 text-[#8a8a8a]" />
+              <Search className="pointer-events-none absolute left-2.5 h-3 w-3 text-[#6b6b6b]" />
               <input
                 type="text"
                 value={studyFilter}
                 onChange={(e) => setStudyFilter(e.target.value)}
                 placeholder="Filter pins, highlights & notes…"
                 aria-label="Filter study annotations"
-                className="h-7 w-full rounded-md border border-[#e5e5e5] bg-[#f8f8f8] pl-7 pr-6 text-[11px] text-[#171717] placeholder:text-[#8a8a8a] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
+                className="h-7 w-full rounded-md border border-[#e5e5e5] bg-[#f8f8f8] pl-7 pr-6 text-[11px] text-[#171717] placeholder:text-[#6b6b6b] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
               />
               {studyFilter && (
                 <button
                   type="button"
                   onClick={() => setStudyFilter("")}
                   aria-label="Clear filter"
-                  className="absolute right-1.5 text-[#8a8a8a] hover:text-[#171717] dark:hover:text-[#ededed]"
+                  className="absolute right-1.5 text-[#6b6b6b] hover:text-[#171717] dark:hover:text-[#ededed]"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -539,7 +539,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
 
           {/* 4-Color Highlight Filter Bar */}
           {highlights.length > 0 && (
-            <div className="flex items-center gap-1 text-[10px]">
+            <div className="flex items-center gap-1 text-[11px]">
               {COLOR_FILTERS.map((cf) => {
                 const active = studyColorFilter === cf.id;
                 return (
@@ -587,11 +587,11 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                   }
                 }}
                 placeholder={`Jot a note for p.${draftPage}… (⌘↵ to save)`}
-                className="w-full resize-none rounded-md border border-[#e5e5e5] bg-[#f8f8f8] px-2.5 py-1.5 text-[11px] leading-relaxed text-[#171717] placeholder:text-[#8a8a8a] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
+                className="w-full resize-none rounded-md border border-[#e5e5e5] bg-[#f8f8f8] px-2.5 py-1.5 text-[11px] leading-relaxed text-[#171717] placeholder:text-[#6b6b6b] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
               />
               {draftText.trim() && (
                 <div className="flex items-center justify-between">
-                  <span className="font-code text-[10px] text-[#8a8a8a]">
+                  <span className="font-code text-[11px] text-[#6b6b6b]">
                     Saving to p.{draftPage}
                   </span>
                   <button
@@ -619,7 +619,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
           ) : (
             <nav className="space-y-0.5">
               {outline.length === 0 && (
-                <p className="px-2 pb-1.5 text-[10px] uppercase tracking-wider text-[#8a8a8a]">
+                <p className="px-2 pb-1.5 text-[11px] uppercase tracking-wider text-[#6b6b6b]">
                   Detected headings
                 </p>
               )}
@@ -642,7 +642,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                         type="button"
                         onClick={() => toggleCollapse(origIdx)}
                         aria-label={isCollapsed ? "Expand section" : "Collapse section"}
-                        className="flex h-6 w-5 shrink-0 items-center justify-center text-[#8a8a8a] hover:text-[#171717] dark:hover:text-[#ededed]"
+                        className="flex h-6 w-5 shrink-0 items-center justify-center text-[#6b6b6b] hover:text-[#171717] dark:hover:text-[#ededed]"
                       >
                         {isCollapsed ? (
                           <ChevronRight className="h-3 w-3" />
@@ -677,11 +677,11 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
             {studyTotal === 0 ? (
               <p className="px-2 py-4 text-xs leading-relaxed text-[#737373] dark:text-[#a3a3a3]">
                 Select text on any page to highlight it, press{" "}
-                <kbd className="font-code rounded bg-[#f0f0f0] px-1 py-0.5 text-[10px] dark:bg-[#262626]">
+                <kbd className="font-code rounded bg-[#f0f0f0] px-1 py-0.5 text-[11px] dark:bg-[#262626]">
                   B
                 </kbd>{" "}
                 to pin a page, or press{" "}
-                <kbd className="font-code rounded bg-[#f0f0f0] px-1 py-0.5 text-[10px] dark:bg-[#262626]">
+                <kbd className="font-code rounded bg-[#f0f0f0] px-1 py-0.5 text-[11px] dark:bg-[#262626]">
                   N
                 </kbd>{" "}
                 to take a note. Export everything cleanly to Markdown or PDF anytime.
@@ -697,7 +697,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                 {/* Pinned Pages */}
                 {filteredPins.length > 0 && (
                   <section className="space-y-1">
-                    <p className="flex items-center gap-1.5 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8a8a8a]">
+                    <p className="flex items-center gap-1.5 px-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
                       <Bookmark className="h-3 w-3" />
                       Pinned Pages ({filteredPins.length})
                     </p>
@@ -745,7 +745,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                 {/* Saved Highlights */}
                 {filteredHighlights.length > 0 && (
                   <section className="space-y-1.5">
-                    <p className="flex items-center gap-1.5 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8a8a8a]">
+                    <p className="flex items-center gap-1.5 px-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
                       <Highlighter className="h-3 w-3" />
                       Highlights ({filteredHighlights.length})
                     </p>
@@ -765,7 +765,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                               title="Jump directly to this highlighted passage"
                               className="min-w-0 flex-1 text-left"
                             >
-                              <span className="font-code text-[10px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
+                              <span className="font-code text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
                                 p.{hl.page}
                               </span>
                               <p className="mt-0.5 line-clamp-3 text-[11px] leading-relaxed text-[#262626] dark:text-[#e5e5e5]">
@@ -776,7 +776,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                               type="button"
                               onClick={() => onDeleteHighlight(hl.id)}
                               aria-label="Delete highlight"
-                              className="rounded p-0.5 text-[#8a8a8a] hover:text-[#dc2626]"
+                              className="rounded p-0.5 text-[#6b6b6b] hover:text-[#dc2626]"
                             >
                               <X className="h-3 w-3" />
                             </button>
@@ -807,7 +807,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                               />
                               <button
                                 type="submit"
-                                className="h-6 rounded bg-[#2563eb] px-2 text-[10px] font-medium text-white"
+                                className="h-6 rounded bg-[#2563eb] px-2 text-[11px] font-medium text-white"
                               >
                                 Save
                               </button>
@@ -830,7 +830,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                                 setEditingHlId(hl.id);
                                 setEditingHlVal("");
                               }}
-                              className="mt-1 text-[10px] text-[#8a8a8a] hover:text-[#2563eb] dark:hover:text-[#60a5fa]"
+                              className="mt-1 text-[11px] text-[#6b6b6b] hover:text-[#2563eb] dark:hover:text-[#60a5fa]"
                             >
                               + Add note
                             </button>
@@ -844,7 +844,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                 {/* Page Notes */}
                 {filteredNotes.length > 0 && (
                   <section className="space-y-1.5">
-                    <p className="flex items-center gap-1.5 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8a8a8a]">
+                    <p className="flex items-center gap-1.5 px-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
                       <StickyNote className="h-3 w-3" />
                       Notes ({filteredNotes.length})
                     </p>
@@ -861,11 +861,11 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                               onClick={() => onJumpToPage(note.page)}
                               className="inline-flex items-center gap-1.5 text-left"
                             >
-                              <span className="font-code text-[10px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
+                              <span className="font-code text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
                                 p.{note.page}
                               </span>
                               {note.source === "lm" && (
-                                <span className="text-[10px] text-[#737373] dark:text-[#8a8a8a]">
+                                <span className="text-[11px] text-[#737373] dark:text-[#8a8a8a]">
                                   · Local LM
                                 </span>
                               )}
@@ -874,7 +874,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                               type="button"
                               onClick={() => onDeleteNote(note.id)}
                               aria-label="Delete note"
-                              className="rounded p-0.5 text-[#8a8a8a] hover:text-[#dc2626]"
+                              className="rounded p-0.5 text-[#6b6b6b] hover:text-[#dc2626]"
                             >
                               <X className="h-3 w-3" />
                             </button>
@@ -914,13 +914,13 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setEditingNoteId(null)}
-                                  className="h-6 rounded px-2 text-[10px] text-[#737373] hover:text-[#171717] dark:hover:text-[#ededed]"
+                                  className="h-6 rounded px-2 text-[11px] text-[#737373] hover:text-[#171717] dark:hover:text-[#ededed]"
                                 >
                                   Cancel
                                 </button>
                                 <button
                                   type="submit"
-                                  className="h-6 rounded bg-[#2563eb] px-2 text-[10px] font-medium text-white"
+                                  className="h-6 rounded bg-[#2563eb] px-2 text-[11px] font-medium text-white"
                                 >
                                   Save
                                 </button>
@@ -961,7 +961,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                 <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#2563eb] dark:text-[#60a5fa]" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate">Load 1,048p MIT Textbook</p>
-                  <p className="truncate text-[10px] font-normal text-[#737373] dark:text-[#a3a3a3]">
+                  <p className="truncate text-[11px] font-normal text-[#737373] dark:text-[#a3a3a3]">
                     Mathematics for Computer Science (demo)
                   </p>
                 </div>
@@ -1067,7 +1067,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                             setConfirmDeleteId(null);
                             onDeleteRecent(file.id);
                           }}
-                          className="shrink-0 rounded bg-[#dc2626] px-1.5 py-0.5 text-[10px] font-medium text-white hover:bg-[#b91c1c]"
+                          className="shrink-0 rounded bg-[#dc2626] px-1.5 py-0.5 text-[11px] font-medium text-white hover:bg-[#b91c1c]"
                         >
                           Remove?
                         </button>

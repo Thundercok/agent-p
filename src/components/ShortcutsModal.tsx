@@ -91,7 +91,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose })
                       {item.keys.map((k) => (
                         <kbd
                           key={k}
-                          className="font-code rounded border border-[#e0e0e0] bg-[#f7f7f7] px-1.5 py-0.5 text-[10px] font-medium text-[#171717] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ededed]"
+                          className="font-code rounded border border-[#e0e0e0] bg-[#f7f7f7] px-1.5 py-0.5 text-[11px] font-medium text-[#171717] dark:border-[#333333] dark:bg-[#222222] dark:text-[#ededed]"
                         >
                           {shortcutLabel(k, apple)}
                         </kbd>
