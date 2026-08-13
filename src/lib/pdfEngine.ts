@@ -89,6 +89,7 @@ interface RawTextItem {
   hasEOL?: boolean;
   transform?: number[];
   fontName?: string;
+  width?: number;
 }
 
 interface ReconstructedLine {
@@ -174,6 +175,9 @@ export async function extractIndexedPage(
   let currentText = "";
   let currentY: number | null = null;
   let currentMaxFont = 0;
+  // Where the previous piece of horizontal text ended, to tell a word split across two pieces
+  // (a font change mid-word) from two words. pdf.js already emits a " " item for a real gap.
+  let prevEndX: number | null = null;
 
   const flushLine = () => {
     const clean = currentText.replace(/[ \t]{2,}/g, " ").trim();
@@ -200,24 +204,33 @@ export async function extractIndexedPage(
 
     if (currentY !== null && y !== null && Math.abs(y - currentY) > 4) {
       flushLine();
+      prevEndX = null;
     }
+
+    const horizontal = tr !== null && Math.abs(tr[1] || 0) < 1e-6 && Math.abs(tr[2] || 0) < 1e-6;
+    const x = horizontal ? tr![4] || 0 : null;
+    const touchesPrevious =
+      x !== null && prevEndX !== null && Math.abs(x - prevEndX) <= Math.max(0.5, fontSize * 0.12);
 
     if (
       currentText &&
       item.str &&
       !currentText.endsWith(" ") &&
-      !item.str.startsWith(" ")
+      !item.str.startsWith(" ") &&
+      !touchesPrevious
     ) {
       currentText += " " + item.str;
     } else {
       currentText += item.str;
     }
+    prevEndX = x !== null && typeof item.width === "number" && item.width > 0 ? x + item.width : null;
     if (fontSize > currentMaxFont && item.str.trim()) {
       currentMaxFont = fontSize;
     }
 
     if (item.hasEOL) {
       flushLine();
+      prevEndX = null;
       currentY = null;
     } else if (y !== null) {
       currentY = y;
