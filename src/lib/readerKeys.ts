@@ -22,3 +22,38 @@ export function shouldHandleReaderShortcut(
 ): boolean {
   return !state.dialogOpen && !isTypingTarget(target);
 }
+
+/**
+ * Page the reading-progress bar moves to for a key press, or null when the key does not move it.
+ * Arrows step one page, Page Up/Down a tenth of the book, Home/End to either end.
+ */
+export function scrubberKeyTarget(key: string, currentPage: number, totalPages: number): number | null {
+  const bigStep = Math.max(1, Math.round(totalPages * 0.1));
+  let next: number;
+  switch (key) {
+    case "ArrowRight":
+    case "ArrowUp":
+      next = currentPage + 1;
+      break;
+    case "ArrowLeft":
+    case "ArrowDown":
+      next = currentPage - 1;
+      break;
+    case "PageDown":
+      next = currentPage + bigStep;
+      break;
+    case "PageUp":
+      next = currentPage - bigStep;
+      break;
+    case "Home":
+      next = 1;
+      break;
+    case "End":
+      next = totalPages;
+      break;
+    default:
+      return null;
+  }
+  next = Math.max(1, Math.min(totalPages, next));
+  return next === currentPage ? null : next;
+}
