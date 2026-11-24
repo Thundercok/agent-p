@@ -11,6 +11,7 @@ Items agreed but not yet scheduled. Newest first.
 - Above `RAT_ROTATE_TOKENS` (default 80k, 0 = off) the next turn starts a fresh CLI chat, fed by rat's recent turns, rolling summary and state block. The card shows `↻ fresh agent chat`.
 - Watch: does the agent lose too much (files it had read)? Base cost of a fresh chat is ~30-35k (system, tools, 52 MCP servers).
 - Done: lean mode passes `--strict-mcp-config` (plus the project's `.mcp.json` if any); `RAT_CLAUDE_MCP=1` loads all. Base 35.6k → 26.2k.
+- Context meter reworked: `SessionTurn.context_tokens` holds only what a CLI reported per model call (Claude `assistant` usage; agy `step_update` agent_response usage, cache reads included). Unknown → no bar, "context size not reported". Sizes before a /trim or /handoff are ignored. Past turns backfilled from raw logs (528 of 623; Gemini, Codex and Ollama stay unknown).
 - Next (opt-in only): `--setting-sources project,local` cuts base to 13.2k, but drops user plugins, hooks, user permission rules and possibly `~/.claude/CLAUDE.md`. Measure what is lost first.
 
 ## 2026-12-09
