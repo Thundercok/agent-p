@@ -594,7 +594,7 @@ class WakeupEngine:
             ),
             chat_id=chat_id,
         )
-        self.store.set_active_chat(workdir, chat_id, state)
+        # Not set_active_chat here: a turn finishing in the background must not pull the user to its chat.
         self._refresh_rolling_summary(workdir, chat_id)
 
         # Deterministic SLSC ledger update (diff files always immediate; Ollama extraction optional & non-blocking)
