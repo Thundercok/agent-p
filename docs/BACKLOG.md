@@ -4,6 +4,24 @@ Items agreed but not yet scheduled. Newest first.
 
 ## 2026-12-10
 
+### Free the shell's standard editing keys (planned, not started)
+- Goal: rat's prompt behaves like bash/zsh (readline) and Claude Code, so habits carry over both ways.
+- Keep: ^C stop · ^D quit · ^L clear · ^R history search · ^J newline · Shift+Tab mode · ^O switcher · Ctrl-^ and `/-` previous chat.
+- Give back to readline, move rat's action to a slash command:
+
+| Key | Standard meaning | rat today | Move to |
+|---|---|---|---|
+| ^A | line start | agent picker | `/agent` |
+| ^E | line end | toggle steps | `/steps` |
+| ^P / ^N | history prev / next | project / new chat | `/p` / `/new` |
+| ^F | cursor right | file ref picker | `@` (as in Claude Code) |
+| ^G | abort | pin | `/pin` |
+| ^T | swap 2 letters | mode | Shift+Tab only |
+| ^X | prefix (^X^E = edit in $EDITOR) | archive | `/archive` (^X stays inside the ^O picker) |
+
+- Also: add ^X^E (edit prompt in `$EDITOR`); update the dock key hints and `/help`.
+- Risk: muscle memory for ^A/^P. Ship with a one-time notice listing the moves.
+
 ### Claude context: real size and auto-rotate (new, watch after real use)
 - Found: 58 recent Claude turns read 28M cached tokens; each turn resent 165-218k (~$2). rat's own prompt averaged ~750 chars.
 - Cause: `claude --resume` resends the whole CLI chat. rat counted only input+output, so it saw ~3k and never trimmed.
