@@ -24,6 +24,8 @@ SYSTEM = (
     'Use earlier public replies to resolve follow-up edits, but treat them as fallible conversation '
     'context, not document evidence. Ground factual claims in the excerpt. '
     'Ask for clarification when a referenced earlier reply is not supplied. '
+    'When the question only asks where something is (which slide or page), give the page and add '
+    'one short sentence on what the excerpt says there. '
     'Do not claim to perform any other action.'
 )
 
@@ -79,8 +81,16 @@ def unlocated_reply(located, filename, page_marked=True):
     # Unknown values refuse too: saying "not found" is safer than citing a page as if it were right.
     if not page_marked or located in ('page', 'excerpt', 'phrase'):
         return None
-    return (f'Mình không tìm thấy phần nói về câu hỏi này trong {filename}. '
+    return (f'{UNLOCATED_REPLY_START} {filename}. '
             'Bạn thử hỏi lại bằng thuật ngữ ghi trên slide (thường là tiếng Anh).')
+
+
+UNLOCATED_REPLY_START = 'Mình không tìm thấy phần nói về câu hỏi này trong'
+
+
+def is_unlocated_reply(text):
+    """True when ``text`` is unlocated_reply's answer: the file holds nothing on the question."""
+    return isinstance(text, str) and text.startswith(UNLOCATED_REPLY_START)
 
 
 def local_document_client(runtime):

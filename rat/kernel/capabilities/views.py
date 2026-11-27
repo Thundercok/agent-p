@@ -176,3 +176,13 @@ def view_quiz(artifact, context) -> ViewSpec:
         ],
     )
 
+
+
+def view_running_tasks(artifact, context) -> ViewSpec:
+    from rat.kernel.capabilities.running_tasks import card_payload
+    card = card_payload(artifact.payload)
+    rows = [[r['title'], r['category_label'], r['cpu_text'], r['mem_text'], r['subtitle']] for r in card['rows']]
+    return ViewSpec(1, artifact.id, artifact.revision, title=card['title'], blocks=[
+        ViewBlock('summary', {'title': card['headline'], 'text': card['summary']}),
+        ViewBlock('table', {'headers': ['Tác vụ', 'Loại', 'CPU', 'RAM', 'Chi tiết'], 'rows': rows}),
+    ])

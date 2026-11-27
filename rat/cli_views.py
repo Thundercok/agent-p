@@ -25,7 +25,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from rat.kernel.view_spec import ViewBlock, ViewSpec
 
-VIEW_COMMANDS = ("runs", "papers", "label", "labels", "tool")
+VIEW_COMMANDS = ("runs", "papers", "label", "labels", "tool", "tasks")
 SCHEMA = "rat.cli/1"
 EXIT_OK, EXIT_FAILED, EXIT_USAGE, EXIT_REFUSED = 0, 1, 2, 3
 Result = Tuple[ViewSpec, Any]
@@ -258,6 +258,17 @@ def view_tool(args) -> Result:
                                                                 "badge": result.status})]), data
 
 
+def view_tasks(args) -> Result:
+    """What is using this Mac's CPU and memory; read-only, no model needed."""
+    from rat.kernel.capabilities.running_tasks import card_payload, snapshot
+    result = snapshot(limit=args.limit)
+    card = card_payload(result)
+    rows = [[r["title"], r["category_label"], r["cpu_text"], r["mem_text"], r["subtitle"]] for r in card["rows"]]
+    return _spec("tasks", card["title"], [
+        ViewBlock("summary", {"title": card["headline"], "text": card["summary"]}),
+        ViewBlock("table", {"headers": ["Tác vụ", "Loại", "CPU", "RAM", "Chi tiết"], "rows": rows})]), result
+
+
 # ---- parsing, running, rendering ---------------------------------------------------
 
 def build_parser() -> argparse.ArgumentParser:
@@ -281,11 +292,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("action", nargs="?", default="list", choices=("list", "run"))
     p.add_argument("operation", nargs="?")
     p.add_argument("--args", help="Tham số JSON")
+    p = sub.add_parser("tasks", help="Cái gì đang chiếm CPU và RAM (chỉ đọc)")
+    p.add_argument("--limit", type=int, default=10, choices=range(1, 51), metavar="N", help="Số nhóm hiển thị, 1-50")
     return parser
 
 
 BUILDERS = {"runs": view_runs, "papers": view_papers, "label": view_label, "labels": view_labels,
-            "tool": view_tool}
+            "tool": view_tool, "tasks": view_tasks}
 
 
 def _failure(command: str, title: str, text: str) -> ViewSpec:
