@@ -22,7 +22,9 @@ def bind_desk_window(view):
     def fit_content():
         screen = view.screen().availableGeometry()
         if not root.property('roomyActive'):
-            safe_paper_max = min(520, max(220, screen.height() - root.property('composerHeight') - 82))
+            # Chuột's card sits 20px above the composer with its tag on top: leave it 42px more room.
+            margin = 82 + (42 if root.property('chuotMode') else 0)
+            safe_paper_max = min(520, max(220, screen.height() - root.property('composerHeight') - margin))
             if root.property('maxPaperHeight') != safe_paper_max:
                 root.setProperty('maxPaperHeight', safe_paper_max)
         wanted = min(round(root.property("preferredWindowHeight")), screen.height() - 32)
@@ -128,7 +130,6 @@ def create_quick_desk(
     if hasattr(app, "clipboard") and app.clipboard() is not None:
         controller.copyReady.connect(app.clipboard().setText)
 
-    project = Path(__file__).resolve().parents[2]
     QQuickWindow.setDefaultAlphaBuffer(True)
     view = QQuickView()
     RatIconProvider.register(view.engine(), "icon")
@@ -147,7 +148,6 @@ def create_quick_desk(
         "darkMode": dark_mode or (app.styleHints().colorScheme() == Qt.ColorScheme.Dark if hasattr(app, "styleHints") else False),
         "reduceMotion": reduced_motion,
         "maxPaperHeight": max(220, min(460, available.height() - 280)),
-        "mascotSource": QUrl.fromLocalFile(str(project / "rat/assets/rat_mascot_cutout.png")),
         "quitOnClose": quit_on_close,
     })
     view.setSource(QUrl.fromLocalFile(str(Path(__file__).parent / "quick/PDFDesk.qml")))

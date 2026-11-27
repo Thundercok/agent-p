@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Shapes
 
 ColumnLayout {
     id: answerView
@@ -20,6 +21,7 @@ ColumnLayout {
                             objectName: "answerQuestionCard"
                             Layout.fillWidth: true
                             implicitHeight: answerQuestion.implicitHeight
+                            Layout.topMargin: 2
 
                             Button {
                                 id: answerQuestion
@@ -27,21 +29,48 @@ ColumnLayout {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 padding: 0
+                                topPadding: 7
+                                bottomPadding: 8
+                                leftPadding: askedTag.implicitWidth + 22
                                 hoverEnabled: true
                                 Accessible.name: "Câu hỏi: " + (desk.liveSnapshot.userQuery || "")
                                 Accessible.description: "Mở hoặc thu câu hỏi đầy đủ"
                                 onClicked: desk.answerQuestionOpen = !desk.answerQuestionOpen
-                                rightPadding: questionChevron.visible ? 16 : 0
+                                rightPadding: questionChevron.visible ? 26 : 12
                                 contentItem: Label {
                                     text: desk.liveSnapshot.userQuery || ""
                                     textFormat: Text.PlainText
-                                    font.pixelSize: 13
-                                    color: desk.muted
+                                    font.family: desk.chuotFont
+                                    font.pixelSize: desk.deskTheme.chuotTextQuestion
+                                    color: desk.ink
                                     wrapMode: desk.answerQuestionOpen ? Text.Wrap : Text.NoWrap
                                     elide: desk.answerQuestionOpen ? Text.ElideNone : Text.ElideRight
                                     font.underline: answerQuestion.visualFocus
                                 }
-                                background: Item {}
+                                background: Item {
+                                    Shape {
+                                        anchors.fill: parent
+                                        preferredRendererType: Shape.CurveRenderer
+                                        ShapePath {
+                                            strokeColor: desk.chuotAlpha(desk.chuotLine, 0.55)
+                                            strokeWidth: 2
+                                            strokeStyle: ShapePath.DashLine
+                                            dashPattern: [3, 2.5]
+                                            fillColor: answerQuestion.hovered ? desk.hoverSurface : "transparent"
+                                            PathRectangle { x: 1; y: 1; width: answerQuestion.width - 2; height: answerQuestion.height - 2; radius: 12 }
+                                        }
+                                    }
+                                    Text {
+                                        id: askedTag
+                                        x: 12
+                                        y: answerQuestion.topPadding + 3
+                                        text: "BẠN HỎI"
+                                        font.family: desk.chuotFont
+                                        font.pixelSize: 13
+                                        font.letterSpacing: 1
+                                        color: desk.accent
+                                    }
+                                }
                                 ToolTip.delay: 600
                                 ToolTip.visible: hovered && !desk.answerQuestionOpen && (desk.liveSnapshot.userQuery || "").length > 48
                                 ToolTip.text: desk.liveSnapshot.userQuery || ""
@@ -52,8 +81,9 @@ ColumnLayout {
                                 name: desk.answerQuestionOpen ? "chevron-up" : "chevron-down"
                                 color: desk.muted
                                 anchors.right: parent.right
+                                anchors.rightMargin: 10
                                 anchors.top: parent.top
-                                anchors.topMargin: 3
+                                anchors.topMargin: 11
                                 width: 12
                                 height: 12
                             }
@@ -73,12 +103,21 @@ ColumnLayout {
                                 anchors.right: parent.right
                                 spacing: 6
 
+                                StepStickers {
+                                    Layout.fillWidth: true
+                                    Layout.topMargin: 8
+                                    Layout.bottomMargin: 2
+                                    steps: desk.liveSnapshot.processSteps || []
+                                    busy: false
+                                    notFound: desk.notFound
+                                }
+
                                 RowLayout {
                                     Layout.fillWidth: true
                                     spacing: 6
 
                                     DeskIcon {
-                                        visible: answerDocumentLabel.visible
+                                        visible: false
                                         name: "file"
                                         color: desk.accent
                                         width: 12
@@ -96,9 +135,9 @@ ColumnLayout {
                                             }
                                             return desk.liveSnapshot.fileName || ""
                                         }
-                                        font.pixelSize: 12
-                                        font.weight: Font.Medium
-                                        color: desk.accent
+                                        font.family: desk.chuotFont
+                                        font.pixelSize: desk.deskTheme.chuotTextChip
+                                        color: desk.muted
                                         elide: Text.ElideMiddle
                                         Layout.fillWidth: true
                                         Layout.maximumWidth: implicitWidth
@@ -106,26 +145,55 @@ ColumnLayout {
                                         ToolTip.visible: docLabelHover.hovered && truncated
                                         ToolTip.text: answerDocumentLabel.text
                                     }
+                                    // the page chip (v8): the page the answer came from
+                                    Rectangle {
+                                        id: answerPageChip
+                                        objectName: "answerPageChip"
+                                        readonly property int page: ((desk.liveSnapshot.answerSources || [])[0] || {}).page || 0
+                                        visible: page > 0 && !desk.notFound
+                                        radius: 9
+                                        color: desk.chuotSticker
+                                        border.width: 1
+                                        border.color: desk.chuotAlpha(desk.chuotLine, 0.12)
+                                        implicitWidth: pageChipLabel.implicitWidth + 18
+                                        implicitHeight: pageChipLabel.implicitHeight + 2
+                                        Text {
+                                            id: pageChipLabel
+                                            anchors.centerIn: parent
+                                            text: "trang " + answerPageChip.page
+                                            font.family: desk.chuotFont
+                                            font.pixelSize: desk.deskTheme.chuotTextChip
+                                            color: desk.ink
+                                        }
+                                    }
+
+                                    Item { Layout.fillWidth: true }
+
+                                    // the check stamp (v8): pops in once the answer is checked against the page
                                     Rectangle {
                                         id: answerVerificationBadge
                                         objectName: "answerVerificationBadge"
                                         readonly property string state: desk.liveSnapshot.answerVerification || "UNKNOWN"
-                                        radius: 4
-                                        color: state === "FAIL" ? Qt.rgba(desk.warningInk.r, desk.warningInk.g, desk.warningInk.b, 0.14)
-                                             : state === "PASS" ? desk.selectedSurface : "transparent"
-                                        border.width: 1
-                                        border.color: state === "FAIL" ? desk.warningInk : state === "PASS" ? desk.selectedEdge : desk.edge
-                                        implicitWidth: verifBadgeLabel.implicitWidth + 10
-                                        implicitHeight: 18
+                                        readonly property color stampInk: state === "FAIL" ? desk.chuotWarn : state === "PASS" ? desk.chuotOk : desk.muted
+                                        visible: !desk.notFound
+                                        radius: 8
+                                        rotation: -4
+                                        antialiasing: true
+                                        color: Qt.tint(desk.chuotSticker, desk.chuotAlpha(stampInk, 0.1))
+                                        border.width: 2
+                                        border.color: stampInk
+                                        implicitWidth: verifBadgeLabel.implicitWidth + 18
+                                        implicitHeight: verifBadgeLabel.implicitHeight + 2
+                                        scale: desk.liveSnapshot.view === "answer" ? 1 : 0
+                                        Behavior on scale { NumberAnimation { duration: desk.reduceMotion ? 0 : 350; easing.type: Easing.OutBack } }
                                         Label {
                                             id: verifBadgeLabel
                                             anchors.centerIn: parent
-                                            text: answerVerificationBadge.state === "PASS" ? "Đã đối chiếu nguồn"
-                                                : answerVerificationBadge.state === "FAIL" ? "Chưa khớp nguồn" : "Chưa xác minh"
-                                            font.pixelSize: 11
-                                            font.weight: Font.Medium
-                                            color: answerVerificationBadge.state === "FAIL" ? desk.warningInk
-                                                 : answerVerificationBadge.state === "PASS" ? desk.accent : desk.muted
+                                            text: answerVerificationBadge.state === "PASS" ? "đạt kiểm tra"
+                                                : answerVerificationBadge.state === "FAIL" ? "chưa khớp nguồn" : "chưa xác minh"
+                                            font.family: desk.chuotFont
+                                            font.pixelSize: 14
+                                            color: answerVerificationBadge.stampInk
                                         }
                                         Accessible.role: Accessible.StaticText
                                         Accessible.name: verifBadgeLabel.text
@@ -138,14 +206,13 @@ ColumnLayout {
                                         ToolTip.text: Accessible.description
                                     }
 
-                                    Item { Layout.fillWidth: true }
-
                                     QuietButton {
                                         id: processDetailsToggle
                                         objectName: "processDetailsToggle"
                                         text: evidenceProcessCard.width < 340 ? "" : "Cách tìm"
                                         trailingIconName: desk.processDetailsOpen ? "chevron-up" : "chevron-down"
                                         trailingIconSize: 10
+                                        chuot: desk.chuotMode
                                         topPadding: 2
                                         bottomPadding: 2
                                         leftPadding: 4
@@ -294,10 +361,11 @@ ColumnLayout {
                     TextArea {
                         id: answerText
                         objectName: "answerText"
-                        visible: desk.liveSnapshot.view === "answer" && !desk.emptyCancelledAnswer
+                        visible: desk.liveSnapshot.view === "answer" && !desk.emptyCancelledAnswer && !desk.notFound
                         Layout.fillWidth: true
+                        Layout.topMargin: 6
                         Layout.preferredHeight: contentHeight
-                        text: desk.displayedAnswerHtml
+                        text: desk.chuotAnswerHtml
                         textFormat: TextEdit.RichText
                         wrapMode: TextEdit.Wrap
                         readOnly: true
@@ -306,22 +374,57 @@ ColumnLayout {
                         color: desk.ink
                         selectionColor: desk.accent
                         selectedTextColor: desk.accentText
-                        font.pixelSize: 14
+                        font.family: desk.chuotFont
+                        font.pixelSize: desk.deskTheme.chuotTextBody
                         padding: 0
                         background: null
                         Accessible.name: "Câu trả lời của trợ lý"
+                    }
+
+                    // Not-found (v8): one statement and the two ways out, instead of the answer.
+                    ColumnLayout {
+                        id: notFoundBlock
+                        objectName: "notFoundBlock"
+                        visible: desk.notFound
+                        Layout.fillWidth: true
+                        Layout.topMargin: 6
+                        spacing: 12
+                        Label {
+                            Layout.fillWidth: true
+                            text: "Tệp này không có đoạn nào nói về điều bạn hỏi."
+                            wrapMode: Text.Wrap
+                            font.family: desk.chuotFont
+                            font.pixelSize: 18
+                            color: desk.ink
+                        }
+                        RowLayout {
+                            spacing: 8
+                            ChuotPill {
+                                objectName: "notFoundPickFile"
+                                text: "chọn tệp khác"
+                                iconName: "paperclip"
+                                onClicked: desk.openPdfDialog()
+                            }
+                            ChuotPill {
+                                objectName: "notFoundAskAgain"
+                                text: "hỏi cách khác"
+                                iconName: "enter"
+                                onClicked: desk.editor.forceActiveFocus()
+                            }
+                        }
                     }
                     Rectangle {
                         id: evidenceSourceCard
                         objectName: "evidenceSourceCard"
                         readonly property bool hasSnippet: Boolean((desk.liveSnapshot.answerSources || []).length > 0 && desk.liveSnapshot.answerSources[0].snippet)
-                        visible: desk.liveSnapshot.view === "answer" && !desk.emptyCancelledAnswer && (desk.liveSnapshot.answerSources || []).length > 0
+                        visible: desk.liveSnapshot.view === "answer" && !desk.emptyCancelledAnswer && !desk.notFound && (desk.liveSnapshot.answerSources || []).length > 0
                         Layout.fillWidth: true
-                        implicitHeight: evidenceSourceCol.implicitHeight + 18
-                        radius: desk.cardRadius
-                        color: desk.utilitySurface
-                        border.width: 1
-                        border.color: desk.edge
+                        Layout.topMargin: 8
+                        implicitHeight: evidenceSourceCol.implicitHeight + 20
+                        radius: 12
+                        color: desk.chuotAlpha(desk.chuotSticker, 0.7)
+                        border.width: 2.5
+                        border.color: desk.chuotLine
 
                         ColumnLayout {
                             id: evidenceSourceCol
@@ -337,8 +440,6 @@ ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 6
 
-                                DeskIcon { name: "file"; color: desk.accent; width: 13; height: 13; Layout.preferredWidth: 13; Layout.preferredHeight: 13 }
-
                                 Label {
                                     id: evidenceSourceTitle
                                     objectName: "evidenceSourceTitle"
@@ -349,10 +450,12 @@ ColumnLayout {
                                         }
                                         return "Nguồn: " + (desk.liveSnapshot.fileName || "")
                                     }
-                                    font.pixelSize: 12
-                                    font.weight: Font.Medium
+                                    font.family: desk.chuotFont
+                                    font.pixelSize: desk.deskTheme.chuotTextChip
                                     color: desk.ink
-                                    elide: Text.ElideMiddle
+                                    wrapMode: Text.Wrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
 
@@ -495,7 +598,7 @@ ColumnLayout {
                     ColumnLayout {
                         id: answerReferences
                         objectName: "answerReferences"
-                        visible: desk.liveSnapshot.view === "answer" && !desk.emptyCancelledAnswer && (desk.liveSnapshot.answerSources || []).length > 0
+                        visible: desk.liveSnapshot.view === "answer" && !desk.emptyCancelledAnswer && !desk.notFound && (desk.liveSnapshot.answerSources || []).length > 0
                         Layout.fillWidth: true
                         spacing: 8
                         Item { Layout.preferredHeight: 4 }
@@ -583,4 +686,22 @@ ColumnLayout {
                         }
                     }
 
+
+                    Text {
+                        objectName: "moreMark"
+                        visible: desk.liveSnapshot.view === "answer" && !desk.liveSnapshot.busy && !desk.emptyCancelledAnswer
+                        Layout.alignment: Qt.AlignRight
+                        Layout.rightMargin: 2
+                        text: "▼"
+                        font.pixelSize: 14
+                        color: desk.accent
+                        Accessible.ignored: true
+                        transform: Translate { id: moreNudge }
+                        SequentialAnimation {
+                            running: moreNudge && desk.liveSnapshot.view === "answer" && !desk.reduceMotion
+                            loops: Animation.Infinite
+                            NumberAnimation { target: moreNudge; property: "y"; to: 3; duration: 500; easing.type: Easing.InOutSine }
+                            NumberAnimation { target: moreNudge; property: "y"; to: 0; duration: 500; easing.type: Easing.InOutSine }
+                        }
+                    }
 }

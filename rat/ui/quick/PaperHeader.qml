@@ -11,7 +11,8 @@ Item {
     anchors.right: parent ? parent.right : undefined
     anchors.leftMargin: 22
     anchors.rightMargin: 22
-    y: 10
+    // On Chuột's card the copy / fold buttons sit on the top edge, like the tag.
+    y: desk.chuotMode ? -14 : 10
     height: 26
 
     QuietButton {
@@ -21,6 +22,9 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: ""
         iconName: "minus"
+        chuot: desk.chuotMode
+        implicitWidth: desk.chuotMode ? 28 : implicitContentWidth + leftPadding + rightPadding
+        implicitHeight: desk.chuotMode ? 28 : implicitContentHeight + topPadding + bottomPadding
         leftPadding: 6
         rightPadding: 6
         Accessible.name: "Thu gọn"
@@ -33,13 +37,16 @@ Item {
         id: copyCitation
         objectName: "copyCitation"
         anchors.right: liveFoldButton.left
-        anchors.rightMargin: 4
+        anchors.rightMargin: desk.chuotMode ? 6 : 4
         anchors.verticalCenter: parent.verticalCenter
         visible: Boolean(desk.liveSnapshot.canCopy)
-        text: desk.copied ? "Đã chép" : (desk.liveSnapshot.view === "page" ? "Chép đoạn" : (desk.liveSnapshot.view === "answer" ? (liveHeader.width < 320 ? "Chép" : "Sao chép") : (liveHeader.width < 400 ? "Chép" : "Chép trích dẫn")))
-        iconName: desk.copied ? "check" : "copy"
-        leftPadding: liveHeader.width < 320 ? 5 : 8
-        rightPadding: liveHeader.width < 320 ? 5 : 8
+        text: desk.chuotMode ? (desk.copied ? "đã chép" : "sao chép") : desk.copied ? "Đã chép" : (desk.liveSnapshot.view === "page" ? "Chép đoạn" : (desk.liveSnapshot.view === "answer" ? (liveHeader.width < 320 ? "Chép" : "Sao chép") : (liveHeader.width < 400 ? "Chép" : "Chép trích dẫn")))
+        iconName: desk.chuotMode ? "" : (desk.copied ? "check" : "copy")
+        chuot: desk.chuotMode
+        leftPadding: desk.chuotMode ? 12 : (liveHeader.width < 320 ? 5 : 8)
+        rightPadding: desk.chuotMode ? 12 : (liveHeader.width < 320 ? 5 : 8)
+        topPadding: desk.chuotMode ? 1 : 5
+        bottomPadding: desk.chuotMode ? 3 : 5
         font.pixelSize: 12
         onClicked: desk.requestCopy()
     }
@@ -67,7 +74,7 @@ Item {
         }
 
         RowLayout {
-            visible: !desk.liveSnapshot.canBack && desk.liveSnapshot.view !== "apps" && desk.liveSnapshot.view !== "finder" && desk.liveSnapshot.view !== "page" && desk.liveSnapshot.view !== "reading" && desk.liveSnapshot.view !== "settings"
+            visible: !desk.chuotMode && !desk.liveSnapshot.canBack && desk.liveSnapshot.view !== "apps" && desk.liveSnapshot.view !== "finder" && desk.liveSnapshot.view !== "page" && desk.liveSnapshot.view !== "reading" && desk.liveSnapshot.view !== "settings"
             spacing: 6
             Rectangle {
                 implicitWidth: 6
