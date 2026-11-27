@@ -288,6 +288,85 @@ wheels = [
 ]
 
 [[package]]
+name = "deterministic-local-assistant"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "certifi" },
+    { name = "ctranslate2" },
+    { name = "fastembed" },
+    { name = "gymnasium" },
+    { name = "httpx" },
+    { name = "jsonschema" },
+    { name = "mlx", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" },
+    { name = "mlx-lm", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "openpyxl" },
+    { name = "pillow" },
+    { name = "psutil" },
+    { name = "pynput" },
+    { name = "pyobjc-core", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-quartz", marker = "sys_platform == 'darwin'" },
+    { name = "pypdf" },
+    { name = "pyqt6" },
+    { name = "pyqt6-qt6" },
+    { name = "python-docx" },
+    { name = "python-pptx" },
+    { name = "rich" },
+    { name = "scikit-learn" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "sentencepiece" },
+    { name = "verified-document-intake" },
+    { name = "watchdog" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pyinstaller" },
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "certifi", specifier = ">=2024.0.0" },
+    { name = "ctranslate2", specifier = ">=4.8.0" },
+    { name = "fastembed", specifier = ">=0.8.0" },
+    { name = "gymnasium", specifier = ">=1.0.0" },
+    { name = "httpx", specifier = ">=0.28.0" },
+    { name = "jsonschema", specifier = ">=4.18.0" },
+    { name = "mlx", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'", specifier = ">=0.32" },
+    { name = "mlx-lm", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'", specifier = ">=0.32" },
+    { name = "numpy", specifier = ">=2.0.0" },
+    { name = "openpyxl", specifier = ">=3.1.0" },
+    { name = "pillow", specifier = ">=10.0.0" },
+    { name = "psutil", specifier = ">=6.0.0" },
+    { name = "pynput", specifier = ">=1.8.0" },
+    { name = "pyobjc-core", marker = "sys_platform == 'darwin'", specifier = ">=11.0" },
+    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'", specifier = ">=11.0" },
+    { name = "pyobjc-framework-quartz", marker = "sys_platform == 'darwin'", specifier = ">=11.0" },
+    { name = "pypdf", specifier = ">=5.0.0" },
+    { name = "pyqt6", specifier = ">=6.8.0" },
+    { name = "pyqt6-qt6", specifier = ">=6.8.0" },
+    { name = "python-docx", specifier = ">=1.1.0" },
+    { name = "python-pptx", specifier = ">=1.0.0" },
+    { name = "rich", specifier = ">=13.0.0" },
+    { name = "scikit-learn", specifier = ">=1.5.0" },
+    { name = "scipy", specifier = ">=1.14.0" },
+    { name = "sentencepiece", specifier = ">=0.2.0" },
+    { name = "verified-document-intake", git = "https://github.com/Thundercok/verified-document-intake.git" },
+    { name = "watchdog", specifier = ">=5.0.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pyinstaller", specifier = ">=6.10" },
+    { name = "pytest", specifier = ">=8.0.0" },
+]
+
+[[package]]
 name = "et-xmlfile"
 version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2175,85 +2254,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/cf/d9/135be205d9de8783193aff9cc3bf483a03a38e4b29432c954e8cb66ac14e/scipy-1.18.1-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:179ce34a8d0fe273d8883ba59e17e052247d08973dfcb743ca52bb1cce2d60b0", size = 37521946, upload-time = "2026-08-21T23:28:35.245Z" },
     { url = "https://files.pythonhosted.org/packages/5c/a2/5b7d5270621ab7cfa3f7766067bf95dc360b5efb6394694e8143b4156e2b/scipy-1.18.1-cp315-cp315t-win_amd64.whl", hash = "sha256:5632e3ae3d09197c446310cd5187de63e28448ce22f0f67b2b93d97503c0c230", size = 37408295, upload-time = "2026-08-21T23:28:40.724Z" },
     { url = "https://files.pythonhosted.org/packages/63/ad/741c19fcb66755ff953daf9243af8480e4bf3d7fbe57583c178c7d2b6b51/scipy-1.18.1-cp315-cp315t-win_arm64.whl", hash = "sha256:eda632a7981f69730d6281f451db9c1c370993a2c0d7ddb43e2a809a2862b83a", size = 25319710, upload-time = "2026-08-21T23:28:45.713Z" },
-]
-
-[[package]]
-name = "selective-delegation-agent"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "certifi" },
-    { name = "ctranslate2" },
-    { name = "fastembed" },
-    { name = "gymnasium" },
-    { name = "httpx" },
-    { name = "jsonschema" },
-    { name = "mlx", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" },
-    { name = "mlx-lm", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "openpyxl" },
-    { name = "pillow" },
-    { name = "psutil" },
-    { name = "pynput" },
-    { name = "pyobjc-core", marker = "sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-quartz", marker = "sys_platform == 'darwin'" },
-    { name = "pypdf" },
-    { name = "pyqt6" },
-    { name = "pyqt6-qt6" },
-    { name = "python-docx" },
-    { name = "python-pptx" },
-    { name = "rich" },
-    { name = "scikit-learn" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "sentencepiece" },
-    { name = "verified-document-intake" },
-    { name = "watchdog" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pyinstaller" },
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "certifi", specifier = ">=2024.0.0" },
-    { name = "ctranslate2", specifier = ">=4.8.0" },
-    { name = "fastembed", specifier = ">=0.8.0" },
-    { name = "gymnasium", specifier = ">=1.0.0" },
-    { name = "httpx", specifier = ">=0.28.0" },
-    { name = "jsonschema", specifier = ">=4.18.0" },
-    { name = "mlx", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'", specifier = ">=0.32" },
-    { name = "mlx-lm", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'", specifier = ">=0.32" },
-    { name = "numpy", specifier = ">=2.0.0" },
-    { name = "openpyxl", specifier = ">=3.1.0" },
-    { name = "pillow", specifier = ">=10.0.0" },
-    { name = "psutil", specifier = ">=6.0.0" },
-    { name = "pynput", specifier = ">=1.8.0" },
-    { name = "pyobjc-core", marker = "sys_platform == 'darwin'", specifier = ">=11.0" },
-    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'", specifier = ">=11.0" },
-    { name = "pyobjc-framework-quartz", marker = "sys_platform == 'darwin'", specifier = ">=11.0" },
-    { name = "pypdf", specifier = ">=5.0.0" },
-    { name = "pyqt6", specifier = ">=6.8.0" },
-    { name = "pyqt6-qt6", specifier = ">=6.8.0" },
-    { name = "python-docx", specifier = ">=1.1.0" },
-    { name = "python-pptx", specifier = ">=1.0.0" },
-    { name = "rich", specifier = ">=13.0.0" },
-    { name = "scikit-learn", specifier = ">=1.5.0" },
-    { name = "scipy", specifier = ">=1.14.0" },
-    { name = "sentencepiece", specifier = ">=0.2.0" },
-    { name = "verified-document-intake", git = "https://github.com/Thundercok/verified-document-intake.git" },
-    { name = "watchdog", specifier = ">=5.0.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pyinstaller", specifier = ">=6.10" },
-    { name = "pytest", specifier = ">=8.0.0" },
 ]
 
 [[package]]
