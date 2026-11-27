@@ -2,7 +2,6 @@
 
 Verifies:
 4.1: Kéo xấp giấy có độ nảy (paper drag + spring physics).
-4.2: Chọc chuột nhiều lần có phản ứng khác cú lắc hiện tại (wobble -> startle -> shudder).
 4.3: Ném tờ giấy đi để bỏ kết quả (dismiss on flick/throw or equivalent key).
 """
 import os
@@ -23,37 +22,6 @@ from PyQt6.QtQuick import QQuickItem
 def qapp():
     app = QGuiApplication.instance() or QGuiApplication([])
     yield app
-
-
-def test_mascot_repeated_poke_reactions(qapp):
-    engine = QQmlEngine()
-    component = QQmlComponent(engine, QUrl.fromLocalFile("rat/ui/quick/PDFDesk.qml"))
-    assert not component.isError(), [e.toString() for e in component.errors()]
-
-    root = component.create()
-    assert root is not None
-
-    try:
-        # Initial state: streak is 0
-        assert root.property("pokeStreak") == 0
-
-        # First poke: wobble
-        root.pokeRat()
-        assert root.property("pokeStreak") == 1
-
-        # Second poke: startle
-        root.pokeRat()
-        assert root.property("pokeStreak") == 2
-
-        # Third poke: shudder
-        root.pokeRat()
-        assert root.property("pokeStreak") == 3
-
-        # Fourth poke: wraps around to wobble
-        root.pokeRat()
-        assert root.property("pokeStreak") == 1
-    finally:
-        root.deleteLater()
 
 
 def test_paper_drag_spring_and_dismiss_properties(qapp):

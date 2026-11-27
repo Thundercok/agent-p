@@ -350,6 +350,129 @@ Rectangle {
             }
         }
 
+        // --- TẢI MÁY (LOAD): what is using CPU and memory, heaviest first ---
+        ColumnLayout {
+            id: loadSection
+            objectName: "loadSection"
+            visible: cardRoot.visualType === "load"
+            Layout.fillWidth: true
+            spacing: 10
+
+            RowLayout {
+                spacing: 8
+                Badge {
+                    text: "TẢI MÁY"
+                    textColor: cardRoot.cardData && cardRoot.cardData.overloaded ? desk.warningInk : desk.accent
+                    fontWeight: Font.DemiBold
+                }
+                Label {
+                    text: cardRoot.cardData ? (cardRoot.cardData.headline || "") : ""
+                    font.pixelSize: desk.textLarge
+                    font.weight: Font.DemiBold
+                    color: desk.ink
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                }
+            }
+
+            Repeater {
+                model: cardRoot.visualType === "load" && cardRoot.cardData && cardRoot.cardData.rows ? cardRoot.cardData.rows : []
+                delegate: Rectangle {
+                    id: loadRow
+                    required property var modelData
+                    readonly property bool heavy: modelData.load === "heavy"
+                    readonly property color barColor: heavy ? desk.warningInk : desk.accent
+                    Layout.fillWidth: true
+                    implicitHeight: loadCol.implicitHeight + 16
+                    radius: desk.radiusMedium
+                    color: heavy ? Qt.rgba(desk.warningInk.r, desk.warningInk.g, desk.warningInk.b, 0.08) : desk.inputColor
+                    border.width: 1
+                    border.color: heavy ? Qt.rgba(desk.warningInk.r, desk.warningInk.g, desk.warningInk.b, 0.45) : desk.edge
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: modelData.title + ", " + modelData.cpu_text + ", " + modelData.mem_text
+
+                    ColumnLayout {
+                        id: loadCol
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 8
+                        spacing: 6
+
+                        RowLayout {
+                            spacing: 8
+                            Layout.fillWidth: true
+                            Label {
+                                text: modelData.title
+                                font.pixelSize: desk.textBody
+                                font.weight: Font.DemiBold
+                                color: desk.ink
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                            Badge {
+                                visible: loadRow.heavy
+                                text: "Nặng"
+                                textColor: desk.warningInk
+                                fontWeight: Font.DemiBold
+                                color: "transparent"
+                                border.color: Qt.rgba(desk.warningInk.r, desk.warningInk.g, desk.warningInk.b, 0.6)
+                            }
+                            Badge {
+                                text: modelData.category_label
+                                textColor: desk.muted
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 6
+                            radius: 3
+                            color: desk.backingColor
+                            Rectangle {
+                                width: Math.max(parent.radius * 2, parent.width * loadRow.modelData.frac)
+                                height: parent.height
+                                radius: parent.radius
+                                color: loadRow.barColor
+                                Behavior on width {
+                                    enabled: !desk.reduceMotion
+                                    NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                                }
+                            }
+                        }
+
+                        RowLayout {
+                            spacing: 12
+                            Layout.fillWidth: true
+                            Label {
+                                text: modelData.cpu_text + "  ·  " + modelData.mem_text
+                                font.pixelSize: desk.textSmall
+                                font.weight: Font.Medium
+                                color: desk.ink
+                            }
+                            Label {
+                                text: modelData.subtitle
+                                font.pixelSize: desk.textSmall
+                                color: desk.muted
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignRight
+                            }
+                        }
+                    }
+                }
+            }
+
+            Label {
+                visible: Boolean(cardRoot.cardData && cardRoot.cardData.summary)
+                text: cardRoot.cardData ? (cardRoot.cardData.summary || "") : ""
+                font.pixelSize: desk.textCaption
+                color: desk.muted
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+        }
+
         // --- 6. TRẮC NGHIỆM ÔN TẬP (QUIZ) ---
         ColumnLayout {
             id: quizSection

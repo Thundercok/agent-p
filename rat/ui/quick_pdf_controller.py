@@ -39,6 +39,7 @@ from rat.engine.execution import (
     validate_referenced_context,
 )
 from rat.engine.assistant_runtime import AgentResponse, AssistantRuntime
+from rat.engine.selected_document_qa import is_unlocated_reply
 from rat.ui.chat_session import ConversationHistory, TurnSnapshot
 from rat.ui.answer_presentation import (
     answer_excerpt, answer_html, answer_starts_with_code, answer_one_line, source_rows, page_reading_text, format_process_steps
@@ -169,6 +170,9 @@ def _extract_artifact_card(response: AgentResponse) -> Optional[Dict[str, Any]]:
                 "rows": list(payload.get("rows", []) or []),
                 "summary": payload.get("summary", ""),
             }
+        elif kind == "running_tasks":
+            from rat.kernel.capabilities.running_tasks import card_payload
+            card = card_payload(payload)
         elif kind == "quiz":
             card = {
                 "visual_type": "quiz",
@@ -702,7 +706,11 @@ class QuickPDFController(QObject):
             "answerExcerpt": answer_excerpt(self._last_assistant_answer),
             "oneLineAnswer": answer_one_line(self._last_assistant_answer),
             "answerPreviewIsCode": answer_starts_with_code(self._last_assistant_answer),
-            "answerOutcome": displayed.status if displayed else "unknown",
+            # "not_in_file": the document answer said the file holds nothing on the question.
+            "answerOutcome": (
+                "not_in_file" if displayed and displayed.status == "completed" and is_unlocated_reply(self._last_assistant_answer)
+                else displayed.status if displayed else "unknown"
+            ),
             "answerHtml": answer_html(self._last_assistant_answer),
             "answerHtmlDark": answer_html(self._last_assistant_answer, True),
             "answerSources": references,

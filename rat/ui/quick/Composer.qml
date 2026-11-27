@@ -11,19 +11,49 @@ Rectangle {
     property bool containsDrag: false
     property alias editor: editor
     property alias composerResize: composerResize
-    x: desk.isSideBySidePdfActive ? resultPaper.x : Math.max(0, Math.floor((unit.width - width) / 2))
-    width: desk.isSideBySidePdfActive ? resultPaper.width : Math.min(580, unit.width)
+    readonly property real _baseWidth: Math.min(580, unit.width)
+    readonly property real _baseX: Math.max(0, Math.floor((unit.width - _baseWidth) / 2))
+    // On Chuột's card the composer lines up under the card, same width (v8).
+    x: desk.isSideBySidePdfActive ? resultPaper.x : (desk.chuotMode ? _baseX + unit.paperOffset : _baseX)
+    width: desk.isSideBySidePdfActive ? resultPaper.width : (desk.chuotMode ? _baseWidth - unit.paperOffset : _baseWidth)
     anchors.bottom: parent.bottom
-    height: desk.phase === "startup" ? 94 : Math.min(148, Math.max(94, editorColumn.implicitHeight + 18))
+    height: (desk.phase === "startup" ? 94 : Math.min(148, Math.max(94, editorColumn.implicitHeight + 18))) + (desk.chuotMode ? 6 : 0)
     radius: 18
-    color: desk.inputColor
-    border.width: containsDrag ? 1.5 : 1
+    color: desk.chuotMode ? "transparent" : desk.inputColor
+    border.width: desk.chuotMode ? 0 : (containsDrag ? 1.5 : 1)
     border.color: containsDrag ? desk.accent : (editor.activeFocus ? desk.selectedEdge : desk.edge)
     z: 5
     clip: true
     Behavior on height {
         enabled: desk.readyForMotion && !desk.reduceMotion
         NumberAnimation { id: composerResize; duration: 160; easing.type: Easing.OutCubic }
+    }
+    // Chuột's box (v8): purple lip, paper face with the same light as the card, ink outline.
+    Item {
+        id: chuotFrame
+        visible: desk.chuotMode
+        anchors.fill: parent
+        z: -1
+        Rectangle { y: 6; width: parent.width; height: parent.height - 6; radius: 18; color: desk.chuotAlpha(desk.chuotBlob2, 0.75) }
+        Rectangle {
+            width: parent.width
+            height: parent.height - 6
+            radius: 18
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.tint(desk.chuotPaper, desk.chuotAlpha(desk.chuotBlob3, 0.26)) }
+                GradientStop { position: 0.6; color: desk.chuotPaper }
+            }
+            MoodBackdrop { anchors.fill: parent; anchors.margins: 3; state_: "idle" }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 6
+                radius: 13
+                color: "transparent"
+                border.width: 1.5
+                border.color: containsDrag ? desk.chuotAccent : desk.chuotAlpha(desk.chuotLine, editor.activeFocus ? 0.3 : 0.14)
+            }
+            WobbleFrame { anchors.fill: parent; enabled: false; seed: 3 }
+        }
     }
     ColumnLayout {
         visible: desk.phase === "startup"
@@ -102,10 +132,12 @@ Rectangle {
             implicitHeight: 28
             implicitWidth: Math.min(chipRow.implicitWidth + 8, editorColumn.width)
             Layout.maximumWidth: editorColumn.width
-            radius: 8
-            color: desk.utilitySurface
+            radius: desk.chuotMode ? 9 : 8
+            color: desk.chuotMode ? desk.chuotSticker : desk.utilitySurface
             border.width: 1
-            border.color: desk.edge
+            border.color: desk.chuotMode ? desk.chuotAlpha(desk.chuotLine, 0.12) : desk.edge
+            rotation: desk.chuotMode ? -1 : 0
+            antialiasing: true
             RowLayout {
                 id: chipRow
                 anchors.fill: parent
@@ -124,6 +156,7 @@ Rectangle {
                     trailingIconSize: 0
                     elideText: true
                     font.pixelSize: 12
+                    font.family: desk.chuotMode ? desk.chuotFont : Qt.application.font.family
                     topPadding: 2
                     bottomPadding: 2
                     leftPadding: 4
@@ -177,7 +210,8 @@ Rectangle {
 
             Label {
                 text: "Gợi ý hỏi:"
-                font.pixelSize: 12
+                font.family: desk.chuotMode ? desk.chuotFont : Qt.application.font.family
+                font.pixelSize: desk.chuotMode ? desk.deskTheme.chuotTextSmall + 1 : 12
                 color: desk.muted
                 opacity: 0.8
             }
@@ -190,7 +224,8 @@ Rectangle {
                     Behavior on opacity { NumberAnimation { duration: 120 } }
                     Label {
                         text: modelData.label || ""
-                        font.pixelSize: 12
+                        font.family: desk.chuotMode ? desk.chuotFont : Qt.application.font.family
+                        font.pixelSize: desk.chuotMode ? desk.deskTheme.chuotTextSmall + 1 : 12
                         color: promptHover.hovered ? desk.accent : desk.muted
                         font.underline: promptHover.hovered
                         HoverHandler { id: promptHover }
@@ -238,7 +273,8 @@ Rectangle {
                 KeyNavigation.tab: sendControl
                 padding: 0
                 topPadding: 4
-                font.pixelSize: 14
+                font.family: desk.chuotMode ? desk.chuotFont : Qt.application.font.family
+                font.pixelSize: desk.chuotMode ? desk.deskTheme.chuotTextComposer : 14
                 color: desk.ink
                 selectionColor: desk.accent
                 selectedTextColor: desk.accentText
@@ -365,10 +401,11 @@ Rectangle {
                 bottomPadding: 0
                 Accessible.name: desk.liveMode ? (desk.liveSnapshot.busy ? "Dừng yêu cầu" : (desk.liveSnapshot.view === "apps" ? "Mở ứng dụng đã chọn" : "Gửi câu hỏi cho Chuột")) : desk.phase === "receiving" ? "Dừng yêu cầu minh họa" : "Gửi yêu cầu minh họa"
                 primary: true
-                implicitWidth: 32
-                implicitHeight: 32
-                Layout.preferredWidth: 32
-                Layout.preferredHeight: 32
+                chuot: desk.chuotMode
+                implicitWidth: desk.chuotMode ? 34 : 32
+                implicitHeight: desk.chuotMode ? 34 : 32
+                Layout.preferredWidth: implicitWidth
+                Layout.preferredHeight: implicitHeight
                 Layout.alignment: Qt.AlignVCenter
                 font.pixelSize: 18
                 onClicked: {
@@ -454,7 +491,8 @@ Rectangle {
                             Label {
                                 text: modelData.label || ""
                                 color: desk.muted
-                                font.pixelSize: 11
+                                font.family: desk.chuotMode ? desk.chuotFont : Qt.application.font.family
+                                font.pixelSize: desk.chuotMode ? desk.deskTheme.chuotTextSmall + 1 : 11
                             }
                         }
                     }
@@ -476,7 +514,8 @@ Rectangle {
                     elide: Text.ElideRight
                     color: containsDrag ? desk.accent : desk.muted
                     font.weight: containsDrag ? Font.Medium : Font.Normal
-                    font.pixelSize: 12
+                    font.family: desk.chuotMode ? desk.chuotFont : Qt.application.font.family
+                    font.pixelSize: desk.chuotMode ? desk.deskTheme.chuotTextSmall + 1 : 12
                 }
             }
             QuietButton {

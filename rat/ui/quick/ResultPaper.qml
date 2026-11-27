@@ -14,14 +14,22 @@ import QtQuick.Layouts
             property alias settingsView: settingsView
             property alias appsResultsLoader: appsResultsLoader
             visible: desk.expanded && desk.hasWorkbench
-            x: (desk.isSideBySidePdfActive ? (sidePdfPane.width + 12) : (composer.x + unit.paperOffset)) + desk.paperDragX
-            y: (composer.y + 22 - height) + desk.paperDragY
-            width: desk.isSideBySidePdfActive ? (unit.width - (sidePdfPane.width + 12)) : ((composer.x + composer.width) - (composer.x + unit.paperOffset))
+            // Chuột's card (v8) sits above the composer as its own box, same width, a small gap between.
+            x: (desk.isSideBySidePdfActive ? (sidePdfPane.width + 12) : (desk.chuotMode ? composer.x : composer.x + unit.paperOffset)) + desk.paperDragX
+            y: (desk.chuotMode ? composer.y - 20 - height : composer.y + 22 - height) + desk.paperDragY
+            width: desk.isSideBySidePdfActive ? (unit.width - (sidePdfPane.width + 12)) : (desk.chuotMode ? composer.width : ((composer.x + composer.width) - (composer.x + unit.paperOffset)))
             height: desk.liveMode ? Math.min(resultContents.implicitHeight + 80, desk.maxPaperHeight) : Math.min(resultContents.implicitHeight + 38, composer.y + 22 - 70)
-            radius: 16
+            radius: desk.chuotMode ? 18 : 16
             color: desk.paperColor
-            border.color: desk.edge
+            border.color: desk.chuotMode ? "transparent" : desk.edge
             z: 1
+            gradient: desk.chuotMode ? chuotPaperGradient : null
+            Gradient {
+                id: chuotPaperGradient
+                GradientStop { position: 0.0; color: Qt.tint(desk.chuotPaper, desk.chuotAlpha(desk.chuotBlob3, 0.26)) }
+                GradientStop { position: 0.5; color: desk.chuotPaper }
+                GradientStop { position: 1.0; color: desk.chuotPaper }
+            }
             Behavior on y {
                 enabled: desk.readyForMotion && !desk.reduceMotion
                 NumberAnimation { id: paperMove; duration: 160; easing.type: Easing.OutCubic }
@@ -61,9 +69,58 @@ import QtQuick.Layouts
                     }
                 }
             }
-            PaperHeader { id: paperHeader }
+            // Chuột's card (v8): blobs inside, a hand-drawn ink outline, a faint inner line and the tag.
+            MoodBackdrop {
+                visible: desk.chuotMode
+                anchors.fill: parent
+                anchors.margins: 4
+                state_: desk.liveSnapshot.busy ? "working" : (desk.notFound ? "missed" : "idle")
+                z: 0
+            }
             Rectangle {
-                visible: desk.liveMode
+                visible: desk.chuotMode
+                anchors.fill: parent
+                anchors.margins: 6
+                radius: 13
+                color: "transparent"
+                border.width: 1.5
+                border.color: desk.chuotAlpha(desk.chuotLine, 0.14)
+                z: 0
+            }
+            WobbleFrame {
+                visible: desk.chuotMode
+                anchors.fill: parent
+                anchors.margins: -2
+                z: 5
+                enabled: false
+            }
+            Rectangle {
+                id: chuotTag
+                objectName: "chuotTag"
+                visible: desk.chuotMode
+                x: 18
+                y: -19
+                z: 6
+                radius: 10
+                color: desk.chuotAccent
+                border.width: 3
+                border.color: desk.chuotLine
+                implicitWidth: chuotTagLabel.implicitWidth + 32
+                implicitHeight: chuotTagLabel.implicitHeight + 10
+                Text {
+                    id: chuotTagLabel
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: -1
+                    text: "Chuột"
+                    font.family: desk.chuotFont
+                    font.pixelSize: desk.deskTheme.chuotTextVoice
+                    font.letterSpacing: 0.9
+                    color: desk.chuotSticker
+                }
+            }
+            PaperHeader { id: paperHeader; z: 6 }
+            Rectangle {
+                visible: desk.liveMode && !desk.chuotMode
                 x: 22
                 y: 42
                 width: parent.width - 44
@@ -89,9 +146,9 @@ import QtQuick.Layouts
                 id: resultScroll
                 objectName: "resultScroll"
                 x: 22
-                y: desk.liveMode ? ((desk.inlineFindOpen && desk.expanded) ? 86 : 46) : 16
+                y: desk.liveMode ? ((desk.inlineFindOpen && desk.expanded) ? 86 : (desk.chuotMode ? 30 : 46)) : 16
                 width: parent.width - 44
-                height: Math.max(0, parent.height - (desk.liveMode ? ((desk.inlineFindOpen && desk.expanded) ? 120 : 80) : 38))
+                height: Math.max(0, parent.height - (desk.liveMode ? ((desk.inlineFindOpen && desk.expanded) ? 120 : (desk.chuotMode ? 52 : 80)) : 38))
                 contentWidth: width
                 contentHeight: resultContents.implicitHeight
                 clip: true
@@ -108,7 +165,9 @@ import QtQuick.Layouts
                     contentItem: Rectangle {
                         implicitWidth: 6
                         radius: 3
-                        color: resultVerticalScroll.pressed ? desk.accent : (resultVerticalScroll.hovered ? desk.deskTheme.scrollThumbHover : desk.deskTheme.scrollThumb)
+                        color: resultVerticalScroll.pressed ? desk.accent
+                            : desk.chuotMode ? desk.chuotAlpha(desk.chuotAccent, resultVerticalScroll.hovered ? 0.7 : 0.4)
+                            : (resultVerticalScroll.hovered ? desk.deskTheme.scrollThumbHover : desk.deskTheme.scrollThumb)
                         opacity: 0.92
                     }
                     background: Rectangle {
@@ -177,7 +236,7 @@ import QtQuick.Layouts
                     }
                 }
                 Label {
-                    visible: desk.liveMode && (desk.liveSnapshot.view !== "answer" && desk.liveSnapshot.view !== "page" && desk.liveSnapshot.view !== "plugin")
+                    visible: desk.liveMode && !desk.chuotMode && (desk.liveSnapshot.view !== "answer" && desk.liveSnapshot.view !== "page" && desk.liveSnapshot.view !== "plugin")
                     Layout.fillWidth: true
                     text: desk.liveSnapshot.view === "finder" ? (desk.liveSnapshot.title || "Gợi ý tìm kiếm")
                         : (desk.liveSnapshot.view === "apps" ? ("Ứng dụng (" + desk.filteredApps.length + ")")
@@ -207,7 +266,7 @@ import QtQuick.Layouts
                     spacing: desk.emptyCancelledAnswer ? 8 : 12
                     AnswerView { id: answerView }
                     Label {
-                        visible: desk.liveSnapshot.view !== "answer" && desk.liveSnapshot.view !== "busy" && desk.liveSnapshot.view !== "finder" && desk.liveSnapshot.view !== "apps" && desk.liveSnapshot.view !== "plugin" && desk.liveSnapshot.view !== "settings" && desk.liveSnapshot.view !== "cli" && (desk.liveSnapshot.view !== "page" || desk.readerDisplayMode === "text" || desk.liveSnapshot.pageTruncated)
+                        visible: !desk.chuotMode && desk.liveSnapshot.view !== "answer" && desk.liveSnapshot.view !== "busy" && desk.liveSnapshot.view !== "finder" && desk.liveSnapshot.view !== "apps" && desk.liveSnapshot.view !== "plugin" && desk.liveSnapshot.view !== "settings" && desk.liveSnapshot.view !== "cli" && (desk.liveSnapshot.view !== "page" || desk.readerDisplayMode === "text" || desk.liveSnapshot.pageTruncated)
                         Layout.fillWidth: true
                         text: desk.liveSnapshot.view === "page" ? ((desk.liveSnapshot.pageTruncated ? "Đã cắt ở 8.000 ký tự. " : "") + (desk.readerDisplayMode === "text" ? "Bôi chọn đoạn cần lấy, rồi chép trích dẫn." : "")) : (desk.liveSnapshot.view === "error" ? desk.liveSnapshot.errorText : desk.liveSnapshot.status) || ""
                         textFormat: Text.PlainText
@@ -234,10 +293,78 @@ import QtQuick.Layouts
                             }
                         }
                     }
+                    ColumnLayout {
+                        id: chuotWorking
+                        objectName: "chuotWorking"
+                        visible: desk.chuotMode && Boolean(desk.liveSnapshot.busy)
+                        Layout.fillWidth: true
+                        spacing: 10
+                        readonly property bool found: (desk.liveSnapshot.processSteps || []).some(s => s.shortTitle === "Tìm")
+                        Label {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 2
+                            topPadding: 7
+                            bottomPadding: 8
+                            leftPadding: workingAsked.implicitWidth + 22
+                            rightPadding: 12
+                            text: desk.liveSnapshot.userQuery || ""
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            font.family: desk.chuotFont
+                            font.pixelSize: desk.deskTheme.chuotTextQuestion
+                            color: desk.ink
+                            background: Rectangle {
+                                radius: 12
+                                color: "transparent"
+                                border.width: 2
+                                border.color: desk.chuotAlpha(desk.chuotLine, 0.4)
+                                Text {
+                                    id: workingAsked
+                                    x: 12
+                                    y: 10
+                                    text: "BẠN HỎI"
+                                    font.family: desk.chuotFont
+                                    font.pixelSize: 13
+                                    font.letterSpacing: 1
+                                    color: desk.accent
+                                }
+                            }
+                        }
+                        StepStickers {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 6
+                            steps: desk.liveSnapshot.processSteps || []
+                            busy: true
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Label {
+                                text: desk.liveSnapshot.fileName || ""
+                                elide: Text.ElideMiddle
+                                Layout.fillWidth: true
+                                font.family: desk.chuotFont
+                                font.pixelSize: desk.deskTheme.chuotTextChip
+                                color: desk.muted
+                            }
+                            ChuotPill {
+                                objectName: "chuotStopButton"
+                                iconName: "stop"
+                                text: "dừng"
+                                Accessible.name: "Dừng yêu cầu đang xử lý"
+                                onClicked: desk.stopRequest()
+                            }
+                        }
+                        VoiceLine {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 4
+                            line: chuotWorking.found ? "thấy đoạn rồi. giờ so lại với trang gốc." : "để Chuột tìm trong tệp nhé."
+                        }
+                    }
                     Flow {
                         id: liveProcessStepsRow
                         objectName: "liveProcessStepsRow"
-                        visible: desk.liveMode && desk.liveSnapshot.busy && Boolean(desk.liveSnapshot.processSteps && desk.liveSnapshot.processSteps.length > 0)
+                        visible: desk.liveMode && !desk.chuotMode && desk.liveSnapshot.busy && Boolean(desk.liveSnapshot.processSteps && desk.liveSnapshot.processSteps.length > 0)
                         Layout.fillWidth: true
                         spacing: 6
                         Repeater {
@@ -282,7 +409,7 @@ import QtQuick.Layouts
                         }
                     }
                     RowLayout {
-                        visible: desk.liveMode && desk.liveSnapshot.busy
+                        visible: desk.liveMode && desk.liveSnapshot.busy && !desk.chuotMode
                         Layout.fillWidth: true
                         spacing: 8
                         DeskProgress {
@@ -334,10 +461,11 @@ import QtQuick.Layouts
                         QuietButton { objectName: "nextBatch"; visible: desk.liveSnapshot.nextPage > 0; text: "Tìm tiếp từ trang " + desk.liveSnapshot.nextPage; onClicked: desk.liveController.nextBatch() }
                     }
                     RowLayout {
-                        visible: desk.liveSnapshot.view !== "finder" && desk.liveSnapshot.view !== "apps" && desk.liveSnapshot.view !== "reading" && desk.liveSnapshot.view !== "settings" && desk.liveSnapshot.view !== "cli"
+                        visible: !(desk.chuotMode && desk.liveSnapshot.busy) && desk.liveSnapshot.view !== "finder" && desk.liveSnapshot.view !== "apps" && desk.liveSnapshot.view !== "reading" && desk.liveSnapshot.view !== "settings" && desk.liveSnapshot.view !== "cli"
                         Layout.fillWidth: true
                         QuietButton {
                             objectName: "logToggle"
+                            chuot: desk.chuotMode
                             text: "Chi tiết & nhật ký"
                             iconName: desk.logOpen ? "chevron-down" : "chevron-right"
                             iconSize: 13
