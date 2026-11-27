@@ -39,6 +39,8 @@ SAFE_AFTER_OUTSIDE_CONTENT = frozenset({
 ASKED_FOR_BY = {
     "open_application": r"mo|bat|chay|khoi dong|open|launch|start|run",
     "open_document": r"mo|xem|open|show",
+    # Read-only, but it shows which apps run on this Mac: only when the user asked about load.
+    "list_running_tasks": r"chay|cham|lag|nong|cpu|ram|chiem|dang lam|task|tac vu|tien trinh|running|slow|process|usage",
     "reveal_in_finder": r"mo|hien|finder|reveal|show",
     # Only surfaces a reference to the file; the model reaches for it when asked to open one.
     "deliver_document": r"mo|xem|gui|dinh kem|lay|dua|open|show|attach|send|deliver",
