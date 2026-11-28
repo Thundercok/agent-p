@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from agent_p_core.pastes import collapse
 from agent_p_core.commands.helpers import _browse_folders, _fzf_pick, _pick_effort, _pick_mode, _pick_model
 from agent_p_core.commands.registry import interactive
 from agent_p_core.commands.types import CommandContext, CommandResult
@@ -283,7 +284,7 @@ async def pick_archived_chat_async(ctx: CommandContext) -> None:
         turns = store.load_turns(ctx.cwd, chat_id=cid, limit=5)
         for n, t in enumerate(turns, 1):
             print(f"\n{C_MUTED}── archived {title[:24]} · turn {n}/{len(turns)} · {t.agent} ──{RESET}")
-            print(f"{C_ACCENT}❯{RESET} {BOLD}{t.prompt.strip()}{RESET}")
+            print(f"{C_ACCENT}❯{RESET} {BOLD}{collapse(t.prompt).strip()}{RESET}")
             print(render_markdown_ansi(t.response.strip() or "_(no response)_"))
 
 
