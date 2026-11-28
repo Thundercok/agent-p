@@ -1,5 +1,4 @@
-# Selective Delegation Agent
-
+# Deterministic Local Assistant (RAT)
 <p align="center">
   <strong>A standalone local-first macOS assistant and document intelligence toolkit, with a desktop interface, headless CLI, and optional MCP integration.</strong>
 </p>
@@ -15,7 +14,7 @@
 
 ## 1. Overview
 
-**Selective Delegation Agent (RAT)** is an independently runnable local-first assistant and document intelligence toolkit for macOS. Its desktop shell, CLI, indexing pipeline, retrieval engine, and capability contracts are part of this repository; it does not require another project to function. Local processing is the default for supported workflows. Optional provider-backed features must be configured and invoked explicitly.
+**Deterministic Local Assistant (RAT)** is an independently runnable local-first assistant and document intelligence toolkit for macOS. Its desktop shell, CLI, indexing pipeline, retrieval engine, and capability contracts are part of this repository; it does not require another project to function. Local processing is the default for supported workflows. Optional provider-backed features must be configured and invoked explicitly.
 
 The platform operates across two complementary environments:
 - **Resident Desktop Shell (RAT)**: A background tray and hotkey-driven interface built on PyQt6 / Qt Quick for instant searching, PDF inspection, and application control.
