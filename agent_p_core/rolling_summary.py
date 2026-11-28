@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 
+from agent_p_core.pastes import collapse
 from agent_p_core.ask import plain_reply
 
 SUMMARY_CAP = 1500  # chars; oldest content drops first
@@ -61,7 +62,7 @@ def _merge_lines(prev: str, aged) -> str:
     for t in aged:
         if not t.prompt.strip():
             continue
-        first = t.prompt.strip().splitlines()[0][:120]
+        first = collapse(t.prompt).strip().splitlines()[0][:120]
         mark = _PIN_MARK if _DECISION_RE.search(first) else "- "
         lines.append(f"{mark}{first} [{t.verdict}]")
     pinned = [x for x in lines if x.startswith(_PIN_MARK)]

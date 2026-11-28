@@ -2,6 +2,16 @@
 
 Items agreed but not yet scheduled. Newest first.
 
+## 2026-12-11
+
+### Done
+- Key step 1: ^T is back to readline (swap letters); mode is Shift+Tab only. Next step (^E → `/steps`, ^G → `/pin`) waits for the owner.
+- Long pastes (8+ lines or 800+ chars) show as `[pasted #N · L lines]` and are sent in full. Titles and echoes stay short; the repo radar ignores pasted text. A label recalled from history after a restart is sent as plain text.
+- Claude turns skip user-level settings and re-add `~/.claude/CLAUDE.md`: measured 27.0k → 16.6k base context. `AGENT_P_CLAUDE_USER=1` restores user plugins and hooks.
+
+### Idea
+- `/brainstorm`: a near-empty subchat for ideation.
+
 ## 2026-12-10
 
 ### Free the shell's standard editing keys (planned, not started)

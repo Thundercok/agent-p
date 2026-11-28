@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from agent_p_core.pastes import strip_pasted
 from agent_p_core.multilang_slicer import (
     enclosing_code_symbol,
     index_multilang_file,
@@ -461,6 +462,7 @@ def build_repo_radar(
     """Build an ultra-compact (~80 tok) silent Repo Radar block for high-confidence targets."""
     if "@" in prompt or "[PINNED SCOPE:" in prompt or "[REPO RADAR" in prompt:
         return "", [], 0
+    prompt = strip_pasted(prompt)
     recent_err = ""
     if recent_turns:
         last_t = recent_turns[-1]

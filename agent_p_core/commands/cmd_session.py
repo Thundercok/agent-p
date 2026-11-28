@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 
+from agent_p_core.pastes import collapse
 from agent_p_core.commands.helpers import _short_cwd_for
 from agent_p_core.commands.pickers import pick_and_switch_session, pick_project
 from agent_p_core.commands.types import CommandContext, CommandResult
@@ -238,7 +239,7 @@ def _cmd_queue(line: str, ctx: CommandContext) -> CommandResult | None:
             print(f"{C_MUTED}  queue is empty{extra}{RESET}")
         else:
             for idx_q, item in enumerate(q, 1):
-                prev = item.prompt.splitlines()[0][:64]
+                prev = collapse(item.prompt).splitlines()[0][:64]
                 print(f"  {C_WARN}[{idx_q}]{RESET} {prev} {C_MUTED}({item.mode}){RESET}")
     elif sub == "run":
         if ctx.runtime.drain_next_queued(ctx.cwd, ctx.chat_id):
@@ -253,7 +254,7 @@ def _cmd_queue(line: str, ctx: CommandContext) -> CommandResult | None:
         removed = ctx.sessions.remove_queued(ctx.cwd, ctx.chat_id, int(parts[2]))
         _invalidate_toolbar_cache()
         if removed:
-            print(f"{C_ACCENT}  removed [{parts[2]}]:{RESET} {removed.prompt[:48]}")
+            print(f"{C_ACCENT}  removed [{parts[2]}]:{RESET} {collapse(removed.prompt)[:48]}")
         else:
             print(f"{C_WARN}  invalid index {parts[2]} (1..{len(q)}){RESET}")
     else:
@@ -427,7 +428,7 @@ def _cmd_log(line: str, ctx: CommandContext) -> CommandResult | None:
     first = max(0, len(all_turns) - count) + 1
     for n, t in enumerate(all_turns[first - 1 :], start=first):
         print(f"\n{C_MUTED}── turn {n}/{len(all_turns)} · {t.agent} · {t.verdict} ──{RESET}")
-        print(f"{BOLD}{C_ACCENT}>{RESET} {BOLD}{t.prompt.strip()}{RESET}")
+        print(f"{BOLD}{C_ACCENT}>{RESET} {BOLD}{collapse(t.prompt).strip()}{RESET}")
         print(render_reply_ansi(t.response.strip() or "_(no response)_"))
     return CommandResult()
 

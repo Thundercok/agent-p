@@ -8,6 +8,7 @@ from pathlib import Path
 
 from rich.console import Console
 
+from agent_p_core.pastes import collapse
 from agent_p_core.commands import (
     SLASH_COMMANDS,
     CommandContext,
@@ -206,7 +207,7 @@ def _submit_prompt(
 ) -> None:
     cfg = ctx.sessions.get_config(ctx.cwd, ctx.chat_id)
     if echo_user:
-        vis_p = prompt_text.split("\n[PINNED SCOPE:", 1)[0].strip()
+        vis_p = collapse(prompt_text.split("\n[PINNED SCOPE:", 1)[0]).strip()
         m_b = f"{_mode_badge(cfg.mode)} " if cfg.mode != "build" else ""
         print(f"\n{m_b}{C_ACCENT}{BOLD}❯{RESET} {C_BRIGHT}{BOLD}{vis_p}{RESET}")
     status, qmsg, attached = ctx.runtime.submit(
@@ -234,14 +235,25 @@ def _submit_prompt(
             print(f"  {C_MUTED}⊹ radar ▸ {labels}{RESET}")
     if status == "queued" and qmsg is not None:
         qn = len(ctx.sessions.list_queue(ctx.cwd, ctx.chat_id))
-        prev = qmsg.prompt.splitlines()[0][:56]
+        prev = collapse(qmsg.prompt).splitlines()[0][:56]
         print(f"  {C_WARN}⋯ queued #{qn}:{RESET} {prev}  {C_MUTED}(/queue rm {qn} to cancel){RESET}")
     _invalidate_toolbar_cache()
+
+
+def _notice_once(ctx: CommandContext, name: str, text: str) -> None:
+    """Print a key-change notice the first time only."""
+    marker = ctx.engine.cfg.state_dir / f"notice_{name}"
+    if marker.exists():
+        return
+    print(f"{C_WARN}  {text}{RESET}")
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.touch()
 
 
 async def _run_interactive(ctx: CommandContext) -> int:
     prompter = TerminalPrompter(ctx.engine, ctx.sessions, ctx.runtime, ctx.view, _build_completer())
     ctx.view.enter_session(ctx.cwd, ctx.chat_id, print)
+    _notice_once(ctx, "ctrl-t", "^T now swaps two letters, as in your shell · ⇧Tab changes mode")
 
     while True:
         skey_now = session_key(ctx.cwd, ctx.chat_id)

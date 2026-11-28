@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 from typing import Callable
 
+from agent_p_core.pastes import collapse
 from agent_p_core.engine import WakeupEngine
 
 from agent_p_core.runtime import (
@@ -70,7 +71,7 @@ class ShellEventView:
                 self.pending_ask.pop(ev.session_key, None)
                 self.in_ask.pop(ev.session_key, None)
                 if ev.from_queue:
-                    prev = ev.prompt.strip().splitlines()[0][:60]
+                    prev = collapse(ev.prompt).strip().splitlines()[0][:60]
                     msg = f"\n{C_MUTED}▸ running queued:{RESET} {prev}"
                     self._record(ev.session_key, msg)
                     if is_active:

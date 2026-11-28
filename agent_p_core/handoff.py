@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from agent_p_core.pastes import collapse
 from agent_p_core.ask import plain_reply
 from agent_p_core.ledger import DIFF_FILE_RE, StateEvent, render_state_block, replay_ledger
 from agent_p_core.outcomes import HandoffOutcome
@@ -101,7 +102,7 @@ def run_handoff(
             pass
 
     if not summary:
-        goal = turns[0].prompt.strip().splitlines()[0][:140] if turns else "(none)"
+        goal = collapse(turns[0].prompt).strip().splitlines()[0][:140] if turns else "(none)"
         verified = [t for t in turns if t.verdict == "verified" and t.response.strip()]
         last_good = plain_reply(verified[-1].response).splitlines()[0][:180] if verified else "(none)"
         summary = (
