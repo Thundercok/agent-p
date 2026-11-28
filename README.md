@@ -12,6 +12,23 @@
 
 ---
 
+## Contents
+
+- [Overview](#1-overview)
+- [Visual Preview](#visual-preview)
+- [What RAT Actually Does](#2-what-rat-actually-does)
+- [Architecture](#3-architecture)
+- [Privacy & Data Boundaries](#4-privacy--data-boundaries)
+- [Standalone Use & Integration Boundary](#5-standalone-use--integration-boundary)
+- [Getting Started](#6-getting-started)
+- [Usage](#7-usage)
+- [Testing & Reliability](#8-testing--reliability)
+- [Current Scope & Known Limitations](#9-current-scope--known-limitations)
+- [Roadmap](#10-roadmap)
+- [License](#11-license)
+
+---
+
 ## 1. Overview
 
 **Deterministic Local Assistant (RAT)** is an independently runnable local-first assistant and document intelligence toolkit for macOS. Its desktop shell, CLI, indexing pipeline, retrieval engine, and capability contracts are part of this repository; it does not require another project to function. Local processing is the default for supported workflows. Optional provider-backed features must be configured and invoked explicitly.
