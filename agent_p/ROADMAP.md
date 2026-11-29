@@ -44,7 +44,7 @@ Bước 1 đã xong. Đo bằng `tools/measure_desk_latency.py`, số nền ở 
 | 2.0 | Index đọc đúng tài liệu thật: bỏ qua repo code, ưu tiên PDF và Office, ghi dần ngay khi quét, dùng `config.indexed_directories` | Trên máy thật có PDF được index trong phút đầu (đo 2026-11-03: quét 63 giây mới bắt đầu, trần 5.000 file có 4.709 `.txt`, chỉ 14 PDF) |
 | 2.1 | Công cụ tìm của Chuột dùng index theo nghĩa | "tiền cọc phòng trọ là bao nhiêu?" trả lời từ file có sẵn và chỉ rõ file |
 | 2.2 | Ngăn tiếng Trung từ gốc, thử lại chỉ là lưới an toàn | Bộ câu tiếng Việt không còn kích hoạt thử lại |
-| 2.3 | Dán đoạn văn vào ô nhập rồi nhấn Enter là dịch, dùng lại nhận diện đoạn văn của `goal_routing`. Đã xong | Đoạn tiếng Anh dài ra bản dịch, không qua model |
+| 2.3 | Dán đoạn văn vào ô nhập rồi nhấn Enter là dịch, dùng lại nhận diện đoạn văn của `goal_routing`. Chưa nối: không nơi nào gọi `goal_routing`, đã xóa 2026-12-11 | Đoạn tiếng Anh dài ra bản dịch, không qua model |
 | 2.4 | Thả hoặc dán ảnh chụp để OCR rồi dịch, lấy `agent_p/ui/image_*.py` từ tag `rat-lite-0.6.0`. Đã xong | Ảnh chụp đoạn PDF ra bản dịch |
 | 2.6 | Chỉ câu nói rõ "app", "mở" hoặc đúng tên app mới đưa app lên đầu; còn lại file trước. Đã xong | "chỉnh ảnh" có file thì ⌘1 mở file; "app chỉnh ảnh" và "mở word" vẫn ra app |
 | 2.7 | Đo độ đúng của tìm theo nghĩa trên file thật, rồi mới chỉnh ngưỡng và cách xếp hạng. Đã xong | Có bộ câu hỏi mẫu và tỉ lệ file đúng nằm trong 3 kết quả đầu. Công cụ: `tools/measure_search_quality.py`. Đo 2026-11-09 trên 23 câu nháp: tách điểm tên file (`FILENAME_KEYWORD_WEIGHT = 0.10`), điểm nội dung (`KEYWORD_WEIGHT = 0.10`), nới `spread = 0.18` và chống nghẽn ngưỡng cắt bằng `raw_cutoff`: Top 1 tăng từ 3 lên 9, không ra giảm từ 9 xuống 3, MRR tăng từ 0.296 lên 0.473 |

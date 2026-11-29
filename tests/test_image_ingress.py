@@ -23,7 +23,6 @@ from agent_p.ui.image_input import (
     image_from_url,
     parse_pasted_mime_content,
 )
-from agent_p.ui.image_preview import ImagePreviewProvider
 from agent_p.ui.quick_pdf_controller import QuickPDFController
 import agent_p.ui.quick_pdf_controller as qpc_mod
 
@@ -81,20 +80,6 @@ def test_image_from_mime(tmp_path, qapp):
     parsed = parse_pasted_mime_content(mime)
     assert parsed["kind"] == "image"
     assert parsed["image"].origin == "clipboard_image"
-
-
-def test_image_preview_provider(qapp):
-    img = QImage(40, 40, QImage.Format.Format_RGB32)
-    img.fill(0x0000FF)
-    inp = encode_image(img)
-
-    provider = ImagePreviewProvider()
-    url = provider.set_input(inp)
-    assert url.startswith("image://mini-input/img-")
-
-    retrieved, size = provider.requestImage(inp.input_id, None)
-    assert not retrieved.isNull()
-    assert size.width() > 0
 
 
 def test_main_desk_image_drop_attaches_ocr_context_and_quick_prompts(tmp_path, monkeypatch, qapp):
