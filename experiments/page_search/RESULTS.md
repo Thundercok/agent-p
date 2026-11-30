@@ -419,7 +419,7 @@ Kết luận:
 
 ## Đo lại lần chạy thử trên máy rảnh (ghi trước khi chạy, 20/11/2026)
 
-Code: sau `6c313b6`. Với file có trang, khi không tìm ra trang thì RAT nói không tìm thấy, không gọi model. Cùng 3 câu, cùng ngưỡng như mục "Chạy thử cả đường hỏi", không đổi ngưỡng sau khi có số liệu.
+Code: sau `855ceb5`. Với file có trang, khi không tìm ra trang thì RAT nói không tìm thấy, không gọi model. Cùng 3 câu, cùng ngưỡng như mục "Chạy thử cả đường hỏi", không đổi ngưỡng sau khi có số liệu.
 
 - **Máy rảnh nghĩa là:** không còn job huấn luyện nào (`mlx_lm`, `structured_llm`, `run.sh`). Ghi lại swap và RAM trống ngay trước khi chạy.
 - **Chạy 2 lần liên tiếp.** "Mỗi câu không quá 20 s" áp dụng cho **mọi câu ở cả hai lần**, kể cả câu đầu của lần 1 (lúc model có thể chưa được nạp). Người dùng ở buổi quan sát cũng gặp câu đầu như vậy.
@@ -427,7 +427,7 @@ Code: sau `6c313b6`. Với file có trang, khi không tìm ra trang thì RAT nó
 
 ### Kết quả đo lại (`out_dry_run_ask_idle.txt`, 20/11/2026 03:45)
 
-Trước khi chạy: không còn job huấn luyện, RAM trống 63%, swap vẫn dùng 7,2/8 GB (phần còn lại từ job huấn luyện; macOS không thu swap về ngay). Code `22bdaab`.
+Trước khi chạy: không còn job huấn luyện, RAM trống 63%, swap vẫn dùng 7,2/8 GB (phần còn lại từ job huấn luyện; macOS không thu swap về ngay). Code `d4cb588`.
 
 | Câu | Trang RAT dẫn | Lần 1 | Lần 2 |
 |---|---|---|---|
@@ -453,7 +453,7 @@ Mỗi khi `num_ctx` đổi, Ollama tắt llama-server rồi khởi động lại
 
 ### Đo lại lần nữa, không có client nào khác (`out_dry_run_ask_clean.txt`, 20/11/2026 03:53)
 
-Cùng code (`4ae0aa1`), cùng 3 câu, cùng ngưỡng, 2 lần chạy liên tiếp. Trước lần 1, model đã được gỡ (`keep_alive: 0`), nên lần 1 bắt đầu từ lúc model chưa nạp. Trước khi chạy: không có job huấn luyện, RAM trống 33%, swap 7,4/8 GB (phần còn lại từ job cũ). Một app Windows chạy qua lớp giả lập vẫn dùng khoảng 100-130% CPU. Log Ollama trong lúc chạy: đúng 8 lần `/api/chat` (khớp số lần RAT gọi), 1 lần khởi động llama-server (lần nạp đầu).
+Cùng code (`6479e5c`), cùng 3 câu, cùng ngưỡng, 2 lần chạy liên tiếp. Trước lần 1, model đã được gỡ (`keep_alive: 0`), nên lần 1 bắt đầu từ lúc model chưa nạp. Trước khi chạy: không có job huấn luyện, RAM trống 33%, swap 7,4/8 GB (phần còn lại từ job cũ). Một app Windows chạy qua lớp giả lập vẫn dùng khoảng 100-130% CPU. Log Ollama trong lúc chạy: đúng 8 lần `/api/chat` (khớp số lần RAT gọi), 1 lần khởi động llama-server (lần nạp đầu).
 
 | Câu | Trang RAT dẫn | Lần 1 | Lần 2 |
 |---|---|---|---|
@@ -518,7 +518,7 @@ Sửa trong code (cùng ngày): `slm.py` có hằng `NUM_CTX = 8192`. `chat_with
 - cùng 3 câu, chạy 2 lần;
 - cùng ngưỡng của mục "Chạy thử cả đường hỏi".
 
-Code `880b940`, đã có `NUM_CTX`.
+Code `79d0bcb`, đã có `NUM_CTX`.
 
 Thêm một điều kiện để lần chạy được tính, dựa trên `~/.ollama/logs/server.log` trong lúc chạy:
 - đúng 9 lần `/api/chat`: 1 lần khởi động và 8 lần của 2 lượt chạy;
@@ -542,7 +542,7 @@ Còn lại, ngưỡng này không đo:
 - **p04 chỉ nhắc lại câu hỏi.** Trang dẫn đúng, nhưng câu trả lời không có nội dung nào từ slide. Buổi quan sát sẽ cho biết sinh viên có coi như vậy là đủ không, vì họ còn mở trang 85 ra xem được.
 - **Thời gian là của model đã nạp sẵn.** Ollama gỡ model sau 5 phút không dùng. Trong buổi quan sát, gọi khởi động ngay trước câu đầu, nếu không câu đầu sẽ mất thêm khoảng 1-4 s.
 
-### Nạp sẵn bằng code của app (`beef0e9`, `out_dry_run_ask_appwarm.txt`, 20/11/2026 09:33): không tính
+### Nạp sẵn bằng code của app (`a4efa9d`, `out_dry_run_ask_appwarm.txt`, 20/11/2026 09:33): không tính
 
 Cùng giao thức với lần chạy cổng, nhưng thay lệnh `curl` bằng `AssistantRuntime.warm_selected_document_model()`.
 
