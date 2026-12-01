@@ -1,0 +1,8 @@
+{
+  "name": "RAT Desk",
+  "description": "Local-first document intelligence desk with hybrid search, page-cited Q&A, En-Vi translation, study quizzes, and smart notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
