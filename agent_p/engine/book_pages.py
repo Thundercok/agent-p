@@ -3,8 +3,9 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from pathlib import Path
-import re
 import unicodedata
+
+from agent_p.engine.page_finder_link import page_finder
 
 
 class BookPageError(ValueError):
@@ -43,56 +44,14 @@ def page_metadata(path, reader, page, label):
             "page_numbering": "pdf_1_based", "extraction": "pdf_text"}
 
 
-def search_pages(path, query, *, start_page=1, max_pages=400, limit=5, context=None):
-    context = context or {}
-    query_words = re.findall(r"[^\W_]+", normalized(query))
-    terms = list(dict.fromkeys(query_words))
-    if not terms:
-        raise ValueError("Hãy nhập từ hoặc cụm từ cần tìm trong sách.")
-    with open_pdf(path) as reader:
-        count = len(reader.pages)
-        if not 1 <= start_page <= count:
-            raise BookPageError("invalid_page", f"Trang bắt đầu phải nằm trong khoảng 1–{count}.")
-        end = min(count, start_page + max_pages - 1)
-        labels = reader.page_labels
-        matches, textless, failures = [], [], []
-        for index in range(start_page - 1, end):
-            check_cancel(context)
-            try:
-                text = reader.pages[index].extract_text() or ""
-            except Exception as exc:
-                failures.append({"page": index + 1, "error": str(exc)[:200]})
-                continue
-            words = [(normalized(m.group()), m.start(), m.end())
-                     for m in re.finditer(r"[^\W_]+", unicodedata.normalize("NFC", text))]
-            if not words:
-                textless.append(index + 1)
-                continue
-            present = {word for word, _, _ in words}
-            if not set(terms) <= present:
-                continue
-            # Offsets and snippets refer to this exact extracted text, never model prose.
-            text = unicodedata.normalize("NFC", text)
-            anchor = next(start for word, start, _ in words if word in terms)
-            left, right = max(0, anchor - 100), min(len(text), anchor + 500)
-            snippet = text[left:right]
-            phrase = (" " + " ".join(query_words) + " ") in (" " + " ".join(word for word, _, _ in words) + " ")
-            occurrences = sum(word in terms for word, _, _ in words)
-            matches.append({**page_metadata(path, reader, index + 1, labels[index]),
-                            "snippet": snippet, "snippet_start": left,
-                            "matched_terms": terms, "phrase_match": phrase,
-                            "occurrences": occurrences})
-        matches.sort(key=lambda item: (not item["phrase_match"], -item["occurrences"], item["page"]))
-        return {"title": f"Trang sách · {path.name} · {query}",
-                "query": query, "path": str(path), "filename": path.name,
-                "items": matches[:limit], "matched_pages": len(matches),
-                "results_truncated": len(matches) > limit, "page_count": count,
-                "searched_range": [start_page, end], "pages_examined": end - start_page + 1,
-                "next_start_page": end + 1 if end < count else None,
-                "textless_pages": textless, "unreadable_pages": failures,
-                "search_mode": "all_query_words_accent_insensitive",
-                "notice": "Số trang tính từ 1 trong tệp PDF. Nhãn trang do PDF khai báo, có thể khác số in trên sách. "
-                          "Các trang không có văn bản trích xuất cần OCR để tìm nội dung."}
+def search_pages(path, query, **options):
+    """Pages containing the query words, found by page-finder."""
+    if page_finder is None:
+        raise BookPageError("page_search_unavailable", "Chưa cài page-finder nên chưa tìm được trang.")
+    try:
+        return page_finder.search_pages(path, query, **options)
+    except page_finder.BookPageError as exc:
+        raise BookPageError(exc.code, str(exc)) from exc
 
 
 def read_page(path, page, *, max_chars=8000, context=None):

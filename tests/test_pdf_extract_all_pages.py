@@ -3,10 +3,12 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+import pytest
 from PyQt6.QtCore import QPointF
 from PyQt6.QtGui import QGuiApplication, QPainter, QPdfWriter
 
 from agent_p.crawler.extractors import extract_document_content
+from agent_p.engine.page_finder_link import page_finder
 from agent_p.engine.page_match import best_page, query_terms, split_pages
 
 
@@ -26,6 +28,7 @@ def write_pdf(path, bodies):
     painter.end()
 
 
+@pytest.mark.skipif(page_finder is None, reason="page-finder repo not present")
 def test_a_slide_deck_is_read_past_page_25_and_its_late_page_can_be_picked(tmp_path):
     bodies = [f"Slide {n} pipeline stages overview" for n in range(1, 41)]
     bodies[37] = "Slide 38 branch prediction assumes not taken"

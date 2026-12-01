@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional
 
 from agent_p.crawler.db import Database, remove_vietnamese_accents
 from agent_p.crawler.extractors import extract_document_content
+from agent_p.engine.page_finder_link import page_finder
 from agent_p.engine.page_match import page_window, query_terms, split_pages
 from agent_p.kernel.contracts import Artifact, ArtifactAction
 from agent_p.kernel.registry import Capability, OperationDefinition
@@ -370,19 +371,20 @@ def create_documents_capability(db: Optional[Database] = None, semantic=None) ->
         return actions
 
     path_schema = {"type": "string", "description": "Exact indexed PDF path returned by search_documents."}
-    capability.register_operation(OperationDefinition(
-        "search_book_pages",
-        "Find PDF passages matching all query words (case/accent insensitive). "
-        "Use an exact indexed path from search_documents. Returns excerpts and 1-based PDF pages/labels, "
-        "which may differ from printed numbers. After max_pages, continue at next_start_page. "
-        "Report textless/scanned pages requiring OCR.",
-        {"type": "object", "properties": {
-            "file_path": path_schema, "query": {"type": "string", "maxLength": 300},
-            "limit": {"type": "integer", "minimum": 1, "maximum": 12, "default": 5},
-            "start_page": {"type": "integer", "minimum": 1, "default": 1},
-            "max_pages": {"type": "integer", "minimum": 1, "maximum": 400, "default": 400},
-        }, "required": ["file_path", "query"]}, handle_page_search,
-        artifact_kind="book_page_search", available_actions=page_actions))
+    if page_finder is not None:
+        capability.register_operation(OperationDefinition(
+            "search_book_pages",
+            "Find PDF passages matching all query words (case/accent insensitive). "
+            "Use an exact indexed path from search_documents. Returns excerpts and 1-based PDF pages/labels, "
+            "which may differ from printed numbers. After max_pages, continue at next_start_page. "
+            "Report textless/scanned pages requiring OCR.",
+            {"type": "object", "properties": {
+                "file_path": path_schema, "query": {"type": "string", "maxLength": 300},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 12, "default": 5},
+                "start_page": {"type": "integer", "minimum": 1, "default": 1},
+                "max_pages": {"type": "integer", "minimum": 1, "maximum": 400, "default": 400},
+            }, "required": ["file_path", "query"]}, handle_page_search,
+            artifact_kind="book_page_search", available_actions=page_actions))
     capability.register_operation(OperationDefinition(
         "read_book_page",
         "Read a 1-based PDF page returned by search_book_pages or requested by the user, with citations. "
