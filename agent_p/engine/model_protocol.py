@@ -12,6 +12,7 @@ import re
 import time
 from datetime import datetime
 
+from agent_p.engine.page_finder_link import page_finder
 from agent_p.engine.agent_types import ModelDecision, model_observation
 from agent_p.engine.completion import OUTCOME_SCHEMA
 from agent_p.engine.runtime_context import compact_model_context
@@ -30,7 +31,7 @@ def native_messages(runtime, goal, trajectory, *, history=None, previous_sources
         "Carry out every part of the latest request using the registered operations and their input contracts. "
         "Choose their order; retrieve available facts before asking the user. Read sources before describing their contents. "
         "search_documents returns file metadata, not file contents; inspect_artifact on that search only rereads metadata. "
-        "Use read_document for contents, or read_book_page for an exact PDF page; use search_book_pages to locate a passage. "
+        "Use read_document for contents, or read_book_page for an exact PDF page" + ("; use search_book_pages to locate a passage. " if page_finder else ". ") +
         "Use observed result IDs and revisions for changes; never invent a target or resolve ambiguity by guessing. "
         "Incomplete inputs can be submitted to an operation that supports asking for them inline. Export only when requested. "
         "When the user asks for a local file, use deliver_document on its observed indexed path to attach the original. "
@@ -68,7 +69,7 @@ def native_messages(runtime, goal, trajectory, *, history=None, previous_sources
             "a Vietnamese question gets a Vietnamese answer. "
             "For a filename without an observed exact path, call search_documents first. Never guess directories. "
             "Search results and inspect_artifact on them are metadata, not file contents. "
-            "Read with read_document; locate PDF passages with search_book_pages and read exact pages with read_book_page. "
+            "Read with read_document; " + ("locate PDF passages with search_book_pages and " if page_finder else "") + "read exact pages with read_book_page. "
             "Read before summarizing/quoting. Attach originals with deliver_document when requested. "
             "Use observed paths, IDs and revisions; never invent contents or targets. "
             "Missing tool schema: request_operation_tools, then execute the tool. "

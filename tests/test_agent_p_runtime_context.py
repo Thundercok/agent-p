@@ -4,6 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from agent_p.engine.page_finder_link import page_finder
 from agent_p.crawler.db import Database
 from agent_p.engine.assistant_runtime import AssistantRuntime
 from agent_p.engine.completion import ExecutionJournal, TurnContract
@@ -166,7 +167,8 @@ def test_direct_native_loop_reads_and_hands_over_real_file_without_planner(runti
     calls = runtime.model_client.chat_with_meta.call_args_list
     assert not any(c.kwargs.get('response_format') for c in calls)
     assert {t['function']['name'] for t in calls[0].args[1]} == {
-        'search_documents', 'read_document', 'search_book_pages', 'read_book_page',
+        'search_documents', 'read_document', 'read_book_page',
+        *(['search_book_pages'] if page_finder else []),
         'deliver_document', 'inspect_artifact', 'request_operation_tools', 'synthesize_smart_note',
         'find_file_or_app', 'reveal_in_finder', 'open_document', 'list_running_tasks'}
     assert 'calculate' not in {t['function']['name'] for t in calls[1].args[1]}
