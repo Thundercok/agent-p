@@ -171,8 +171,8 @@ Indexing and search run on your Mac. Text can leave your Mac in these cases:
 - **Search (with files added), reader, notes and `/rat` commands**: run in the browser.
 - **Storage**: files and notes are kept in the browser's `localStorage`, unencrypted.
 - **Fonts**: loaded from Google Fonts.
-- **Network**: the server listens on `0.0.0.0`, so other devices on the same network can reach it. There is no login. Run it only on a network you trust.
-- **Python commands over the network**: `/api/rat/exec` runs RAT commands from a fixed list, and any device that can reach the server can call it. Some of them change things, such as `runs pause` and `tool run`. It only works when the server's Python has RAT's packages installed.
+- **Network**: the server listens on `127.0.0.1`, so only your Mac can reach it. There is no login. Setting `HOST=0.0.0.0` opens it to every device on your network, so do that only on a network you trust.
+- **Python commands**: `/api/rat/exec` runs RAT commands from a fixed list, and anything that can reach the server can call it. Some of them change things, such as `runs pause` and `tool run`. It only works when the server's Python has RAT's packages installed.
 - **Harness**: `/api/harness/run` sends the request to `HARNESS_API_URL` if you set it. If that is not set or fails, it uses Gemini when a key is set. The current screens do not call it.
 
 ---
@@ -224,7 +224,7 @@ The server does not read `.env` by itself. Load it in the same terminal before s
 set -a; source .env; set +a
 ```
 
-The other settings in `.env.example` are optional. `RAT_PYTHON_BIN` and `RAT_CLI_ENTRY` choose how the server starts the Python CLI; set both together, for example `.venv/bin/python` and `main.py`. `HARNESS_API_URL` and `HARNESS_API_TOKEN` point to an outside reasoning service.
+The other settings in `.env.example` are optional. `PORT` and `HOST` choose where the server listens. `RAT_PYTHON_BIN` and `RAT_CLI_ENTRY` choose how the server starts the Python CLI; set both together, for example `.venv/bin/python` and `main.py`. `HARNESS_API_URL` and `HARNESS_API_TOKEN` point to an outside reasoning service.
 
 The Python app also reads `GEMINI_API_KEY`. Use a different terminal for it if you do not want it to use Gemini.
 
@@ -368,9 +368,9 @@ Last local run, 2 December 2026: 1512 Python tests passed, 5 skipped, 3 expected
 
 ## 10. Roadmap
 
-- [ ] Connect the web desk screens to the Python CLI bridge, and limit the bridge to this Mac.
+- [ ] Connect the web desk screens to the Python CLI bridge.
 - [ ] Serve `/api/ask`, `/api/translate` and `/api/quiz` from the Python engine, so the web desk can work without Gemini.
-- [ ] Fix `npm start`, the shared `dist/` folder and the open network address of the web desk.
+- [ ] Fix `npm start` and the shared `dist/` folder of the web desk.
 - [ ] Check the web desk in CI.
 - [ ] Remove hardcoded user preferences from the Python config.
 - [ ] Separate the background file watcher from the desk.
