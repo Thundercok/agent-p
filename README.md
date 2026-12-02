@@ -1,20 +1,31 @@
 # Deterministic Local Assistant (RAT)
 <p align="center">
-  <strong>A standalone local-first macOS assistant and document intelligence toolkit, with a desktop interface, headless CLI, and optional MCP integration.</strong>
+  <strong>A document assistant for macOS: search your files, ask questions with page citations, translate English and Vietnamese, and make study quizzes.</strong>
 </p>
 
 <p align="center">
+  <a href="https://github.com/Thundercok/deterministic-local-assistant/actions/workflows/ci.yml"><img src="https://github.com/Thundercok/deterministic-local-assistant/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%2B-blue.svg?style=flat-square" alt="Python 3.11+" /></a>
   <a href="https://developer.apple.com/metal/"><img src="https://img.shields.io/badge/Platform-macOS%20(Apple%20Silicon)-black?style=flat-square" alt="macOS Apple Silicon" /></a>
-  <a href="https://www.riverbankcomputing.com/software/pyqt/"><img src="https://img.shields.io/badge/UI-PyQt6%20%2F%20Qt%20Quick-41CD52.svg?style=flat-square" alt="PyQt6" /></a>
-  <a href="https://github.com/ml-explore/mlx"><img src="https://img.shields.io/badge/Engine-MLX%20%2F%20Local%20SLM-orange.svg?style=flat-square" alt="MLX Engine" /></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/Web%20desk-React%20%2F%20TypeScript-5b774e?style=flat-square" alt="React and TypeScript web desk" /></a>
+  <a href="https://www.riverbankcomputing.com/software/pyqt/"><img src="https://img.shields.io/badge/Native%20desk-PyQt6%20%2F%20Qt%20Quick-41CD52.svg?style=flat-square" alt="PyQt6 native desk" /></a>
 </p>
+
+<p align="center">
+  <img src="docs/images/web_desk_home.jpg" alt="RAT Desk home screen: a paper-style panel with four sticker tabs and the Chuột input box" width="85%" />
+</p>
+
+> [!IMPORTANT]
+> RAT has two separate parts. The **Python app** does its work on your Mac by default, with a few online exceptions.
+> The new **web desk** sends text to Google Gemini for questions, translation and quizzes.
+> See [Privacy & Data Boundaries](#4-privacy--data-boundaries).
 
 ---
 
 ## Contents
 
 - [Overview](#1-overview)
+- [Current Status](#current-status)
 - [Visual Preview](#visual-preview)
 - [What RAT Actually Does](#2-what-rat-actually-does)
 - [Architecture](#3-architecture)
@@ -31,157 +42,245 @@
 
 ## 1. Overview
 
-**Deterministic Local Assistant (RAT)** is an independently runnable local-first assistant and document intelligence toolkit for macOS. Its desktop shell, CLI, indexing pipeline, retrieval engine, and capability contracts are part of this repository; it does not require another project to function. Local processing is the default for supported workflows. Optional provider-backed features must be configured and invoked explicitly.
+RAT helps you find, read and ask about your own documents. Its mascot, Chuột ("mouse" in Vietnamese), speaks Vietnamese.
 
-The platform operates across two complementary environments:
-- **Resident Desktop Shell (RAT)**: A background tray and hotkey-driven interface built on PyQt6 / Qt Quick for instant searching, PDF inspection, and application control.
-- **Headless CLI & Kernel**: A modular command-line suite and capability registry for indexing, local Q&A, diagnostics, and code review.
+- **Web desk (RAT Desk)**: the new look, built with React and TypeScript. It runs in the browser on files you add to it.
+- **Python app**: a menu-bar app with a global hotkey and a native desk (PyQt6 / Qt Quick), a command-line tool, and an MCP server for agents. It searches folders on your Mac.
+
+The two parts do not talk to each other yet. The web desk has its own search code and does not use the Python engine, its index or its local models.
+
+## Current Status
+
+As of 3 December 2026:
+
+| Part | State |
+|---|---|
+| Python app and CLI | Works. The full test suite passes in CI on macOS. |
+| Web desk: adding files, search, page reader, notes, `/rat` commands | Works in development mode, without any API key. |
+| Web desk: questions, translation, quizzes | Needs a Gemini API key. Not available offline. |
+| Web desk: `npm start` (production mode) | Broken. See [Known Limitations](#9-current-scope--known-limitations). |
+| Web desk using the Python engine | Planned, not started. |
 
 ---
 
 ## Visual Preview
 
+### Web desk
+
+Chuột's panel comes in a cream paper look for day and a lantern look for night. The screens below use a small sample file.
+
 <p align="center">
-  <img src="docs/images/omnibar_search.png" alt="RAT Omnibar Search" width="85%" />
+  <img src="docs/images/web_desk_search.jpg" alt="Search result on the web desk with the page number and matching text" width="48%" />
+  <img src="docs/images/web_desk_lantern.jpg" alt="The same desk in the night look" width="48%" />
   <br>
-  <em>Instant Apple Spotlight-style hybrid search with semantic reranking and latency counters</em>
+  <em>Left: search result with its page · Right: night look</em>
 </p>
 
 <p align="center">
-  <img src="docs/images/document_desk.png" alt="RAT Document Desk" width="48%" />
-  <img src="docs/images/chat_assistant.png" alt="RAT Assistant Stream" width="48%" />
+  <img src="docs/images/web_desk_reader.jpg" alt="Page reader open at the matching page with the search words highlighted" width="85%" />
   <br>
-  <em>Left: Document inspection desk with page citations · Right: Local on-device assistant dialogue stream</em>
+  <em>Page reader, opened from a search result, with the search words highlighted</em>
 </p>
+
+<details>
+<summary><strong>Native desk (PyQt6), screenshots from November 2026</strong></summary>
+
+These were added on 14 November 2026. The answer screen has changed since then.
+
+<p align="center">
+  <img src="docs/images/omnibar_search.png" alt="Native desk search" width="85%" />
+</p>
+<p align="center">
+  <img src="docs/images/document_desk.png" alt="Native document desk" width="48%" />
+  <img src="docs/images/chat_assistant.png" alt="Native assistant chat" width="48%" />
+</p>
+
+</details>
 
 ---
 
 ## 2. What RAT Actually Does
 
-Unlike purely conversational chatbots or theoretical routing benchmarks, RAT integrates directly with your local workspace:
+### Python app
 
-1. **True Hybrid Search (FTS5 + Dense Vectors)**: Indexes local folders and combines SQLite full-text search with vector embeddings via Reciprocal Rank Fusion (RRF) and HyDE query expansion.
-2. **Deep Document & PDF Intelligence**: Extracts text, page evidence, and structured excerpts from local PDFs, DOCX, and source trees without uploading them to external servers.
-3. **Local SLM Inference**: Executes small language models (such as Qwen 2.5) locally using native MLX on Apple Silicon for zero-cost, offline question answering.
-4. **Desktop Automation & System Integration**: Global hotkey activation, macOS Application bundle resolver, and verified system launch workflows.
-5. **Headless Code Review & Diagnostics**: Multi-lens diff inspection (missing imports, boundary invariants, code hygiene) and deterministic execution verifiers.
+1. **Search**: indexes local folders and combines keyword search (SQLite FTS5) with meaning-based search (vector embeddings).
+2. **Documents**: reads text and page numbers from PDF, Word, PowerPoint, Excel and source files.
+3. **Questions**: answers with a small local model through Ollama or MLX.
+4. **Translation**: English and Vietnamese models that run on your Mac.
+5. **Quizzes**: keeps a question only if its quote is found in the source text.
+6. **Mac actions**: global hotkey, opening apps and files.
+7. **Code review and health checks** from the command line.
+
+### Web desk
+
+1. **Files**: PDF, Markdown, TXT, JSON and CSV. Only the first 60 pages of a PDF are read. Scanned pages have no text, because there is no OCR.
+2. **Search**: ranks pages by keywords and by similar spelling, in the browser. It does not use an embedding model.
+3. **Page reader**: opens the matching page and highlights the words you searched for.
+4. **Questions, translation, quizzes**: written by Gemini. Each answer is compared with the source pages by word overlap and by the numbers in it. This is a rough check, not proof that the answer is right. Quizzes are not checked.
+5. **Notes**: save answers and excerpts, and download them as Markdown.
 
 ---
 
 ## 3. Architecture
 
 ```
-RAT Runtime Architecture
+deterministic-local-assistant
 │
-├── rat/os/               Desktop Resident & System Layer
-│   ├── app.py            ResidentApplication lifecycle, tray, and event loop
-│   ├── crash_shield.py   Global exception protection and crash recovery
-│   └── diagnostics.py    Isolated state verification and telemetry
+├── Web desk (React + TypeScript)
+│   ├── server.ts             Express server: /api/health, /api/ask, /api/translate, /api/quiz (Gemini)
+│   ├── src/App.tsx           Main screen and state
+│   ├── src/components/       Chuột's card, input box, reader, translate, quiz, notes
+│   └── src/engine/           Search, input routing, slash commands, file reading
 │
-├── rat/ui/               Presentation Layer (PyQt6 & Qt Quick)
-│   ├── quick_app.py      Quick desktop launcher and application entry
-│   ├── quick/            Modular Qt Quick views (Desk, Paper, Mascot, Settings)
-│   └── quick_pdf_controller.py  State management and document controller
+├── Python app
+│   ├── main.py               Entry point for the desk and the CLI
+│   ├── rat/os/               Menu-bar app, hotkey, crash protection, health checks
+│   ├── rat/ui/               Native desk (PyQt6 & Qt Quick)
+│   ├── rat/engine/           Search, local models, translation, quizzes, verification
+│   ├── rat/crawler/          File reading, indexing, SQLite storage
+│   ├── rat/kernel/           Registered operations used by the desk, CLI and MCP server
+│   └── reasoning/            Reasoning runtime
 │
-├── rat/engine/           Intelligence & Reasoning Engine
-│   ├── hybrid_search.py  FTS5 + vector embedding search via RRF
-│   ├── slm.py            Local SLM management and inference
-│   ├── mlx_document_session.py  Native Apple Silicon MLX chat runtime
-│   └── verification.py   Deterministic operation checkers and verifiers
-│
-├── rat/crawler/          Filesystem & Storage
-│   ├── indexer.py        Document intake, hashing, and chunking
-│   └── db.py             SQLite database and FTS5 full-text storage
-│
-└── rat/kernel/           Modular Capability & Tool Contracts
-    ├── registry.py       Capability and OperationDefinition registry
-    └── capabilities/     Documents, Applications, Finder, Code Review
+├── tests/                    Python tests
+├── tools/                    Build and measurement scripts
+└── docs/                     Plans and images
 ```
 
 ---
 
 ## 4. Privacy & Data Boundaries
 
-* **Local-First Processing**: Document indexing, vector generation, and search queries execute entirely on your machine. No telemetry or personal documents are transmitted to external servers by default.
-* **Conditional Escalation**: When optional external models or web lookups are explicitly enabled by the user, only the selected task snippet is sent to the configured provider.
-* **Bounded Verifiers**: Operational verifiers run deterministically on local data (AST evaluation, schema validation, evidence matching). They provide reproducible validation for explicitly supported constraints rather than speculative scoring.
+### Python app
+
+Indexing and search run on your Mac. Text can leave your Mac in these cases:
+
+- **Translation**: the default setting, `automatic`, uses the local models first. It uses Google's online translation if the models are missing, or if the languages are not English and Vietnamese. Online services can also step in when a translation fails. Choose the `local` setting to never go online.
+- **Document questions** (such as the `ask` command): if the local model cannot answer and a Gemini or OpenAI key is set, text from your files goes to that provider (up to 12,000 characters for `ask`).
+- **Web reading**: opens a public page when you ask for it.
+
+### Web desk
+
+- **Questions**: sends your question and the text of the matching pages (up to 4) to Gemini.
+- **Translation**: sends the text you translate to Gemini.
+- **Quizzes**: sends up to the first 8 pages of the document to Gemini.
+- **Search, reader, notes and `/rat` commands**: run in the browser.
+- **Storage**: files and notes are kept in the browser's `localStorage`, unencrypted.
+- **Fonts**: loaded from Google Fonts.
+- **Network**: the server listens on `0.0.0.0`, so other devices on the same network can reach it. Run it only on a network you trust.
 
 ---
 
 ## 5. Standalone Use & Integration Boundary
 
-RAT is a standalone application, not a wrapper around the other repositories in this GitHub profile. It can be installed and used on its own through the desktop UI or CLI. Its capability registry and MCP server provide optional integration points for external clients.
+RAT runs on its own and does not need any other repository in this GitHub profile to be open.
 
-- **Standalone mode:** run the desktop application or CLI directly from this repository.
-- **Agent mode:** use the JSON CLI contract or connect an MCP-compatible client to the stdio server.
-- **Extension mode:** external projects may expose their own tools through documented contracts/adapters. They should remain independently installable and should not need to import RAT internals just to provide their core functionality.
+- **Standalone mode:** run the desk or the CLI directly from this repository.
+- **Agent mode:** use the JSON CLI output or connect an MCP client to the stdio server.
+- **Extension mode:** other projects can offer their own tools through documented contracts. They should not need to import RAT internals.
 
-RAT does not automatically install, download, or enable every independent project. Each integration has its own dependencies, permissions, and setup.
+RAT does not install or turn on other projects by itself.
 
 ---
 
 ## 6. Getting Started
 
-### Prerequisites
-- **macOS** (Optimized for Apple Silicon: M1 / M2 / M3 / M4)
-- **Python 3.11+**
-- Package manager: [`uv`](https://github.com/astral-sh/uv) (the lock file is the only dependency source)
+```bash
+git clone https://github.com/Thundercok/deterministic-local-assistant.git
+cd deterministic-local-assistant
+```
 
-### Installation
+### Python app
+
+You need macOS (Apple Silicon recommended), Python 3.11+ and [`uv`](https://github.com/astral-sh/uv).
 
 ```bash
-# Clone repository
-git clone https://github.com/Thundercok/selective-delegation-agent.git
-cd selective-delegation-agent
-
-# Install the pinned dependencies from uv.lock
 uv sync
 ```
+
+### Web desk
+
+You need [Bun](https://bun.sh) and Node.js 22.13 or newer.
+
+```bash
+bun install --frozen-lockfile
+```
+
+A Gemini key is only needed for questions, translation and quizzes. Copy the example file and put your key in `.env` (git ignores it):
+
+```bash
+cp .env.example .env
+```
+
+The server does not read `.env` by itself. Load it in the same terminal before starting:
+
+```bash
+set -a; source .env; set +a
+```
+
+The Python app also reads `GEMINI_API_KEY`. Use a different terminal for it if you do not want it to use Gemini.
 
 ---
 
 ## 7. Usage
 
-If using `uv`, you can prefix commands with `uv run` (or activate `.venv` with `source .venv/bin/activate`).
-
-### Launch Desktop Application (GUI)
+### Web desk
 
 ```bash
-# Launch default Unified Qt Quick Desk
-uv run python main.py
-# (or: python3 main.py with .venv active)
+bun run dev
+```
 
-# Launch Quick PDF inspection mode
+Then open `http://localhost:3000`.
+
+| Type this | What it does |
+|---|---|
+| A question | Answers from your files, with the page |
+| `tìm: <words>` | Searches your files |
+| `dịch: <text>` | Translates between English and Vietnamese |
+| `quiz: <topic>` | Makes a quiz from a document |
+| `/rat status`, `/rat search`, `/rat dedup`, `/rat tools` | Runs a command on the desk |
+
+Keys: `⌘K` or `/` goes to the input box, `⌘1` to `⌘3` open a search result, and `Esc` goes back or hides the desk.
+
+### Native desk
+
+```bash
+# Open the desk
+uv run python main.py
+
+# Open PDF mode
 uv run python main.py quick-pdf
 ```
+
+The default hotkey is `⌥⇧Space` for the desk and `⌥⇧R` to read the selected text.
 
 ### CLI Commands
 
 ```bash
-# Index configured directories
+# Index folders
 uv run python main.py index
 
-# Natural language hybrid search
+# Search
 uv run python main.py search "báo cáo tài chính quý 3"
 
-# Query local SLM about an indexed document
+# Ask about an indexed document
 uv run python main.py ask "contract_2026.pdf" "What are the payment terms?"
 
-# Offline chat with a specific file using local MLX model
+# Chat offline with one indexed file, using a local MLX model
 uv run python main.py ask-file /path/to/doc.pdf --model-path /path/to/mlx-model
 
-# Detect duplicate files and document revision trees
+# Find duplicate files and document versions
 uv run python main.py dedup
 
-# Multi-lens automated code review (local diff or GitHub PR)
+# Review code (local changes or a GitHub pull request)
 uv run python main.py review
 uv run python main.py review 5 --repo owner/repo
 
-# Check indexing and SLM engine status
+# Show index status, or run health checks
 uv run python main.py status
+uv run python main.py doctor
 ```
 
-### Dùng từ agent
+### Using RAT from an agent
 
 People and agents such as Claude Code can call the same CLI. In examples below, `rat` is shorthand for `uv run python main.py` from the repository root; it is not a separately installed executable by default. With `--json`, supported commands print one JSON object to stdout:
 `{"schema": "rat.cli/1", "command", "argv", "ok", "exit_code", "data", "view"}`. Agents parse
@@ -212,7 +311,7 @@ For MCP clients (Claude Code, Cursor, Native), point stdio transport to:
 ```json
 {
   "command": "uv",
-  "args": ["run", "--directory", "/path/to/selective-delegation-agent", "python", "main.py", "mcp"]
+  "args": ["run", "--directory", "/path/to/deterministic-local-assistant", "python", "main.py", "mcp"]
 }
 ```
 
@@ -222,33 +321,48 @@ The run monitor only reads `audit/*/run.log` and the process table. The monitore
 
 ## 8. Testing & Reliability
 
-The test suite covers unit logic, contract schemas, and isolated diagnostic states. Run from the repository root:
-
 ```bash
-# Run task memory and capability tests
-uv run pytest tests/test_rat_task_memory.py tests/test_code_review_capability.py
+# Python: full suite, as CI runs it
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software uv run pytest -q
 
-# Run verification suite
-uv run pytest tests/test_rat_verification.py
+# Web desk: tests and type check
+bun run test
+bun run lint
 ```
+
+CI runs the Python suite on macOS for every push and pull request to `main`. It does not check the web desk yet.
+
+Last local run, 2 December 2026: 1512 Python tests passed, 5 skipped, 3 expected failures. Web desk, 3 December 2026: 12 of 12 tests passed and the type check was clean.
 
 ---
 
 ## 9. Current Scope & Known Limitations
 
-- **Platform Specifics**: Resident background integration and hotkeys currently target macOS. Linux and Windows run primarily in headless / CLI mode.
-- **Model Hardware Bounds**: MLX inference is available on supported Apple Silicon systems. Performance and feasible model size depend on unified memory; 16GB+ is a practical starting point for smaller quantized models, not a guarantee for every 7B+ workload.
-- **Optional Cloud Features**: Any configured external provider has its own data handling terms. Review the provider and the specific command before sending document excerpts or other content.
-- **Active Refactoring**: Work is underway to further decouple `rat/main.py` bootstrap routing from the `ResidentApplication` lifecycle.
+### Web desk
+
+- **`npm start` crashes**: the route `app.get('*')` in `server.ts` is not valid in Express 5. Use `bun run dev`.
+- **`bun run build` can delete files**: it empties `dist/` first, and the Mac app build (`tools/build_app.sh`) uses the same folder. Move anything you need out of `dist/` before building.
+- **Match scores can go above 100%** in search results.
+- **All three step stickers turn green on a plain search**, even though no answer was checked.
+- **Browser storage is limited**: a large library may not be saved, and the app does not warn you.
+
+### Python app
+
+- **macOS first**: the menu-bar app and hotkeys need macOS.
+- **Model size depends on memory**: 16 GB is a practical start for small local models.
+- **Packaged app not proven**: installing the `.app` on a clean Mac has not been tested.
 
 ---
 
 ## 10. Roadmap
 
-- [ ] Complete profile configuration to eliminate hardcoded user preferences in CLI.
-- [ ] Decouple resident background watcher lifecycle from UI presentation.
-- [ ] Export standardized diagnostic health reports with JSON schema validation.
-- [ ] Expand standalone cross-platform CLI capabilities.
+- [ ] Serve `/api/ask`, `/api/translate` and `/api/quiz` from the Python engine, so the web desk can work without Gemini.
+- [ ] Fix `npm start`, the shared `dist/` folder and the open network address of the web desk.
+- [ ] Check the web desk in CI.
+- [ ] Remove hardcoded user preferences from the Python config.
+- [ ] Separate the background file watcher from the desk.
+- [ ] Export health reports with JSON schema validation.
+- [ ] Expand the CLI beyond macOS.
 
 ---
 
