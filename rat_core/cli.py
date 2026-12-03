@@ -57,10 +57,12 @@ def cmd_status(engine: WakeupEngine) -> int:
             detail = _c(r.note, "31")
         elif r.d7_rem is not None:
             bc = "31" if r.d7_rem < 15 else ("33" if r.d7_rem < 40 else "32")
-            t = "~" if r.quota_source == "estimated" else " "
-            detail = f"7d {t}{r.d7_rem:>3.0f}% {_c(smooth_bar(r.d7_rem, 10), bc)}"
+            t = "~" if r.quota_source == "estimated" else ""
+            d7_col = f"{t}{r.d7_rem:.0f}%".rjust(4)
+            detail = f"7d {d7_col} {_c(smooth_bar(r.d7_rem, 10), bc)}"
             if r.h5_rem is not None:
-                detail += _c(f"  5h {t}{r.h5_rem:.0f}%", "2")
+                h5_col = f"{t}{r.h5_rem:.0f}%".rjust(4)
+                detail += _c(f"  5h {h5_col}", "2")
             detail += _c(f"  ({r.quota_source})", "2")
         elif r.available:
             detail = _c(r.note, "2")
