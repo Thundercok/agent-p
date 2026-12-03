@@ -210,7 +210,7 @@ def run_shell(engine: WakeupEngine, initial_project: Path | None = None) -> int:
 
             engine.cfg.state_dir.mkdir(parents=True, exist_ok=True)
             words = [
-                "/p", "/c", "/new", "/handoff", "/archive", "/unarchive",
+                "/p", "/cd", "/c", "/new", "/handoff", "/archive", "/unarchive",
                 "/rename", "/agent", "/quota", "/diff", "/history", "/clear", "/help", "/quit",
             ]
             session = PromptSession(
@@ -256,6 +256,17 @@ def run_shell(engine: WakeupEngine, initial_project: Path | None = None) -> int:
         if line in ("/clear", "/cls", "clear", "cls"):
             print("\033[2J\033[H", end="", flush=True)
             _print_header(engine, chat_id, pinned_agent)
+            continue
+
+        if line.startswith("/cd "):
+            target = Path(line[4:].strip()).expanduser()
+            if target.is_dir():
+                resolved = store.add_project(target, state)
+                os.chdir(resolved)
+                chat_id = store.get_active_chat(resolved, state)
+                _print_header(engine, chat_id, pinned_agent)
+            else:
+                print(f"\033[31m  not a directory: {target}\033[0m")
             continue
 
         if line == "__PICK_PROJECT__" or line in ("/p", "/project"):
