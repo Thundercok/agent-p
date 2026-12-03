@@ -60,6 +60,7 @@ As of 3 December 2026:
 | Web desk: chat, questions, translation, quizzes | Needs a Gemini API key. Not available offline. |
 | Web desk: `npm start` (production mode) | Broken. See [Known Limitations](#9-current-scope--known-limitations). |
 | Web desk calling the Python CLI | Started. The server route exists, but it is not connected to the screens. |
+| Floating window for the web desk | Prototype. No hotkey and not packaged as an app yet. |
 | Workbench screens (`src/views/`) and reasoning harness | Code is in the repository, but the app does not open it. |
 
 ---
@@ -250,6 +251,16 @@ Then open `http://localhost:3000`.
 | `/rat status`, `/rat search`, `/rat dedup`, `/rat tools` | Runs a command on the desk |
 
 Keys: `⌘K` or `/` goes to the input box, `⌘1` to `⌘3` open a search result, and `Esc` goes back or hides the desk.
+
+### Floating window (prototype)
+
+Shows the web desk in a small window that stays on top of other apps. It needs the Python app and the web desk to be set up, and it starts the web server by itself.
+
+```bash
+uv run --with pyobjc-framework-WebKit python tools/float_prototype.py
+```
+
+To quit, use the 🐭 icon in the menu bar. It has no hotkey yet. It uses port 3987, so files and notes added at `localhost:3000` do not appear in it.
 
 ### Native desk
 
