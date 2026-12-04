@@ -11593,8 +11593,19 @@ function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
 	if (iconData.name) Component.displayName = toPascalCase(iconData.name);
 	return Component;
 }
+// node_modules/lucide-react/dist/esm/icons/activity.mjs
+var __iconData$57 = {
+	name: "activity",
+	size: 24,
+	node: [["path", {
+		d: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2",
+		key: "169zse"
+	}]]
+};
+__iconData$57.node;
+var Activity = createLucideIcon(__iconData$57);
 // node_modules/lucide-react/dist/esm/icons/app-window.mjs
-var __iconData$51 = {
+var __iconData$56 = {
 	name: "app-window",
 	size: 24,
 	node: [
@@ -11620,10 +11631,10 @@ var __iconData$51 = {
 		}]
 	]
 };
-__iconData$51.node;
-var AppWindow = createLucideIcon(__iconData$51);
+__iconData$56.node;
+var AppWindow = createLucideIcon(__iconData$56);
 // node_modules/lucide-react/dist/esm/icons/arrow-left-right.mjs
-var __iconData$50 = {
+var __iconData$55 = {
 	name: "arrow-left-right",
 	size: 24,
 	node: [
@@ -11645,10 +11656,10 @@ var __iconData$50 = {
 		}]
 	]
 };
-__iconData$50.node;
-var ArrowLeftRight = createLucideIcon(__iconData$50);
+__iconData$55.node;
+var ArrowLeftRight = createLucideIcon(__iconData$55);
 // node_modules/lucide-react/dist/esm/icons/arrow-left.mjs
-var __iconData$49 = {
+var __iconData$54 = {
 	name: "arrow-left",
 	size: 24,
 	node: [["path", {
@@ -11659,10 +11670,10 @@ var __iconData$49 = {
 		key: "x3x0zl"
 	}]]
 };
-__iconData$49.node;
-var ArrowLeft = createLucideIcon(__iconData$49);
+__iconData$54.node;
+var ArrowLeft = createLucideIcon(__iconData$54);
 // node_modules/lucide-react/dist/esm/icons/arrow-up-down.mjs
-var __iconData$48 = {
+var __iconData$53 = {
 	name: "arrow-up-down",
 	size: 24,
 	node: [
@@ -11684,10 +11695,10 @@ var __iconData$48 = {
 		}]
 	]
 };
-__iconData$48.node;
-var ArrowUpDown = createLucideIcon(__iconData$48);
+__iconData$53.node;
+var ArrowUpDown = createLucideIcon(__iconData$53);
 // node_modules/lucide-react/dist/esm/icons/arrow-up-right.mjs
-var __iconData$47 = {
+var __iconData$52 = {
 	name: "arrow-up-right",
 	size: 24,
 	node: [["path", {
@@ -11698,10 +11709,10 @@ var __iconData$47 = {
 		key: "1vkiza"
 	}]]
 };
-__iconData$47.node;
-var ArrowUpRight = createLucideIcon(__iconData$47);
+__iconData$52.node;
+var ArrowUpRight = createLucideIcon(__iconData$52);
 // node_modules/lucide-react/dist/esm/icons/arrow-up.mjs
-var __iconData$46 = {
+var __iconData$51 = {
 	name: "arrow-up",
 	size: 24,
 	node: [["path", {
@@ -11712,10 +11723,10 @@ var __iconData$46 = {
 		key: "x0mq9r"
 	}]]
 };
-__iconData$46.node;
-var ArrowUp = createLucideIcon(__iconData$46);
+__iconData$51.node;
+var ArrowUp = createLucideIcon(__iconData$51);
 // node_modules/lucide-react/dist/esm/icons/bell.mjs
-var __iconData$45 = {
+var __iconData$50 = {
 	name: "bell",
 	size: 24,
 	node: [["path", {
@@ -11726,10 +11737,10 @@ var __iconData$45 = {
 		key: "11g9vi"
 	}]]
 };
-__iconData$45.node;
-var Bell = createLucideIcon(__iconData$45);
+__iconData$50.node;
+var Bell = createLucideIcon(__iconData$50);
 // node_modules/lucide-react/dist/esm/icons/book-open.mjs
-var __iconData$44 = {
+var __iconData$49 = {
 	name: "book-open",
 	size: 24,
 	node: [["path", {
@@ -11740,10 +11751,10 @@ var __iconData$44 = {
 		key: "1fyvmf"
 	}]]
 };
-__iconData$44.node;
-var BookOpen = createLucideIcon(__iconData$44);
+__iconData$49.node;
+var BookOpen = createLucideIcon(__iconData$49);
 // node_modules/lucide-react/dist/esm/icons/bookmark-plus.mjs
-var __iconData$43 = {
+var __iconData$48 = {
 	name: "bookmark-plus",
 	size: 24,
 	node: [
@@ -11761,10 +11772,10 @@ var __iconData$43 = {
 		}]
 	]
 };
-__iconData$43.node;
-var BookmarkPlus = createLucideIcon(__iconData$43);
+__iconData$48.node;
+var BookmarkPlus = createLucideIcon(__iconData$48);
 // node_modules/lucide-react/dist/esm/icons/bot.mjs
-var __iconData$42 = {
+var __iconData$47 = {
 	name: "bot",
 	size: 24,
 	node: [
@@ -11798,63 +11809,10 @@ var __iconData$42 = {
 		}]
 	]
 };
-__iconData$42.node;
-var Bot = createLucideIcon(__iconData$42);
-// node_modules/lucide-react/dist/esm/icons/bug.mjs
-var __iconData$41 = {
-	name: "bug",
-	size: 24,
-	node: [
-		["path", {
-			d: "M12 20v-9",
-			key: "1qisl0"
-		}],
-		["path", {
-			d: "M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z",
-			key: "uouzyp"
-		}],
-		["path", {
-			d: "M14.12 3.88 16 2",
-			key: "qol33r"
-		}],
-		["path", {
-			d: "M21 21a4 4 0 0 0-3.81-4",
-			key: "1b0z45"
-		}],
-		["path", {
-			d: "M21 5a4 4 0 0 1-3.55 3.97",
-			key: "5cxbf6"
-		}],
-		["path", {
-			d: "M22 13h-4",
-			key: "1jl80f"
-		}],
-		["path", {
-			d: "M3 21a4 4 0 0 1 3.81-4",
-			key: "1fjd4g"
-		}],
-		["path", {
-			d: "M3 5a4 4 0 0 0 3.55 3.97",
-			key: "1d7oge"
-		}],
-		["path", {
-			d: "M6 13H2",
-			key: "82j7cp"
-		}],
-		["path", {
-			d: "m8 2 1.88 1.88",
-			key: "fmnt4t"
-		}],
-		["path", {
-			d: "M9 7.13V6a3 3 0 1 1 6 0v1.13",
-			key: "1vgav8"
-		}]
-	]
-};
-__iconData$41.node;
-var Bug = createLucideIcon(__iconData$41);
+__iconData$47.node;
+var Bot = createLucideIcon(__iconData$47);
 // node_modules/lucide-react/dist/esm/icons/check.mjs
-var __iconData$40 = {
+var __iconData$46 = {
 	name: "check",
 	size: 24,
 	node: [["path", {
@@ -11862,10 +11820,10 @@ var __iconData$40 = {
 		key: "1gmf2c"
 	}]]
 };
-__iconData$40.node;
-var Check = createLucideIcon(__iconData$40);
+__iconData$46.node;
+var Check = createLucideIcon(__iconData$46);
 // node_modules/lucide-react/dist/esm/icons/chevron-down.mjs
-var __iconData$39 = {
+var __iconData$45 = {
 	name: "chevron-down",
 	size: 24,
 	node: [["path", {
@@ -11873,10 +11831,10 @@ var __iconData$39 = {
 		key: "qrunsl"
 	}]]
 };
-__iconData$39.node;
-var ChevronDown = createLucideIcon(__iconData$39);
+__iconData$45.node;
+var ChevronDown = createLucideIcon(__iconData$45);
 // node_modules/lucide-react/dist/esm/icons/chevron-left.mjs
-var __iconData$38 = {
+var __iconData$44 = {
 	name: "chevron-left",
 	size: 24,
 	node: [["path", {
@@ -11884,10 +11842,10 @@ var __iconData$38 = {
 		key: "1wnfg3"
 	}]]
 };
-__iconData$38.node;
-var ChevronLeft = createLucideIcon(__iconData$38);
+__iconData$44.node;
+var ChevronLeft = createLucideIcon(__iconData$44);
 // node_modules/lucide-react/dist/esm/icons/chevron-right.mjs
-var __iconData$37 = {
+var __iconData$43 = {
 	name: "chevron-right",
 	size: 24,
 	node: [["path", {
@@ -11895,10 +11853,10 @@ var __iconData$37 = {
 		key: "mthhwq"
 	}]]
 };
-__iconData$37.node;
-var ChevronRight = createLucideIcon(__iconData$37);
+__iconData$43.node;
+var ChevronRight = createLucideIcon(__iconData$43);
 // node_modules/lucide-react/dist/esm/icons/chevron-up.mjs
-var __iconData$36 = {
+var __iconData$42 = {
 	name: "chevron-up",
 	size: 24,
 	node: [["path", {
@@ -11906,10 +11864,10 @@ var __iconData$36 = {
 		key: "153udz"
 	}]]
 };
-__iconData$36.node;
-var ChevronUp = createLucideIcon(__iconData$36);
+__iconData$42.node;
+var ChevronUp = createLucideIcon(__iconData$42);
 // node_modules/lucide-react/dist/esm/icons/circle-check.mjs
-var __iconData$35 = {
+var __iconData$41 = {
 	name: "circle-check",
 	size: 24,
 	node: [["circle", {
@@ -11923,10 +11881,10 @@ var __iconData$35 = {
 	}]],
 	aliases: ["check-circle-2"]
 };
-__iconData$35.node;
-var CircleCheck = createLucideIcon(__iconData$35);
+__iconData$41.node;
+var CircleCheck = createLucideIcon(__iconData$41);
 // node_modules/lucide-react/dist/esm/icons/circle-question-mark.mjs
-var __iconData$34 = {
+var __iconData$40 = {
 	name: "circle-question-mark",
 	size: 24,
 	node: [
@@ -11947,10 +11905,10 @@ var __iconData$34 = {
 	],
 	aliases: ["help-circle", "circle-help"]
 };
-__iconData$34.node;
-var CircleQuestionMark = createLucideIcon(__iconData$34);
+__iconData$40.node;
+var CircleQuestionMark = createLucideIcon(__iconData$40);
 // node_modules/lucide-react/dist/esm/icons/circle-x.mjs
-var __iconData$33 = {
+var __iconData$39 = {
 	name: "circle-x",
 	size: 24,
 	node: [
@@ -11971,10 +11929,10 @@ var __iconData$33 = {
 	],
 	aliases: ["x-circle"]
 };
-__iconData$33.node;
-var CircleX = createLucideIcon(__iconData$33);
+__iconData$39.node;
+var CircleX = createLucideIcon(__iconData$39);
 // node_modules/lucide-react/dist/esm/icons/columns-2.mjs
-var __iconData$32 = {
+var __iconData$38 = {
 	name: "columns-2",
 	size: 24,
 	node: [["rect", {
@@ -11990,10 +11948,10 @@ var __iconData$32 = {
 	}]],
 	aliases: ["columns"]
 };
-__iconData$32.node;
-var Columns2 = createLucideIcon(__iconData$32);
+__iconData$38.node;
+var Columns2 = createLucideIcon(__iconData$38);
 // node_modules/lucide-react/dist/esm/icons/copy.mjs
-var __iconData$31 = {
+var __iconData$37 = {
 	name: "copy",
 	size: 24,
 	node: [["rect", {
@@ -12009,10 +11967,10 @@ var __iconData$31 = {
 		key: "zix9uf"
 	}]]
 };
-__iconData$31.node;
-var Copy = createLucideIcon(__iconData$31);
+__iconData$37.node;
+var Copy = createLucideIcon(__iconData$37);
 // node_modules/lucide-react/dist/esm/icons/corner-down-left.mjs
-var __iconData$30 = {
+var __iconData$36 = {
 	name: "corner-down-left",
 	size: 24,
 	node: [["path", {
@@ -12023,10 +11981,10 @@ var __iconData$30 = {
 		key: "1kshq7"
 	}]]
 };
-__iconData$30.node;
-var CornerDownLeft = createLucideIcon(__iconData$30);
+__iconData$36.node;
+var CornerDownLeft = createLucideIcon(__iconData$36);
 // node_modules/lucide-react/dist/esm/icons/download.mjs
-var __iconData$29 = {
+var __iconData$35 = {
 	name: "download",
 	size: 24,
 	node: [
@@ -12044,10 +12002,10 @@ var __iconData$29 = {
 		}]
 	]
 };
-__iconData$29.node;
-var Download = createLucideIcon(__iconData$29);
+__iconData$35.node;
+var Download = createLucideIcon(__iconData$35);
 // node_modules/lucide-react/dist/esm/icons/external-link.mjs
-var __iconData$28 = {
+var __iconData$34 = {
 	name: "external-link",
 	size: 24,
 	node: [
@@ -12065,10 +12023,10 @@ var __iconData$28 = {
 		}]
 	]
 };
-__iconData$28.node;
-var ExternalLink = createLucideIcon(__iconData$28);
+__iconData$34.node;
+var ExternalLink = createLucideIcon(__iconData$34);
 // node_modules/lucide-react/dist/esm/icons/eye.mjs
-var __iconData$27 = {
+var __iconData$33 = {
 	name: "eye",
 	size: 24,
 	node: [["path", {
@@ -12081,10 +12039,10 @@ var __iconData$27 = {
 		key: "1v7zrd"
 	}]]
 };
-__iconData$27.node;
-var Eye = createLucideIcon(__iconData$27);
+__iconData$33.node;
+var Eye = createLucideIcon(__iconData$33);
 // node_modules/lucide-react/dist/esm/icons/eye-off.mjs
-var __iconData$26 = {
+var __iconData$32 = {
 	name: "eye-off",
 	size: 24,
 	node: [
@@ -12106,10 +12064,10 @@ var __iconData$26 = {
 		}]
 	]
 };
-__iconData$26.node;
-var EyeOff = createLucideIcon(__iconData$26);
+__iconData$32.node;
+var EyeOff = createLucideIcon(__iconData$32);
 // node_modules/lucide-react/dist/esm/icons/file-code.mjs
-var __iconData$25 = {
+var __iconData$31 = {
 	name: "file-code",
 	size: 24,
 	node: [
@@ -12131,10 +12089,10 @@ var __iconData$25 = {
 		}]
 	]
 };
-__iconData$25.node;
-var FileCode = createLucideIcon(__iconData$25);
+__iconData$31.node;
+var FileCode = createLucideIcon(__iconData$31);
 // node_modules/lucide-react/dist/esm/icons/file-plus-corner.mjs
-var __iconData$24 = {
+var __iconData$30 = {
 	name: "file-plus-corner",
 	size: 24,
 	node: [
@@ -12157,10 +12115,10 @@ var __iconData$24 = {
 	],
 	aliases: ["file-plus-2"]
 };
-__iconData$24.node;
-var FilePlusCorner = createLucideIcon(__iconData$24);
+__iconData$30.node;
+var FilePlusCorner = createLucideIcon(__iconData$30);
 // node_modules/lucide-react/dist/esm/icons/file-text.mjs
-var __iconData$23 = {
+var __iconData$29 = {
 	name: "file-text",
 	size: 24,
 	node: [
@@ -12186,10 +12144,10 @@ var __iconData$23 = {
 		}]
 	]
 };
-__iconData$23.node;
-var FileText = createLucideIcon(__iconData$23);
+__iconData$29.node;
+var FileText = createLucideIcon(__iconData$29);
 // node_modules/lucide-react/dist/esm/icons/flask-conical.mjs
-var __iconData$22 = {
+var __iconData$28 = {
 	name: "flask-conical",
 	size: 24,
 	node: [
@@ -12207,10 +12165,10 @@ var __iconData$22 = {
 		}]
 	]
 };
-__iconData$22.node;
-var FlaskConical = createLucideIcon(__iconData$22);
+__iconData$28.node;
+var FlaskConical = createLucideIcon(__iconData$28);
 // node_modules/lucide-react/dist/esm/icons/folder-open.mjs
-var __iconData$21 = {
+var __iconData$27 = {
 	name: "folder-open",
 	size: 24,
 	node: [["path", {
@@ -12218,10 +12176,10 @@ var __iconData$21 = {
 		key: "usdka0"
 	}]]
 };
-__iconData$21.node;
-var FolderOpen = createLucideIcon(__iconData$21);
+__iconData$27.node;
+var FolderOpen = createLucideIcon(__iconData$27);
 // node_modules/lucide-react/dist/esm/icons/keyboard.mjs
-var __iconData$20 = {
+var __iconData$26 = {
 	name: "keyboard",
 	size: 24,
 	node: [
@@ -12267,10 +12225,10 @@ var __iconData$20 = {
 		}]
 	]
 };
-__iconData$20.node;
-var Keyboard = createLucideIcon(__iconData$20);
+__iconData$26.node;
+var Keyboard = createLucideIcon(__iconData$26);
 // node_modules/lucide-react/dist/esm/icons/languages.mjs
-var __iconData$19 = {
+var __iconData$25 = {
 	name: "languages",
 	size: 24,
 	node: [
@@ -12300,10 +12258,10 @@ var __iconData$19 = {
 		}]
 	]
 };
-__iconData$19.node;
-var Languages = createLucideIcon(__iconData$19);
+__iconData$25.node;
+var Languages = createLucideIcon(__iconData$25);
 // node_modules/lucide-react/dist/esm/icons/layers.mjs
-var __iconData$18 = {
+var __iconData$24 = {
 	name: "layers",
 	size: 24,
 	node: [
@@ -12322,10 +12280,10 @@ var __iconData$18 = {
 	],
 	aliases: ["layers-3"]
 };
-__iconData$18.node;
-var Layers = createLucideIcon(__iconData$18);
+__iconData$24.node;
+var Layers = createLucideIcon(__iconData$24);
 // node_modules/lucide-react/dist/esm/icons/loader-circle.mjs
-var __iconData$17 = {
+var __iconData$23 = {
 	name: "loader-circle",
 	size: 24,
 	node: [["path", {
@@ -12334,10 +12292,10 @@ var __iconData$17 = {
 	}]],
 	aliases: ["loader-2"]
 };
-__iconData$17.node;
-var LoaderCircle = createLucideIcon(__iconData$17);
+__iconData$23.node;
+var LoaderCircle = createLucideIcon(__iconData$23);
 // node_modules/lucide-react/dist/esm/icons/maximize-2.mjs
-var __iconData$16 = {
+var __iconData$22 = {
 	name: "maximize-2",
 	size: 24,
 	node: [
@@ -12359,10 +12317,10 @@ var __iconData$16 = {
 		}]
 	]
 };
-__iconData$16.node;
-var Maximize2 = createLucideIcon(__iconData$16);
+__iconData$22.node;
+var Maximize2 = createLucideIcon(__iconData$22);
 // node_modules/lucide-react/dist/esm/icons/message-square.mjs
-var __iconData$15 = {
+var __iconData$21 = {
 	name: "message-square",
 	size: 24,
 	node: [["path", {
@@ -12370,10 +12328,10 @@ var __iconData$15 = {
 		key: "18887p"
 	}]]
 };
-__iconData$15.node;
-var MessageSquare = createLucideIcon(__iconData$15);
+__iconData$21.node;
+var MessageSquare = createLucideIcon(__iconData$21);
 // node_modules/lucide-react/dist/esm/icons/move.mjs
-var __iconData$14 = {
+var __iconData$20 = {
 	name: "move",
 	size: 24,
 	node: [
@@ -12403,10 +12361,10 @@ var __iconData$14 = {
 		}]
 	]
 };
-__iconData$14.node;
-var Move = createLucideIcon(__iconData$14);
+__iconData$20.node;
+var Move = createLucideIcon(__iconData$20);
 // node_modules/lucide-react/dist/esm/icons/paperclip.mjs
-var __iconData$13 = {
+var __iconData$19 = {
 	name: "paperclip",
 	size: 24,
 	node: [["path", {
@@ -12414,10 +12372,10 @@ var __iconData$13 = {
 		key: "1miecu"
 	}]]
 };
-__iconData$13.node;
-var Paperclip = createLucideIcon(__iconData$13);
+__iconData$19.node;
+var Paperclip = createLucideIcon(__iconData$19);
 // node_modules/lucide-react/dist/esm/icons/pencil-line.mjs
-var __iconData$12 = {
+var __iconData$18 = {
 	name: "pencil-line",
 	size: 24,
 	node: [
@@ -12435,10 +12393,21 @@ var __iconData$12 = {
 		}]
 	]
 };
-__iconData$12.node;
-var PencilLine = createLucideIcon(__iconData$12);
+__iconData$18.node;
+var PencilLine = createLucideIcon(__iconData$18);
+// node_modules/lucide-react/dist/esm/icons/play.mjs
+var __iconData$17 = {
+	name: "play",
+	size: 24,
+	node: [["path", {
+		d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z",
+		key: "10ikf1"
+	}]]
+};
+__iconData$17.node;
+var Play = createLucideIcon(__iconData$17);
 // node_modules/lucide-react/dist/esm/icons/puzzle.mjs
-var __iconData$11 = {
+var __iconData$16 = {
 	name: "puzzle",
 	size: 24,
 	node: [["path", {
@@ -12446,10 +12415,10 @@ var __iconData$11 = {
 		key: "w46dr5"
 	}]]
 };
-__iconData$11.node;
-var Puzzle = createLucideIcon(__iconData$11);
+__iconData$16.node;
+var Puzzle = createLucideIcon(__iconData$16);
 // node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs
-var __iconData$10 = {
+var __iconData$15 = {
 	name: "refresh-cw",
 	size: 24,
 	node: [
@@ -12471,10 +12440,32 @@ var __iconData$10 = {
 		}]
 	]
 };
-__iconData$10.node;
-var RefreshCw = createLucideIcon(__iconData$10);
+__iconData$15.node;
+var RefreshCw = createLucideIcon(__iconData$15);
+// node_modules/lucide-react/dist/esm/icons/rotate-ccw-clock.mjs
+var __iconData$14 = {
+	name: "rotate-ccw-clock",
+	size: 24,
+	node: [
+		["path", {
+			d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8",
+			key: "1357e3"
+		}],
+		["path", {
+			d: "M3 3v5h5",
+			key: "1xhq8a"
+		}],
+		["path", {
+			d: "M12 7v5l4 2",
+			key: "1fdv2h"
+		}]
+	],
+	aliases: ["history"]
+};
+__iconData$14.node;
+var RotateCcwClock = createLucideIcon(__iconData$14);
 // node_modules/lucide-react/dist/esm/icons/rotate-ccw.mjs
-var __iconData$9 = {
+var __iconData$13 = {
 	name: "rotate-ccw",
 	size: 24,
 	node: [["path", {
@@ -12485,10 +12476,43 @@ var __iconData$9 = {
 		key: "1xhq8a"
 	}]]
 };
-__iconData$9.node;
-var RotateCcw = createLucideIcon(__iconData$9);
+__iconData$13.node;
+var RotateCcw = createLucideIcon(__iconData$13);
+// node_modules/lucide-react/dist/esm/icons/scissors.mjs
+var __iconData$12 = {
+	name: "scissors",
+	size: 24,
+	node: [
+		["circle", {
+			cx: "6",
+			cy: "6",
+			r: "3",
+			key: "1lh9wr"
+		}],
+		["path", {
+			d: "M8.12 8.12 12 12",
+			key: "1alkpv"
+		}],
+		["path", {
+			d: "M20 4 8.12 15.88",
+			key: "xgtan2"
+		}],
+		["circle", {
+			cx: "6",
+			cy: "18",
+			r: "3",
+			key: "fqmcym"
+		}],
+		["path", {
+			d: "M14.8 14.8 20 20",
+			key: "ptml3r"
+		}]
+	]
+};
+__iconData$12.node;
+var Scissors = createLucideIcon(__iconData$12);
 // node_modules/lucide-react/dist/esm/icons/search.mjs
-var __iconData$8 = {
+var __iconData$11 = {
 	name: "search",
 	size: 24,
 	node: [["path", {
@@ -12501,10 +12525,10 @@ var __iconData$8 = {
 		key: "4ej97u"
 	}]]
 };
-__iconData$8.node;
-var Search = createLucideIcon(__iconData$8);
+__iconData$11.node;
+var Search = createLucideIcon(__iconData$11);
 // node_modules/lucide-react/dist/esm/icons/shield-check.mjs
-var __iconData$7 = {
+var __iconData$10 = {
 	name: "shield-check",
 	size: 24,
 	node: [["path", {
@@ -12515,10 +12539,10 @@ var __iconData$7 = {
 		key: "dzmm74"
 	}]]
 };
-__iconData$7.node;
-var ShieldCheck = createLucideIcon(__iconData$7);
+__iconData$10.node;
+var ShieldCheck = createLucideIcon(__iconData$10);
 // node_modules/lucide-react/dist/esm/icons/shield-exclamation-point.mjs
-var __iconData$6 = {
+var __iconData$9 = {
 	name: "shield-exclamation-point",
 	size: 24,
 	node: [
@@ -12537,10 +12561,32 @@ var __iconData$6 = {
 	],
 	aliases: ["shield-alert"]
 };
-__iconData$6.node;
-var ShieldExclamationPoint = createLucideIcon(__iconData$6);
+__iconData$9.node;
+var ShieldExclamationPoint = createLucideIcon(__iconData$9);
+// node_modules/lucide-react/dist/esm/icons/shield-x.mjs
+var __iconData$8 = {
+	name: "shield-x",
+	size: 24,
+	node: [
+		["path", {
+			d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+			key: "oel41y"
+		}],
+		["path", {
+			d: "m14.5 9.5-5 5",
+			key: "17q4r4"
+		}],
+		["path", {
+			d: "m9.5 9.5 5 5",
+			key: "18nt4w"
+		}]
+	],
+	aliases: ["shield-close"]
+};
+__iconData$8.node;
+var ShieldX = createLucideIcon(__iconData$8);
 // node_modules/lucide-react/dist/esm/icons/sparkles.mjs
-var __iconData$5 = {
+var __iconData$7 = {
 	name: "sparkles",
 	size: 24,
 	node: [
@@ -12565,10 +12611,10 @@ var __iconData$5 = {
 	],
 	aliases: ["stars"]
 };
-__iconData$5.node;
-var Sparkles = createLucideIcon(__iconData$5);
+__iconData$7.node;
+var Sparkles = createLucideIcon(__iconData$7);
 // node_modules/lucide-react/dist/esm/icons/sun-moon.mjs
-var __iconData$4 = {
+var __iconData$6 = {
 	name: "sun-moon",
 	size: 24,
 	node: [
@@ -12594,10 +12640,51 @@ var __iconData$4 = {
 		}]
 	]
 };
-__iconData$4.node;
-var SunMoon = createLucideIcon(__iconData$4);
+__iconData$6.node;
+var SunMoon = createLucideIcon(__iconData$6);
+// node_modules/lucide-react/dist/esm/icons/swords.mjs
+var __iconData$5 = {
+	name: "swords",
+	size: 24,
+	node: [
+		["path", {
+			d: "m13 19 6-6",
+			key: "gj6q8g"
+		}],
+		["path", {
+			d: "M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5",
+			key: "uwfxh8"
+		}],
+		["path", {
+			d: "m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586",
+			key: "1f17hx"
+		}],
+		["path", {
+			d: "m16 16 4 4",
+			key: "up5ibb"
+		}],
+		["path", {
+			d: "m19 21 2-2",
+			key: "1phfkn"
+		}],
+		["path", {
+			d: "m5 14 4 4",
+			key: "1gk0qx"
+		}],
+		["path", {
+			d: "m5 21-2-2",
+			key: "1kw20b"
+		}],
+		["path", {
+			d: "M7.5 16.5 4 20",
+			key: "14nozp"
+		}]
+	]
+};
+__iconData$5.node;
+var Swords = createLucideIcon(__iconData$5);
 // node_modules/lucide-react/dist/esm/icons/terminal.mjs
-var __iconData$3 = {
+var __iconData$4 = {
 	name: "terminal",
 	size: 24,
 	node: [["path", {
@@ -12608,10 +12695,10 @@ var __iconData$3 = {
 		key: "1yngyt"
 	}]]
 };
-__iconData$3.node;
-var Terminal = createLucideIcon(__iconData$3);
+__iconData$4.node;
+var Terminal = createLucideIcon(__iconData$4);
 // node_modules/lucide-react/dist/esm/icons/trash.mjs
-var __iconData$2 = {
+var __iconData$3 = {
 	name: "trash",
 	size: 24,
 	node: [
@@ -12638,8 +12725,30 @@ var __iconData$2 = {
 	],
 	aliases: ["trash-2"]
 };
+__iconData$3.node;
+var Trash = createLucideIcon(__iconData$3);
+// node_modules/lucide-react/dist/esm/icons/triangle-exclamation-point.mjs
+var __iconData$2 = {
+	name: "triangle-exclamation-point",
+	size: 24,
+	node: [
+		["path", {
+			d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
+			key: "wmoenq"
+		}],
+		["path", {
+			d: "M12 9v4",
+			key: "juzpu7"
+		}],
+		["path", {
+			d: "M12 17h.01",
+			key: "p32p05"
+		}]
+	],
+	aliases: ["alert-triangle", "triangle-alert"]
+};
 __iconData$2.node;
-var Trash = createLucideIcon(__iconData$2);
+var TriangleExclamationPoint = createLucideIcon(__iconData$2);
 // node_modules/lucide-react/dist/esm/icons/upload.mjs
 var __iconData$1 = {
 	name: "upload",
@@ -12989,110 +13098,104 @@ function resolveExtension(input, ctx) {
 	}
 	return null;
 }
-// src/engine/quizExtension.ts
-var QUIZ_TRIGGER_RE = /^(?:mở\s+)?(?:quiz|trắc nghiệm|trac nghiem|tạo\s+(?:\d+\s+)?câu\s+(?:hỏi\s+)?trắc nghiệm|tao\s+(?:\d+\s+)?cau\s+(?:hoi\s+)?trac nghiem|ôn tập|on tap)\b/i;
-var QUIZ_STRIP_RE = /^(?:mở\s+)?(?:quiz|trắc nghiệm|trac nghiem|tạo\s+(?:\d+\s+)?câu\s+(?:hỏi\s+)?trắc nghiệm|tao\s+(?:\d+\s+)?cau\s+(?:hoi\s+)?trac nghiem|ôn tập|on tap)\s*[:\-]?\s*/i;
-function parseQuizCommand(rawInput) {
-	const trimmed = rawInput.trim();
-	const countMatch = trimmed.match(/\b(\d+)\s+c[aâ]u\b/i);
-	const parsedCount = countMatch ? Number(countMatch[1]) : 4;
-	const count = Math.max(3, Math.min(8, Number.isFinite(parsedCount) ? parsedCount : 4));
-	return {
-		topic: trimmed.replace(QUIZ_STRIP_RE, "").trim(),
-		count
-	};
-}
-async function generateQuizForDocument(doc, topic, count, fetchImpl = globalThis.fetch) {
-	const resp = await fetchImpl("/api/quiz", {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({
-			docName: doc.name,
-			topic,
-			count,
-			pages: doc.pages
-		})
-	});
-	const data = await resp.json();
-	if (!resp.ok) throw new Error(data.error || `Không tạo được đề (${resp.status})`);
-	const questions = Array.isArray(data.questions) ? data.questions.map((q, idx) => ({
-		id: `q-${Date.now()}-${idx}`,
-		question: q.question,
-		options: q.options,
-		correctIndex: q.correctIndex,
-		explanation: q.explanation,
-		sourcePage: q.sourcePage || doc.pages[0]?.pageNumber || 1
-	})) : [];
-	if (questions.length === 0) throw new Error("Mô hình không trả về câu hỏi hợp lệ. Hãy thử lại.");
-	return {
-		id: `quiz-${Date.now()}`,
-		docId: doc.id,
-		docName: doc.name,
-		title: data.title || `Ôn tập: ${doc.name}`,
-		questions,
-		createdAt: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)
-	};
-}
-var quizExtension = {
-	id: "quiz",
-	label: "ôn tập",
-	toolTag: "quiz_studio",
-	match(input) {
-		const trimmed = input.trim();
-		if (!QUIZ_TRIGGER_RE.test(trimmed)) return null;
-		const { topic } = parseQuizCommand(trimmed);
-		return {
-			matched: true,
-			payload: topic,
-			label: topic ? `ôn tập: ${topic}` : "mở góc ôn tập"
-		};
-	},
-	async run(input, ctx) {
-		const { topic, count } = parseQuizCommand(input);
-		const targetDoc = ctx.documents.find((d) => d.id === ctx.selectedDocId) ?? ctx.documents[0] ?? null;
-		if (!targetDoc) return {
-			extensionId: "quiz",
-			extensionLabel: "ôn tập",
-			viewSpec: {
-				kind: "quiz",
-				title: "Ôn tập trắc nghiệm",
-				subtitle: "Thêm ít nhất một tệp để soạn câu hỏi trích trang",
-				badge: "quiz"
-			},
-			payload: {
-				quiz: null,
-				topic,
-				docId: null,
-				count
-			},
-			voiceLine: "góc ôn tập đã mở — thêm một tệp để Chuột soạn câu hỏi nhé.",
-			traceLabel: "chờ thêm tệp"
-		};
-		const quiz = await generateQuizForDocument(targetDoc, topic, count, ctx.fetchImpl ?? globalThis.fetch);
-		return {
-			extensionId: "quiz",
-			extensionLabel: "ôn tập",
-			viewSpec: {
-				kind: "quiz",
-				title: quiz.title,
-				subtitle: `${quiz.docName} · ${quiz.questions.length} câu trích trang`,
-				badge: "quiz"
-			},
-			payload: {
-				quiz,
-				topic,
-				docId: targetDoc.id,
-				count
-			},
-			voiceLine: `đã soạn ${quiz.questions.length} câu hỏi ôn tập từ ${targetDoc.name}.`,
-			traceLabel: `${quiz.questions.length} câu sẵn sàng`
-		};
+// src/engine/caseContract.ts
+/**
+* Deterministic 32-bit FNV-1a hex digest for browser & Node environments (no crypto dependency).
+*/
+function computePreviewHash(input) {
+	let hash = 0x811c9dc5;
+	for (let i = 0; i < input.length; i += 1) {
+		hash ^= input.charCodeAt(i);
+		hash = Math.imul(hash, 16777619);
 	}
-};
-function registerBuiltinExtensions() {
-	registerExtension(quizExtension);
+	return `sha0-${(hash >>> 0).toString(16).padStart(8, "0")}`;
 }
-registerBuiltinExtensions();
+function buildCaseBrief(opts) {
+	const question = opts.question.trim() || "untitled task";
+	const now = opts.now ?? /* @__PURE__ */ new Date();
+	const createdAt = now.toISOString();
+	const evidence = (opts.evidence ?? []).map((item) => ({
+		path: item.path.trim() || "workspace",
+		excerpt: item.excerpt.slice(0, 320),
+		score: Number.isFinite(item.score) ? Number(item.score) : 0
+	}));
+	const previewHash = computePreviewHash(`${question}|${evidence.map((e) => e.path).join(",")}`);
+	return {
+		case_id: opts.caseId?.trim() || `case-${now.getTime().toString(36)}-${previewHash.slice(-4)}`,
+		created_at: createdAt,
+		source: opts.source ?? "rat_ui",
+		question,
+		evidence,
+		attempts_tried: (opts.attemptsTried ?? []).filter((a) => a.trim().length > 0),
+		budget: {
+			max_steps: Math.max(1, Math.round(opts.budget?.max_steps ?? 8)),
+			max_seconds: Math.max(1, Number(opts.budget?.max_seconds ?? 120)),
+			max_tokens: Math.max(1, Math.round(opts.budget?.max_tokens ?? 16e3))
+		},
+		consent: {
+			approved_by_user: opts.approvedByUser ?? true,
+			preview_hash: previewHash
+		}
+	};
+}
+function normalizeVerdictStatus(raw) {
+	if (raw === "verified" || raw === "low" || raw === "rejected") return raw;
+	return "low";
+}
+function normalizeReportStatus(raw) {
+	if (raw === "solved" || raw === "partial" || raw === "failed") return raw;
+	return "partial";
+}
+function normalizeCaseReport(raw, fallbackCaseId, fallbackAgent = "local-harness-stub") {
+	if (!raw || typeof raw !== "object") return null;
+	const obj = raw;
+	const answer = typeof obj.answer === "string" ? obj.answer.trim() : "";
+	if (!answer && typeof obj.status !== "string") return null;
+	const rawClaims = Array.isArray(obj.claims) ? obj.claims : [];
+	const claims = [];
+	for (const c of rawClaims) {
+		if (!c || typeof c !== "object") continue;
+		const item = c;
+		const text = typeof item.text === "string" ? item.text.trim() : "";
+		const refs = Array.isArray(item.evidence_refs) ? item.evidence_refs.filter((r) => typeof r === "string" && r.trim().length > 0) : [];
+		if (text && refs.length > 0) claims.push({
+			text,
+			evidence_refs: refs
+		});
+	}
+	const rawCost = obj.cost && typeof obj.cost === "object" ? obj.cost : {};
+	const agents = (Array.isArray(rawCost.agents) ? rawCost.agents : []).filter((a) => Boolean(a && typeof a === "object")).map((a) => ({
+		name: typeof a.name === "string" && a.name.trim() ? a.name.trim() : fallbackAgent,
+		version: typeof a.version === "string" && a.version.trim() ? a.version.trim() : "v0"
+	}));
+	const rawVerdict = obj.verifier_verdict && typeof obj.verifier_verdict === "object" ? obj.verifier_verdict : {};
+	const unsupportedClaims = Array.isArray(rawVerdict.unsupported_claims) ? rawVerdict.unsupported_claims.filter((u) => typeof u === "string" && u.trim().length > 0) : [];
+	return {
+		case_id: typeof obj.case_id === "string" && obj.case_id.trim() ? obj.case_id.trim() : fallbackCaseId,
+		status: normalizeReportStatus(obj.status),
+		answer,
+		claims,
+		cost: {
+			tokens: Math.max(0, Math.round(Number(rawCost.tokens) || 0)),
+			seconds: Math.max(0, Number(Number(rawCost.seconds || 0).toFixed(2))),
+			agents: agents.length > 0 ? agents : [{
+				name: fallbackAgent,
+				version: "v0"
+			}]
+		},
+		verifier_verdict: {
+			status: normalizeVerdictStatus(rawVerdict.status),
+			unsupported_claims: unsupportedClaims
+		}
+	};
+}
+function formatVerifierLabel(status) {
+	switch (status) {
+		case "verified": return "verified";
+		case "low": return "low evidence";
+		case "rejected": return "rejected";
+	}
+}
 // src/engine/harnessExtension.ts
 var HARNESS_PREFIX_RE = /^(?:(?:agent|harness|handoff|escalate|ủy\s+thác|uy\s+thac|bàn\s+giao|ban\s+giao)(?:\s*[:\-]\s*|\s+)|@([a-zA-Z0-9_-]{2,32})\s+)([\s\S]+)$/i;
 function parseHarnessTrigger(rawInput) {
@@ -13181,7 +13284,51 @@ function normalizeActions(rawActions, handoff) {
 	}
 	return normalized;
 }
-function buildDeterministicHandoffResult(handoff, targetAgent) {
+function buildCaseBriefFromHandoff(handoff) {
+	return buildCaseBrief({
+		question: handoff.objective,
+		evidence: handoff.evidence.map((ev, idx) => ({
+			path: `${ev.docName}#p${ev.pageNumber}`,
+			excerpt: ev.snippet,
+			score: Number(Math.max(.1, 1 - idx * .15).toFixed(2))
+		})),
+		budget: {
+			max_steps: Math.max(4, handoff.boundary.maxActions * 2),
+			max_seconds: 120,
+			max_tokens: 16e3
+		},
+		approvedByUser: true,
+		source: "rat_ui"
+	});
+}
+function buildFallbackCaseReport(caseBrief, handoff, targetAgent, outcome, elapsedMs = 0, mode = "local-stub") {
+	const claims = handoff.evidence.map((ev, idx) => ({
+		text: `Đối chiếu trích đoạn từ ${ev.docName} (tr.${ev.pageNumber}).`,
+		evidence_refs: [`${ev.docName}#p${ev.pageNumber}`, `brief:${caseBrief.case_id}:ev${idx + 1}`]
+	}));
+	const isLocalStub = mode === "local-stub";
+	return {
+		case_id: caseBrief.case_id,
+		status: isLocalStub ? "partial" : "solved",
+		answer: outcome,
+		claims,
+		cost: {
+			tokens: 0,
+			seconds: Number((elapsedMs / 1e3).toFixed(2)),
+			agents: [{
+				name: targetAgent,
+				version: isLocalStub ? "stub-v0" : "adapter-v0"
+			}]
+		},
+		verifier_verdict: {
+			status: isLocalStub ? "low" : claims.length > 0 ? "verified" : "low",
+			unsupported_claims: isLocalStub ? ["Chạy ở chế độ local stub — chưa có nhật ký thực thi từ rat_core."] : []
+		}
+	};
+}
+function buildDeterministicHandoffResult(handoff, targetAgent, existingBrief) {
+	const caseBrief = existingBrief ?? buildCaseBriefFromHandoff(handoff);
+	const resolvedAgent = targetAgent || "local-harness-stub";
 	const searchTerms = handoff.objective.split(/\s+/).filter((w) => w.length > 2).slice(0, 4).join(" ");
 	const actions = [{
 		id: "act-save-handoff",
@@ -13193,6 +13340,7 @@ function buildDeterministicHandoffResult(handoff, targetAgent) {
 			"## Mục tiêu bàn giao",
 			handoff.objective,
 			"",
+			`- Case ID: \`${caseBrief.case_id}\``,
 			`- Trạng thái kho: ${handoff.state.docCount} tệp, ${handoff.state.noteCount} ghi chú`,
 			`- Bằng chứng đính kèm: ${handoff.evidence.length} đoạn`,
 			...handoff.evidence.map((e) => `- **${e.docName}** (tr.${e.pageNumber}): ${e.snippet}`)
@@ -13211,6 +13359,8 @@ function buildDeterministicHandoffResult(handoff, targetAgent) {
 		description: `Tìm "${searchTerms}" trong thư viện`,
 		command: `/rat search ${searchTerms}`
 	});
+	const outcome = `Đã đóng gói case_brief "${handoff.objective.slice(0, 110)}" (${handoff.evidence.length} bằng chứng) ở chế độ local stub.`;
+	const caseReport = buildFallbackCaseReport(caseBrief, handoff, resolvedAgent, outcome, 0, "local-stub");
 	return {
 		extensionId: "harness",
 		extensionLabel: "ủy thác agent",
@@ -13220,20 +13370,23 @@ function buildDeterministicHandoffResult(handoff, targetAgent) {
 			subtitle: `${handoff.state.docCount} tệp · ${handoff.evidence.length} bằng chứng`,
 			badge: "handoff",
 			actionCard: {
-				targetAgent: targetAgent || "local-harness-stub",
+				targetAgent: resolvedAgent,
 				status: "fallback",
-				outcome: `Đã đóng gói yêu cầu "${handoff.objective.slice(0, 110)}" theo khung hẹp (objective, state, evidence, boundary) ở chế độ local stub.`,
+				outcome,
 				rationale: [`Biên an toàn: read-only, tối đa ${handoff.boundary.maxActions} hành động đề xuất.`, handoff.evidence.length > 0 ? `Đính kèm ${handoff.evidence.length} trích đoạn từ ${handoff.evidence[0].docName}.` : "Chưa có trích đoạn khớp sẵn; bạn có thể kiểm tra trạng thái kho hoặc lưu vào sổ tay."],
 				boundaryNote: `read-only · ${handoff.evidence.length} evidence · max ${handoff.boundary.maxActions} actions`,
-				actions
+				actions,
+				caseReport
 			}
 		},
 		payload: {
 			handoff,
+			caseBrief,
+			caseReport,
 			mode: "local-stub",
 			endpoint: "local://harness-stub (browser)"
 		},
-		voiceLine: "đã đóng gói bàn giao và gợi ý bước tiếp theo ở chế độ local stub.",
+		voiceLine: "đã đóng gói case_brief và gợi ý bước tiếp theo ở chế độ local stub.",
 		traceLabel: "local stub · sẵn sàng"
 	};
 }
@@ -13255,7 +13408,9 @@ var harnessExtension = {
 			objective: input.trim(),
 			targetAgent: void 0
 		};
+		const effectiveTargetAgent = parsed.targetAgent || (ctx.preferredAgent && ctx.preferredAgent !== "auto" ? ctx.preferredAgent : void 0);
 		const handoff = buildHandoffPayload(parsed.objective, ctx);
+		const caseBrief = buildCaseBriefFromHandoff(handoff);
 		const fetchImpl = ctx.fetchImpl ?? globalThis.fetch;
 		try {
 			const resp = await fetchImpl("/api/harness/run", {
@@ -13263,19 +13418,21 @@ var harnessExtension = {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
 					...handoff,
-					targetAgent: parsed.targetAgent
+					targetAgent: effectiveTargetAgent,
+					case_brief: caseBrief
 				})
 			});
-			if (!resp.ok) return buildDeterministicHandoffResult(handoff, parsed.targetAgent);
+			if (!resp.ok) return buildDeterministicHandoffResult(handoff, effectiveTargetAgent, caseBrief);
 			const data = await resp.json();
 			const mode = data.mode === "external-harness" ? "external-harness" : data.mode === "local-adapter" ? "local-adapter" : "local-stub";
 			const status = mode === "external-harness" || mode === "local-adapter" && !data.fallback ? "completed" : "fallback";
 			const targetAgent = data.targetAgent || parsed.targetAgent || (mode === "external-harness" ? "external-harness" : "local-harness-stub");
 			const actions = normalizeActions(data.actions, handoff);
-			const fallbackResult = buildDeterministicHandoffResult(handoff, targetAgent);
+			const fallbackResult = buildDeterministicHandoffResult(handoff, targetAgent, caseBrief);
 			const effectiveActions = actions.length > 0 ? actions : fallbackResult.viewSpec.actionCard?.actions ?? [];
 			const outcome = typeof data.summary === "string" && data.summary.trim() || fallbackResult.viewSpec.actionCard?.outcome || "";
 			const rationale = Array.isArray(data.rationale) && data.rationale.length > 0 ? data.rationale.filter((r) => typeof r === "string" && r.trim().length > 0) : fallbackResult.viewSpec.actionCard?.rationale;
+			const caseReport = normalizeCaseReport(data.case_report, caseBrief.case_id, targetAgent) ?? buildFallbackCaseReport(caseBrief, handoff, targetAgent, outcome, data.elapsedMs ?? 0, mode);
 			return {
 				extensionId: "harness",
 				extensionLabel: "ủy thác agent",
@@ -13290,20 +13447,23 @@ var harnessExtension = {
 						outcome,
 						rationale,
 						boundaryNote: `read-only · ${handoff.evidence.length} evidence · max ${handoff.boundary.maxActions} actions`,
-						actions: effectiveActions
+						actions: effectiveActions,
+						caseReport
 					}
 				},
 				payload: {
 					handoff,
+					caseBrief,
+					caseReport,
 					mode,
 					endpoint: data.endpoint || "local://harness-stub",
 					elapsedMs: data.elapsedMs
 				},
-				voiceLine: mode === "external-harness" ? `agent ${targetAgent} đã hoàn tất bàn giao.` : "đã đóng gói bàn giao và gợi ý bước tiếp theo cho bạn.",
-				traceLabel: `${targetAgent} · ${effectiveActions.length} hành động`
+				voiceLine: mode === "external-harness" ? `agent ${targetAgent} đã hoàn tất (${caseReport.verifier_verdict.status}).` : "đã đóng gói case_brief và gợi ý bước tiếp theo cho bạn.",
+				traceLabel: `${targetAgent} · ${caseReport.verifier_verdict.status}`
 			};
 		} catch {
-			return buildDeterministicHandoffResult(handoff, parsed.targetAgent);
+			return buildDeterministicHandoffResult(handoff, parsed.targetAgent, caseBrief);
 		}
 	}
 };
@@ -13396,18 +13556,19 @@ function detectLanguageDirection(text) {
 }
 /**
 * Single straightforward intent router mapping prefixes/commands
-* ("dịch", "ghi chú", "ôn tập", "/rat tools", etc.) or plain chat text
+* ("dịch", "ghi chú", "agent:", "/handoff", "/rat tools", etc.) or plain chat text
 * into a unified ActiveRoute state.
 */
 function routeInput(rawInput, ctx) {
 	const trimmed = rawInput.trim();
 	const folded = foldVietnamese(trimmed);
-	if (/^\/rat(\s|$)/i.test(trimmed) || /^\/(status|search|dedup|tools|help|debug)(\s|$)/i.test(trimmed)) {
+	if (/^\/rat(\s|$)/i.test(trimmed) || /^\/(status|search|dedup|tools|help|debug|handoff|vitals|history|evolve|race)(\s|$)/i.test(trimmed)) {
 		const command = trimmed.startsWith("/rat") ? trimmed : `/rat ${trimmed.slice(1)}`;
+		const isCoreSubView = /^\/rat\s+(handoff|vitals|history|evolve|race)(\s|$)/i.test(command);
 		return {
 			kind: "tools",
-			tab: "desk",
-			toolTag: "kernel_cli",
+			tab: isCoreSubView ? "extension" : "desk",
+			toolTag: isCoreSubView ? "rat_core" : "kernel_cli",
 			label: `lệnh ${command}`,
 			rawInput: trimmed,
 			payload: command
@@ -13730,7 +13891,7 @@ function executeSlashCommand(rawCommand, documents, notes) {
 	}
 	if (cmd === "tools") return {
 		command: "/rat tools",
-		title: "Danh mục thao tác RAT Web Kernel",
+		title: "Danh mục thao tác RAT Kernel & Core",
 		summary: "Các lệnh chạy trực tiếp ngay tại ô soạn mà không cần rời bàn làm việc.",
 		columns: [
 			"Lệnh / Tiền tố",
@@ -13739,47 +13900,47 @@ function executeSlashCommand(rawCommand, documents, notes) {
 		],
 		rows: [
 			[
-				"Hỏi tự nhiên",
-				"Hỏi đáp kèm trích dẫn trang & kiểm chứng",
-				"Điều kiện công nhận tín chỉ là gì?"
+				"agent: / @<lane>",
+				"Chạy tác vụ qua rat_core với kiểm chứng xác định",
+				"agent: kiểm tra kiến trúc"
 			],
 			[
-				"tìm: <từ khóa>",
-				"Tìm kiếm lai BM25 + ngữ nghĩa theo trang",
-				"tìm: Dijkstra"
+				"/handoff",
+				"Nén phiên làm việc thành bản bàn giao gọn",
+				"/handoff"
+			],
+			[
+				"/vitals · /history · /evolve",
+				"Mở nhanh tab sức khỏe phiên, lịch sử diff hoặc evolve",
+				"/vitals"
+			],
+			[
+				"ghi chú: <nội dung>",
+				"Lưu nhanh ghi chú Markdown vào sổ tay",
+				"ghi chú: việc cần làm"
 			],
 			[
 				"dịch: <đoạn văn>",
-				"Dịch Anh ↔ Việt có chú giải thuật ngữ",
+				"Dịch Anh ↔ Việt cục bộ có chú giải thuật ngữ",
 				"dịch: Reciprocal Rank Fusion"
 			],
 			[
-				"quiz: <chủ đề>",
-				"Tạo câu hỏi trắc nghiệm ôn tập từ tài liệu",
-				"quiz: Cây đỏ-đen"
+				"tìm: <từ khóa>",
+				"Tìm kiếm lai BM25 + ngữ nghĩa theo trang tệp",
+				"tìm: Dijkstra"
 			],
 			[
-				"/rat status",
-				"Thống kê chỉ mục tài liệu & ghi chú",
+				"/rat status · /rat dedup",
+				"Thống kê chỉ mục & kiểm tra tệp trùng lặp",
 				"/rat status"
-			],
-			[
-				"/rat dedup",
-				"Phát hiện tệp trùng lặp trong thư viện",
-				"/rat dedup"
-			],
-			[
-				"/rat debug",
-				"Bật/tắt Chuột Lab kiểm thử preview & animation",
-				"/rat debug"
 			]
 		],
 		actions: [{
 			label: "Chạy /rat status",
 			command: "/rat status"
 		}, {
-			label: "Thử tìm tín chỉ",
-			command: "/rat search tín chỉ"
+			label: "Mở vitals",
+			command: "/vitals"
 		}],
 		source: "browser-fallback",
 		exitCode: 0
@@ -13787,13 +13948,15 @@ function executeSlashCommand(rawCommand, documents, notes) {
 	return {
 		command: "/rat help",
 		title: "Hướng dẫn lệnh /rat",
-		summary: "Gõ câu hỏi tự nhiên, từ khóa tìm tệp, hoặc một trong các lệnh nhanh sau.",
+		summary: "Gõ câu hỏi tự nhiên, tiền tố lệnh hoặc mở nhanh các góc nhìn của rat_core.",
 		columns: ["Lệnh", "Mô tả"],
 		rows: [
+			["agent: <tác vụ>", "Ủy thác tác vụ cho rat_core (hỗ trợ @claude, @ollama, @agy-claude)"],
+			["/vitals · /handoff", "Kiểm tra sức khỏe ngữ cảnh Claude/Antigravity & nén bàn giao"],
+			["/history · /evolve", "Xem runlog.jsonl + raw diff hoặc gợi ý cải thiện hệ thống"],
 			["/rat status", "Xem toàn bộ tài liệu đã nạp và số trang chỉ mục"],
 			["/rat search <từ khóa>", "Chạy tìm kiếm lai dạng bảng ViewSpec"],
 			["/rat dedup", "Kiểm tra tệp trùng tên / phiên bản"],
-			["/rat tools", "Liệt kê mọi năng lực trên bàn làm việc"],
 			["/rat debug", "Bật/tắt Chuột Lab kiểm thử trên bản preview"]
 		],
 		actions: [{
@@ -14135,6 +14298,445 @@ async function parseUploadedFile(file) {
 		addedAt: today,
 		category: kind === "pdf" ? "Tài liệu PDF" : kind === "md" ? "Ghi chú MD" : "Tệp văn bản",
 		pages
+	};
+}
+// src/engine/ratCoreBridge.ts
+var RAT_CORE_LANES = [
+	"agy-claude",
+	"agy-gemini",
+	"agy-cheap",
+	"claude",
+	"gemini",
+	"ollama"
+];
+var VALID_LANES_SET = new Set(RAT_CORE_LANES);
+function isValidRatCoreAgent(value) {
+	return VALID_LANES_SET.has(value);
+}
+function mapVitalsLevelToHealth(level) {
+	if (level === "red") return "rot";
+	if (level === "yellow") return "drifting";
+	return "ok";
+}
+function computeOverallHealth(sessions) {
+	let worst = "ok";
+	for (const s of sessions) {
+		const h = mapVitalsLevelToHealth(s.level);
+		if (h === "rot") return "rot";
+		if (h === "drifting") worst = "drifting";
+	}
+	return worst;
+}
+function formatTokensCompact(tokens) {
+	if (typeof tokens !== "number" || !Number.isFinite(tokens) || tokens <= 0) return "—";
+	if (tokens >= 1e3) return `${(tokens / 1e3).toFixed(tokens >= 1e4 ? 0 : 1)}k`;
+	return String(Math.round(tokens));
+}
+function formatQuotaCompact(rt) {
+	if (!rt) return "chưa nối core";
+	if (!rt.available) return "off";
+	if (rt.quota_source === "unlimited") return "∞ local";
+	const tilde = rt.quota_source === "estimated" ? "~" : "";
+	const parts = [];
+	if (typeof rt.d7_rem === "number" && Number.isFinite(rt.d7_rem)) parts.push(`7d ${tilde}${Math.round(rt.d7_rem)}%`);
+	if (typeof rt.h5_rem === "number" && Number.isFinite(rt.h5_rem)) parts.push(`5h ${tilde}${Math.round(rt.h5_rem)}%`);
+	if (parts.length > 0) return parts.join(" · ");
+	return rt.healthy ? "ready" : rt.note || "limited";
+}
+function formatVitalsCompact(vitals) {
+	if (!vitals || !vitals.available || vitals.sessions.length === 0) return "chưa có phiên";
+	return vitals.sessions.map((s) => `${s.source === "claude" ? "C" : "A"}:${Math.round(s.remaining_pct)}%`).join(" · ");
+}
+function resolveActiveRuntime(status, pinnedLane) {
+	if (!status || status.runtimes.length === 0) return null;
+	if (pinnedLane !== "auto") {
+		const lookup = pinnedLane === "agy-cheap" ? "agy-gemini" : pinnedLane;
+		return status.runtimes.find((r) => r.name === lookup) ?? null;
+	}
+	if (status.route?.agent) {
+		const lookup = status.route.agent === "agy-cheap" ? "agy-gemini" : status.route.agent;
+		const matched = status.runtimes.find((r) => r.name === lookup);
+		if (matched) return matched;
+	}
+	return status.runtimes.find((r) => r.available && r.healthy) ?? status.runtimes[0] ?? null;
+}
+function validateRaceLanes(lanes) {
+	const unique = [];
+	for (const raw of lanes) {
+		const clean = raw.trim().toLowerCase();
+		if (!isValidRatCoreAgent(clean)) return {
+			ok: false,
+			error: `Lane "${raw}" không hợp lệ.`
+		};
+		if (!unique.includes(clean)) unique.push(clean);
+	}
+	if (unique.length < 2) return {
+		ok: false,
+		error: "Cần chọn ít nhất 2 agent để chạy race."
+	};
+	if (unique.length > 4) return {
+		ok: false,
+		error: "Tối đa 4 agent trong một lượt race."
+	};
+	return {
+		ok: true,
+		lanes: unique
+	};
+}
+function asNumberOrNull(v) {
+	return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+function asVerdict(v) {
+	if (v === "verified" || v === "low" || v === "rejected") return v;
+	return "low";
+}
+function normalizeRatCoreStatus(raw) {
+	if (!raw || typeof raw !== "object") return {
+		available: false,
+		reason: "rat_core chưa phản hồi",
+		auto_triage: true,
+		local_model: "qwen2.5:7b",
+		credits: null,
+		route: null,
+		runtimes: []
+	};
+	const obj = raw;
+	const runtimes = (Array.isArray(obj.runtimes) ? obj.runtimes : []).filter((item) => Boolean(item && typeof item === "object")).map((r) => ({
+		name: typeof r.name === "string" ? r.name : "unknown",
+		available: Boolean(r.available),
+		healthy: Boolean(r.healthy),
+		note: typeof r.note === "string" ? r.note : "",
+		d7_rem: asNumberOrNull(r.d7_rem),
+		h5_rem: asNumberOrNull(r.h5_rem),
+		quota_source: r.quota_source === "exact" || r.quota_source === "estimated" || r.quota_source === "unlimited" ? r.quota_source : "none",
+		quota_age_seconds: asNumberOrNull(r.quota_age_seconds)
+	}));
+	const routeObj = obj.route && typeof obj.route === "object" ? obj.route : null;
+	return {
+		available: Boolean(obj.available),
+		reason: typeof obj.reason === "string" ? obj.reason : void 0,
+		auto_triage: obj.auto_triage !== false,
+		local_model: typeof obj.local_model === "string" ? obj.local_model : "qwen2.5:7b",
+		credits: asNumberOrNull(obj.credits),
+		route: routeObj && typeof routeObj.agent === "string" ? {
+			agent: routeObj.agent,
+			reason: typeof routeObj.reason === "string" ? routeObj.reason : "",
+			triaged_local: Boolean(routeObj.triaged_local)
+		} : null,
+		runtimes
+	};
+}
+function normalizeRatCoreVitals(raw) {
+	if (!raw || typeof raw !== "object") return {
+		available: false,
+		reason: "vitals chưa khả dụng",
+		sessions: [],
+		claude_limits: null,
+		overall: "ok"
+	};
+	const obj = raw;
+	const sessions = (Array.isArray(obj.sessions) ? obj.sessions : []).filter((s) => Boolean(s && typeof s === "object")).map((s) => ({
+		source: s.source === "antigravity" ? "antigravity" : "claude",
+		context_tokens: Number(s.context_tokens) || 0,
+		context_limit: Math.max(1, Number(s.context_limit) || 2e5),
+		context_pct: Number(s.context_pct) || 0,
+		remaining_pct: Number(s.remaining_pct) || 0,
+		compactions: Number(s.compactions) || 0,
+		corrections: Number(s.corrections) || 0,
+		level: s.level === "red" || s.level === "yellow" ? s.level : "green"
+	}));
+	const limitsRaw = obj.claude_limits && typeof obj.claude_limits === "object" ? obj.claude_limits : null;
+	return {
+		available: Boolean(obj.available),
+		reason: typeof obj.reason === "string" ? obj.reason : void 0,
+		sessions,
+		claude_limits: limitsRaw ? {
+			h5_rem: asNumberOrNull(limitsRaw.h5_rem),
+			d7_rem: asNumberOrNull(limitsRaw.d7_rem)
+		} : null,
+		overall: computeOverallHealth(sessions)
+	};
+}
+function normalizeRatCoreHistory(raw) {
+	if (!raw || typeof raw !== "object") return {
+		available: false,
+		entries: [],
+		reason: "history chưa khả dụng"
+	};
+	const obj = raw;
+	const entries = (Array.isArray(obj.entries) ? obj.entries : []).filter((e) => Boolean(e && typeof e === "object")).map((e) => ({
+		task_id: typeof e.task_id === "string" ? e.task_id : "unknown",
+		agent: typeof e.agent === "string" ? e.agent : "unknown",
+		version: typeof e.version === "string" ? e.version : "",
+		tokens: asNumberOrNull(e.tokens),
+		seconds: Number(e.seconds) || 0,
+		verdict: asVerdict(e.verdict),
+		raw_log_paths: Array.isArray(e.raw_log_paths) ? e.raw_log_paths.filter((p) => typeof p === "string") : [],
+		timestamp: typeof e.timestamp === "string" ? e.timestamp : ""
+	}));
+	return {
+		available: Boolean(obj.available),
+		reason: typeof obj.reason === "string" ? obj.reason : void 0,
+		entries
+	};
+}
+function normalizeRatCoreEvolve(raw) {
+	if (!raw || typeof raw !== "object") return {
+		available: false,
+		reason: "evolve chưa khả dụng",
+		total_runs: 0,
+		by_agent: [],
+		corrected_count: 0,
+		wasted_cloud_count: 0,
+		recommendations: []
+	};
+	const obj = raw;
+	const byAgentObj = obj.by_agent && typeof obj.by_agent === "object" ? obj.by_agent : {};
+	const by_agent = Object.entries(byAgentObj).map(([agent, st]) => ({
+		agent,
+		runs: Number(st?.runs) || 0,
+		verified_pct: Number(st?.verified_pct) || 0,
+		rejected: Number(st?.rejected) || 0,
+		avg_seconds: Number(st?.avg_seconds) || 0,
+		avg_tokens: Number(st?.avg_tokens) || 0
+	}));
+	return {
+		available: Boolean(obj.available),
+		reason: typeof obj.reason === "string" ? obj.reason : void 0,
+		total_runs: Number(obj.total_runs) || 0,
+		by_agent,
+		corrected_count: Number(obj.corrected_count) || 0,
+		wasted_cloud_count: Number(obj.wasted_cloud_count) || 0,
+		recommendations: Array.isArray(obj.recommendations) ? obj.recommendations.filter((r) => typeof r === "string") : []
+	};
+}
+function normalizeRatCoreRunResponse(raw) {
+	if (!raw || typeof raw !== "object") return {
+		ok: false,
+		available: false,
+		mode: "unavailable",
+		reason: "không nhận được phản hồi"
+	};
+	const obj = raw;
+	const normalizeCand = (c) => ({
+		task_id: typeof c.task_id === "string" ? c.task_id : "",
+		agent: typeof c.agent === "string" ? c.agent : "unknown",
+		version: typeof c.version === "string" ? c.version : "",
+		verdict: asVerdict(c.verdict),
+		exit_code: Number(c.exit_code) || 0,
+		seconds: Number(c.seconds) || 0,
+		tokens: asNumberOrNull(c.tokens),
+		response: typeof c.response === "string" ? c.response : "",
+		diff: typeof c.diff === "string" ? c.diff : "",
+		unsupported_claims: Array.isArray(c.unsupported_claims) ? c.unsupported_claims.filter((x) => typeof x === "string") : [],
+		is_winner: Boolean(c.is_winner)
+	});
+	const candidates = Array.isArray(obj.candidates) ? obj.candidates.filter((c) => Boolean(c && typeof c === "object")).map(normalizeCand) : void 0;
+	const winner = obj.winner && typeof obj.winner === "object" ? normalizeCand(obj.winner) : null;
+	const mode = obj.mode === "race" ? "race" : obj.mode === "single" ? "single" : "unavailable";
+	return {
+		ok: Boolean(obj.ok),
+		available: Boolean(obj.available),
+		mode,
+		reason: typeof obj.reason === "string" ? obj.reason : void 0,
+		winner,
+		candidates,
+		case_report: normalizeCaseReport(obj.case_report, winner?.task_id || `case-${Date.now().toString(36)}`, winner?.agent || "rat_core") ?? void 0
+	};
+}
+// src/hooks/useRatCore.ts
+function useRatCore(active) {
+	const [pinnedLane, setPinnedLane] = (0, import_react.useState)("auto");
+	const [activeSubView, setActiveSubView] = (0, import_react.useState)("run");
+	const [status, setStatus] = (0, import_react.useState)(null);
+	const [vitals, setVitals] = (0, import_react.useState)(null);
+	const [history, setHistory] = (0, import_react.useState)(null);
+	const [evolve, setEvolve] = (0, import_react.useState)(null);
+	const [loadingStatus, setLoadingStatus] = (0, import_react.useState)(false);
+	const [loadingHistory, setLoadingHistory] = (0, import_react.useState)(false);
+	const [loadingEvolve, setLoadingEvolve] = (0, import_react.useState)(false);
+	const [runningTask, setRunningTask] = (0, import_react.useState)(false);
+	const [runningHandoff, setRunningHandoff] = (0, import_react.useState)(false);
+	const [draftingProposal, setDraftingProposal] = (0, import_react.useState)(false);
+	const [lastRun, setLastRun] = (0, import_react.useState)(null);
+	const [lastHandoff, setLastHandoff] = (0, import_react.useState)(null);
+	const [lastProposal, setLastProposal] = (0, import_react.useState)(null);
+	const [selectedRawTaskId, setSelectedRawTaskId] = (0, import_react.useState)(null);
+	const [rawPreview, setRawPreview] = (0, import_react.useState)(null);
+	const [loadingRaw, setLoadingRaw] = (0, import_react.useState)(false);
+	const hasLoadedInitialRef = (0, import_react.useRef)(false);
+	const refreshStatusAndVitals = (0, import_react.useCallback)(async () => {
+		setLoadingStatus(true);
+		try {
+			const [statusRes, vitalsRes] = await Promise.all([fetch("/api/rat-core/status").then((r) => r.json()).catch(() => null), fetch("/api/rat-core/vitals").then((r) => r.json()).catch(() => null)]);
+			setStatus(normalizeRatCoreStatus(statusRes));
+			setVitals(normalizeRatCoreVitals(vitalsRes));
+		} finally {
+			setLoadingStatus(false);
+		}
+	}, []);
+	const refreshHistory = (0, import_react.useCallback)(async () => {
+		setLoadingHistory(true);
+		try {
+			const data = await fetch("/api/rat-core/history?limit=30").then((r) => r.json()).catch(() => null);
+			setHistory(normalizeRatCoreHistory(data));
+		} finally {
+			setLoadingHistory(false);
+		}
+	}, []);
+	const refreshEvolve = (0, import_react.useCallback)(async () => {
+		setLoadingEvolve(true);
+		try {
+			const data = await fetch("/api/rat-core/evolve").then((r) => r.json()).catch(() => null);
+			setEvolve(normalizeRatCoreEvolve(data));
+		} finally {
+			setLoadingEvolve(false);
+		}
+	}, []);
+	const inspectRawLog = (0, import_react.useCallback)(async (taskId) => {
+		if (selectedRawTaskId === taskId && rawPreview?.ok) {
+			setSelectedRawTaskId(null);
+			setRawPreview(null);
+			return;
+		}
+		setSelectedRawTaskId(taskId);
+		setLoadingRaw(true);
+		setRawPreview(null);
+		try {
+			const data = await (await fetch(`/api/rat-core/raw?taskId=${encodeURIComponent(taskId)}`)).json();
+			setRawPreview(data);
+		} catch (err) {
+			setRawPreview({
+				ok: false,
+				error: err instanceof Error ? err.message : "Không đọc được raw log."
+			});
+		} finally {
+			setLoadingRaw(false);
+		}
+	}, [rawPreview?.ok, selectedRawTaskId]);
+	const clearRawLog = (0, import_react.useCallback)(() => {
+		setSelectedRawTaskId(null);
+		setRawPreview(null);
+	}, []);
+	const runCoreTask = (0, import_react.useCallback)(async (opts) => {
+		setRunningTask(true);
+		try {
+			const normalized = normalizeRatCoreRunResponse(await (await fetch("/api/rat-core/run", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					prompt: opts.prompt,
+					agent: opts.agent && opts.agent !== "auto" ? opts.agent : void 0,
+					raceAgents: opts.raceAgents
+				})
+			})).json());
+			setLastRun(normalized);
+			if (normalized.ok) {
+				refreshHistory();
+				refreshStatusAndVitals();
+			}
+			return normalized;
+		} catch (err) {
+			const failed = {
+				ok: false,
+				available: false,
+				mode: "unavailable",
+				reason: err instanceof Error ? err.message : "Không kết nối được rat_core."
+			};
+			setLastRun(failed);
+			return failed;
+		} finally {
+			setRunningTask(false);
+		}
+	}, [refreshHistory, refreshStatusAndVitals]);
+	const runHandoff = (0, import_react.useCallback)(async () => {
+		setRunningHandoff(true);
+		try {
+			const data = await (await fetch("/api/rat-core/handoff", { method: "POST" })).json();
+			setLastHandoff(data);
+			refreshStatusAndVitals();
+			return data;
+		} catch (err) {
+			const failed = {
+				ok: false,
+				available: false,
+				summary: "",
+				tokens_before: 0,
+				tokens_after: 0,
+				used_ollama: false,
+				reason: err instanceof Error ? err.message : "Không thực hiện được handoff."
+			};
+			setLastHandoff(failed);
+			return failed;
+		} finally {
+			setRunningHandoff(false);
+		}
+	}, [refreshStatusAndVitals]);
+	const draftEvolveProposal = (0, import_react.useCallback)(async () => {
+		setDraftingProposal(true);
+		try {
+			const data = await (await fetch("/api/rat-core/evolve/propose", { method: "POST" })).json();
+			setLastProposal(data);
+			return data;
+		} catch (err) {
+			const failed = {
+				ok: false,
+				available: false,
+				reason: err instanceof Error ? err.message : "Không gọi được Ollama."
+			};
+			setLastProposal(failed);
+			return failed;
+		} finally {
+			setDraftingProposal(false);
+		}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		if (active && !hasLoadedInitialRef.current) {
+			hasLoadedInitialRef.current = true;
+			refreshStatusAndVitals();
+		}
+	}, [active, refreshStatusAndVitals]);
+	(0, import_react.useEffect)(() => {
+		if (!active) return;
+		if (activeSubView === "history" && history === null) refreshHistory();
+		else if (activeSubView === "evolve" && evolve === null) refreshEvolve();
+	}, [
+		active,
+		activeSubView,
+		evolve,
+		history,
+		refreshEvolve,
+		refreshHistory
+	]);
+	return {
+		pinnedLane,
+		setPinnedLane,
+		activeSubView,
+		setActiveSubView,
+		status,
+		vitals,
+		history,
+		evolve,
+		loadingStatus,
+		loadingHistory,
+		loadingEvolve,
+		runningTask,
+		runningHandoff,
+		draftingProposal,
+		lastRun,
+		lastHandoff,
+		lastProposal,
+		selectedRawTaskId,
+		rawPreview,
+		loadingRaw,
+		refreshStatusAndVitals,
+		refreshHistory,
+		refreshEvolve,
+		inspectRawLog,
+		clearRawLog,
+		runCoreTask,
+		runHandoff,
+		draftEvolveProposal
 	};
 }
 // node_modules/react/cjs/react-jsx-runtime.production.js
@@ -14679,217 +15281,6 @@ function MoodBackdrop({ mood, moodFlashKey = 0, showWallpaper = true }) {
 	] });
 }
 // src/components/DoodleIcons.tsx
-function DoodleDeskIcon({ className = "h-6 w-6" }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-		className,
-		viewBox: "0 0 32 32",
-		fill: "none",
-		"aria-hidden": "true",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "13.5",
-				cy: "13.5",
-				r: "7.5",
-				fill: "var(--mint)",
-				stroke: "var(--line)",
-				strokeWidth: "2.1"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M10.5 11.2c1.2-1.4 3.2-1.7 4.7-1",
-				stroke: "var(--sticker)",
-				strokeWidth: "1.7",
-				strokeLinecap: "round"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M19.2 19.2 26 26",
-				stroke: "var(--line)",
-				strokeWidth: "2.8",
-				strokeLinecap: "round"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M20.5 9.5c2.2-2.6 5.2-2.7 6.3-2-.2 2.4-1.7 4.7-4.7 5.2-1.2.2-1.9-.6-1.6-3.2Z",
-				fill: "var(--accent)",
-				stroke: "var(--line)",
-				strokeWidth: "1.6",
-				strokeLinejoin: "round"
-			})
-		]
-	});
-}
-function DoodleTranslateIcon({ className = "h-6 w-6" }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-		className,
-		viewBox: "0 0 32 32",
-		fill: "none",
-		"aria-hidden": "true",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "4",
-				y: "6",
-				width: "14",
-				height: "14",
-				rx: "4",
-				fill: "var(--glow1)",
-				stroke: "var(--line)",
-				strokeWidth: "2"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M8.3 15.6 11 9.4l2.7 6.2M9.2 13.7h3.6",
-				stroke: "var(--line)",
-				strokeWidth: "1.8",
-				strokeLinecap: "round",
-				strokeLinejoin: "round"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "14",
-				y: "12",
-				width: "14",
-				height: "14",
-				rx: "4",
-				fill: "var(--glow3)",
-				stroke: "var(--line)",
-				strokeWidth: "2"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M18.3 18.8h5.4M21 16.5v2.3c0 2.2-1.3 3.8-3 4.4M20.3 20.5c1 1.1 2.2 2 3.6 2.5",
-				stroke: "var(--line)",
-				strokeWidth: "1.7",
-				strokeLinecap: "round",
-				strokeLinejoin: "round"
-			})
-		]
-	});
-}
-function DoodleQuizIcon({ className = "h-6 w-6" }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-		className,
-		viewBox: "0 0 32 32",
-		fill: "none",
-		"aria-hidden": "true",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
-				stroke: "var(--line)",
-				strokeWidth: "1.65",
-				strokeLinejoin: "round",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ellipse", {
-						cx: "16",
-						cy: "7.5",
-						rx: "3.3",
-						ry: "4.4",
-						fill: "var(--glow3)"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ellipse", {
-						cx: "16",
-						cy: "24.5",
-						rx: "3.3",
-						ry: "4.4",
-						fill: "var(--glow3)"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ellipse", {
-						cx: "7.5",
-						cy: "16",
-						rx: "4.4",
-						ry: "3.3",
-						fill: "var(--glow1)"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ellipse", {
-						cx: "24.5",
-						cy: "16",
-						rx: "4.4",
-						ry: "3.3",
-						fill: "var(--glow1)"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ellipse", {
-						cx: "10.2",
-						cy: "10.2",
-						rx: "3.2",
-						ry: "4.1",
-						transform: "rotate(-45 10.2 10.2)",
-						fill: "var(--glow2)"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ellipse", {
-						cx: "21.8",
-						cy: "21.8",
-						rx: "3.2",
-						ry: "4.1",
-						transform: "rotate(-45 21.8 21.8)",
-						fill: "var(--glow2)"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ellipse", {
-						cx: "21.8",
-						cy: "10.2",
-						rx: "3.2",
-						ry: "4.1",
-						transform: "rotate(45 21.8 10.2)",
-						fill: "var(--glow3)"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ellipse", {
-						cx: "10.2",
-						cy: "21.8",
-						rx: "3.2",
-						ry: "4.1",
-						transform: "rotate(45 10.2 21.8)",
-						fill: "var(--glow3)"
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "16",
-				cy: "16",
-				r: "4.6",
-				fill: "var(--honey)",
-				stroke: "var(--line)",
-				strokeWidth: "1.85"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "14.9",
-				cy: "14.9",
-				r: "1",
-				fill: "var(--sticker)"
-			})
-		]
-	});
-}
-function DoodleNotesIcon({ className = "h-6 w-6" }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-		className,
-		viewBox: "0 0 32 32",
-		fill: "none",
-		"aria-hidden": "true",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "6.5",
-				y: "4.5",
-				width: "18",
-				height: "23",
-				rx: "3.5",
-				fill: "var(--paper)",
-				stroke: "var(--line)",
-				strokeWidth: "2"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M10.5 4.5v23",
-				stroke: "var(--blush)",
-				strokeWidth: "1.6",
-				strokeDasharray: "2 2"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M13.5 11.5h7.5M13.5 16h7.5M13.5 20.5h5",
-				stroke: "var(--line)",
-				strokeWidth: "1.7",
-				strokeLinecap: "round"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M19.5 4.5v6l2-1.4 2 1.4v-6",
-				fill: "var(--accent)",
-				stroke: "var(--line)",
-				strokeWidth: "1.5",
-				strokeLinejoin: "round"
-			})
-		]
-	});
-}
 function DoodleSunIcon({ className = "h-4 w-4" }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 		className,
@@ -15826,42 +16217,42 @@ function DeskComposer({ inputRef, value, onChange, onSubmit, onAttachClick, onOp
 					onClick: onPokeMascot,
 					"aria-label": "Chọc Chuột",
 					title: "Chọc Chuột thử xem!",
-					className: `relative inline-flex cursor-pointer items-center rounded-[10px] border-[2.25px] border-[var(--line)] bg-[var(--accent)] px-3.5 pb-[4px] pt-[2px] text-[19.5px] leading-none tracking-[0.04em] text-[var(--accent-fg)] shadow-[0_0_0_2.5px_var(--sticker-rim)] transition-transform hover:scale-105 active:scale-95 ${pokeStage === 1 ? "chuot-poke-1" : pokeStage === 2 ? "chuot-poke-2" : pokeStage === 3 ? "chuot-poke-3" : ""}`,
+					className: `chuot-name-tag relative inline-flex cursor-pointer items-center rounded-[11px] px-3.5 pb-[4px] pt-[2px] text-[19.5px] leading-none tracking-[0.04em] ${pokeStage === 1 ? "chuot-poke-1" : pokeStage === 2 ? "chuot-poke-2" : pokeStage === 3 ? "chuot-poke-3" : ""}`,
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SparkleBurst, { burstKey: pokeBurstKey }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chuột" })]
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "rat-edge -top-[16px] right-[16px] flex items-center gap-1.5",
+				className: "rat-edge -top-[16px] right-[16px] flex items-center gap-2",
 				children: [deskVisibility === "whisper" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					role: "group",
 					"aria-label": "Chọn ánh sáng bàn giấy",
-					className: "die-cut inline-flex h-7 items-center gap-0.5 rounded-full p-0.5",
+					className: "chuot-edge-pill inline-flex h-7 items-center gap-0.5 rounded-full p-0.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						"aria-label": "Chế độ ngày giấy kem",
 						"aria-pressed": mood === "linen",
 						onClick: () => onChangeMood("linen"),
-						className: `inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-full transition-colors ${mood === "linen" ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
+						className: `inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-full transition-colors ${mood === "linen" ? "bg-[var(--accent)] text-[var(--accent-fg)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleSunIcon, { className: `h-3.5 w-3.5 ${mood === "linen" ? "sun-active-icon" : ""}` })
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						"aria-label": "Chế độ đêm đèn dầu",
 						"aria-pressed": mood === "lantern",
 						onClick: () => onChangeMood("lantern"),
-						className: `inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-full transition-colors ${mood === "lantern" ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
+						className: `inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-full transition-colors ${mood === "lantern" ? "bg-[var(--accent)] text-[var(--accent-fg)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleMoonIcon, { className: `h-3.5 w-3.5 ${mood === "lantern" ? "moon-active-icon" : ""}` })
 					})]
 				}), hasActiveSheet && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: onExpandDesk,
-					className: "rat-hand-btn h-7 whitespace-nowrap px-2.5 text-[14px]",
+					className: "chuot-edge-pill inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[14px]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "mở lại" })]
 				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: onHideToPocket,
 					"aria-label": "Ẩn gọn Chuột vào góc màn hình",
 					title: "Ẩn gọn vào góc (Esc)",
-					className: "rat-hand-btn h-7 whitespace-nowrap px-2.5 text-[14px]",
+					className: "chuot-edge-pill inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[14px]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "hidden sm:inline",
 						children: "ẩn gọn"
@@ -15881,7 +16272,7 @@ function DeskComposer({ inputRef, value, onChange, onSubmit, onAttachClick, onOp
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 				onSubmit: handleFormSubmit,
-				className: "flex items-center gap-2 rounded-[14px] border-[1.75px] border-[color-mix(in_srgb,var(--line)_42%,transparent)] bg-[color-mix(in_srgb,var(--sticker)_86%,transparent)] px-3 py-1.5 transition-all duration-200 focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_16%,transparent)]",
+				className: "chuot-input-well flex items-center gap-2 rounded-[15px] px-3 py-1.5",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
@@ -15913,7 +16304,7 @@ function DeskComposer({ inputRef, value, onChange, onSubmit, onAttachClick, onOp
 						type: "submit",
 						disabled: disabled || !value.trim(),
 						"aria-label": "Gửi tin nhắn cho Chuột",
-						className: "relative grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-[1.75px] border-[var(--line)] bg-[var(--accent)] text-[var(--accent-fg)] transition-transform duration-150 hover:scale-110 active:scale-90 disabled:cursor-not-allowed disabled:opacity-45",
+						className: "chuot-send-btn relative grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SparkleBurst, { burstKey: submitBurstKey }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUp, { className: "h-4 w-4" })]
 					})
 				]
@@ -16292,214 +16683,6 @@ function TranslateWorkspace({ sourceText, direction, onChangeSource, onChangeDir
 		]
 	});
 }
-// src/components/QuizWorkspace.tsx
-function QuizWorkspace({ documents, activeQuiz, onGenerateQuiz, generating, error, onOpenPage, onUploadClick }) {
-	const [selectedDocId, setSelectedDocId] = (0, import_react.useState)(activeQuiz?.docId || documents[0]?.id || "");
-	const [topic, setTopic] = (0, import_react.useState)("");
-	const [count, setCount] = (0, import_react.useState)(4);
-	const [answers, setAnswers] = (0, import_react.useState)({});
-	const effectiveDocId = documents.some((d) => d.id === selectedDocId) ? selectedDocId : documents[0]?.id ?? "";
-	const [trackedQuizId, setTrackedQuizId] = (0, import_react.useState)(activeQuiz?.id ?? "");
-	if (trackedQuizId !== (activeQuiz?.id ?? "")) {
-		setTrackedQuizId(activeQuiz?.id ?? "");
-		setAnswers({});
-	}
-	const answeredCount = Object.keys(answers).length;
-	const correctCount = (activeQuiz?.questions ?? []).reduce((acc, q) => {
-		return acc + (answers[q.id] === q.correctIndex ? 1 : 0);
-	}, 0);
-	async function handleGenerate(e) {
-		e.preventDefault();
-		const doc = documents.find((d) => d.id === effectiveDocId) ?? documents[0];
-		if (!doc || generating) return;
-		await onGenerateQuiz(doc, topic.trim(), count);
-	}
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-				onSubmit: handleGenerate,
-				className: "grid gap-2.5 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-						htmlFor: "quiz-doc-select",
-						className: "block text-[11.5px] font-medium text-[var(--muted)]",
-						children: "Tài liệu"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-						id: "quiz-doc-select",
-						value: effectiveDocId,
-						onChange: (e) => setSelectedDocId(e.target.value),
-						disabled: documents.length === 0,
-						className: "mt-1 w-full rounded-xl border border-[var(--hairline)] bg-[var(--sticker)] px-2.5 py-1.5 text-xs text-[var(--ink)] disabled:opacity-60",
-						children: documents.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "",
-							children: "Chưa có tệp nào"
-						}) : documents.map((doc) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: doc.id,
-							children: doc.name
-						}, doc.id))
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-						htmlFor: "quiz-topic-input",
-						className: "block text-[11.5px] font-medium text-[var(--muted)]",
-						children: "Chủ đề (tùy chọn)"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						id: "quiz-topic-input",
-						type: "text",
-						value: topic,
-						onChange: (e) => setTopic(e.target.value),
-						placeholder: "Dijkstra, tín chỉ…",
-						className: "mt-1 w-full rounded-xl border border-[var(--hairline)] bg-[var(--sticker)] px-2.5 py-1.5 text-xs text-[var(--ink)] placeholder:text-[var(--muted)]"
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-						htmlFor: "quiz-count-select",
-						className: "block text-[11.5px] font-medium text-[var(--muted)]",
-						children: "Số câu"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						id: "quiz-count-select",
-						value: count,
-						onChange: (e) => setCount(Number(e.target.value)),
-						className: "mt-1 w-full rounded-xl border border-[var(--hairline)] bg-[var(--sticker)] px-2 py-1.5 font-mono-tabular text-xs text-[var(--ink)]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: 3,
-								children: "3"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: 4,
-								children: "4"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: 5,
-								children: "5"
-							})
-						]
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "submit",
-						disabled: generating || documents.length === 0,
-						className: "die-cut die-cut-active inline-flex h-[32px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 font-hand text-[15.5px] disabled:opacity-50",
-						children: [generating && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: generating ? "đang soạn…" : "tạo đề" })]
-					})
-				]
-			}),
-			error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "rounded-xl border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,var(--sticker))] px-3.5 py-2.5 text-xs text-[var(--danger)]",
-				children: error
-			}),
-			!activeQuiz ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				"aria-label": "Chưa có bài trắc nghiệm",
-				className: "border-t border-[var(--hairline)] py-6 text-center",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "font-hand text-[20px] text-[var(--ink)]",
-					children: documents.length === 0 ? "thêm ít nhất một tệp tài liệu để Chuột tạo đề ôn tập nhé." : "chọn tài liệu phía trên rồi bấm \"tạo đề\" để bắt đầu ôn tập."
-				}), documents.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: onUploadClick,
-					className: "rat-hand-btn mt-3 px-3.5 py-1 font-hand text-[15px]",
-					children: "thêm tệp tài liệu"
-				})]
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				"aria-label": "Bài trắc nghiệm",
-				className: "border-t border-[var(--hairline)] pt-3.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-baseline justify-between gap-2 pb-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "font-hand text-[22px] font-normal leading-tight text-[var(--ink)]",
-						children: activeQuiz.title
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "mt-0.5 text-xs text-[var(--muted)]",
-						children: [
-							activeQuiz.docName,
-							" · ",
-							activeQuiz.questions.length,
-							" câu trích trang"
-						]
-					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "font-mono-tabular text-xs font-semibold text-[var(--ink)]",
-							children: [
-								"Đúng ",
-								correctCount,
-								"/",
-								activeQuiz.questions.length
-							]
-						}), answeredCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => setAnswers({}),
-							className: "rat-hand-btn font-hand px-2.5 py-0.5 text-[14px]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "làm lại" })]
-						})]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "max-h-[340px] space-y-4 overflow-y-auto pr-1",
-					children: activeQuiz.questions.map((q, qIdx) => {
-						const picked = answers[q.id];
-						const isAnswered = picked !== void 0;
-						const isCorrect = picked === q.correctIndex;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-							className: "space-y-2 border-b border-[var(--hairline)] pb-4 last:border-b-0 last:pb-0",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-start justify-between gap-2.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-										className: "text-[13.5px] font-semibold leading-snug text-[var(--ink)]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "mr-1.5 font-mono-tabular text-[var(--accent)]",
-											children: [qIdx + 1, "."]
-										}), q.question]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => onOpenPage(activeQuiz.docId, q.sourcePage),
-										className: "rat-sticker inline-flex shrink-0 items-center gap-1 px-2 py-0.5 font-mono-tabular text-[11px] text-[var(--muted)] hover:text-[var(--ink)]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["tr.", q.sourcePage] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "h-2.5 w-2.5" })]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "grid gap-2 sm:grid-cols-2",
-									children: q.options.map((opt, optIdx) => {
-										const chosen = picked === optIdx;
-										const rightOption = optIdx === q.correctIndex;
-										let borderClass = "border-[var(--hairline)] bg-[var(--sticker)] hover:border-[var(--accent)]";
-										if (isAnswered) {
-											if (rightOption) borderClass = "border-2 border-[var(--ok)] bg-[color-mix(in_srgb,var(--ok)_16%,var(--sticker))] font-medium";
-											else if (chosen) borderClass = "border-2 border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_14%,var(--sticker))]";
-											else borderClass = "border-[var(--hairline)] bg-[var(--sticker)] opacity-60";
-										}
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											disabled: isAnswered,
-											onClick: () => setAnswers((prev) => ({
-												...prev,
-												[q.id]: optIdx
-											})),
-											className: `flex items-start gap-2 rounded-xl border p-2.5 text-left text-xs transition-colors disabled:cursor-default ${borderClass}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: `mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono-tabular text-[11px] font-semibold ${isAnswered && rightOption ? "border-[var(--ok)] bg-[var(--ok)] text-[var(--accent-fg)]" : isAnswered && chosen ? "border-[var(--danger)] bg-[var(--danger)] text-[var(--accent-fg)]" : "border-[var(--hairline)] text-[var(--muted)]"}`,
-												children: String.fromCharCode(65 + optIdx)
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "flex-1 leading-relaxed text-[var(--ink)]",
-												children: opt
-											})]
-										}, optIdx);
-									})
-								}),
-								isAnswered && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: `flex items-start gap-2 rounded-xl px-3 py-2 text-xs leading-relaxed ${isCorrect ? "bg-[color-mix(in_srgb,var(--ok)_12%,var(--sticker))] text-[var(--ink)]" : "bg-[color-mix(in_srgb,var(--warn)_14%,var(--sticker))] text-[var(--ink)]"}`,
-									children: [isCorrect ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ok)]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--danger)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold",
-										children: isCorrect ? "Chính xác. " : "Chưa đúng. "
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: q.explanation })] })]
-								})
-							]
-						}, q.id);
-					})
-				})]
-			})
-		]
-	});
-}
 // src/engine/markdownPreview.ts
 function sanitizeMarkdownHref(rawUrl) {
 	const trimmed = rawUrl.trim();
@@ -16731,7 +16914,7 @@ function MarkdownPreview({ content, emptyPlaceholder = "Bắt đầu gõ Markdow
 	});
 }
 // src/components/ExtensionHost.tsx
-function ExtensionHost({ extension, runResult, loading, error, documents, onGenerateQuiz, onOpenPage, onUploadClick, onOpenLibrary, onSaveNote, onRunCommand, onOpenTab }) {
+function ExtensionHost({ extension, runResult, loading, error, documents, compactHeader = false, onUploadClick, onOpenLibrary, onSaveNote, onRunCommand, onOpenTab }) {
 	const [completedActionIds, setCompletedActionIds] = (0, import_react.useState)(/* @__PURE__ */ new Set());
 	const activeId = runResult?.extensionId ?? extension?.id ?? "extension";
 	const activeLabel = runResult?.extensionLabel ?? extension?.label ?? activeId;
@@ -16744,54 +16927,76 @@ function ExtensionHost({ extension, runResult, loading, error, documents, onGene
 		else if (action.kind === "open_view" && action.tab && onOpenTab) onOpenTab(action.tab);
 	}
 	const actionCard = viewSpec?.actionCard ?? null;
+	const caseReport = actionCard?.caseReport ?? null;
 	const showActionCardLoading = loading && activeId === "harness" && !actionCard;
+	if (compactHeader && !loading && !error && !viewSpec) return null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		"aria-label": "Khung mở rộng động của RAT Desk",
+		"aria-label": "Khung mở rộng động của RAT",
 		"data-testid": "extension-host",
 		"data-extension-id": activeId,
 		className: "space-y-3",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] pb-2.5",
+		children: [!compactHeader && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] pb-2",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-					"data-testid": "active-extension-badge",
-					className: "inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,var(--sticker))] px-2.5 py-0.5 font-mono-tabular text-[11px] text-[var(--accent)]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Puzzle, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["extension · ", activeId] })]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "font-hand text-[16px] text-[var(--muted)]",
-					children: activeLabel
-				})]
+				className: "flex items-center gap-2 text-xs text-[var(--muted)]",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Puzzle, { className: "h-3.5 w-3.5 text-[var(--accent)]" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						"data-testid": "active-extension-badge",
+						className: "font-mono-tabular text-[11px] font-medium text-[var(--accent)]",
+						children: activeId
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						"aria-hidden": "true",
+						children: "·"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-sans text-[12px] text-[var(--ink)]",
+						children: activeLabel
+					})
+				]
 			}), loading && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 				className: "inline-flex items-center gap-1.5 font-sans text-[11px] text-[var(--muted)]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3 w-3 animate-spin text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "đang chạy tiện ích…" })]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3 w-3 animate-spin text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "đang xử lý…" })]
 			})]
-		}), activeId === "quiz" || viewSpec?.kind === "quiz" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuizWorkspace, {
-			documents,
-			activeQuiz: (runResult?.payload)?.quiz ?? null,
-			onGenerateQuiz,
-			generating: loading,
-			error: error ?? runResult?.error ?? null,
-			onOpenPage,
-			onUploadClick
-		}) : viewSpec?.kind === "action_card" || showActionCardLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		}), viewSpec?.kind === "action_card" || showActionCardLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			"data-testid": "extension-action-card",
-			className: "space-y-3 rounded-[14px] border border-[var(--hairline)] bg-[var(--sticker)] p-3.5",
+			className: "space-y-3 pt-0.5",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-center justify-between gap-2",
+				className: "flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono-tabular text-[11px] text-[var(--muted)]",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center gap-1.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						"data-testid": "handoff-agent-badge",
-						className: "inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--line)_25%,transparent)] bg-[color-mix(in_srgb,var(--paper-alt)_78%,transparent)] px-2.5 py-0.5 font-mono-tabular text-[11px] text-[var(--ink)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bot, { className: "h-3 w-3 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: actionCard?.targetAgent ?? "external-harness" })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"data-testid": "handoff-status-badge",
-						className: `inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono-tabular text-[10.5px] ${loading || actionCard?.status === "running" ? "border-[var(--honey)] bg-[color-mix(in_srgb,var(--glow1)_45%,var(--sticker))] text-[var(--ink)]" : actionCard?.status === "completed" ? "border-[color-mix(in_srgb,var(--ok)_45%,transparent)] bg-[color-mix(in_srgb,var(--ok)_10%,var(--sticker))] text-[var(--ok)]" : "border-[var(--hairline)] bg-[color-mix(in_srgb,var(--paper-alt)_60%,transparent)] text-[var(--muted)]"}`,
-						children: loading || actionCard?.status === "running" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-2.5 w-2.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "running" })] }) : actionCard?.status === "completed" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-2.5 w-2.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "completed" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-2.5 w-2.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "completed · local stub" })] })
-					})]
-				}), viewSpec?.subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "font-mono-tabular text-[10.5px] text-[var(--muted)]",
+					className: "flex flex-wrap items-center gap-2",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							"data-testid": "handoff-agent-badge",
+							className: "inline-flex items-center gap-1 font-medium text-[var(--ink)]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bot, { className: "h-3.5 w-3.5 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: actionCard?.targetAgent ?? "rat_core" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"data-testid": "handoff-status-badge",
+							"data-verdict": caseReport?.verifier_verdict.status ?? "pending",
+							className: `inline-flex items-center gap-1 font-medium ${loading || actionCard?.status === "running" ? "text-[var(--ink)]" : caseReport?.verifier_verdict.status === "verified" ? "text-[var(--ok)]" : caseReport?.verifier_verdict.status === "rejected" ? "text-[var(--danger)]" : "text-[var(--warn)]"}`,
+							children: loading || actionCard?.status === "running" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3 w-3 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "running" })] }) : caseReport ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [caseReport.verifier_verdict.status === "verified" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "h-3.5 w-3.5" }) : caseReport.verifier_verdict.status === "rejected" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldX, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleExclamationPoint, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatVerifierLabel(caseReport.verifier_verdict.status) })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-[var(--ok)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: actionCard?.status ?? "completed" })] })
+						}),
+						caseReport && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							caseReport.cost.tokens > 0 ? `${caseReport.cost.tokens} tok · ` : "",
+							caseReport.cost.seconds,
+							"s"
+						] })] })
+					]
+				}), caseReport ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"data-testid": "handoff-case-id",
+					className: "text-[10.5px] opacity-80",
+					children: caseReport.case_id
+				}) : viewSpec?.subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "text-[10.5px] opacity-80",
 					children: viewSpec.subtitle
 				})]
 			}), loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -16804,13 +17009,30 @@ function ExtensionHost({ extension, runResult, loading, error, documents, onGene
 					className: "font-sans text-[13.5px] leading-[1.6] text-[var(--ink)]",
 					children: actionCard.outcome
 				}),
-				actionCard.rationale && actionCard.rationale.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				caseReport && caseReport.claims.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+					"data-testid": "handoff-claims-list",
+					className: "space-y-1.5 border-t border-[var(--hairline)] pt-2 font-sans text-[12px] text-[var(--ink)]",
+					children: caseReport.claims.map((claim, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+						className: "flex flex-wrap items-baseline justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "leading-relaxed",
+							children: claim.text
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono-tabular text-[10.5px] text-[var(--accent)]",
+							children: claim.evidence_refs[0]
+						})]
+					}, idx))
+				}) : actionCard.rationale && actionCard.rationale.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 					className: "list-disc space-y-1 pl-4 font-sans text-[12px] leading-relaxed text-[var(--muted)] marker:text-[var(--accent)]",
 					children: actionCard.rationale.map((line, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: line }, idx))
 				}),
-				actionCard.boundaryNote && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "font-mono-tabular text-[10.5px] text-[var(--muted)] opacity-85",
-					children: ["boundary · ", actionCard.boundaryNote]
+				caseReport && caseReport.verifier_verdict.unsupported_claims.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-testid": "handoff-verifier-note",
+					className: "rounded-[10px] border border-[color-mix(in_srgb,var(--warn)_40%,transparent)] bg-[color-mix(in_srgb,var(--warn)_8%,var(--sticker))] px-3 py-2 font-sans text-[11.5px] leading-relaxed text-[var(--ink)]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-medium text-[var(--warn)]",
+						children: "Kiểm chứng: "
+					}), caseReport.verifier_verdict.unsupported_claims.join(" · ")]
 				}),
 				actionCard.actions.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "flex flex-wrap items-center gap-2 border-t border-[var(--hairline)] pt-2.5 font-hand",
@@ -16909,6 +17131,851 @@ function ExtensionHost({ extension, runResult, loading, error, documents, onGene
 			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "py-6 text-center font-hand text-[19px] text-[var(--muted)]",
 				children: "tiện ích đã sẵn sàng — nhắn lệnh để chạy nhé."
+			})]
+		})]
+	});
+}
+// src/components/AgentWorkbench.tsx
+var SUB_VIEWS = [
+	{
+		id: "run",
+		label: "Run & Race",
+		icon: Swords
+	},
+	{
+		id: "runtimes",
+		label: "Runtimes & Vitals",
+		icon: Activity
+	},
+	{
+		id: "history",
+		label: "History",
+		icon: RotateCcwClock
+	},
+	{
+		id: "evolve",
+		label: "Evolve",
+		icon: Sparkles
+	}
+];
+function VerdictInline({ status }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: `inline-flex items-center gap-1 font-mono-tabular text-[11px] font-medium ${status === "verified" ? "text-[var(--ok)]" : status === "rejected" ? "text-[var(--danger)]" : "text-[var(--warn)]"}`,
+		children: [status === "verified" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "h-3 w-3" }) : status === "rejected" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldX, { className: "h-3 w-3" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleExclamationPoint, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatVerifierLabel(status) })]
+	});
+}
+function AgentWorkbench({ core, onSaveNote, children }) {
+	const [raceMode, setRaceMode] = (0, import_react.useState)(false);
+	const [raceLanes, setRaceLanes] = (0, import_react.useState)(["agy-claude", "ollama"]);
+	const [taskPrompt, setTaskPrompt] = (0, import_react.useState)("");
+	const [formError, setFormError] = (0, import_react.useState)(null);
+	const [savedKeys, setSavedKeys] = (0, import_react.useState)(/* @__PURE__ */ new Set());
+	function markSaved(key, title, content, tags) {
+		onSaveNote(title, content, tags);
+		setSavedKeys((prev) => new Set(prev).add(key));
+	}
+	function toggleRaceLane(lane) {
+		setFormError(null);
+		setRaceLanes((prev) => prev.includes(lane) ? prev.filter((item) => item !== lane) : [...prev, lane]);
+	}
+	async function handleSubmitCoreTask(e) {
+		e.preventDefault();
+		const cleaned = taskPrompt.trim();
+		if (!cleaned) {
+			setFormError("Nhập yêu cầu trước khi chạy.");
+			return;
+		}
+		if (raceMode) {
+			const check = validateRaceLanes(raceLanes);
+			if (!check.ok) {
+				setFormError(check.error);
+				return;
+			}
+			setFormError(null);
+			await core.runCoreTask({
+				prompt: cleaned,
+				raceAgents: check.lanes
+			});
+		} else {
+			setFormError(null);
+			await core.runCoreTask({
+				prompt: cleaned,
+				agent: core.pinnedLane
+			});
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-testid": "agent-workbench",
+		className: "space-y-3 font-sans",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex items-center justify-between gap-2 border-b border-[var(--hairline)] pb-2",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					role: "tablist",
+					"aria-label": "Chế độ rat_core",
+					className: "flex flex-wrap items-center gap-1",
+					children: SUB_VIEWS.map((view) => {
+						const Icon = view.icon;
+						const active = core.activeSubView === view.id;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							role: "tab",
+							"aria-selected": active,
+							"data-testid": `agent-subtab-${view.id}`,
+							onClick: () => core.setActiveSubView(view.id),
+							className: `inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] transition-colors ${active ? "bg-[var(--accent)] font-medium text-[var(--accent-fg)]" : "text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--paper-alt)_70%,transparent)] hover:text-[var(--ink)]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: view.label })]
+						}, view.id);
+					})
+				})
+			}),
+			core.activeSubView === "run" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-testid": "agent-view-run",
+				className: "space-y-3",
+				children: [
+					children,
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						onSubmit: (e) => void handleSubmitCoreTask(e),
+						className: "space-y-2 border-t border-[var(--hairline)] pt-2.5 first:border-t-0 first:pt-0",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2 text-[11.5px]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-medium text-[var(--ink)]",
+										children: "Chạy trên worktree độc lập"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono-tabular text-[10.5px] text-[var(--muted)]",
+										children: ["· lane: ", raceMode ? `${raceLanes.length} agents` : core.pinnedLane]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "inline-flex cursor-pointer items-center gap-1.5 text-[11.5px] text-[var(--muted)] hover:text-[var(--ink)]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "checkbox",
+										"data-testid": "race-mode-toggle",
+										checked: raceMode,
+										onChange: (e) => {
+											setRaceMode(e.target.checked);
+											setFormError(null);
+										},
+										className: "accent-[var(--accent)]"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "--race song song" })]
+								})]
+							}),
+							raceMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								"data-testid": "race-lane-picker",
+								className: "flex flex-wrap items-center gap-1.5 text-[11px]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[var(--muted)]",
+									children: "Chọn 2–4 lane:"
+								}), RAT_CORE_LANES.map((lane) => {
+									const selected = raceLanes.includes(lane);
+									const rt = core.status?.runtimes.find((r) => r.name === (lane === "agy-cheap" ? "agy-gemini" : lane));
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										"data-testid": `race-lane-${lane}`,
+										"aria-pressed": selected,
+										onClick: () => toggleRaceLane(lane),
+										className: `cursor-pointer rounded-full border px-2 py-0.5 font-mono-tabular text-[10.5px] transition-colors ${selected ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]" : "border-[var(--hairline)] text-[var(--muted)] hover:text-[var(--ink)]"}`,
+										children: [lane, rt && !rt.available ? " (off)" : ""]
+									}, lane);
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: taskPrompt,
+									onChange: (e) => setTaskPrompt(e.target.value),
+									placeholder: raceMode ? "Nhập tác vụ để race trên các git worktree độc lập…" : "Nhập tác vụ để chạy rat_core (execute_once + verifier)…",
+									"aria-label": "Yêu cầu chạy rat_core",
+									"data-testid": "core-task-input",
+									className: "min-w-0 flex-1 rounded-xl border border-[var(--hairline)] bg-[var(--sticker)] px-3 py-1.5 text-[12.5px] text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "submit",
+									disabled: core.runningTask,
+									"data-testid": "core-run-submit",
+									className: "inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3 py-1.5 text-[12px] font-medium text-[var(--accent-fg)] transition-opacity hover:opacity-90 disabled:opacity-50",
+									children: [core.runningTask ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : raceMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Swords, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: raceMode ? "Race" : "Chạy" })]
+								})]
+							}),
+							formError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-[11.5px] text-[var(--danger)]",
+								role: "alert",
+								children: formError
+							})
+						]
+					}),
+					core.lastRun && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"data-testid": "core-run-result",
+						className: "space-y-2 border-t border-[var(--hairline)] pt-2.5",
+						children: !core.lastRun.ok ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl border border-[color-mix(in_srgb,var(--warn)_40%,transparent)] bg-[color-mix(in_srgb,var(--warn)_8%,var(--sticker))] px-3 py-2 text-[12px] text-[var(--ink)]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-medium text-[var(--warn)]",
+								children: "Không thể thực thi: "
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: core.lastRun.reason || "Chưa có agent CLI sẵn sàng trên PATH." })]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[var(--muted)]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-medium text-[var(--ink)]",
+										children: [
+											core.lastRun.mode === "race" ? "Race winner:" : "Agent:",
+											" ",
+											core.lastRun.winner?.agent
+										]
+									}), core.lastRun.winner && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"aria-hidden": "true",
+											children: "·"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(VerdictInline, { status: core.lastRun.winner.verdict }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"aria-hidden": "true",
+											children: "·"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [core.lastRun.winner.seconds, "s"] }),
+										core.lastRun.winner.tokens ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"aria-hidden": "true",
+											children: "·"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [formatTokensCompact(core.lastRun.winner.tokens), " tok"] })] }) : null
+									] })]
+								}), core.lastRun.winner && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => {
+										const w = core.lastRun?.winner;
+										if (!w) return;
+										markSaved(`run-${w.task_id}`, `Agent ${w.agent}: ${w.task_id}`, `${w.response}\n${w.diff ? `\n\`\`\`diff\n${w.diff}\n\`\`\`` : ""}`, ["Agent", w.agent]);
+									},
+									className: "inline-flex cursor-pointer items-center gap-1 text-[11px] text-[var(--accent)] hover:underline",
+									children: [savedKeys.has(`run-${core.lastRun.winner.task_id}`) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-[var(--ok)]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookmarkPlus, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: savedKeys.has(`run-${core.lastRun.winner.task_id}`) ? "đã lưu sổ tay" : "lưu sổ tay" })]
+								})]
+							}),
+							core.lastRun.candidates && core.lastRun.candidates.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "overflow-x-auto",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+									className: "w-full border-collapse text-left font-mono-tabular text-[11px]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+										className: "border-b border-[var(--hairline)] text-[var(--muted)]",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "py-1 pr-3 font-medium",
+												children: "Agent"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "py-1 pr-3 font-medium",
+												children: "Verdict"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "py-1 pr-3 font-medium",
+												children: "Exit"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "py-1 pr-3 font-medium",
+												children: "Time"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+												className: "py-1 font-medium",
+												children: "Tokens"
+											})
+										]
+									}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: core.lastRun.candidates.map((cand) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+										className: "border-b border-[var(--hairline)] last:border-b-0",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+												className: "py-1 pr-3 font-medium text-[var(--ink)]",
+												children: [cand.is_winner ? "★ " : "", cand.agent]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-1 pr-3",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VerdictInline, { status: cand.verdict })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-1 pr-3",
+												children: cand.exit_code
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+												className: "py-1 pr-3",
+												children: [cand.seconds, "s"]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-1",
+												children: formatTokensCompact(cand.tokens)
+											})
+										]
+									}, cand.task_id)) })]
+								})
+							}),
+							core.lastRun.winner?.response && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "whitespace-pre-wrap text-[12.5px] leading-relaxed text-[var(--ink)]",
+								children: core.lastRun.winner.response
+							}),
+							core.lastRun.winner?.diff && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+								className: "max-h-[180px] overflow-auto rounded-xl border border-[var(--hairline)] bg-[var(--sticker)] p-2.5 font-mono-tabular text-[11px] leading-snug text-[var(--ink)]",
+								children: core.lastRun.winner.diff
+							})
+						] })
+					}),
+					core.lastHandoff && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-testid": "core-handoff-result",
+						className: "space-y-2 border-t border-[var(--hairline)] pt-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[var(--muted)]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-medium text-[var(--ink)]",
+								children: ["/handoff ", core.lastHandoff.ok ? `→ ${core.lastHandoff.new_chat_id || "mới"}` : "lỗi"]
+							}), core.lastHandoff.ok && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+									formatTokensCompact(core.lastHandoff.tokens_before),
+									" →",
+									" ",
+									formatTokensCompact(core.lastHandoff.tokens_after),
+									" tok",
+									core.lastHandoff.used_ollama ? " · ollama" : " · deterministic"
+								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => markSaved(`handoff-${core.lastHandoff?.new_chat_id || "latest"}`, `Handoff ${core.lastHandoff?.new_chat_id || ""}`.trim(), core.lastHandoff?.summary || "", ["Handoff"]),
+									className: "inline-flex cursor-pointer items-center gap-1 text-[var(--accent)] hover:underline",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookmarkPlus, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "lưu sổ tay" })]
+								})]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "whitespace-pre-wrap text-[12px] leading-relaxed text-[var(--ink)]",
+							children: core.lastHandoff.ok ? core.lastHandoff.summary : core.lastHandoff.reason || "Chưa tạo được bản bàn giao."
+						})]
+					})
+				]
+			}),
+			core.activeSubView === "runtimes" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-testid": "agent-view-runtimes",
+				className: "space-y-3.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mb-1.5 flex items-center justify-between text-[11.5px]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-medium text-[var(--ink)]",
+						children: "Agent Runtimes & Quotas"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-mono-tabular text-[10.5px] text-[var(--muted)]",
+						children: core.status?.route ? `auto → ${core.status.route.agent} · ${core.status.local_model}` : core.status?.available ? `auto-triage ${core.status.auto_triage ? "on" : "off"} · ${core.status.local_model}` : core.status?.reason || "đang kiểm tra…"
+					})]
+				}), core.status?.runtimes && core.status.runtimes.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]",
+					children: core.status.runtimes.map((rt) => {
+						const isPinned = core.pinnedLane === rt.name;
+						const pct = rt.quota_source === "unlimited" ? 100 : typeof rt.d7_rem === "number" ? Math.max(0, Math.min(100, rt.d7_rem)) : typeof rt.h5_rem === "number" ? Math.max(0, Math.min(100, rt.h5_rem)) : null;
+						const barTone = pct !== null && pct < 15 ? "bg-[var(--danger)]" : pct !== null && pct < 40 ? "bg-[var(--warn)]" : "bg-[var(--ok)]";
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							"data-testid": `runtime-row-${rt.name}`,
+							className: "flex flex-wrap items-center justify-between gap-2 py-2 text-[12px]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex min-w-[140px] items-center gap-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: `inline-block h-2 w-2 rounded-full ${!rt.available ? "bg-[var(--muted)] opacity-40" : rt.healthy ? "bg-[var(--ok)]" : "bg-[var(--warn)]"}`,
+										"aria-hidden": "true"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono-tabular font-medium text-[var(--ink)]",
+										children: rt.name
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono-tabular text-[10.5px] text-[var(--muted)]",
+										children: !rt.available ? "off" : rt.healthy ? "ready" : "limited"
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-1 items-center gap-2.5 sm:justify-end",
+								children: [
+									pct !== null && rt.available && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "h-1.5 w-20 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--line)_14%,transparent)]",
+										"aria-hidden": "true",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: `h-full rounded-full ${barTone}`,
+											style: { width: `${pct}%` }
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "min-w-[92px] text-right font-mono-tabular text-[11px] text-[var(--muted)]",
+										children: formatQuotaCompact(rt)
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => core.setPinnedLane(isPinned ? "auto" : rt.name),
+										className: `cursor-pointer rounded-full border px-2 py-0.5 font-mono-tabular text-[10.5px] transition-colors ${isPinned ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]" : "border-[var(--hairline)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)]"}`,
+										children: isPinned ? "pinned" : "pin"
+									})
+								]
+							})]
+						}, rt.name);
+					})
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "py-3 text-[12px] text-[var(--muted)]",
+					children: core.loadingStatus ? "Đang dò các agent CLI trên máy…" : "Chưa kết nối được rat_core hoặc chưa cài CLI (agy / claude / gemini / ollama)."
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-[11.5px] font-medium text-[var(--ink)]",
+							children: "Session Vitals (Claude Code & Antigravity)"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "vitals-handoff-btn",
+							disabled: core.runningHandoff,
+							onClick: () => {
+								core.setActiveSubView("run");
+								core.runHandoff();
+							},
+							className: "inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--hairline)] px-2.5 py-0.5 font-mono-tabular text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--accent)] disabled:opacity-50",
+							children: [core.runningHandoff ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3 w-3 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scissors, { className: "h-3 w-3 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chạy /handoff" })]
+						})]
+					}), core.vitals?.sessions && core.vitals.sessions.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]",
+						children: core.vitals.sessions.map((s) => {
+							const health = mapVitalsLevelToHealth(s.level);
+							const tone = health === "rot" ? "text-[var(--danger)]" : health === "drifting" ? "text-[var(--warn)]" : "text-[var(--ok)]";
+							const barTone = health === "rot" ? "bg-[var(--danger)]" : health === "drifting" ? "bg-[var(--warn)]" : "bg-[var(--ok)]";
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1.5 py-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11.5px]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-1.5",
+										children: [
+											health === "rot" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: `h-3.5 w-3.5 ${tone}` }) : health === "drifting" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleExclamationPoint, { className: `h-3.5 w-3.5 ${tone}` }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: `h-3.5 w-3.5 ${tone}` }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-medium text-[var(--ink)]",
+												children: s.source === "claude" ? "Claude Code" : "Antigravity"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: `font-medium ${tone}`,
+												children: health
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-[var(--muted)]",
+										children: [
+											"còn ",
+											Math.round(s.remaining_pct),
+											"% · ",
+											formatTokensCompact(s.context_tokens),
+											"/",
+											formatTokensCompact(s.context_limit),
+											" · comp ",
+											s.compactions,
+											" · fix",
+											" ",
+											s.corrections
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "h-1.5 w-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--line)_14%,transparent)]",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: `h-full rounded-full transition-all ${barTone}`,
+										style: { width: `${Math.max(2, Math.min(100, s.remaining_pct))}%` }
+									})
+								})]
+							}, s.source);
+						})
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "rounded-xl border border-[var(--hairline)] bg-[var(--sticker)] px-3 py-2 text-[12px] text-[var(--muted)]",
+						children: [
+							"Chưa phát hiện nhật ký phiên Claude Code (",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+								className: "font-mono-tabular",
+								children: "~/.claude/projects"
+							}),
+							") hoặc Antigravity trên máy này."
+						]
+					})]
+				})]
+			}),
+			core.activeSubView === "history" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-testid": "agent-view-history",
+				className: "space-y-2.5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between text-[11.5px]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "font-medium text-[var(--ink)]",
+							children: [
+								"Lịch sử chạy (runlog.jsonl · ",
+								core.history?.entries.length ?? 0,
+								")"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => void core.refreshHistory(),
+							disabled: core.loadingHistory,
+							className: "inline-flex cursor-pointer items-center gap-1 font-mono-tabular text-[11px] text-[var(--accent)] hover:underline",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3 w-3 ${core.loadingHistory ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "làm mới" })]
+						})]
+					}),
+					core.loadingHistory && !core.history ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "py-4 text-center text-[12px] text-[var(--muted)]",
+						children: "Đang tải runlog.jsonl…"
+					}) : core.history && core.history.entries.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "max-h-[240px] overflow-auto border-y border-[var(--hairline)]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+							className: "w-full border-collapse text-left font-mono-tabular text-[11px]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "border-b border-[var(--hairline)] text-[var(--muted)]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "py-1.5 pr-2 font-medium",
+										children: "Task"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "py-1.5 pr-2 font-medium",
+										children: "Agent"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "py-1.5 pr-2 font-medium",
+										children: "Verdict"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "py-1.5 pr-2 font-medium",
+										children: "Time"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "py-1.5 font-medium",
+										children: "Tokens"
+									})
+								]
+							}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: core.history.entries.map((entry) => {
+								const isSelected = core.selectedRawTaskId === entry.task_id;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+									className: `border-b border-[var(--hairline)] last:border-b-0 ${isSelected ? "bg-[color-mix(in_srgb,var(--accent)_9%,transparent)]" : ""}`,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-1.5 pr-2",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => void core.inspectRawLog(entry.task_id),
+												className: "inline-flex cursor-pointer items-center gap-1 text-left text-[var(--ink)] hover:text-[var(--accent)]",
+												children: [isSelected ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "h-3 w-3 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "max-w-[155px] truncate",
+													children: entry.task_id
+												})]
+											})
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-1.5 pr-2 text-[var(--ink)]",
+											children: entry.agent
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-1.5 pr-2",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VerdictInline, { status: entry.verdict })
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+											className: "py-1.5 pr-2 text-[var(--muted)]",
+											children: [entry.seconds, "s"]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-1.5 text-[var(--muted)]",
+											children: formatTokensCompact(entry.tokens)
+										})
+									]
+								}, `${entry.task_id}-${entry.timestamp}`);
+							}) })]
+						})
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "rounded-xl border border-[var(--hairline)] bg-[var(--sticker)] px-3 py-3 text-[12px] text-[var(--muted)]",
+						children: [
+							"Chưa có lượt chạy nào trong ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+								className: "font-mono-tabular",
+								children: "runlog.jsonl"
+							}),
+							". Hãy chạy một tác vụ ở tab ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Run & Race" }),
+							" hoặc từ CLI ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+								className: "font-mono-tabular",
+								children: "wakeup"
+							}),
+							"."
+						]
+					}),
+					core.selectedRawTaskId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-testid": "history-raw-preview",
+						className: "space-y-2 rounded-xl border border-[var(--hairline)] bg-[var(--sticker)] p-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2 font-mono-tabular text-[11px]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-medium text-[var(--ink)]",
+								children: ["Raw artifact: ", core.selectedRawTaskId]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [core.rawPreview?.ok && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => markSaved(`raw-${core.selectedRawTaskId}`, `Run ${core.selectedRawTaskId}`, [
+										`Agent: ${core.rawPreview?.agent} (${core.rawPreview?.verdict})`,
+										core.rawPreview?.task ? `\n### Task\n${core.rawPreview.task}` : "",
+										core.rawPreview?.diff ? `\n### Diff\n\`\`\`diff\n${core.rawPreview.diff}\n\`\`\`` : "",
+										core.rawPreview?.stdout ? `\n### Output\n${core.rawPreview.stdout.slice(0, 2e3)}` : ""
+									].filter(Boolean).join("\n"), ["RunLog"]),
+									className: "inline-flex cursor-pointer items-center gap-1 text-[var(--accent)] hover:underline",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookmarkPlus, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "lưu sổ tay" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: core.clearRawLog,
+									className: "cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]",
+									children: "đóng"
+								})]
+							})]
+						}), core.loadingRaw ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11.5px] text-[var(--muted)]",
+							children: "Đang đọc raw log…"
+						}) : core.rawPreview?.ok ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2",
+							children: [core.rawPreview.task && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-[11.5px] text-[var(--muted)]",
+								children: core.rawPreview.task
+							}), core.rawPreview.diff ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+								className: "max-h-[180px] overflow-auto rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-2 font-mono-tabular text-[10.5px] leading-snug text-[var(--ink)]",
+								children: core.rawPreview.diff
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+								className: "max-h-[160px] overflow-auto rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-2 font-mono-tabular text-[10.5px] leading-snug text-[var(--ink)]",
+								children: core.rawPreview.stdout || "(không có diff hoặc stdout)"
+							})]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11.5px] text-[var(--warn)]",
+							children: core.rawPreview?.error || "Không tìm thấy tệp raw log tương ứng."
+						})]
+					})
+				]
+			}),
+			core.activeSubView === "evolve" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-testid": "agent-view-evolve",
+				className: "space-y-3",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0 font-mono-tabular text-[11px] text-[var(--muted)]",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-sans text-[12px] font-medium text-[var(--ink)]",
+									children: "Evolve"
+								}),
+								" ",
+								"· ",
+								core.evolve?.total_runs ?? 0,
+								" runs · ",
+								core.evolve?.corrected_count ?? 0,
+								" corr ·",
+								" ",
+								core.evolve?.wasted_cloud_count ?? 0,
+								" wasted"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "evolve-propose-btn",
+							disabled: core.draftingProposal,
+							onClick: () => void core.draftEvolveProposal(),
+							className: "inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--accent)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-fg)] transition-opacity hover:opacity-90 disabled:opacity-50",
+							children: [core.draftingProposal ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Draft Proposal (0 quota)" })]
+						})]
+					}),
+					core.evolve && core.evolve.by_agent.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "overflow-x-auto border-y border-[var(--hairline)]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+							className: "w-full border-collapse text-left font-mono-tabular text-[11px]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "border-b border-[var(--hairline)] text-[var(--muted)]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "py-1.5 pr-3 font-medium",
+										children: "Agent"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "py-1.5 pr-3 font-medium",
+										children: "Runs"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "py-1.5 pr-3 font-medium",
+										children: "Verified"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "py-1.5 pr-3 font-medium",
+										children: "Rejected"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "py-1.5 pr-3 font-medium",
+										children: "Avg time"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "py-1.5 font-medium",
+										children: "Avg tok"
+									})
+								]
+							}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: core.evolve.by_agent.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "border-b border-[var(--hairline)] last:border-b-0",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-1.5 pr-3 font-medium text-[var(--ink)]",
+										children: st.agent
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-1.5 pr-3",
+										children: st.runs
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-1.5 pr-3 text-[var(--ok)]",
+										children: [st.verified_pct, "%"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-1.5 pr-3 text-[var(--danger)]",
+										children: st.rejected
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "py-1.5 pr-3 text-[var(--muted)]",
+										children: [st.avg_seconds, "s"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-1.5 text-[var(--muted)]",
+										children: formatTokensCompact(st.avg_tokens)
+									})
+								]
+							}, st.agent)) })]
+						})
+					}),
+					core.evolve && core.evolve.recommendations.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+						className: "list-disc space-y-1 pl-4 text-[12px] leading-relaxed text-[var(--ink)] marker:text-[var(--accent)]",
+						children: core.evolve.recommendations.map((rec, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: rec }, idx))
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-[12px] text-[var(--muted)]",
+						children: core.loadingEvolve ? "Đang phân tích runlog và phiên làm việc…" : "Chưa phát hiện mẫu lỗi lặp lại. Tiếp tục thu thập dữ liệu chạy thực tế."
+					}),
+					core.lastProposal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"data-testid": "evolve-proposal-output",
+						className: "space-y-2 rounded-xl border border-[var(--hairline)] bg-[var(--sticker)] p-3",
+						children: core.lastProposal.ok && core.lastProposal.content ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between font-mono-tabular text-[11px] text-[var(--muted)]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Proposal: ", core.lastProposal.proposal_path] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => markSaved(`prop-${core.lastProposal?.proposal_path || "latest"}`, `Evolve Proposal: ${core.lastProposal?.proposal_path || "Ollama"}`, core.lastProposal?.content || "", ["Evolve"]),
+								className: "inline-flex cursor-pointer items-center gap-1 text-[var(--accent)] hover:underline",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookmarkPlus, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "lưu sổ tay" })]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MarkdownPreview, { content: core.lastProposal.content })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[12px] text-[var(--warn)]",
+							children: core.lastProposal.reason || "Ollama chưa sẵn sàng để soạn đề xuất."
+						})
+					})
+				]
+			})
+		]
+	});
+}
+// src/components/CoreStatusBar.tsx
+function CoreStatusBar({ status, vitals, pinnedLane, onChangeLane, loading, runningHandoff, onRefresh, onOpenVitals, onTriggerHandoff }) {
+	const activeRuntime = resolveActiveRuntime(status, pinnedLane);
+	const quotaText = formatQuotaCompact(activeRuntime);
+	const vitalsText = formatVitalsCompact(vitals);
+	const health = vitals?.overall ?? "ok";
+	const hasVitals = Boolean(vitals?.available && vitals.sessions.length > 0);
+	const laneDisplay = pinnedLane === "auto" ? status?.route?.agent ? `auto (${status.route.agent})` : "auto" : pinnedLane;
+	const healthColor = health === "rot" ? "text-[var(--danger)]" : health === "drifting" ? "text-[var(--warn)]" : "text-[var(--ok)]";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"aria-label": "Trạng thái nhanh rat_core",
+		"data-testid": "core-status-bar",
+		className: "relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--hairline)] py-1.5 font-mono-tabular text-[11px] text-[var(--muted)]",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex flex-wrap items-center gap-x-2 gap-y-1",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					className: "relative inline-flex cursor-pointer items-center gap-1 rounded-md border border-transparent px-1 py-0.5 font-mono-tabular text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--hairline)] focus-within:border-[var(--accent)]",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "sr-only",
+							children: "Chọn agent lane"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: laneDisplay }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, {
+							className: "h-3 w-3 opacity-60",
+							"aria-hidden": "true"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							"aria-label": "Chọn agent lane",
+							"data-testid": "core-lane-select",
+							value: pinnedLane,
+							onChange: (e) => onChangeLane(e.target.value),
+							className: "absolute inset-0 h-full w-full cursor-pointer opacity-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+								value: "auto",
+								children: ["auto", status?.route?.agent ? ` (${status.route.agent})` : ""]
+							}), RAT_CORE_LANES.map((lane) => {
+								const rt = status?.runtimes.find((r) => r.name === (lane === "agy-cheap" ? "agy-gemini" : lane));
+								const suffix = rt ? rt.available ? "" : " · off" : "";
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+									value: lane,
+									children: [lane, suffix]
+								}, lane);
+							})]
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"aria-hidden": "true",
+					className: "opacity-45",
+					children: "·"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"data-testid": "core-quota-summary",
+					className: activeRuntime && !activeRuntime.healthy && activeRuntime.available ? "text-[var(--warn)]" : "text-[var(--muted)]",
+					title: activeRuntime?.note || "Hạn mức agent đang chọn",
+					children: status?.available ? quotaText : "core offline"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"aria-hidden": "true",
+					className: "opacity-45",
+					children: "·"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					"data-testid": "core-vitals-trigger",
+					onClick: onOpenVitals,
+					className: "inline-flex cursor-pointer items-center gap-1 text-[11px] transition-colors hover:text-[var(--ink)]",
+					title: "Xem chi tiết runtimes & sức khỏe phiên",
+					children: hasVitals ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						health === "rot" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: `h-3 w-3 ${healthColor}` }) : health === "drifting" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleExclamationPoint, { className: `h-3 w-3 ${healthColor}` }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: `h-3 w-3 ${healthColor}` }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-[var(--ink)]",
+							children: vitalsText
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: `font-medium ${healthColor}`,
+							children: health
+						})
+					] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, { className: "h-3 w-3 opacity-70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: vitalsText })] })
+				})
+			]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex items-center gap-2",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				"data-testid": "core-handoff-btn",
+				disabled: runningHandoff,
+				onClick: onTriggerHandoff,
+				title: "Nén trạng thái phiên hiện tại thành bản bàn giao gọn (/handoff)",
+				className: `inline-flex cursor-pointer items-center gap-1 transition-colors disabled:opacity-50 ${health === "rot" || health === "drifting" ? "font-medium text-[var(--warn)] hover:text-[var(--ink)]" : "text-[var(--muted)] hover:text-[var(--accent)]"}`,
+				children: [runningHandoff ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3 w-3 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scissors, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "/handoff" })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				"data-testid": "core-refresh-btn",
+				onClick: onRefresh,
+				disabled: loading,
+				"aria-label": "Làm mới trạng thái rat_core",
+				title: "Làm mới trạng thái runtimes & vitals",
+				className: "inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--muted)] transition-colors hover:text-[var(--ink)] disabled:opacity-50",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3 w-3 ${loading ? "animate-spin" : ""}` })
 			})]
 		})]
 	});
@@ -17031,7 +18098,7 @@ function NotesWorkspace({ notes, onCreateNote, onUpdateNote, onDeleteNote }) {
 		})
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "grid gap-3.5 sm:grid-cols-[168px_minmax(0,1fr)]",
+		className: "grid gap-3.5 sm:grid-cols-[184px_minmax(0,1fr)]",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "flex flex-col gap-2.5 border-b border-[var(--hairline)] pb-3 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-3",
 			children: [
@@ -17039,13 +18106,13 @@ function NotesWorkspace({ notes, onCreateNote, onUpdateNote, onDeleteNote }) {
 					className: "flex items-center gap-1.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "relative flex-1",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							type: "search",
 							value: search,
 							onChange: (e) => setSearch(e.target.value),
 							placeholder: "Tìm ghi chú…",
 							"aria-label": "Tìm trong ghi chú",
-							className: "w-full rounded-xl border border-[var(--hairline)] bg-[var(--sticker)] py-1.5 pl-8 pr-2 text-xs text-[var(--ink)] placeholder:text-[var(--muted)]"
+							className: "w-full rounded-xl border border-[var(--hairline)] bg-[var(--sticker)] py-1.5 pl-7 pr-2 text-xs text-[var(--ink)] placeholder:text-[var(--muted)]"
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
@@ -17285,7 +18352,7 @@ function NotesWorkspace({ notes, onCreateNote, onUpdateNote, onDeleteNote }) {
 	});
 }
 // src/components/DebugLabDrawer.tsx
-function DebugLabDrawer({ enabled, onDisable, mood, onToggleMood, isDesktopShell, showWallpaper, onToggleWallpaper, slowMo, onToggleSlowMo, calm, onToggleCalm, deskVisibility, onChangeVisibility, activeRoute, steps, currentResult, docCount, seededDocCount, noteCount, onLoadSampleDocs, onClearSampleDocs, onRunPlainSearchDemo, onRunVerifiedQaDemo, onRunMismatchQaDemo, onRunMissedGateDemo, onPokeMascot, companionState, onSelectCompanionMode, onOpenQuickHelp }) {
+function DebugLabDrawer({ enabled, onDisable, mood, onToggleMood, isDesktopShell, showWallpaper, onToggleWallpaper, slowMo, onToggleSlowMo, calm, onToggleCalm, deskVisibility, onChangeVisibility, activeRoute, docCount, noteCount, onPokeMascot, companionState, onSelectCompanionMode, onOpenQuickHelp }) {
 	const [expanded, setExpanded] = (0, import_react.useState)(true);
 	const [health, setHealth] = (0, import_react.useState)(null);
 	const [checkingHealth, setCheckingHealth] = (0, import_react.useState)(false);
@@ -17298,7 +18365,7 @@ function DebugLabDrawer({ enabled, onDisable, mood, onToggleMood, isDesktopShell
 				ok: resp.ok,
 				geminiConfigured: Boolean(data.hasGeminiKey),
 				pythonAvailable: Boolean(data.hasPythonBridge),
-				mode: typeof data.model === "string" ? data.model : void 0
+				hasRatCore: Boolean(data.hasRatCore)
 			});
 		} catch (err) {
 			setHealth({
@@ -17350,7 +18417,7 @@ function DebugLabDrawer({ enabled, onDisable, mood, onToggleMood, isDesktopShell
 			})]
 		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			"data-testid": "debug-lab-drawer",
-			className: "debug-drawer-enter linen-notebook-panel w-[336px] max-w-[calc(100vw-2rem)] overflow-hidden p-3.5 text-[12px] text-[var(--ink)]",
+			className: "debug-drawer-enter linen-notebook-panel w-[320px] max-w-[calc(100vw-2rem)] overflow-hidden p-3.5 text-[12px] text-[var(--ink)]",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex items-center justify-between gap-2 border-b border-[var(--hairline)] pb-2",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -17362,7 +18429,7 @@ function DebugLabDrawer({ enabled, onDisable, mood, onToggleMood, isDesktopShell
 							children: "chuột lab"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "rat-sticker px-1.5 py-0.5 font-mono-tabular text-[10px] text-[var(--accent)]",
+							className: "font-mono-tabular text-[10px] text-[var(--accent)]",
 							children: "preview"
 						})
 					]
@@ -17386,288 +18453,158 @@ function DebugLabDrawer({ enabled, onDisable, mood, onToggleMood, isDesktopShell
 					})]
 				})]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "mt-2.5 max-h-[68vh] space-y-3 overflow-y-auto pr-0.5",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "mt-2.5 max-h-[65vh] space-y-3 overflow-y-auto pr-0.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mb-1.5 text-[11px] font-semibold text-[var(--muted)]",
+						children: "ÁNH SÁNG & TRẠNG THÁI SHELL"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap gap-1.5",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								"data-testid": "debug-toggle-mood",
+								onClick: onToggleMood,
+								className: "rat-hand-btn px-2.5 py-1 text-[11.5px]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SunMoon, { className: "h-3.5 w-3.5 text-[var(--honey)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: mood === "linen" ? "Linen → Lantern" : "Lantern → Linen" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								"data-testid": "debug-toggle-wallpaper",
+								onClick: onToggleWallpaper,
+								className: `rat-hand-btn px-2.5 py-1 text-[11.5px] ${!showWallpaper ? "border-[var(--accent)] font-semibold" : ""}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "h-3.5 w-3.5 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showWallpaper ? "Nền: bật" : "Trong suốt" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								"data-testid": "debug-toggle-slowmo",
+								onClick: onToggleSlowMo,
+								className: `rat-hand-btn px-2.5 py-1 text-[11.5px] ${slowMo ? "border-[var(--accent)] font-semibold" : ""}`,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Slow-mo" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								"data-testid": "debug-toggle-calm",
+								onClick: onToggleCalm,
+								className: `rat-hand-btn px-2.5 py-1 text-[11.5px] ${calm ? "border-[var(--accent)] font-semibold" : ""}`,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Calm" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								"data-testid": "debug-poke-chuot",
+								onClick: onPokeMascot,
+								className: "rat-hand-btn px-2.5 py-1 text-[11.5px]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-3.5 w-3.5 text-[var(--blush)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chọc Chuột" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								"data-testid": "debug-open-quick-help",
+								onClick: onOpenQuickHelp,
+								className: "rat-hand-btn px-2.5 py-1 text-[11.5px]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "h-3.5 w-3.5 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Phím tắt (?)" })]
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mt-2 flex items-center gap-1",
+						children: [
+							"whisper",
+							"full",
+							"pocket"
+						].map((vis) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							"data-testid": `debug-vis-${vis}`,
+							onClick: () => onChangeVisibility(vis),
+							className: `flex-1 cursor-pointer rounded-full border px-2 py-0.5 font-mono-tabular text-[11px] transition-colors ${deskVisibility === vis ? "border-[var(--line)] bg-[var(--accent)] text-[var(--accent-fg)]" : "border-[var(--hairline)] bg-[var(--sticker)] text-[var(--muted)] hover:text-[var(--ink)]"}`,
+							children: vis
+						}, vis))
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mt-1.5 grid grid-cols-2 gap-1",
+						children: [
+							["desk_center", "center"],
+							["corner_peek", "corner"],
+							["behind_window", "behind"],
+							["smart_dodge", "dodge"]
+						].map(([mode, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							"data-testid": `debug-companion-${mode}`,
+							onClick: () => onSelectCompanionMode(mode),
+							className: `cursor-pointer rounded-full border px-2 py-0.5 font-mono-tabular text-[10.5px] transition-colors ${companionState.mode === mode ? "border-[var(--line)] bg-[var(--accent)] text-[var(--accent-fg)]" : "border-[var(--hairline)] bg-[var(--sticker)] text-[var(--muted)] hover:text-[var(--ink)]"}`,
+							children: label
+						}, mode))
+					})
+				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "border-t border-[var(--hairline)] pt-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "mb-1.5 flex items-center justify-between text-[11px] font-semibold text-[var(--muted)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "THƯ VIỆN MẪU PREVIEW" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "font-mono-tabular",
-							children: [
-								docCount,
-								" tệp · ",
-								noteCount,
-								" ghi chú"
-							]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "TRẠNG THÁI LIVE" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "debug-refresh-health",
+							onClick: () => void checkHealth(),
+							className: "inline-flex cursor-pointer items-center gap-1 text-[10.5px] text-[var(--accent)] hover:underline",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3 w-3 ${checkingHealth ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "/api/health" })]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap gap-1.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							"data-testid": "debug-load-samples",
-							onClick: onLoadSampleDocs,
-							className: "rat-hand-btn px-2.5 py-1 text-[11.5px] font-medium",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilePlusCorner, { className: "h-3.5 w-3.5 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Nạp 2 tệp mẫu" })]
-						}), seededDocCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							"data-testid": "debug-clear-samples",
-							onClick: onClearSampleDocs,
-							className: "rat-hand-btn px-2.5 py-1 text-[11.5px]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash, { className: "h-3.5 w-3.5 text-[var(--warn)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-								"Gỡ mẫu (",
-								seededDocCount,
-								")"
-							] })]
-						})]
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "border-t border-[var(--hairline)] pt-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "mb-1.5 text-[11px] font-semibold text-[var(--muted)]",
-							children: "KỊCH BẢN KIỂM CHỨNG (KHÔNG CẦN API KEY)"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-2 gap-1.5",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									"data-testid": "debug-run-plain-search",
-									onClick: onRunPlainSearchDemo,
-									className: "rat-hand-btn justify-start px-2.5 py-1.5 text-left text-[11.5px]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "h-3.5 w-3.5 shrink-0 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "truncate",
-										children: "Tìm từ khóa"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									"data-testid": "debug-run-verified-qa",
-									onClick: onRunVerifiedQaDemo,
-									className: "rat-hand-btn justify-start px-2.5 py-1.5 text-left text-[11.5px]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "h-3.5 w-3.5 shrink-0 text-[var(--ok)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "truncate",
-										children: "Hỏi đáp có nguồn"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									"data-testid": "debug-run-mismatch-qa",
-									onClick: onRunMismatchQaDemo,
-									className: "rat-hand-btn justify-start px-2.5 py-1.5 text-left text-[11.5px]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldExclamationPoint, { className: "h-3.5 w-3.5 shrink-0 text-[var(--warn)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "truncate",
-										children: "Thử lệch số liệu"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									"data-testid": "debug-run-missed-gate",
-									onClick: onRunMissedGateDemo,
-									className: "rat-hand-btn justify-start px-2.5 py-1.5 text-left text-[11.5px]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bug, { className: "h-3.5 w-3.5 shrink-0 text-[var(--muted)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "truncate",
-										children: "Cổng trống"
-									})]
-								})
-							]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "border-t border-[var(--hairline)] pt-2.5",
+						"data-testid": "debug-state-grid",
+						className: "grid grid-cols-2 gap-x-2 gap-y-1 rounded-xl border border-[var(--hairline)] bg-[color-mix(in_srgb,var(--sticker)_78%,transparent)] p-2 font-mono-tabular text-[10.5px]",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "mb-1.5 text-[11px] font-semibold text-[var(--muted)]",
-								children: "ÁNH SÁNG & CHUYỂN ĐỘNG"
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[var(--muted)]",
+								children: "route: "
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: activeRoute?.kind ?? "none" })] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[var(--muted)]",
+								children: "mood: "
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: mood })] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[var(--muted)]",
+								children: "shell: "
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isDesktopShell ? "desktop" : "browser" })] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[var(--muted)]",
+								children: "store: "
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								docCount,
+								"f · ",
+								noteCount,
+								"n"
+							] })] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "col-span-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[var(--muted)]",
+									children: "companion: "
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+									companionState.mode,
+									" · ",
+									companionState.activeCorner,
+									companionState.dodged ? " (dodged)" : ""
+								] })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap gap-1.5",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										"data-testid": "debug-toggle-mood",
-										onClick: onToggleMood,
-										className: "rat-hand-btn px-2.5 py-1 text-[11.5px]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SunMoon, { className: "h-3.5 w-3.5 text-[var(--honey)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: mood === "linen" ? "Linen → Lantern" : "Lantern → Linen" })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										"data-testid": "debug-toggle-wallpaper",
-										onClick: onToggleWallpaper,
-										className: `rat-hand-btn px-2.5 py-1 text-[11.5px] ${!showWallpaper ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_18%,var(--sticker))] font-semibold" : ""}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "h-3.5 w-3.5 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showWallpaper ? "Nền hoa: bật" : "Nền trong suốt" })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										"data-testid": "debug-toggle-slowmo",
-										onClick: onToggleSlowMo,
-										className: `rat-hand-btn px-2.5 py-1 text-[11.5px] ${slowMo ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_18%,var(--sticker))] font-semibold" : ""}`,
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Slow-mo 0.35x" })
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										"data-testid": "debug-toggle-calm",
-										onClick: onToggleCalm,
-										className: `rat-hand-btn px-2.5 py-1 text-[11.5px] ${calm ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_18%,var(--sticker))] font-semibold" : ""}`,
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Calm" })
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										"data-testid": "debug-poke-chuot",
-										onClick: onPokeMascot,
-										className: "rat-hand-btn px-2.5 py-1 text-[11.5px]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-3.5 w-3.5 text-[var(--blush)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chọc Chuột" })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										"data-testid": "debug-open-quick-help",
-										onClick: onOpenQuickHelp,
-										className: "rat-hand-btn px-2.5 py-1 text-[11.5px]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "h-3.5 w-3.5 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Phím tắt (?)" })]
-									})
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "mt-2 flex items-center gap-1",
-								children: [
-									"whisper",
-									"full",
-									"pocket"
-								].map((vis) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									"data-testid": `debug-vis-${vis}`,
-									onClick: () => onChangeVisibility(vis),
-									className: `flex-1 cursor-pointer rounded-full border px-2 py-0.5 font-mono-tabular text-[11px] transition-colors ${deskVisibility === vis ? "border-[var(--line)] bg-[var(--accent)] text-[var(--accent-fg)]" : "border-[var(--hairline)] bg-[var(--sticker)] text-[var(--muted)] hover:text-[var(--ink)]"}`,
-									children: vis
-								}, vis))
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "mt-1.5 grid grid-cols-2 gap-1",
-								children: [
-									["desk_center", "center"],
-									["corner_peek", "corner"],
-									["behind_window", "behind"],
-									["smart_dodge", "dodge"]
-								].map(([mode, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									"data-testid": `debug-companion-${mode}`,
-									onClick: () => onSelectCompanionMode(mode),
-									className: `cursor-pointer rounded-full border px-2 py-0.5 font-mono-tabular text-[10.5px] transition-colors ${companionState.mode === mode ? "border-[var(--line)] bg-[var(--accent)] text-[var(--accent-fg)]" : "border-[var(--hairline)] bg-[var(--sticker)] text-[var(--muted)] hover:text-[var(--ink)]"}`,
-									children: label
-								}, mode))
+								className: "col-span-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[var(--muted)]",
+									children: "api: "
+								}), health ? health.ok ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+									"rat_core=",
+									health.hasRatCore ? "on" : "off",
+									" · gemini=",
+									health.geminiConfigured ? "on" : "off"
+								] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-[var(--warn)]",
+									children: [
+										"offline (",
+										health.error,
+										")"
+									]
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "checking…" })]
 							})
 						]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "border-t border-[var(--hairline)] pt-2.5",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "mb-1.5 flex items-center justify-between text-[11px] font-semibold text-[var(--muted)]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "TRẠNG THÁI LIVE" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									"data-testid": "debug-refresh-health",
-									onClick: () => void checkHealth(),
-									className: "inline-flex cursor-pointer items-center gap-1 text-[10.5px] text-[var(--accent)] hover:underline",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3 w-3 ${checkingHealth ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "/api/health" })]
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								"data-testid": "debug-state-grid",
-								className: "grid grid-cols-2 gap-x-2 gap-y-1 rounded-xl border border-[var(--hairline)] bg-[color-mix(in_srgb,var(--sticker)_78%,transparent)] p-2 font-mono-tabular text-[10.5px]",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[var(--muted)]",
-										children: "route: "
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: activeRoute?.kind ?? "none" })] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[var(--muted)]",
-										children: "mood: "
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: mood })] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[var(--muted)]",
-										children: "shell: "
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isDesktopShell ? "desktop" : "browser" })] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[var(--muted)]",
-										children: "stage: "
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showWallpaper ? "wallpaper" : "transparent" })] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "col-span-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[var(--muted)]",
-											children: "companion: "
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-											companionState.mode,
-											" · ",
-											companionState.activeCorner,
-											companionState.dodged ? " (dodged)" : ""
-										] })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "col-span-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[var(--muted)]",
-											children: "steps: "
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-											"find=",
-											steps.find || "—",
-											" · check=",
-											steps.check || "—",
-											" · quote=",
-											steps.quote || "—"
-										] })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "col-span-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[var(--muted)]",
-											children: "verify: "
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: currentResult?.verification ? `${currentResult.verification.label} (${Math.round(currentResult.verification.matchRatio * 100)}%)` : "chưa chạy kiểm chứng" })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "col-span-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[var(--muted)]",
-											children: "api: "
-										}), health ? health.ok ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-											"gemini=",
-											health.geminiConfigured ? "on" : "off",
-											" · py=",
-											health.pythonAvailable ? "on" : "off"
-										] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "text-[var(--warn)]",
-											children: [
-												"offline (",
-												health.error,
-												")"
-											]
-										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "checking…" })]
-									})
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								className: "mt-1.5 text-[10.5px] text-[var(--muted)]",
-								children: [
-									"Mở nhanh trên preview: ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-										className: "font-mono-tabular",
-										children: "?debug=1"
-									}),
-									", gõ",
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-										className: "font-mono-tabular",
-										children: "/rat debug"
-									}),
-									" hoặc",
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-										className: "font-mono-tabular",
-										children: "Alt+Shift+D"
-									}),
-									"."
-								]
-							})
-						]
-					})
-				]
+					})]
+				})]
 			})]
 		})
 	});
@@ -17721,20 +18658,24 @@ var SHORTCUT_GROUPS = [
 ];
 var QUICK_PREFIXES = [
 	{
-		cmd: "dịch: <đoạn văn>",
-		desc: "Dịch cục bộ Anh ↔ Việt"
+		cmd: "agent: <yêu cầu>",
+		desc: "Chạy tác vụ qua rat_core với kiểm chứng"
+	},
+	{
+		cmd: "/handoff · /vitals",
+		desc: "Xem sức khỏe phiên & nén bàn giao gọn"
+	},
+	{
+		cmd: "/history · /evolve",
+		desc: "Mở lịch sử diff & đề xuất cải tiến"
 	},
 	{
 		cmd: "ghi chú: <ý chính>",
 		desc: "Lưu nhanh vào sổ tay Markdown"
 	},
 	{
-		cmd: "quiz:",
-		desc: "Tạo câu hỏi ôn tập từ tài liệu"
-	},
-	{
-		cmd: "agent: <yêu cầu>",
-		desc: "Chuyển tác vụ phức tạp sang extension"
+		cmd: "dịch: <đoạn văn>",
+		desc: "Dịch cục bộ Anh ↔ Việt"
 	},
 	{
 		cmd: "/rat tools",
@@ -17966,6 +18907,7 @@ var STAGE_BUTTONS = [
 function PreviewWallpaperStage({ visible, companionState, mockWindowVisible, mockWindowRect, mockWindowTitle, onSelectMode, onSendNudge, onToggleMockWindow, onMoveMockWindow, onCloseMockWindow, onOpenQuickHelp }) {
 	const dragOffsetRef = (0, import_react.useRef)(null);
 	const [dragging, setDragging] = (0, import_react.useState)(false);
+	const [stripExpanded, setStripExpanded] = (0, import_react.useState)(false);
 	(0, import_react.useEffect)(() => {
 		if (!dragging) return;
 		function handlePointerMove(e) {
@@ -18003,54 +18945,70 @@ function PreviewWallpaperStage({ visible, companionState, mockWindowVisible, moc
 		setDragging(true);
 	}
 	const isBehindMode = companionState.mode === "behind_window";
+	const showFullStrip = stripExpanded || companionState.mode !== "desk_center" || mockWindowVisible;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
 		"aria-label": "Preview desktop companion states",
 		"data-testid": "wallpaper-stage-strip",
-		className: "fixed left-1/2 top-3 z-40 flex w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-full border border-[color-mix(in_srgb,var(--hairline)_75%,transparent)] bg-[color-mix(in_srgb,var(--paper)_56%,transparent)] px-2 py-1 font-sans text-[11px] text-[var(--muted)] backdrop-blur-md transition-opacity duration-200 hover:bg-[color-mix(in_srgb,var(--paper)_82%,transparent)]",
+		className: `fixed top-3 z-40 flex max-w-[calc(100vw-1.5rem)] flex-wrap items-center gap-1 rounded-full border border-[color-mix(in_srgb,var(--hairline)_75%,transparent)] bg-[color-mix(in_srgb,var(--paper)_62%,transparent)] px-2 py-1 font-sans text-[11px] text-[var(--muted)] backdrop-blur-md transition-all duration-200 hover:bg-[color-mix(in_srgb,var(--paper)_86%,transparent)] ${showFullStrip ? "left-1/2 w-max -translate-x-1/2 justify-center" : "right-3.5"}`,
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-				className: "hidden items-center gap-1 px-1.5 font-mono-tabular text-[10px] tracking-wide opacity-75 md:inline-flex",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				"data-testid": "stage-toggle-btn",
+				"aria-expanded": showFullStrip,
+				onClick: () => setStripExpanded((v) => !v),
+				className: "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-0.5 font-mono-tabular text-[10.5px] tracking-wide text-[var(--muted)] transition-colors hover:text-[var(--ink)]",
+				title: "Mở/thu gọn thanh thử nghiệm vị trí Chuột",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "stage" })]
 			}),
-			STAGE_BUTTONS.map((btn) => {
-				const active = companionState.mode === btn.mode;
-				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			showFullStrip && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"aria-hidden": "true",
+					className: "mx-0.5 h-3.5 w-px bg-[var(--hairline)] opacity-70"
+				}),
+				STAGE_BUTTONS.map((btn) => {
+					const active = companionState.mode === btn.mode;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						"data-testid": `stage-btn-${btn.mode}`,
+						"aria-pressed": active,
+						onClick: () => onSelectMode(btn.mode),
+						className: `cursor-pointer whitespace-nowrap rounded-full px-2.5 py-0.5 transition-colors ${active ? "bg-[color-mix(in_srgb,var(--accent)_18%,var(--paper))] font-medium text-[var(--ink)] ring-1 ring-[color-mix(in_srgb,var(--accent)_45%,transparent)]" : "text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--sticker)_70%,transparent)] hover:text-[var(--ink)]"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "hidden sm:inline",
+							children: btn.label
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "sm:hidden",
+							children: btn.shortLabel
+						})]
+					}, btn.mode);
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"aria-hidden": "true",
+					className: "mx-0.5 h-3.5 w-px bg-[var(--hairline)] opacity-70"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
-					"data-testid": `stage-btn-${btn.mode}`,
-					"aria-pressed": active,
-					onClick: () => onSelectMode(btn.mode),
-					className: `cursor-pointer rounded-full px-2.5 py-1 transition-colors ${active ? "bg-[color-mix(in_srgb,var(--accent)_18%,var(--paper))] font-medium text-[var(--ink)] ring-1 ring-[color-mix(in_srgb,var(--accent)_45%,transparent)]" : "text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--sticker)_70%,transparent)] hover:text-[var(--ink)]"}`,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "hidden sm:inline",
-						children: btn.label
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "sm:hidden",
-						children: btn.shortLabel
+					"data-testid": "stage-btn-nudge",
+					onClick: onSendNudge,
+					className: "inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[var(--muted)] transition-colors hover:bg-[color-mix(in_srgb,var(--sticker)_70%,transparent)] hover:text-[var(--ink)]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3 w-3 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Send Nudge" })]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					"data-testid": "stage-btn-mock-window",
+					"aria-pressed": mockWindowVisible,
+					onClick: onToggleMockWindow,
+					title: "Bật/tắt cửa sổ ứng dụng mô phỏng để kéo thử",
+					className: `inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 transition-colors ${mockWindowVisible ? "bg-[color-mix(in_srgb,var(--ink)_10%,transparent)] text-[var(--ink)]" : "text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--sticker)_70%,transparent)] hover:text-[var(--ink)]"}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppWindow, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "hidden lg:inline",
+						children: "App Window"
 					})]
-				}, btn.mode);
-			}),
+				})
+			] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 				"aria-hidden": "true",
 				className: "mx-0.5 h-3.5 w-px bg-[var(--hairline)] opacity-70"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				"data-testid": "stage-btn-nudge",
-				onClick: onSendNudge,
-				className: "inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[var(--muted)] transition-colors hover:bg-[color-mix(in_srgb,var(--sticker)_70%,transparent)] hover:text-[var(--ink)]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3 w-3 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Send Nudge" })]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				"data-testid": "stage-btn-mock-window",
-				"aria-pressed": mockWindowVisible,
-				onClick: onToggleMockWindow,
-				title: "Bật/tắt cửa sổ ứng dụng mô phỏng để kéo thử",
-				className: `inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 transition-colors ${mockWindowVisible ? "bg-[color-mix(in_srgb,var(--ink)_10%,transparent)] text-[var(--ink)]" : "text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--sticker)_70%,transparent)] hover:text-[var(--ink)]"}`,
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppWindow, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "hidden lg:inline",
-					children: "App Window"
-				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 				type: "button",
@@ -18058,7 +19016,7 @@ function PreviewWallpaperStage({ visible, companionState, mockWindowVisible, moc
 				onClick: onOpenQuickHelp,
 				"aria-label": "Mở bảng phím tắt Quick Help (?)",
 				title: "Phím tắt (?)",
-				className: "inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-[var(--muted)] transition-colors hover:bg-[color-mix(in_srgb,var(--sticker)_70%,transparent)] hover:text-[var(--ink)]",
+				className: "inline-flex cursor-pointer items-center gap-1 rounded-full px-1.5 py-0.5 text-[var(--muted)] transition-colors hover:bg-[color-mix(in_srgb,var(--sticker)_70%,transparent)] hover:text-[var(--ink)]",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					className: "font-mono-tabular text-[10.5px]",
 					children: "?"
@@ -18299,58 +19257,6 @@ function transitionCompanionState(prev, action) {
 function isCompactCornerMode(mode) {
 	return mode === "corner_peek" || mode === "smart_dodge";
 }
-// src/data/previewSampleDocs.ts
-var PREVIEW_SAMPLE_DOCS = [{
-	id: "preview-quy-che-2026",
-	name: "Quy chế học vụ 2026.md",
-	kind: "md",
-	sizeBytes: 18420,
-	addedAt: "2026-12-01",
-	category: "Học vụ (Preview)",
-	isSeeded: true,
-	pages: [
-		{
-			pageNumber: 3,
-			heading: "Mục 3 · Đăng ký học phần & khối lượng tín chỉ",
-			text: "Mỗi học kỳ chính, sinh viên đăng ký tối thiểu 14 tín chỉ và tối đa 24 tín chỉ. Sinh viên có điểm trung bình tích lũy GPA từ 3.2/4.0 trở lên được phép đăng ký vượt khung tối đa 28 tín chỉ sau khi có xác nhận của cố vấn học tập."
-		},
-		{
-			pageNumber: 8,
-			heading: "Mục 8 · Chuyển đổi và công nhận tín chỉ tương đương",
-			text: "Điều kiện chuyển tiếp và công nhận tín chỉ tương đương giữa hai chương trình: học phần đạt từ điểm C trở lên (6.5/10), độ tương đồng nội dung tối thiểu 80%, thời hạn bảo lưu kết quả không quá 5 năm kể từ ngày hoàn thành học phần."
-		},
-		{
-			pageNumber: 12,
-			heading: "Mục 12 · Khóa luận tốt nghiệp và đạo văn",
-			text: "Báo cáo khóa luận tốt nghiệp phải có tỷ lệ trùng lặp văn bản không vượt quá 20% theo công cụ đối soát của trường. Hội đồng chấm khóa luận gồm tối thiểu 3 thành viên và điểm bảo vệ tối thiểu đạt 5.5/10."
-		}
-	]
-}, {
-	id: "preview-dsa-notes",
-	name: "Cấu trúc dữ liệu & Giải thuật.md",
-	kind: "md",
-	sizeBytes: 14260,
-	addedAt: "2026-12-01",
-	category: "Bài giảng (Preview)",
-	isSeeded: true,
-	pages: [
-		{
-			pageNumber: 4,
-			heading: "Cây Đỏ-Đen (Red-Black Tree)",
-			text: "Cây Đỏ-Đen là cây tìm kiếm nhị phân tự cân bằng giữ chiều cao tối đa O(log n). Mọi thao tác tìm kiếm, chèn và xóa đều đạt độ phức tạp thời gian O(log n) trong trường hợp xấu nhất nhờ 5 bất biến màu sắc."
-		},
-		{
-			pageNumber: 7,
-			heading: "Đường đi ngắn nhất: Dijkstra & Bellman-Ford",
-			text: "Thuật toán Dijkstra tìm đường đi ngắn nhất từ một đỉnh nguồn cho đồ thị có trọng số cạnh không âm với độ phức tạp O((V + E) log V) dùng hàng đợi ưu tiên. Khi đồ thị có cạnh trọng số âm, cần dùng thuật toán Bellman-Ford với độ phức tạp O(VE) để phát hiện chu trình âm."
-		},
-		{
-			pageNumber: 11,
-			heading: "Reciprocal Rank Fusion (RRF)",
-			text: "Reciprocal Rank Fusion kết hợp thứ hạng từ nhiều bộ tìm kiếm như BM25 và tìm kiếm ngữ nghĩa theo công thức tổng 1 / (k + rank) với hằng số k = 60, giúp ổn định thứ hạng mà không cần chuẩn hóa thang điểm gốc."
-		}
-	]
-}];
 // src/App.tsx
 var STORAGE_DOCS_KEY = "rat_desk_custom_docs_v1";
 var STORAGE_NOTES_KEY = "rat_desk_notes_v1";
@@ -18416,31 +19322,19 @@ function loadStoredJson(key, fallback) {
 var MODE_STICKERS = [
 	{
 		id: "desk",
-		label: "hỏi đáp",
-		sub: "desk",
-		tilt: "-rotate-[1.5deg]",
-		renderIcon: () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleDeskIcon, { className: "h-6 w-6" })
+		label: "hỏi đáp"
 	},
 	{
 		id: "translate",
-		label: "dịch thuật",
-		sub: "en↔vi",
-		tilt: "rotate-[1deg]",
-		renderIcon: () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleTranslateIcon, { className: "h-6 w-6" })
+		label: "dịch thuật"
 	},
 	{
 		id: "extension",
-		label: "tiện ích",
-		sub: "ext",
-		tilt: "-rotate-[1deg]",
-		renderIcon: () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleQuizIcon, { className: "h-6 w-6" })
+		label: "agent"
 	},
 	{
 		id: "notes",
-		label: "sổ tay",
-		sub: "notes",
-		tilt: "rotate-[1.5deg]",
-		renderIcon: () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleNotesIcon, { className: "h-6 w-6" })
+		label: "sổ tay"
 	}
 ];
 function App() {
@@ -18498,10 +19392,11 @@ function App() {
 	const [translateError, setTranslateError] = (0, import_react.useState)(null);
 	const [translateHistory, setTranslateHistory] = (0, import_react.useState)([]);
 	const [activeTranslation, setActiveTranslation] = (0, import_react.useState)(null);
-	const [activeExtensionId, setActiveExtensionId] = (0, import_react.useState)("quiz");
+	const [activeExtensionId, setActiveExtensionId] = (0, import_react.useState)("harness");
 	const [extensionResult, setExtensionResult] = (0, import_react.useState)(null);
 	const [extensionLoading, setExtensionLoading] = (0, import_react.useState)(false);
 	const [extensionError, setExtensionError] = (0, import_react.useState)(null);
+	const ratCore = useRatCore(deskVisibility === "full");
 	const [notes, setNotes] = (0, import_react.useState)(() => loadStoredJson(STORAGE_NOTES_KEY, []));
 	const [savedResultIds, setSavedResultIds] = (0, import_react.useState)(/* @__PURE__ */ new Set());
 	const currentResult = deskHistory[deskHistory.length - 1] ?? null;
@@ -18705,6 +19600,7 @@ function App() {
 		const ext = getExtension(extensionId);
 		setActiveExtensionId(extensionId);
 		setActiveTab("extension");
+		if (extensionId === "harness") ratCore.setActiveSubView("run");
 		if (!ext) {
 			setExtensionError(`Không tìm thấy tiện ích "${extensionId}".`);
 			return;
@@ -18728,7 +19624,8 @@ function App() {
 			const result = await ext.run(rawInput, {
 				documents,
 				selectedDocId: effectiveDocId,
-				notes
+				notes,
+				preferredAgent: ratCore.pinnedLane
 			});
 			setExtensionResult(result);
 			if (result.voiceLine) setVoiceLine(result.voiceLine);
@@ -18762,6 +19659,7 @@ function App() {
 	}, [
 		documents,
 		notes,
+		ratCore,
 		selectedDocId
 	]);
 	const runDeskQuery = (0, import_react.useCallback)(async (rawInput, overrideDocId) => {
@@ -18779,6 +19677,41 @@ function App() {
 		}
 		setDeskVisibility("full");
 		if (nextRoute.kind === "tools") {
+			const coreViewMatch = nextRoute.payload.match(/^\/rat\s+(handoff|vitals|history|evolve|race)(?:\s|$)/i);
+			if (coreViewMatch) {
+				const cmd = coreViewMatch[1].toLowerCase();
+				setActiveExtensionId("harness");
+				setActiveTab("extension");
+				if (cmd === "vitals") {
+					ratCore.setActiveSubView("runtimes");
+					ratCore.refreshStatusAndVitals();
+					setVoiceLine("đã mở bảng runtimes và sức khỏe phiên rat_core.");
+				} else if (cmd === "history") {
+					ratCore.setActiveSubView("history");
+					ratCore.refreshHistory();
+					setVoiceLine("đã mở lịch sử chạy runlog.jsonl của rat_core.");
+				} else if (cmd === "evolve") {
+					ratCore.setActiveSubView("evolve");
+					ratCore.refreshEvolve();
+					setVoiceLine("đã mở phân tích evolve từ nhật ký chạy thật.");
+				} else if (cmd === "race") {
+					ratCore.setActiveSubView("run");
+					setVoiceLine("bật chế độ --race để chạy song song nhiều agent nhé.");
+				} else if (cmd === "handoff") {
+					ratCore.setActiveSubView("run");
+					setVoiceLine("đang nén trạng thái phiên sang bản bàn giao gọn…");
+					ratCore.runHandoff().then((res) => {
+						setVoiceLine(res.ok ? `xong /handoff (${res.new_chat_id || "phiên mới"}).` : res.reason || "chưa thể chạy /handoff lúc này.");
+					});
+				}
+				setToolSteps([{
+					id: "route",
+					tool: "rat_core",
+					label: `/${cmd}`,
+					status: "done"
+				}]);
+				return;
+			}
 			if (/^\/rat\s+debug(\s|$)/i.test(nextRoute.payload)) {
 				const nextDebug = !debugMode;
 				setDebugMode(nextDebug);
@@ -18938,13 +19871,9 @@ function App() {
 			if (myRun !== runIdRef.current) return;
 			const defaultActions = [
 				{
-					label: "thêm tệp PDF / MD / TXT",
-					kind: "upload"
-				},
-				{
-					label: "mở dịch thuật",
+					label: "mở bảng agent (rat_core)",
 					kind: "tab",
-					tab: "translate"
+					tab: "extension"
 				},
 				{
 					label: "mở sổ tay",
@@ -18952,9 +19881,13 @@ function App() {
 					tab: "notes"
 				},
 				{
-					label: "/rat tools",
-					kind: "query",
-					query: "/rat tools"
+					label: "thêm tệp PDF / MD / TXT",
+					kind: "upload"
+				},
+				{
+					label: "mở dịch thuật",
+					kind: "tab",
+					tab: "translate"
 				}
 			];
 			try {
@@ -18974,17 +19907,14 @@ function App() {
 				const primaryAction = suggestedMod === "library" ? {
 					label: data.suggestedLabel || "thêm tệp tài liệu",
 					kind: "upload"
-				} : suggestedMod === "quiz" ? {
-					label: data.suggestedLabel || "mở ôn tập",
-					kind: "extension",
-					extensionId: "quiz"
 				} : suggestedMod && suggestedMod !== "desk" ? {
 					label: data.suggestedLabel || `mở ${suggestedMod}`,
 					kind: "tab",
 					tab: suggestedMod
 				} : {
-					label: "thêm tệp PDF / MD / TXT",
-					kind: "upload"
+					label: "mở bảng agent (rat_core)",
+					kind: "tab",
+					tab: "extension"
 				};
 				setToolSteps([{
 					id: "route",
@@ -19030,7 +19960,7 @@ function App() {
 					query: trimmed,
 					fileName: "Chuột · Chế độ cục bộ",
 					title: "Chuột sẵn sàng mở đúng công cụ cho bạn",
-					summaryText: "Hiện chưa có tệp tài liệu nào trong ngăn thư viện để tìm trích trang. Bạn có thể thả tệp PDF/MD/TXT vào màn hình, hoặc nhắn trực tiếp \"dịch: ...\", \"ghi chú: ...\", \"ôn tập\" hay \"/rat tools\" để Chuột mở ngay giao diện tương ứng.",
+					summaryText: "Bạn có thể mở bảng Agent (rat_core) để xem hạn mức, lịch sử diff hoặc chạy race; gõ \"ghi chú: ...\", \"dịch: ...\", \"/vitals\", \"/handoff\", hoặc thả tệp PDF/MD/TXT vào đây.",
 					suggestedActions: defaultActions,
 					createdAt: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)
 				}]);
@@ -19347,248 +20277,8 @@ function App() {
 		sayVoice,
 		sleep,
 		handleTranslate,
-		handleRunExtension
-	]);
-	const ensurePreviewSampleDocs = (0, import_react.useCallback)(() => {
-		const existingIds = new Set(documents.map((d) => d.id));
-		const missing = PREVIEW_SAMPLE_DOCS.filter((d) => !existingIds.has(d.id));
-		if (missing.length === 0) return documents;
-		const merged = [...missing, ...documents];
-		setDocuments(merged);
-		return merged;
-	}, [documents]);
-	const handleLoadSampleDocs = (0, import_react.useCallback)(() => {
-		const merged = ensurePreviewSampleDocs();
-		setSelectedDocId(PREVIEW_SAMPLE_DOCS[0].id);
-		setDeskVisibility("full");
-		setActiveTab("desk");
-		setVoiceLine(`đã nạp ${PREVIEW_SAMPLE_DOCS.length} tệp mẫu preview (${merged.length} tệp sẵn sàng).`);
-		setToolSteps([{
-			id: "dbg-load",
-			tool: "chuot_lab",
-			label: "nạp 2 tệp mẫu preview",
-			status: "done"
-		}, {
-			id: "dbg-idx",
-			tool: "hybrid_index",
-			label: "6 trang sẵn sàng",
-			status: "done"
-		}]);
-	}, [ensurePreviewSampleDocs]);
-	const handleClearSampleDocs = (0, import_react.useCallback)(() => {
-		const seededIds = new Set(PREVIEW_SAMPLE_DOCS.map((d) => d.id));
-		setDocuments((prev) => prev.filter((d) => !seededIds.has(d.id)));
-		if (selectedDocId && seededIds.has(selectedDocId)) setSelectedDocId(null);
-		if (pageReader && seededIds.has(pageReader.docId)) setPageReader(null);
-		setVoiceLine("đã gỡ các tệp mẫu preview khỏi thư viện.");
-	}, [pageReader, selectedDocId]);
-	const runDebugPlainSearchDemo = (0, import_react.useCallback)(() => {
-		const docs = ensurePreviewSampleDocs();
-		const query = "tìm: Điều kiện chuyển tiếp và công nhận tín chỉ tương đương: học phần đạt từ điểm C trở lên (6.5/10), độ tương đồng nội dung tối thiểu 80%, thời hạn bảo lưu không quá 5 năm";
-		const nextRoute = routeInput(query);
-		setActiveRoute(nextRoute);
-		setDeskVisibility("full");
-		setActiveTab("desk");
-		const hits = hybridSearchPages(docs, nextRoute.payload, { limit: 6 });
-		setIsWorking(false);
-		setVoiceLine(`tìm thấy ${hits.length} đoạn khớp (chỉ tìm từ khóa, chưa đối chiếu AI).`);
-		setSteps(SEARCH_ONLY_STEPS);
-		setToolSteps([{
-			id: "route",
-			tool: "intent_router",
-			label: "tìm nhanh",
-			status: "done"
-		}, {
-			id: "search",
-			tool: "hybrid_search",
-			label: `${hits.length} đoạn khớp`,
-			status: "done"
-		}]);
-		pushDeskResult({
-			id: `dbg-search-${Date.now()}`,
-			kind: "search",
-			query,
-			fileName: hits[0] ? `${hits[0].docName} (+${Math.max(0, hits.length - 1)} đoạn)` : "Thư viện",
-			docId: hits[0]?.docId,
-			pageNumber: hits[0]?.pageNumber,
-			searchHits: hits,
-			createdAt: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)
-		});
-	}, [ensurePreviewSampleDocs, pushDeskResult]);
-	const runDebugMissedGateDemo = (0, import_react.useCallback)(() => {
-		const docs = ensurePreviewSampleDocs();
-		const query = "tìm: Giá cổ phiếu dầu khí hôm nay tăng bao nhiêu?";
-		const nextRoute = routeInput(query);
-		setActiveRoute(nextRoute);
-		setDeskVisibility("full");
-		setActiveTab("desk");
-		const hits = hybridSearchPages(docs, nextRoute.payload, { limit: 4 });
-		setIsWorking(false);
-		setSteps({
-			find: hits.length > 0 ? "done" : "missed",
-			check: "",
-			quote: ""
-		});
-		setVoiceLine("tệp này không nói gì về điều đó — cổng bằng chứng chặn bịa đặt.");
-		setToolSteps([{
-			id: "route",
-			tool: "intent_router",
-			label: "cổng bằng chứng",
-			status: "done"
-		}, {
-			id: "search",
-			tool: "hybrid_search",
-			label: "0 đoạn khớp",
-			status: "missed"
-		}]);
-		pushDeskResult({
-			id: `dbg-miss-${Date.now()}`,
-			kind: "missed",
-			query,
-			fileName: `Thư viện (${docs.length} tệp)`,
-			createdAt: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)
-		});
-	}, [ensurePreviewSampleDocs, pushDeskResult]);
-	const runDebugQaDemo = (0, import_react.useCallback)(async (mode) => {
-		const targetDoc = ensurePreviewSampleDocs().find((d) => d.id === "preview-quy-che-2026") ?? PREVIEW_SAMPLE_DOCS[0];
-		const page = targetDoc.pages.find((p) => p.pageNumber === 8) ?? targetDoc.pages[0];
-		const query = mode === "verified" ? "Điều kiện chuyển tiếp và công nhận tín chỉ tương đương là gì?" : "Lệ phí và thời hạn bảo lưu chuyển đổi tín chỉ là bao nhiêu?";
-		const myRun = ++runIdRef.current;
-		setActiveRoute(routeInput(query));
-		setDeskVisibility("full");
-		setActiveTab("desk");
-		setIsWorking(true);
-		setSteps({
-			find: "working",
-			check: "",
-			quote: ""
-		});
-		setToolSteps([{
-			id: "route",
-			tool: "chuot_lab",
-			label: "mô phỏng hỏi đáp",
-			status: "done"
-		}, {
-			id: "search",
-			tool: "hybrid_search",
-			label: "đang quét trang…",
-			status: "running"
-		}]);
-		const placeholderId = `dbg-qa-${Date.now()}`;
-		pushDeskResult({
-			id: placeholderId,
-			kind: "answer",
-			query,
-			fileName: targetDoc.name,
-			createdAt: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)
-		});
-		await sayVoice("để Chuột tìm trong tệp nhé.", myRun);
-		await sleep(220);
-		if (myRun !== runIdRef.current) return;
-		setSteps({
-			find: "done",
-			check: "working",
-			quote: ""
-		});
-		setToolSteps([
-			{
-				id: "route",
-				tool: "chuot_lab",
-				label: "mô phỏng hỏi đáp",
-				status: "done"
-			},
-			{
-				id: "search",
-				tool: "hybrid_search",
-				label: `trang ${page.pageNumber}`,
-				status: "done"
-			},
-			{
-				id: "verify",
-				tool: "cite_verify",
-				label: "đối chiếu trang gốc…",
-				status: "running"
-			}
-		]);
-		await sayVoice(`thấy ở trang ${page.pageNumber}. giờ so lại với trang gốc.`, myRun);
-		await sleep(240);
-		if (myRun !== runIdRef.current) return;
-		setSteps({
-			find: "done",
-			check: "done",
-			quote: "working"
-		});
-		await sleep(180);
-		if (myRun !== runIdRef.current) return;
-		const title = mode === "verified" ? "Điều kiện công nhận tín chỉ tương đương" : "Kiểm thử phát hiện số liệu lệch nguồn";
-		const bullets = mode === "verified" ? [
-			{
-				term: "Điểm học phần",
-				detail: "đạt từ điểm C trở lên (6.5/10)."
-			},
-			{
-				term: "Độ tương đồng nội dung",
-				detail: "tối thiểu 80% giữa hai chương trình."
-			},
-			{
-				term: "Thời hạn bảo lưu",
-				detail: "không quá 5 năm kể từ ngày hoàn thành."
-			}
-		] : [{
-			term: "Lệ phí quy đổi",
-			detail: "sinh viên nộp 950000 đồng mỗi học phần."
-		}, {
-			term: "Thời hạn bảo lưu",
-			detail: "kéo dài tối đa 12 năm không giới hạn."
-		}];
-		const verification = verifyAnswerAgainstEvidence([title, ...bullets.map((b) => `${b.term} ${b.detail}`)].join(" "), [page.text]);
-		setSteps(DONE_STEPS);
-		setToolSteps([
-			{
-				id: "route",
-				tool: "chuot_lab",
-				label: "mô phỏng hỏi đáp",
-				status: "done"
-			},
-			{
-				id: "search",
-				tool: "hybrid_search",
-				label: `trang ${page.pageNumber}`,
-				status: "done"
-			},
-			{
-				id: "verify",
-				tool: "cite_verify",
-				label: verification.label,
-				status: verification.passed ? "done" : "missed"
-			}
-		]);
-		setVoiceLine(verification.passed ? `xong rồi, trích từ trang ${page.pageNumber} và đạt kiểm tra.` : "phát hiện số liệu lệch trang gốc — đã gắn dấu cảnh báo.");
-		setIsWorking(false);
-		setDeskHistory((prev) => [...prev.slice(0, -1), {
-			id: placeholderId,
-			kind: "answer",
-			query,
-			fileName: targetDoc.name,
-			docId: targetDoc.id,
-			pageNumber: page.pageNumber,
-			title,
-			bullets,
-			sources: [{
-				docId: targetDoc.id,
-				docName: targetDoc.name,
-				pageNumber: page.pageNumber,
-				section: page.heading || `trang ${page.pageNumber}`,
-				excerpt: page.text.slice(0, 180)
-			}],
-			verification,
-			createdAt: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)
-		}]);
-	}, [
-		ensurePreviewSampleDocs,
-		pushDeskResult,
-		sayVoice,
-		sleep
+		handleRunExtension,
+		ratCore
 	]);
 	const getStageViewport = (0, import_react.useCallback)(() => ({
 		width: typeof window !== "undefined" ? window.innerWidth : 1280,
@@ -19901,7 +20591,7 @@ function App() {
 		if (action.kind === "upload") hiddenUploadInputRef.current?.click();
 		else if (action.kind === "library") setLibraryOpen(true);
 		else if (action.kind === "extension") {
-			setActiveExtensionId(action.extensionId ?? "quiz");
+			setActiveExtensionId(action.extensionId ?? "harness");
 			setDeskVisibility("full");
 			setActiveTab("extension");
 		} else if (action.kind === "tab" && action.tab) {
@@ -20010,116 +20700,123 @@ function App() {
 						className: "linen-notebook-panel w-full px-4 pb-5 pt-4 sm:px-6 sm:pt-5",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-								className: "relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3",
+								className: "relative z-10 flex items-center justify-between gap-3 pb-3",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => setActiveTab("desk"),
-										className: "flex shrink-0 cursor-pointer items-baseline gap-2 text-left",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-hand sticker-text-pop whitespace-nowrap text-[28px] leading-none tracking-[0.02em] text-[var(--ink)]",
-											children: "rat desk"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "rat-sticker -rotate-2 whitespace-nowrap px-2 py-0.5 font-hand text-[13px] leading-none text-[var(--muted)]",
-											children: "by chuột"
-										})]
+										className: "shrink-0 cursor-pointer text-left",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-hand sticker-text-pop whitespace-nowrap text-[26px] leading-none tracking-[0.02em] text-[var(--ink)]",
+											children: "rat"
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+										"aria-label": "Các công cụ của RAT",
+										className: "flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full border border-[var(--hairline)] bg-[color-mix(in_srgb,var(--paper-alt)_72%,transparent)] p-0.5 font-sans text-[12px]",
+										children: MODE_STICKERS.map((mode) => {
+											const active = activeTab === mode.id;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												"aria-current": active ? "page" : void 0,
+												onClick: () => setActiveTab(mode.id),
+												className: `inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 transition-colors ${active ? "bg-[var(--accent)] font-medium text-[var(--accent-fg)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: mode.label })
+											}, mode.id);
+										})
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										role: "group",
-										"aria-label": "Chọn ánh sáng bàn giấy",
-										className: "die-cut inline-flex shrink-0 items-center gap-1 rounded-full p-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											"aria-label": "Chế độ ngày giấy kem",
-											"aria-pressed": mood === "linen",
-											onClick: () => handleChangeMood("linen"),
-											className: `inline-flex h-7 w-8 cursor-pointer items-center justify-center rounded-full transition-colors ${mood === "linen" ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleSunIcon, { className: `h-4 w-4 ${mood === "linen" ? "sun-active-icon" : ""}` })
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											"aria-label": "Chế độ đêm đèn dầu",
-											"aria-pressed": mood === "lantern",
-											onClick: () => handleChangeMood("lantern"),
-											className: `inline-flex h-7 w-8 cursor-pointer items-center justify-center rounded-full transition-colors ${mood === "lantern" ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleMoonIcon, { className: `h-4 w-4 ${mood === "lantern" ? "moon-active-icon" : ""}` })
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex shrink-0 items-center gap-2",
-										children: [documents.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											"data-testid": "open-library-btn",
-											onClick: () => setLibraryOpen(true),
-											className: "die-cut inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 font-hand text-[15px] text-[var(--ink)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleLibraryIcon, { className: "h-4 w-4 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-												"tệp (",
-												documents.length,
-												")"
-											] })]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											"data-testid": "tuck-panel-btn",
-											onClick: () => setDeskVisibility("whisper"),
-											"aria-label": "Thu gọn bàn giấy xuống hộp thoại Chuột",
-											title: "Thu gọn (Esc)",
-											className: "die-cut inline-flex h-8 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 font-hand text-[14.5px] text-[var(--muted)] hover:text-[var(--ink)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "hidden sm:inline",
-												children: "thu gọn"
-											})]
-										})]
+										className: "flex shrink-0 items-center gap-1.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												role: "group",
+												"aria-label": "Chọn ánh sáng bàn giấy",
+												className: "inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[var(--hairline)] bg-[var(--sticker)] p-0.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													"aria-label": "Chế độ ngày giấy kem",
+													"aria-pressed": mood === "linen",
+													onClick: () => handleChangeMood("linen"),
+													className: `inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-colors ${mood === "linen" ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleSunIcon, { className: `h-3.5 w-3.5 ${mood === "linen" ? "sun-active-icon" : ""}` })
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													"aria-label": "Chế độ đêm đèn dầu",
+													"aria-pressed": mood === "lantern",
+													onClick: () => handleChangeMood("lantern"),
+													className: `inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-colors ${mood === "lantern" ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleMoonIcon, { className: `h-3.5 w-3.5 ${mood === "lantern" ? "moon-active-icon" : ""}` })
+												})]
+											}),
+											documents.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												"data-testid": "open-library-btn",
+												onClick: () => setLibraryOpen(true),
+												className: "inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-[var(--hairline)] bg-[var(--sticker)] px-2.5 font-sans text-[11.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DoodleLibraryIcon, { className: "h-3.5 w-3.5 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "font-mono-tabular",
+													children: documents.length
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												"data-testid": "tuck-panel-btn",
+												onClick: () => setDeskVisibility("whisper"),
+												"aria-label": "Thu gọn bàn giấy xuống hộp thoại Chuột",
+												title: "Thu gọn (Esc)",
+												className: "inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-[var(--hairline)] bg-[var(--sticker)] px-2.5 font-sans text-[11.5px] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "hidden sm:inline",
+													children: "thu gọn"
+												})]
+											})
+										]
 									})
 								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStatusBar, {
+								status: ratCore.status,
+								vitals: ratCore.vitals,
+								pinnedLane: ratCore.pinnedLane,
+								onChangeLane: ratCore.setPinnedLane,
+								loading: ratCore.loadingStatus,
+								runningHandoff: ratCore.runningHandoff,
+								onRefresh: () => void ratCore.refreshStatusAndVitals(),
+								onOpenVitals: () => {
+									setActiveExtensionId("harness");
+									setActiveTab("extension");
+									ratCore.setActiveSubView("runtimes");
+								},
+								onTriggerHandoff: () => {
+									setActiveExtensionId("harness");
+									setActiveTab("extension");
+									ratCore.setActiveSubView("run");
+									ratCore.runHandoff();
+								}
 							}),
 							toolSteps.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								"aria-label": "Chuỗi công cụ Chuột vừa gọi",
 								"data-testid": "agent-tool-trace",
-								className: "relative z-10 mb-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--hairline)] pt-2.5 font-sans text-[11px]",
+								className: "relative z-10 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-[var(--hairline)] py-2 font-sans text-[11px] text-[var(--muted)]",
 								children: toolSteps.map((st, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										style: { "--stagger": idx },
-										className: `tool-pill-pop inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 ${st.status === "running" ? "border-[var(--honey)] bg-[color-mix(in_srgb,var(--glow1)_45%,var(--sticker))] text-[var(--ink)]" : st.status === "missed" ? "border-[var(--warn)] bg-[color-mix(in_srgb,var(--warn)_14%,var(--sticker))] text-[var(--warn)]" : "border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--accent)_11%,var(--sticker))] text-[var(--ink)]"}`,
-										children: [
-											st.status === "running" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3 w-3 animate-spin text-[var(--honey)]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: `h-3 w-3 ${st.status === "missed" ? "text-[var(--warn)]" : "text-[var(--ok)]"}` }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "font-mono-tabular font-medium text-[var(--accent)]",
-												children: st.tool
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "text-[var(--muted)]",
-												children: ["· ", st.label]
-											})
-										]
-									}), idx < toolSteps.length - 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"aria-hidden": "true",
-										className: "text-[var(--muted)] opacity-60",
-										children: "→"
-									})]
+									className: "inline-flex items-center gap-1.5",
+									children: [
+										st.status === "running" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3 w-3 animate-spin text-[var(--honey)]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: `h-3 w-3 ${st.status === "missed" ? "text-[var(--warn)]" : "text-[var(--ok)]"}` }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-mono-tabular font-medium text-[var(--accent)]",
+											children: st.tool
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: st.label }),
+										idx < toolSteps.length - 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"aria-hidden": "true",
+											className: "opacity-50",
+											children: "→"
+										})
+									]
 								}, `${st.id}-${st.status}`))
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-								"aria-label": "Các công cụ của RAT Desk",
-								className: "relative z-10 mb-4 grid grid-cols-4 gap-2 border-y border-[var(--hairline)] py-3 sm:gap-3",
-								children: MODE_STICKERS.map((mode) => {
-									const active = activeTab === mode.id;
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										"aria-current": active ? "page" : void 0,
-										onClick: () => setActiveTab(mode.id),
-										className: `die-cut group flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[16px] px-2 py-2 text-center ${mode.tilt} ${active ? "die-cut-active" : "text-[var(--ink)]"}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: `grid h-9 w-9 place-items-center rounded-full transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110 ${active ? "bg-[var(--sticker-rim)] shadow-[0_2px_6px_-2px_var(--shadow-ink)]" : "bg-[color-mix(in_srgb,var(--paper-alt)_75%,transparent)]"}`,
-											children: mode.renderIcon()
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-hand whitespace-nowrap text-[15.5px] leading-none tracking-[0.01em] sm:text-[16.5px]",
-											children: mode.label
-										})]
-									}, mode.id);
-								})
-							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "module-swap relative z-10",
+								className: "module-swap relative z-10 border-t border-[var(--hairline)] pt-3",
 								children: [
 									activeTab === "desk" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChuotCard, {
 										result: currentResult,
@@ -20169,32 +20866,81 @@ function App() {
 										},
 										onSaveToNotes: handleSaveTranslationToNotes
 									}),
-									activeTab === "extension" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExtensionHost, {
-										extension: getExtension(activeExtensionId) ?? null,
-										runResult: extensionResult?.extensionId === activeExtensionId ? extensionResult : null,
-										loading: extensionLoading,
-										error: extensionError,
-										documents,
-										onGenerateQuiz: (doc, topic, count) => handleRunExtension("quiz", topic ? `tạo ${count} câu trắc nghiệm: ${topic}` : `tạo ${count} câu trắc nghiệm`, doc.id),
-										onOpenPage: (docId, page) => handleOpenPage(docId, page),
-										onUploadClick: () => hiddenUploadInputRef.current?.click(),
-										onOpenLibrary: () => setLibraryOpen(true),
+									activeTab === "extension" && (activeExtensionId !== "harness" && extensionResult?.extensionId === activeExtensionId ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "flex justify-end",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setActiveExtensionId("harness"),
+												className: "cursor-pointer font-mono-tabular text-[11px] text-[var(--accent)] hover:underline",
+												children: "← về bảng rat_core"
+											})
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExtensionHost, {
+											extension: getExtension(activeExtensionId) ?? null,
+											runResult: extensionResult,
+											loading: extensionLoading,
+											error: extensionError,
+											documents,
+											onUploadClick: () => hiddenUploadInputRef.current?.click(),
+											onOpenLibrary: () => setLibraryOpen(true),
+											onSaveNote: (title, content, tags) => {
+												const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+												const newNote = {
+													id: `note-${Date.now()}`,
+													title,
+													content,
+													tags: tags && tags.length > 0 ? tags : ["Bàn giao"],
+													createdAt: nowIso,
+													updatedAt: nowIso
+												};
+												setNotes((prev) => [newNote, ...prev]);
+												setVoiceLine("đã lưu vào sổ tay cho bạn.");
+											},
+											onRunCommand: (cmd) => void runDeskQuery(cmd),
+											onOpenTab: (tab) => setActiveTab(tab)
+										})]
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgentWorkbench, {
+										core: ratCore,
 										onSaveNote: (title, content, tags) => {
 											const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 											const newNote = {
 												id: `note-${Date.now()}`,
 												title,
 												content,
-												tags: tags && tags.length > 0 ? tags : ["Bàn giao"],
+												tags: tags && tags.length > 0 ? tags : ["Agent"],
 												createdAt: nowIso,
 												updatedAt: nowIso
 											};
 											setNotes((prev) => [newNote, ...prev]);
-											setVoiceLine("đã lưu kế hoạch bàn giao vào sổ tay cho bạn.");
+											setVoiceLine("đã lưu kết quả vào sổ tay cho bạn.");
 										},
-										onRunCommand: (cmd) => void runDeskQuery(cmd),
-										onOpenTab: (tab) => setActiveTab(tab)
-									}),
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExtensionHost, {
+											extension: getExtension("harness") ?? null,
+											runResult: extensionResult?.extensionId === "harness" ? extensionResult : null,
+											loading: extensionLoading && activeExtensionId === "harness",
+											error: activeExtensionId === "harness" ? extensionError : null,
+											documents,
+											compactHeader: true,
+											onUploadClick: () => hiddenUploadInputRef.current?.click(),
+											onOpenLibrary: () => setLibraryOpen(true),
+											onSaveNote: (title, content, tags) => {
+												const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+												const newNote = {
+													id: `note-${Date.now()}`,
+													title,
+													content,
+													tags: tags && tags.length > 0 ? tags : ["Bàn giao"],
+													createdAt: nowIso,
+													updatedAt: nowIso
+												};
+												setNotes((prev) => [newNote, ...prev]);
+												setVoiceLine("đã lưu kế hoạch bàn giao vào sổ tay cho bạn.");
+											},
+											onRunCommand: (cmd) => void runDeskQuery(cmd),
+											onOpenTab: (tab) => setActiveTab(tab)
+										})
+									})),
 									activeTab === "notes" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NotesWorkspace, {
 										notes,
 										onCreateNote: (title, content, tags) => {
@@ -20317,17 +21063,8 @@ function App() {
 				deskVisibility,
 				onChangeVisibility: setDeskVisibility,
 				activeRoute,
-				steps,
-				currentResult,
 				docCount: documents.length,
-				seededDocCount: documents.filter((d) => d.isSeeded).length,
 				noteCount: notes.length,
-				onLoadSampleDocs: handleLoadSampleDocs,
-				onClearSampleDocs: handleClearSampleDocs,
-				onRunPlainSearchDemo: runDebugPlainSearchDemo,
-				onRunVerifiedQaDemo: () => void runDebugQaDemo("verified"),
-				onRunMismatchQaDemo: () => void runDebugQaDemo("mismatch"),
-				onRunMissedGateDemo: runDebugMissedGateDemo,
 				onPokeMascot: handlePokeMascot,
 				companionState,
 				onSelectCompanionMode: handleSelectCompanionMode,
