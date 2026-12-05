@@ -1,0 +1,14 @@
+{
+  "balanceTokens": 250000,
+  "usedTokens": 0,
+  "breakdown": {
+    "chat": 0,
+    "agent": 0,
+    "qa": 0,
+    "translate": 0,
+    "harness": 0
+  },
+  "recentEvents": [],
+  "cycleStartedAt": "2026-12-05T10:52:30.052Z",
+  "updatedAt": "2026-12-05T10:53:45.001Z"
+}

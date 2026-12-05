@@ -11616,7 +11616,7 @@ function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
 	return Component;
 }
 // node_modules/lucide-react/dist/esm/icons/activity.mjs
-var __iconData$52 = {
+var __iconData$55 = {
 	name: "activity",
 	size: 24,
 	node: [["path", {
@@ -11624,10 +11624,10 @@ var __iconData$52 = {
 		key: "169zse"
 	}]]
 };
-__iconData$52.node;
-var Activity = createLucideIcon(__iconData$52);
+__iconData$55.node;
+var Activity = createLucideIcon(__iconData$55);
 // node_modules/lucide-react/dist/esm/icons/archive-arrow-up.mjs
-var __iconData$51 = {
+var __iconData$54 = {
 	name: "archive-arrow-up",
 	size: 24,
 	node: [
@@ -11658,10 +11658,10 @@ var __iconData$51 = {
 	],
 	aliases: ["archive-restore"]
 };
-__iconData$51.node;
-var ArchiveArrowUp = createLucideIcon(__iconData$51);
+__iconData$54.node;
+var ArchiveArrowUp = createLucideIcon(__iconData$54);
 // node_modules/lucide-react/dist/esm/icons/archive.mjs
-var __iconData$50 = {
+var __iconData$53 = {
 	name: "archive",
 	size: 24,
 	node: [
@@ -11683,10 +11683,10 @@ var __iconData$50 = {
 		}]
 	]
 };
-__iconData$50.node;
-var Archive = createLucideIcon(__iconData$50);
+__iconData$53.node;
+var Archive = createLucideIcon(__iconData$53);
 // node_modules/lucide-react/dist/esm/icons/arrow-left-right.mjs
-var __iconData$49 = {
+var __iconData$52 = {
 	name: "arrow-left-right",
 	size: 24,
 	node: [
@@ -11708,10 +11708,10 @@ var __iconData$49 = {
 		}]
 	]
 };
-__iconData$49.node;
-var ArrowLeftRight = createLucideIcon(__iconData$49);
+__iconData$52.node;
+var ArrowLeftRight = createLucideIcon(__iconData$52);
 // node_modules/lucide-react/dist/esm/icons/arrow-up-down.mjs
-var __iconData$48 = {
+var __iconData$51 = {
 	name: "arrow-up-down",
 	size: 24,
 	node: [
@@ -11733,10 +11733,10 @@ var __iconData$48 = {
 		}]
 	]
 };
-__iconData$48.node;
-var ArrowUpDown = createLucideIcon(__iconData$48);
+__iconData$51.node;
+var ArrowUpDown = createLucideIcon(__iconData$51);
 // node_modules/lucide-react/dist/esm/icons/arrow-up.mjs
-var __iconData$47 = {
+var __iconData$50 = {
 	name: "arrow-up",
 	size: 24,
 	node: [["path", {
@@ -11747,10 +11747,10 @@ var __iconData$47 = {
 		key: "x0mq9r"
 	}]]
 };
-__iconData$47.node;
-var ArrowUp = createLucideIcon(__iconData$47);
+__iconData$50.node;
+var ArrowUp = createLucideIcon(__iconData$50);
 // node_modules/lucide-react/dist/esm/icons/book-open.mjs
-var __iconData$46 = {
+var __iconData$49 = {
 	name: "book-open",
 	size: 24,
 	node: [["path", {
@@ -11761,10 +11761,10 @@ var __iconData$46 = {
 		key: "1fyvmf"
 	}]]
 };
-__iconData$46.node;
-var BookOpen = createLucideIcon(__iconData$46);
+__iconData$49.node;
+var BookOpen = createLucideIcon(__iconData$49);
 // node_modules/lucide-react/dist/esm/icons/bookmark-plus.mjs
-var __iconData$45 = {
+var __iconData$48 = {
 	name: "bookmark-plus",
 	size: 24,
 	node: [
@@ -11782,10 +11782,10 @@ var __iconData$45 = {
 		}]
 	]
 };
-__iconData$45.node;
-var BookmarkPlus = createLucideIcon(__iconData$45);
+__iconData$48.node;
+var BookmarkPlus = createLucideIcon(__iconData$48);
 // node_modules/lucide-react/dist/esm/icons/check.mjs
-var __iconData$44 = {
+var __iconData$47 = {
 	name: "check",
 	size: 24,
 	node: [["path", {
@@ -11793,10 +11793,10 @@ var __iconData$44 = {
 		key: "1gmf2c"
 	}]]
 };
-__iconData$44.node;
-var Check = createLucideIcon(__iconData$44);
+__iconData$47.node;
+var Check = createLucideIcon(__iconData$47);
 // node_modules/lucide-react/dist/esm/icons/chevron-down.mjs
-var __iconData$43 = {
+var __iconData$46 = {
 	name: "chevron-down",
 	size: 24,
 	node: [["path", {
@@ -11804,10 +11804,10 @@ var __iconData$43 = {
 		key: "qrunsl"
 	}]]
 };
-__iconData$43.node;
-var ChevronDown = createLucideIcon(__iconData$43);
+__iconData$46.node;
+var ChevronDown = createLucideIcon(__iconData$46);
 // node_modules/lucide-react/dist/esm/icons/chevron-left.mjs
-var __iconData$42 = {
+var __iconData$45 = {
 	name: "chevron-left",
 	size: 24,
 	node: [["path", {
@@ -11815,10 +11815,10 @@ var __iconData$42 = {
 		key: "1wnfg3"
 	}]]
 };
-__iconData$42.node;
-var ChevronLeft = createLucideIcon(__iconData$42);
+__iconData$45.node;
+var ChevronLeft = createLucideIcon(__iconData$45);
 // node_modules/lucide-react/dist/esm/icons/chevron-right.mjs
-var __iconData$41 = {
+var __iconData$44 = {
 	name: "chevron-right",
 	size: 24,
 	node: [["path", {
@@ -11826,10 +11826,10 @@ var __iconData$41 = {
 		key: "mthhwq"
 	}]]
 };
-__iconData$41.node;
-var ChevronRight = createLucideIcon(__iconData$41);
+__iconData$44.node;
+var ChevronRight = createLucideIcon(__iconData$44);
 // node_modules/lucide-react/dist/esm/icons/chevron-up.mjs
-var __iconData$40 = {
+var __iconData$43 = {
 	name: "chevron-up",
 	size: 24,
 	node: [["path", {
@@ -11837,10 +11837,10 @@ var __iconData$40 = {
 		key: "153udz"
 	}]]
 };
-__iconData$40.node;
-var ChevronUp = createLucideIcon(__iconData$40);
+__iconData$43.node;
+var ChevronUp = createLucideIcon(__iconData$43);
 // node_modules/lucide-react/dist/esm/icons/circle-check.mjs
-var __iconData$39 = {
+var __iconData$42 = {
 	name: "circle-check",
 	size: 24,
 	node: [["circle", {
@@ -11854,10 +11854,10 @@ var __iconData$39 = {
 	}]],
 	aliases: ["check-circle-2"]
 };
-__iconData$39.node;
-var CircleCheck = createLucideIcon(__iconData$39);
+__iconData$42.node;
+var CircleCheck = createLucideIcon(__iconData$42);
 // node_modules/lucide-react/dist/esm/icons/circle-x.mjs
-var __iconData$38 = {
+var __iconData$41 = {
 	name: "circle-x",
 	size: 24,
 	node: [
@@ -11878,10 +11878,10 @@ var __iconData$38 = {
 	],
 	aliases: ["x-circle"]
 };
-__iconData$38.node;
-var CircleX = createLucideIcon(__iconData$38);
+__iconData$41.node;
+var CircleX = createLucideIcon(__iconData$41);
 // node_modules/lucide-react/dist/esm/icons/columns-2.mjs
-var __iconData$37 = {
+var __iconData$40 = {
 	name: "columns-2",
 	size: 24,
 	node: [["rect", {
@@ -11897,10 +11897,10 @@ var __iconData$37 = {
 	}]],
 	aliases: ["columns"]
 };
-__iconData$37.node;
-var Columns2 = createLucideIcon(__iconData$37);
+__iconData$40.node;
+var Columns2 = createLucideIcon(__iconData$40);
 // node_modules/lucide-react/dist/esm/icons/copy.mjs
-var __iconData$36 = {
+var __iconData$39 = {
 	name: "copy",
 	size: 24,
 	node: [["rect", {
@@ -11916,10 +11916,83 @@ var __iconData$36 = {
 		key: "zix9uf"
 	}]]
 };
-__iconData$36.node;
-var Copy = createLucideIcon(__iconData$36);
+__iconData$39.node;
+var Copy = createLucideIcon(__iconData$39);
+// node_modules/lucide-react/dist/esm/icons/cpu.mjs
+var __iconData$38 = {
+	name: "cpu",
+	size: 24,
+	node: [
+		["path", {
+			d: "M12 20v2",
+			key: "1lh1kg"
+		}],
+		["path", {
+			d: "M12 2v2",
+			key: "tus03m"
+		}],
+		["path", {
+			d: "M17 20v2",
+			key: "1rnc9c"
+		}],
+		["path", {
+			d: "M17 2v2",
+			key: "11trls"
+		}],
+		["path", {
+			d: "M2 12h2",
+			key: "1t8f8n"
+		}],
+		["path", {
+			d: "M2 17h2",
+			key: "7oei6x"
+		}],
+		["path", {
+			d: "M2 7h2",
+			key: "asdhe0"
+		}],
+		["path", {
+			d: "M20 12h2",
+			key: "1q8mjw"
+		}],
+		["path", {
+			d: "M20 17h2",
+			key: "1fpfkl"
+		}],
+		["path", {
+			d: "M20 7h2",
+			key: "1o8tra"
+		}],
+		["path", {
+			d: "M7 20v2",
+			key: "4gnj0m"
+		}],
+		["path", {
+			d: "M7 2v2",
+			key: "1i4yhu"
+		}],
+		["rect", {
+			x: "4",
+			y: "4",
+			width: "16",
+			height: "16",
+			rx: "2",
+			key: "1vbyd7"
+		}],
+		["rect", {
+			x: "8",
+			y: "8",
+			width: "8",
+			height: "8",
+			rx: "1",
+			key: "z9xiuo"
+		}]
+	]
+};
+__iconData$38.node;
+var Cpu = createLucideIcon(__iconData$38);
 // node_modules/lucide-react/dist/esm/icons/download.mjs
-var __iconData$35 = {
+var __iconData$37 = {
 	name: "download",
 	size: 24,
 	node: [
@@ -11937,10 +12010,10 @@ var __iconData$35 = {
 		}]
 	]
 };
-__iconData$35.node;
-var Download = createLucideIcon(__iconData$35);
+__iconData$37.node;
+var Download = createLucideIcon(__iconData$37);
 // node_modules/lucide-react/dist/esm/icons/eye.mjs
-var __iconData$34 = {
+var __iconData$36 = {
 	name: "eye",
 	size: 24,
 	node: [["path", {
@@ -11953,10 +12026,10 @@ var __iconData$34 = {
 		key: "1v7zrd"
 	}]]
 };
-__iconData$34.node;
-var Eye = createLucideIcon(__iconData$34);
+__iconData$36.node;
+var Eye = createLucideIcon(__iconData$36);
 // node_modules/lucide-react/dist/esm/icons/eye-off.mjs
-var __iconData$33 = {
+var __iconData$35 = {
 	name: "eye-off",
 	size: 24,
 	node: [
@@ -11978,10 +12051,10 @@ var __iconData$33 = {
 		}]
 	]
 };
-__iconData$33.node;
-var EyeOff = createLucideIcon(__iconData$33);
+__iconData$35.node;
+var EyeOff = createLucideIcon(__iconData$35);
 // node_modules/lucide-react/dist/esm/icons/file-code-corner.mjs
-var __iconData$32 = {
+var __iconData$34 = {
 	name: "file-code-corner",
 	size: 24,
 	node: [
@@ -12004,10 +12077,35 @@ var __iconData$32 = {
 	],
 	aliases: ["file-code-2"]
 };
-__iconData$32.node;
-var FileCodeCorner = createLucideIcon(__iconData$32);
+__iconData$34.node;
+var FileCodeCorner = createLucideIcon(__iconData$34);
+// node_modules/lucide-react/dist/esm/icons/file-diff.mjs
+var __iconData$33 = {
+	name: "file-diff",
+	size: 24,
+	node: [
+		["path", {
+			d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+			key: "1oefj6"
+		}],
+		["path", {
+			d: "M9 10h6",
+			key: "9gxzsh"
+		}],
+		["path", {
+			d: "M12 13V7",
+			key: "h0r20n"
+		}],
+		["path", {
+			d: "M9 17h6",
+			key: "r8uit2"
+		}]
+	]
+};
+__iconData$33.node;
+var FileDiff = createLucideIcon(__iconData$33);
 // node_modules/lucide-react/dist/esm/icons/file-plus-corner.mjs
-var __iconData$31 = {
+var __iconData$32 = {
 	name: "file-plus-corner",
 	size: 24,
 	node: [
@@ -12030,10 +12128,10 @@ var __iconData$31 = {
 	],
 	aliases: ["file-plus-2"]
 };
-__iconData$31.node;
-var FilePlusCorner = createLucideIcon(__iconData$31);
+__iconData$32.node;
+var FilePlusCorner = createLucideIcon(__iconData$32);
 // node_modules/lucide-react/dist/esm/icons/file-text.mjs
-var __iconData$30 = {
+var __iconData$31 = {
 	name: "file-text",
 	size: 24,
 	node: [
@@ -12059,10 +12157,10 @@ var __iconData$30 = {
 		}]
 	]
 };
-__iconData$30.node;
-var FileText = createLucideIcon(__iconData$30);
+__iconData$31.node;
+var FileText = createLucideIcon(__iconData$31);
 // node_modules/lucide-react/dist/esm/icons/folder-plus.mjs
-var __iconData$29 = {
+var __iconData$30 = {
 	name: "folder-plus",
 	size: 24,
 	node: [
@@ -12080,10 +12178,10 @@ var __iconData$29 = {
 		}]
 	]
 };
-__iconData$29.node;
-var FolderPlus = createLucideIcon(__iconData$29);
+__iconData$30.node;
+var FolderPlus = createLucideIcon(__iconData$30);
 // node_modules/lucide-react/dist/esm/icons/folder.mjs
-var __iconData$28 = {
+var __iconData$29 = {
 	name: "folder",
 	size: 24,
 	node: [["path", {
@@ -12091,10 +12189,10 @@ var __iconData$28 = {
 		key: "1kt360"
 	}]]
 };
-__iconData$28.node;
-var Folder = createLucideIcon(__iconData$28);
+__iconData$29.node;
+var Folder = createLucideIcon(__iconData$29);
 // node_modules/lucide-react/dist/esm/icons/image.mjs
-var __iconData$27 = {
+var __iconData$28 = {
 	name: "image",
 	size: 24,
 	node: [
@@ -12119,59 +12217,10 @@ var __iconData$27 = {
 		}]
 	]
 };
-__iconData$27.node;
-var Image = createLucideIcon(__iconData$27);
-// node_modules/lucide-react/dist/esm/icons/keyboard.mjs
-var __iconData$26 = {
-	name: "keyboard",
-	size: 24,
-	node: [
-		["path", {
-			d: "M10 8h.01",
-			key: "1r9ogq"
-		}],
-		["path", {
-			d: "M12 12h.01",
-			key: "1mp3jc"
-		}],
-		["path", {
-			d: "M14 8h.01",
-			key: "1primd"
-		}],
-		["path", {
-			d: "M16 12h.01",
-			key: "1l6xoz"
-		}],
-		["path", {
-			d: "M18 8h.01",
-			key: "emo2bl"
-		}],
-		["path", {
-			d: "M6 8h.01",
-			key: "x9i8wu"
-		}],
-		["path", {
-			d: "M7 16h10",
-			key: "wp8him"
-		}],
-		["path", {
-			d: "M8 12h.01",
-			key: "czm47f"
-		}],
-		["rect", {
-			width: "20",
-			height: "16",
-			x: "2",
-			y: "4",
-			rx: "2",
-			key: "18n3k1"
-		}]
-	]
-};
-__iconData$26.node;
-var Keyboard = createLucideIcon(__iconData$26);
+__iconData$28.node;
+var Image = createLucideIcon(__iconData$28);
 // node_modules/lucide-react/dist/esm/icons/languages.mjs
-var __iconData$25 = {
+var __iconData$27 = {
 	name: "languages",
 	size: 24,
 	node: [
@@ -12201,10 +12250,10 @@ var __iconData$25 = {
 		}]
 	]
 };
-__iconData$25.node;
-var Languages = createLucideIcon(__iconData$25);
+__iconData$27.node;
+var Languages = createLucideIcon(__iconData$27);
 // node_modules/lucide-react/dist/esm/icons/layers.mjs
-var __iconData$24 = {
+var __iconData$26 = {
 	name: "layers",
 	size: 24,
 	node: [
@@ -12223,10 +12272,10 @@ var __iconData$24 = {
 	],
 	aliases: ["layers-3"]
 };
-__iconData$24.node;
-var Layers = createLucideIcon(__iconData$24);
+__iconData$26.node;
+var Layers = createLucideIcon(__iconData$26);
 // node_modules/lucide-react/dist/esm/icons/loader-circle.mjs
-var __iconData$23 = {
+var __iconData$25 = {
 	name: "loader-circle",
 	size: 24,
 	node: [["path", {
@@ -12235,10 +12284,10 @@ var __iconData$23 = {
 	}]],
 	aliases: ["loader-2"]
 };
-__iconData$23.node;
-var LoaderCircle = createLucideIcon(__iconData$23);
+__iconData$25.node;
+var LoaderCircle = createLucideIcon(__iconData$25);
 // node_modules/lucide-react/dist/esm/icons/message-square.mjs
-var __iconData$22 = {
+var __iconData$24 = {
 	name: "message-square",
 	size: 24,
 	node: [["path", {
@@ -12246,10 +12295,10 @@ var __iconData$22 = {
 		key: "18887p"
 	}]]
 };
-__iconData$22.node;
-var MessageSquare = createLucideIcon(__iconData$22);
+__iconData$24.node;
+var MessageSquare = createLucideIcon(__iconData$24);
 // node_modules/lucide-react/dist/esm/icons/moon.mjs
-var __iconData$21 = {
+var __iconData$23 = {
 	name: "moon",
 	size: 24,
 	node: [["path", {
@@ -12257,10 +12306,10 @@ var __iconData$21 = {
 		key: "kfwtm"
 	}]]
 };
-__iconData$21.node;
-var Moon = createLucideIcon(__iconData$21);
+__iconData$23.node;
+var Moon = createLucideIcon(__iconData$23);
 // node_modules/lucide-react/dist/esm/icons/paperclip.mjs
-var __iconData$20 = {
+var __iconData$22 = {
 	name: "paperclip",
 	size: 24,
 	node: [["path", {
@@ -12268,10 +12317,10 @@ var __iconData$20 = {
 		key: "1miecu"
 	}]]
 };
-__iconData$20.node;
-var Paperclip = createLucideIcon(__iconData$20);
+__iconData$22.node;
+var Paperclip = createLucideIcon(__iconData$22);
 // node_modules/lucide-react/dist/esm/icons/pencil-line.mjs
-var __iconData$19 = {
+var __iconData$21 = {
 	name: "pencil-line",
 	size: 24,
 	node: [
@@ -12289,10 +12338,10 @@ var __iconData$19 = {
 		}]
 	]
 };
-__iconData$19.node;
-var PencilLine = createLucideIcon(__iconData$19);
+__iconData$21.node;
+var PencilLine = createLucideIcon(__iconData$21);
 // node_modules/lucide-react/dist/esm/icons/pencil.mjs
-var __iconData$18 = {
+var __iconData$20 = {
 	name: "pencil",
 	size: 24,
 	node: [["path", {
@@ -12303,10 +12352,10 @@ var __iconData$18 = {
 		key: "1mk7zo"
 	}]]
 };
-__iconData$18.node;
-var Pencil = createLucideIcon(__iconData$18);
+__iconData$20.node;
+var Pencil = createLucideIcon(__iconData$20);
 // node_modules/lucide-react/dist/esm/icons/pin.mjs
-var __iconData$17 = {
+var __iconData$19 = {
 	name: "pin",
 	size: 24,
 	node: [["path", {
@@ -12317,10 +12366,10 @@ var __iconData$17 = {
 		key: "1nkz8b"
 	}]]
 };
-__iconData$17.node;
-var Pin = createLucideIcon(__iconData$17);
+__iconData$19.node;
+var Pin = createLucideIcon(__iconData$19);
 // node_modules/lucide-react/dist/esm/icons/play.mjs
-var __iconData$16 = {
+var __iconData$18 = {
 	name: "play",
 	size: 24,
 	node: [["path", {
@@ -12328,10 +12377,10 @@ var __iconData$16 = {
 		key: "10ikf1"
 	}]]
 };
-__iconData$16.node;
-var Play = createLucideIcon(__iconData$16);
+__iconData$18.node;
+var Play = createLucideIcon(__iconData$18);
 // node_modules/lucide-react/dist/esm/icons/plus.mjs
-var __iconData$15 = {
+var __iconData$17 = {
 	name: "plus",
 	size: 24,
 	node: [["path", {
@@ -12342,10 +12391,10 @@ var __iconData$15 = {
 		key: "s699le"
 	}]]
 };
-__iconData$15.node;
-var Plus = createLucideIcon(__iconData$15);
+__iconData$17.node;
+var Plus = createLucideIcon(__iconData$17);
 // node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs
-var __iconData$14 = {
+var __iconData$16 = {
 	name: "refresh-cw",
 	size: 24,
 	node: [
@@ -12367,10 +12416,10 @@ var __iconData$14 = {
 		}]
 	]
 };
-__iconData$14.node;
-var RefreshCw = createLucideIcon(__iconData$14);
+__iconData$16.node;
+var RefreshCw = createLucideIcon(__iconData$16);
 // node_modules/lucide-react/dist/esm/icons/rotate-ccw-clock.mjs
-var __iconData$13 = {
+var __iconData$15 = {
 	name: "rotate-ccw-clock",
 	size: 24,
 	node: [
@@ -12389,10 +12438,24 @@ var __iconData$13 = {
 	],
 	aliases: ["history"]
 };
-__iconData$13.node;
-var RotateCcwClock = createLucideIcon(__iconData$13);
+__iconData$15.node;
+var RotateCcwClock = createLucideIcon(__iconData$15);
+// node_modules/lucide-react/dist/esm/icons/rotate-ccw.mjs
+var __iconData$14 = {
+	name: "rotate-ccw",
+	size: 24,
+	node: [["path", {
+		d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8",
+		key: "1357e3"
+	}], ["path", {
+		d: "M3 3v5h5",
+		key: "1xhq8a"
+	}]]
+};
+__iconData$14.node;
+var RotateCcw = createLucideIcon(__iconData$14);
 // node_modules/lucide-react/dist/esm/icons/scissors.mjs
-var __iconData$12 = {
+var __iconData$13 = {
 	name: "scissors",
 	size: 24,
 	node: [
@@ -12422,10 +12485,10 @@ var __iconData$12 = {
 		}]
 	]
 };
-__iconData$12.node;
-var Scissors = createLucideIcon(__iconData$12);
+__iconData$13.node;
+var Scissors = createLucideIcon(__iconData$13);
 // node_modules/lucide-react/dist/esm/icons/search.mjs
-var __iconData$11 = {
+var __iconData$12 = {
 	name: "search",
 	size: 24,
 	node: [["path", {
@@ -12438,10 +12501,10 @@ var __iconData$11 = {
 		key: "4ej97u"
 	}]]
 };
-__iconData$11.node;
-var Search = createLucideIcon(__iconData$11);
+__iconData$12.node;
+var Search = createLucideIcon(__iconData$12);
 // node_modules/lucide-react/dist/esm/icons/server.mjs
-var __iconData$10 = {
+var __iconData$11 = {
 	name: "server",
 	size: 24,
 	node: [
@@ -12479,10 +12542,10 @@ var __iconData$10 = {
 		}]
 	]
 };
-__iconData$10.node;
-var Server = createLucideIcon(__iconData$10);
+__iconData$11.node;
+var Server = createLucideIcon(__iconData$11);
 // node_modules/lucide-react/dist/esm/icons/sparkles.mjs
-var __iconData$9 = {
+var __iconData$10 = {
 	name: "sparkles",
 	size: 24,
 	node: [
@@ -12507,10 +12570,10 @@ var __iconData$9 = {
 	],
 	aliases: ["stars"]
 };
-__iconData$9.node;
-var Sparkles = createLucideIcon(__iconData$9);
+__iconData$10.node;
+var Sparkles = createLucideIcon(__iconData$10);
 // node_modules/lucide-react/dist/esm/icons/square.mjs
-var __iconData$8 = {
+var __iconData$9 = {
 	name: "square",
 	size: 24,
 	node: [["rect", {
@@ -12522,10 +12585,10 @@ var __iconData$8 = {
 		key: "afitv7"
 	}]]
 };
-__iconData$8.node;
-var Square = createLucideIcon(__iconData$8);
+__iconData$9.node;
+var Square = createLucideIcon(__iconData$9);
 // node_modules/lucide-react/dist/esm/icons/sticky-note.mjs
-var __iconData$7 = {
+var __iconData$8 = {
 	name: "sticky-note",
 	size: 24,
 	node: [["path", {
@@ -12536,10 +12599,10 @@ var __iconData$7 = {
 		key: "6s6qgf"
 	}]]
 };
-__iconData$7.node;
-var StickyNote = createLucideIcon(__iconData$7);
+__iconData$8.node;
+var StickyNote = createLucideIcon(__iconData$8);
 // node_modules/lucide-react/dist/esm/icons/sun.mjs
-var __iconData$6 = {
+var __iconData$7 = {
 	name: "sun",
 	size: 24,
 	node: [
@@ -12583,10 +12646,10 @@ var __iconData$6 = {
 		}]
 	]
 };
-__iconData$6.node;
-var Sun = createLucideIcon(__iconData$6);
+__iconData$7.node;
+var Sun = createLucideIcon(__iconData$7);
 // node_modules/lucide-react/dist/esm/icons/swords.mjs
-var __iconData$5 = {
+var __iconData$6 = {
 	name: "swords",
 	size: 24,
 	node: [
@@ -12624,10 +12687,10 @@ var __iconData$5 = {
 		}]
 	]
 };
-__iconData$5.node;
-var Swords = createLucideIcon(__iconData$5);
+__iconData$6.node;
+var Swords = createLucideIcon(__iconData$6);
 // node_modules/lucide-react/dist/esm/icons/terminal.mjs
-var __iconData$4 = {
+var __iconData$5 = {
 	name: "terminal",
 	size: 24,
 	node: [["path", {
@@ -12638,10 +12701,10 @@ var __iconData$4 = {
 		key: "1yngyt"
 	}]]
 };
-__iconData$4.node;
-var Terminal = createLucideIcon(__iconData$4);
+__iconData$5.node;
+var Terminal = createLucideIcon(__iconData$5);
 // node_modules/lucide-react/dist/esm/icons/trash.mjs
-var __iconData$3 = {
+var __iconData$4 = {
 	name: "trash",
 	size: 24,
 	node: [
@@ -12668,10 +12731,10 @@ var __iconData$3 = {
 	],
 	aliases: ["trash-2"]
 };
-__iconData$3.node;
-var Trash = createLucideIcon(__iconData$3);
+__iconData$4.node;
+var Trash = createLucideIcon(__iconData$4);
 // node_modules/lucide-react/dist/esm/icons/triangle-exclamation-point.mjs
-var __iconData$2 = {
+var __iconData$3 = {
 	name: "triangle-exclamation-point",
 	size: 24,
 	node: [
@@ -12690,8 +12753,41 @@ var __iconData$2 = {
 	],
 	aliases: ["alert-triangle", "triangle-alert"]
 };
+__iconData$3.node;
+var TriangleExclamationPoint = createLucideIcon(__iconData$3);
+// node_modules/lucide-react/dist/esm/icons/trophy.mjs
+var __iconData$2 = {
+	name: "trophy",
+	size: 24,
+	node: [
+		["path", {
+			d: "M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2",
+			key: "pwuv1l"
+		}],
+		["path", {
+			d: "M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2",
+			key: "1y54w1"
+		}],
+		["path", {
+			d: "M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3",
+			key: "e30mpu"
+		}],
+		["path", {
+			d: "M4 22h16",
+			key: "57wxv0"
+		}],
+		["path", {
+			d: "M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z",
+			key: "1mhfuq"
+		}],
+		["path", {
+			d: "M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3",
+			key: "i0yafy"
+		}]
+	]
+};
 __iconData$2.node;
-var TriangleExclamationPoint = createLucideIcon(__iconData$2);
+var Trophy = createLucideIcon(__iconData$2);
 // node_modules/lucide-react/dist/esm/icons/upload.mjs
 var __iconData$1 = {
 	name: "upload",
@@ -14418,6 +14514,54 @@ var RAT_CORE_LANES = [
 	"gemini",
 	"ollama"
 ];
+function computeDiffStats(diffText) {
+	if (!diffText || !diffText.trim()) return {
+		files: 0,
+		additions: 0,
+		deletions: 0
+	};
+	const files = /* @__PURE__ */ new Set();
+	let additions = 0;
+	let deletions = 0;
+	for (const line of diffText.split(/\r?\n/)) if (line.startsWith("diff --git ")) files.add(line);
+	else if (line.startsWith("+++ b/")) files.add(line.slice(6));
+	else if (line.startsWith("+") && !line.startsWith("+++")) additions += 1;
+	else if (line.startsWith("-") && !line.startsWith("---")) deletions += 1;
+	return {
+		files: files.size,
+		additions,
+		deletions
+	};
+}
+async function requestUndoPatch(patch, apply) {
+	try {
+		const resp = await fetch("/api/rat-core/undo", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				patch,
+				apply
+			})
+		});
+		const data = await resp.json().catch(() => null);
+		if (!data) return {
+			ok: false,
+			applied: false,
+			message: `HTTP ${resp.status}`
+		};
+		return {
+			ok: Boolean(data.ok),
+			applied: Boolean(data.applied),
+			message: typeof data.message === "string" && data.message ? data.message : "Undo request failed."
+		};
+	} catch (err) {
+		return {
+			ok: false,
+			applied: false,
+			message: err instanceof Error ? err.message : "Could not reach local undo bridge."
+		};
+	}
+}
 var VALID_LANES_SET = new Set(RAT_CORE_LANES);
 function isValidRatCoreAgent(value) {
 	return VALID_LANES_SET.has(value);
@@ -15902,13 +16046,13 @@ function MarkdownPreview({ content, emptyPlaceholder = "Nothing to preview yet."
 	});
 }
 // src/components/ConversationView.tsx
-function ConversationView({ projectName, messages, selectedTraceMessageId, onInspectMessage, onSaveToNote, onOpenPage, onRunQuickPrompt, onOpenWorkbench, onOpenKnowledge, hasGeminiKey, docCount }) {
+function ConversationView({ projectName, messages, activeTask, raceMode, selectedTraceMessageId, onInspectMessage, onSaveToNote, onOpenPage, onRunQuickPrompt, onOpenPalette, onToggleRaceMode, onOpenVitals, onOpenKnowledge, onCheckUndoPatch, onApplyUndoPatch, hasGeminiKey, docCount }) {
 	const scrollRef = (0, import_react.useRef)(null);
 	const userScrolledUpRef = (0, import_react.useRef)(false);
 	const [copiedId, setCopiedId] = (0, import_react.useState)(null);
 	const [savedId, setSavedId] = (0, import_react.useState)(null);
 	const lastMessage = messages[messages.length - 1];
-	const scrollSignal = `${messages.length}-${lastMessage?.content.length ?? 0}-${lastMessage?.streaming ? "1" : "0"}`;
+	const scrollSignal = `${messages.length}-${lastMessage?.content.length ?? 0}-${lastMessage?.streaming ? "1" : "0"}-${activeTask ? activeTask.phase : "idle"}`;
 	(0, import_react.useEffect)(() => {
 		const el = scrollRef.current;
 		if (!el || userScrolledUpRef.current) return;
@@ -15930,7 +16074,7 @@ function ConversationView({ projectName, messages, selectedTraceMessageId, onIns
 		setSavedId(msg.id);
 		window.setTimeout(() => setSavedId((prev) => prev === msg.id ? null : prev), 1800);
 	}
-	if (messages.length === 0) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	if (messages.length === 0 && !activeTask) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		ref: scrollRef,
 		className: "overflow-y-auto px-5 py-5 sm:px-6 sm:py-5",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -15942,9 +16086,9 @@ function ConversationView({ projectName, messages, selectedTraceMessageId, onIns
 						className: "text-[12px] text-[var(--muted)]",
 						children: [
 							"Chuột · ",
-							hasGeminiKey ? "Local + Gemini ready" : "Local mode",
+							hasGeminiKey ? "Local + Gemini ready" : "Local-first coding",
 							projectName ? ` · ${projectName}` : "",
-							docCount > 0 ? ` · ${docCount} doc${docCount === 1 ? "" : "s"} ready` : ""
+							docCount > 0 ? ` · ${docCount} doc${docCount === 1 ? "" : "s"} indexed` : ""
 						]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
@@ -15963,36 +16107,35 @@ function ConversationView({ projectName, messages, selectedTraceMessageId, onIns
 								strokeWidth: "1.5",
 								strokeLinejoin: "round"
 							})
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chuột is ready to open the right tool for you" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "One calm thread for code, races, and verified diffs" })]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 						className: "max-w-[64ch] text-[13.5px] leading-[1.65] text-[var(--ink-secondary)]",
 						children: [
-							"Open the Agent workbench (rat_core) to inspect quotas, run diffs, or race lanes; type",
+							"Press ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
+								className: "font-mono-tabular text-[12px] text-[var(--ink)]",
+								children: "⌘K"
+							}),
+							" to jump between projects, threads, and agent lanes, toggle",
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
 								className: "font-mono-tabular text-[12px] text-[var(--ink)]",
-								children: "ghi chú: ..."
+								children: "race"
 							}),
-							",",
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-								className: "font-mono-tabular text-[12px] text-[var(--ink)]",
-								children: "dịch: ..."
-							}),
-							",",
+							" in the dock to run isolated git worktrees, or type",
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
 								className: "font-mono-tabular text-[12px] text-[var(--ink)]",
 								children: "/rat status"
 							}),
-							",",
+							" and",
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
 								className: "font-mono-tabular text-[12px] text-[var(--ink)]",
 								children: "/handoff"
 							}),
-							", or drop PDF/MD/TXT files here."
+							"."
 						]
 					})
 				]
@@ -16001,9 +16144,15 @@ function ConversationView({ projectName, messages, selectedTraceMessageId, onIns
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
-						onClick: onOpenWorkbench,
+						onClick: onOpenPalette,
 						className: "rat-hand-btn rat-hand-btn-soft px-4 py-1.5 font-hand text-[15.5px]",
-						children: "open agent (rat_core)"
+						children: "⌘K command palette"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onToggleRaceMode,
+						className: "rat-hand-btn px-4 py-1.5 font-hand text-[15.5px]",
+						children: raceMode ? "race mode active" : "stage parallel --race"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
@@ -16013,21 +16162,15 @@ function ConversationView({ projectName, messages, selectedTraceMessageId, onIns
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
-						onClick: () => onOpenKnowledge("notes"),
+						onClick: onOpenVitals,
 						className: "rat-hand-btn px-4 py-1.5 font-hand text-[15.5px]",
-						children: "open notes"
+						children: "vitals & history"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: () => onOpenKnowledge("documents"),
 						className: "rat-hand-btn px-4 py-1.5 font-hand text-[15.5px]",
-						children: "add PDF / MD / TXT"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => onOpenKnowledge("translate"),
-						className: "rat-hand-btn px-4 py-1.5 font-hand text-[15.5px]",
-						children: "translate"
+						children: "knowledge drawer"
 					})
 				]
 			})]
@@ -16038,9 +16181,9 @@ function ConversationView({ projectName, messages, selectedTraceMessageId, onIns
 		onScroll: handleScroll,
 		"data-testid": "conversation-stream",
 		className: "min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "space-y-5",
-			children: messages.map((msg) => {
+			children: [messages.map((msg) => {
 				if (msg.role === "user") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "workspace-fade-in space-y-2",
 					children: [msg.attachments && msg.attachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -16158,6 +16301,13 @@ function ConversationView({ projectName, messages, selectedTraceMessageId, onIns
 								className: "ml-1 inline-block h-4 w-1.5 animate-pulse rounded-xs bg-[var(--accent)] align-middle"
 							})]
 						}),
+						msg.coreRun && !msg.streaming && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InlineVerifiedDiffCard, {
+							messageId: msg.id,
+							run: msg.coreRun,
+							undoState: msg.undoState,
+							onCheckUndoPatch,
+							onApplyUndoPatch
+						}),
 						msg.commandSpec && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "space-y-2 rounded-2xl border border-[var(--border)] bg-[var(--sticker)] p-3.5",
 							children: [
@@ -16265,8 +16415,231 @@ function ConversationView({ projectName, messages, selectedTraceMessageId, onIns
 						})
 					]
 				}, msg.id);
-			})
+			}), activeTask && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InlineLiveRaceCard, { task: activeTask })]
 		})
+	});
+}
+function InlineLiveRaceCard({ task }) {
+	const [nowMs, setNowMs] = (0, import_react.useState)(() => Date.now());
+	const currentIdx = CORE_TASK_PHASES.indexOf(task.phase);
+	(0, import_react.useEffect)(() => {
+		setNowMs(Date.now());
+		const id = window.setInterval(() => setNowMs(Date.now()), 200);
+		return () => window.clearInterval(id);
+	}, [task.startedAt]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		"data-testid": "inline-live-race-card",
+		"aria-live": "polite",
+		className: "workspace-fade-in space-y-3 rounded-2xl border-[1.5px] border-[var(--line)] bg-[var(--sticker)] p-3.5 shadow-[0_2px_0_rgba(58,49,39,0.1)]",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-center justify-between gap-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex min-w-0 items-center gap-2",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "relative inline-flex h-2.5 w-2.5 shrink-0 items-center justify-center",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "rat-verify-ripple absolute inset-0 rounded-full bg-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "relative h-2 w-2 rounded-full border border-[var(--line)] bg-[var(--marigold)]" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Swords, {
+							className: "h-3.5 w-3.5 shrink-0 text-[var(--accent)]",
+							"aria-hidden": "true"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-hand text-[18px] leading-none text-[var(--ink)]",
+							children: task.isRace ? `Live Multi-Agent Race (${task.lanes.length} lanes)` : `Running ${task.lanes[0]}`
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2 font-mono-tabular text-[11px] text-[var(--ink-secondary)]",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [getCorePhaseShort(task.phase), "…"] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "·" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatElapsedSeconds(task.startedAt, nowMs) })
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex flex-wrap items-center gap-2 font-mono-tabular text-[10.5px]",
+				children: CORE_TASK_PHASES.map((phase, idx) => {
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "inline-flex items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: `inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 ${idx === currentIdx ? "border-[var(--line)] bg-[var(--accent-subtle)] font-medium text-[var(--ink)]" : idx < currentIdx ? "border-[var(--ok)]/45 bg-[var(--ok-subtle)] text-[var(--ok)]" : "border-[var(--border)] bg-[var(--bg-surface)] text-[var(--muted)]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [idx + 1, "."] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: getCorePhaseShort(phase) })]
+						}), idx < CORE_TASK_PHASES.length - 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							className: "text-[var(--muted)]",
+							children: "→"
+						})]
+					}, phase);
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "space-y-1.5",
+				children: task.lanes.map((lane, idx) => {
+					const accent = getLaneAccent(idx);
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono-tabular text-[11px]",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "inline-flex w-24 shrink-0 items-center gap-1.5 truncate font-medium text-[var(--ink)]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									className: "h-2 w-2 shrink-0 rounded-full border border-[var(--line)]/65",
+									style: { backgroundColor: accent.dot }
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "truncate",
+									children: lane
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "relative h-3.5 flex-1 overflow-hidden",
+								"aria-hidden": "true",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+									viewBox: "0 0 180 14",
+									preserveAspectRatio: "none",
+									className: "h-full w-full",
+									fill: "none",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+										x1: "2",
+										y1: "7",
+										x2: "178",
+										y2: "7",
+										stroke: "var(--border-ink)",
+										strokeWidth: "1.8",
+										strokeDasharray: "2 7"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M 2 7 Q 12 2, 22 7 T 42 7 T 62 7 T 82 7 T 102 7 T 122 7 T 142 7 T 162 7 T 178 7",
+										stroke: accent.stroke,
+										strokeWidth: "2.1",
+										strokeLinecap: "round",
+										className: "rat-wave-flow",
+										style: { animationDelay: `${idx * 220}ms` }
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "rat-race-beacon pointer-events-none absolute inset-y-0 left-1 right-6 flex items-center",
+									style: { animationDelay: `${idx * 220}ms` },
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "h-2.5 w-2.5 rounded-full border border-[var(--line)]",
+										style: { backgroundColor: accent.stroke }
+									})
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "shrink-0 text-[10.5px]",
+								style: { color: accent.badgeText },
+								children: [getCorePhaseShort(task.phase), "…"]
+							})
+						]
+					}, lane);
+				})
+			})
+		]
+	});
+}
+function InlineVerifiedDiffCard({ messageId, run, undoState, onCheckUndoPatch, onApplyUndoPatch }) {
+	const [diffExpanded, setDiffExpanded] = (0, import_react.useState)(true);
+	const diffText = run.winner?.diff ?? "";
+	const stats = computeDiffStats(diffText);
+	const hasDiff = Boolean(diffText.trim());
+	const status = undoState?.status ?? "idle";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-testid": "inline-verified-diff-card",
+		className: "space-y-2.5 rounded-2xl border border-[var(--border-ink)] bg-[var(--sticker)] p-3.5 text-[12px]",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-center justify-between gap-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-2 font-mono-tabular",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, {
+							className: "h-3.5 w-3.5 text-[var(--accent)]",
+							"aria-hidden": "true"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-medium text-[var(--ink)]",
+							children: run.winner?.agent || run.agent || "rat_core"
+						}),
+						run.winner?.verdict && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: run.winner.verdict === "verified" ? "text-[var(--ok)]" : run.winner.verdict === "rejected" ? "text-[var(--danger)]" : "text-[var(--warn)]",
+							children: ["· ", run.winner.verdict]
+						}),
+						hasDiff && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "text-[var(--muted)]",
+							children: [
+								"· ",
+								stats.files,
+								"f",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-[var(--ok)]",
+									children: ["+", stats.additions]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-[var(--danger)]",
+									children: ["-", stats.deletions]
+								})
+							]
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-1.5",
+					children: [
+						hasDiff && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setDiffExpanded((v) => !v),
+							className: "rat-soft-chip inline-flex items-center gap-1 px-2.5 py-0.5 font-mono-tabular text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileDiff, { className: "h-3 w-3 text-[var(--accent)]" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: diffExpanded ? "hide diff" : "show diff" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3 w-3 transition-transform ${diffExpanded ? "rotate-180" : ""}` })
+							]
+						}),
+						hasDiff && status !== "reverted" && (status === "confirm" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "confirm-undo-patch-btn",
+							onClick: () => onApplyUndoPatch(messageId, diffText),
+							className: "rat-hand-btn rat-hand-btn-primary h-7 px-3 font-mono-tabular text-[11px]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Confirm Undo" })]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "check-undo-patch-btn",
+							disabled: status === "checking",
+							onClick: () => onCheckUndoPatch(messageId, diffText),
+							className: "rat-hand-btn h-7 px-3 font-mono-tabular text-[11px]",
+							children: [status === "checking" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3 w-3 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-3 w-3 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Undo patch" })]
+						})),
+						status === "reverted" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[var(--ok)]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "reverted" })]
+						})
+					]
+				})]
+			}),
+			run.candidates && run.candidates.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-center gap-2 font-mono-tabular text-[11px] text-[var(--muted)]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "lanes:" }), run.candidates.map((c, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: c.is_winner ? "font-medium text-[var(--ink)]" : "",
+					children: [
+						c.agent,
+						" (",
+						c.verdict,
+						")",
+						idx < run.candidates.length - 1 ? " ·" : ""
+					]
+				}, c.task_id || `${c.agent}-${idx}`))]
+			}),
+			undoState?.message && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: `rounded-xl border px-2.5 py-1.5 font-mono-tabular text-[11px] ${status === "conflict" ? "border-[var(--danger)]/35 bg-[var(--danger-subtle)] text-[var(--danger)]" : status === "reverted" ? "border-[var(--ok)]/35 bg-[var(--ok-subtle)] text-[var(--ok)]" : "border-[var(--border)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]"}`,
+				children: undoState.message
+			}),
+			hasDiff && diffExpanded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "max-h-[260px] overflow-auto rounded-xl border border-[var(--border)] bg-[var(--bg-code)]",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MarkdownPreview, { content: `\`\`\`diff\n${diffText}\n\`\`\`` })
+			})
+		]
 	});
 }
 // src/components/MessageComposer.tsx
@@ -16300,10 +16673,27 @@ var SLASH_HINTS = [
 		desc: "Run multi-agent race on isolated worktrees"
 	}
 ];
-function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, isStreaming, attachments, onAttachFiles, onRemoveAttachment, routeHint, companionLine, chuotMood, onPokeChuot, sheetOpen, onToggleSheet, theme, onToggleTheme, activeDocLabel, onOpenShortcuts, textareaRef }) {
+function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, isStreaming, attachments, onAttachFiles, onRemoveAttachment, routeHint, companionLine, chuotMood, onPokeChuot, sheetOpen, onToggleSheet, theme, onToggleTheme, raceMode, raceLanes, runtimes, onToggleRaceMode, onToggleRaceLane, activeDocLabel, onOpenPalette, textareaRef }) {
 	const fileInputRef = (0, import_react.useRef)(null);
+	const lanePopoverRef = (0, import_react.useRef)(null);
 	const [dragging, setDragging] = (0, import_react.useState)(false);
 	const [wiggleKey, setWiggleKey] = (0, import_react.useState)(0);
+	const [lanePickerOpen, setLanePickerOpen] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		if (!lanePickerOpen) return;
+		function onDocClick(e) {
+			if (lanePopoverRef.current && !lanePopoverRef.current.contains(e.target)) setLanePickerOpen(false);
+		}
+		function onKey(e) {
+			if (e.key === "Escape") setLanePickerOpen(false);
+		}
+		window.addEventListener("mousedown", onDocClick);
+		window.addEventListener("keydown", onKey);
+		return () => {
+			window.removeEventListener("mousedown", onDocClick);
+			window.removeEventListener("keydown", onKey);
+		};
+	}, [lanePickerOpen]);
 	const matchingSlashes = value.startsWith("/") && !value.includes("\n") && value.length < 28 ? SLASH_HINTS.filter((h) => h.cmd.toLowerCase().startsWith(value.toLowerCase())) : [];
 	(0, import_react.useEffect)(() => {
 		const el = textareaRef.current;
@@ -16491,10 +16881,84 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 								value,
 								onChange: (e) => onChange(e.target.value),
 								onKeyDown: handleKeyDown,
-								placeholder: "Message Chuột, /rat, or drop files…",
+								placeholder: raceMode ? `Race ${raceLanes.join(" vs ")} on isolated git worktrees…` : "Ask Chuột, code task, /rat, or drop files…",
 								"aria-label": "Message composer",
 								"data-testid": "workspace-composer-input",
 								className: "block max-h-[130px] min-h-[32px] w-full resize-none bg-transparent py-1 text-[14px] leading-relaxed text-[var(--ink)] placeholder:truncate placeholder:text-[var(--muted)] outline-none"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								ref: lanePopoverRef,
+								className: "relative flex shrink-0 items-center",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: `inline-flex h-8 items-center rounded-full border transition-colors ${raceMode ? "border-[var(--line)] bg-[var(--accent-subtle)] text-[var(--ink)]" : "border-[var(--border-ink)] bg-[var(--sticker)] text-[var(--muted)] hover:border-[var(--line)] hover:text-[var(--ink)]"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										"data-testid": "composer-race-toggle",
+										"aria-pressed": raceMode,
+										onClick: onToggleRaceMode,
+										title: raceMode ? `Parallel --race active (${raceLanes.join(" vs ")})` : "Toggle parallel multi-agent --race mode",
+										className: "inline-flex h-full items-center gap-1 rounded-l-full pl-2.5 pr-1.5 font-mono-tabular text-[11px] font-medium whitespace-nowrap cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Swords, {
+											className: `h-3.5 w-3.5 ${raceMode ? "text-[var(--accent)]" : ""}`,
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "hidden sm:inline",
+											children: raceMode ? `race ${raceLanes.length}` : "race"
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										"data-testid": "composer-race-lanes-btn",
+										"aria-expanded": lanePickerOpen,
+										"aria-label": "Choose race agent lanes",
+										title: "Pick 2–4 race lanes",
+										onClick: () => setLanePickerOpen((v) => !v),
+										className: "inline-flex h-full items-center rounded-r-full border-l border-[var(--border)] px-1.5 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "h-3 w-3" })
+									})]
+								}), lanePickerOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									role: "dialog",
+									"aria-label": "Select race lanes",
+									"data-testid": "composer-race-popover",
+									className: "rat-paper-sheet workspace-fade-in absolute bottom-full right-0 z-30 mb-2 w-[260px] space-y-2 rounded-2xl p-3 text-[12px]",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-hand text-[16px] text-[var(--ink)]",
+												children: "Parallel Race Lanes"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono-tabular text-[10.5px] text-[var(--muted)]",
+												children: [raceLanes.length, "/4 staged"]
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "flex flex-wrap gap-1.5",
+											children: RAT_CORE_LANES.map((lane) => {
+												const selectedIdx = raceLanes.indexOf(lane);
+												const selected = selectedIdx >= 0;
+												const accent = getLaneAccent(selected ? selectedIdx : 0);
+												const rt = runtimes.find((r) => r.name === (lane === "agy-cheap" ? "agy-gemini" : lane));
+												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													"data-testid": `composer-lane-${lane}`,
+													"aria-pressed": selected,
+													onClick: () => onToggleRaceLane(lane),
+													className: `inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono-tabular text-[11px] transition-colors cursor-pointer ${selected ? "border-[var(--line)] font-medium text-[var(--ink)]" : "border-[var(--border)] bg-[var(--bg-surface)] text-[var(--muted)] hover:border-[var(--border-ink)] hover:text-[var(--ink)]"}`,
+													style: selected ? { backgroundColor: accent.tint } : void 0,
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														className: "h-2 w-2 rounded-full border border-[var(--line)]/60",
+														style: { backgroundColor: selected ? accent.dot : "transparent" }
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [lane, rt && !rt.available ? " (off)" : ""] })]
+												}, lane);
+											})
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-[11px] text-[var(--muted)]",
+											children: "Pick 2–4 lanes to run on isolated git worktrees and verify automatically."
+										})
+									]
+								})]
 							}),
 							isStreaming ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
@@ -16518,12 +16982,19 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 						className: "mt-2.5 flex items-center justify-between gap-3 px-1 text-[11.5px] text-[var(--muted)]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "min-w-0 truncate",
-							children: routeHint ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							children: raceMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono-tabular font-medium text-[var(--accent)]",
+								children: [
+									"→ parallel race (",
+									raceLanes.join(" vs "),
+									")"
+								]
+							}) : routeHint ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 								className: "font-mono-tabular font-medium text-[var(--accent)]",
 								children: ["→ ", routeHint]
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "truncate",
-								children: "drop PDF, MD, TXT anywhere · run /rat, save notes, or call agent…"
+								children: "⌘K jump chats, projects & lanes · toggle race or drop files…"
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex shrink-0 items-center gap-2",
@@ -16532,10 +17003,10 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 								children: activeDocLabel
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								"data-testid": "shortcuts-toggle",
-								onClick: onOpenShortcuts,
-								title: "Keyboard shortcuts & commands (?)",
-								className: "font-mono-tabular text-[11.5px] text-[var(--muted)] transition-colors hover:text-[var(--ink)] cursor-pointer",
+								"data-testid": "palette-trigger-dock",
+								onClick: onOpenPalette,
+								title: "Open live command palette (⌘K)",
+								className: "rounded-full px-1.5 py-0.5 font-mono-tabular text-[11.5px] text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
 								children: "⌘K"
 							})]
 						})]
@@ -17121,7 +17592,7 @@ function AgentWorkbench({ core, onSaveToNote, onOpenDiagnostics }) {
 												cand.tokens ? ` · ${formatTokensCompact(cand.tokens)} tok` : ""
 											]
 										})]
-									}, cand.task_id);
+									}, cand.task_id || `${cand.agent}-${idx}`);
 								})
 							}), core.lastRun.winner && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-3",
@@ -19060,7 +19531,7 @@ function QuietStatusBar({ pinnedLane, onChangeLane, status, contextHealth, activ
 							"data-testid": "agent-pill-race-beacon",
 							className: "pointer-events-none absolute inset-x-1.5 bottom-0 h-[2px] overflow-hidden rounded-full bg-[var(--accent)]/15",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "rat-race-beacon block h-full w-2/5 rounded-full",
+								className: "rat-race-beacon block h-full w-[55%] rounded-full",
 								style: { background: "linear-gradient(90deg, var(--accent) 0%, var(--marigold) 55%, var(--accent) 100%)" }
 							})
 						})
@@ -19634,155 +20105,555 @@ function PageReaderPane({ document: doc, pageNumber, highlightTerms, onChangePag
 		})]
 	});
 }
-// src/components/QuickHelpModal.tsx
-var SHORTCUTS = [
+// src/engine/commandPalette.ts
+/**
+* Lightweight fuzzy subsequence scorer:
+* - Exact prefix matches rank highest
+* - Substring matches rank next
+* - Ordered character subsequence matches rank cleanly below
+* - Returns -1 when there is no match
+*/
+function scoreFuzzyMatch(query, candidate) {
+	const q = query.trim().toLowerCase();
+	if (!q) return 100;
+	const text = candidate.toLowerCase();
+	if (!text) return -1;
+	if (text === q) return 1e3;
+	if (text.startsWith(q)) return 820 - Math.min(200, text.length - q.length);
+	const subIdx = text.indexOf(q);
+	if (subIdx >= 0) return 600 + (subIdx === 0 || /[\s\-_/:]/.test(text[subIdx - 1]) ? 120 : 0) - subIdx * 2;
+	let qi = 0;
+	let score = 300;
+	let consecutive = 0;
+	for (let ti = 0; ti < text.length && qi < q.length; ti += 1) if (text[ti] === q[qi]) {
+		qi += 1;
+		consecutive += 1;
+		score += 18 + consecutive * 6;
+		if (ti === 0 || /[\s\-_/:]/.test(text[ti - 1])) score += 22;
+	} else {
+		consecutive = 0;
+		score -= 1;
+	}
+	return qi === q.length ? Math.max(1, score) : -1;
+}
+function buildPaletteItems(input) {
+	const items = [];
+	items.push({
+		id: "act-new-thread",
+		group: "Actions",
+		scope: "actions",
+		title: "New coding thread",
+		subtitle: "Start a fresh conversation in the active project",
+		shortcut: "New",
+		keywords: "chat conversation fresh clear reset",
+		action: { type: "create-thread" }
+	}, {
+		id: "act-toggle-race",
+		group: "Actions",
+		scope: "actions",
+		title: input.raceMode ? "Disable parallel --race mode" : "Enable parallel --race mode",
+		subtitle: input.raceMode ? `Currently staging ${input.raceLanes.join(" vs ")}` : `Run ${input.raceLanes.join(" vs ")} on isolated git worktrees`,
+		badge: input.raceMode ? "on" : "off",
+		active: input.raceMode,
+		keywords: "race multi-agent parallel worktree verify",
+		action: { type: "toggle-race" }
+	}, {
+		id: "act-handoff",
+		group: "Actions",
+		scope: "actions",
+		title: "Run /handoff context compression",
+		subtitle: "Compress active session context using 0 cloud quota",
+		badge: "0 quota",
+		keywords: "compress handoff rot context health memory",
+		action: { type: "run-handoff" }
+	}, {
+		id: "act-toggle-sheet",
+		group: "Actions",
+		scope: "actions",
+		title: input.sheetOpen ? "Fold workspace sheet" : "Unfold workspace sheet",
+		subtitle: input.sheetOpen ? "Collapse down to the quiet floating Chuột dock" : "Expand the unified coding and orchestration stream",
+		keywords: "fold unfold collapse expand dock",
+		action: { type: "toggle-sheet" }
+	}, {
+		id: "act-toggle-theme",
+		group: "Actions",
+		scope: "actions",
+		title: input.theme === "light" ? "Switch to Lantern Evening (Dark)" : "Switch to Linen Paper (Light)",
+		subtitle: "Toggle between warm sunlit linen and candlelight dark theme",
+		keywords: "theme dark light linen lantern mode",
+		action: { type: "toggle-theme" }
+	});
+	const autoRouteAgent = input.status?.route?.agent;
+	items.push({
+		id: "lane-auto",
+		group: "Agent Lanes",
+		scope: "lanes",
+		title: "Lane: auto",
+		subtitle: autoRouteAgent ? `Auto-triage active · currently routes to ${autoRouteAgent}` : "Auto-triage between local answers and healthiest agent",
+		badge: autoRouteAgent ?? "auto",
+		active: input.pinnedLane === "auto",
+		keywords: "agent router lane auto triage",
+		action: {
+			type: "select-lane",
+			lane: "auto"
+		}
+	});
+	for (const lane of RAT_CORE_LANES) {
+		const rt = input.status?.runtimes.find((r) => r.name === (lane === "agy-cheap" ? "agy-gemini" : lane));
+		const quota = rt ? formatQuotaCompact(rt) : "off";
+		items.push({
+			id: `lane-${lane}`,
+			group: "Agent Lanes",
+			scope: "lanes",
+			title: `Lane: ${lane}`,
+			subtitle: rt?.available ? rt.note || "Available local or cloud runtime" : "Offline in current environment",
+			badge: quota,
+			active: input.pinnedLane === lane,
+			keywords: `agent lane model quota ${lane}`,
+			action: {
+				type: "select-lane",
+				lane
+			}
+		});
+	}
+	const sortedThreads = [...input.conversations].filter((c) => !c.archived).sort((a, b) => {
+		const aInProj = a.projectId === input.activeProjectId ? 1 : 0;
+		const bInProj = b.projectId === input.activeProjectId ? 1 : 0;
+		if (aInProj !== bInProj) return bInProj - aInProj;
+		return b.updatedAt.localeCompare(a.updatedAt);
+	});
+	for (const conv of sortedThreads.slice(0, 12)) {
+		const proj = input.projects.find((p) => p.id === conv.projectId);
+		items.push({
+			id: `thread-${conv.id}`,
+			group: "Threads",
+			scope: "threads",
+			title: conv.title,
+			subtitle: `${proj?.name ?? "Project"} · ${conv.messages.length} msg${conv.messages.length === 1 ? "" : "s"}`,
+			active: conv.id === input.activeConversationId,
+			keywords: `chat thread session ${proj?.name ?? ""}`,
+			action: {
+				type: "select-thread",
+				conversationId: conv.id
+			}
+		});
+	}
+	for (const proj of input.projects) {
+		const count = input.conversations.filter((c) => c.projectId === proj.id && !c.archived).length;
+		items.push({
+			id: `proj-${proj.id}`,
+			group: "Projects",
+			scope: "projects",
+			title: proj.name,
+			subtitle: proj.description || `${count} active thread${count === 1 ? "" : "s"}`,
+			badge: `${count}`,
+			active: proj.id === input.activeProjectId,
+			keywords: "project workspace repo folder",
+			action: {
+				type: "select-project",
+				projectId: proj.id
+			}
+		});
+	}
+	items.push({
+		id: "proj-create",
+		group: "Projects",
+		scope: "projects",
+		title: "Create or manage projects…",
+		subtitle: "Open the Notebooks drawer to add a new project workspace",
+		shortcut: "⌘B",
+		keywords: "new project folder notebook create",
+		action: { type: "create-project" }
+	});
+	items.push({
+		id: "drawer-vitals",
+		group: "Drawers",
+		scope: "actions",
+		title: "Open Vitals, Run History & Evolve",
+		subtitle: "Inspect 7d/5h quotas, host context rot, past diffs, and routing proposals",
+		keywords: "vitals diagnostics history evolve quotas logs",
+		action: {
+			type: "open-drawer",
+			drawer: "vitals",
+			subTab: "vitals"
+		}
+	}, {
+		id: "drawer-history",
+		group: "Drawers",
+		scope: "actions",
+		title: "Open Run History & Diffs",
+		subtitle: "Browse previous rat_core worktree runs and raw execution logs",
+		keywords: "history diffs runs audit worktree",
+		action: {
+			type: "open-drawer",
+			drawer: "vitals",
+			subTab: "history"
+		}
+	}, {
+		id: "drawer-knowledge",
+		group: "Drawers",
+		scope: "actions",
+		title: "Open Knowledge Drawer (Docs, Notes, Translate)",
+		subtitle: `${input.docCount} indexed doc${input.docCount === 1 ? "" : "s"} · ${input.noteCount} note${input.noteCount === 1 ? "" : "s"}`,
+		keywords: "knowledge documents pdf notes translate glossary",
+		action: {
+			type: "open-drawer",
+			drawer: "knowledge",
+			subTab: "documents"
+		}
+	}, {
+		id: "drawer-notebooks",
+		group: "Drawers",
+		scope: "actions",
+		title: "Open Notebooks Drawer",
+		subtitle: "Manage projects, rename, archive, or delete conversations",
+		shortcut: "⌘B",
+		keywords: "sidebar notebooks conversations archive",
+		action: {
+			type: "open-drawer",
+			drawer: "notebooks"
+		}
+	}, {
+		id: "drawer-inspector",
+		group: "Drawers",
+		scope: "actions",
+		title: "Open Execution Trace Inspector",
+		subtitle: "Inspect route decisions, stdout/stderr, and verification evidence",
+		shortcut: "⌘I",
+		keywords: "trace inspector debug stdout verification",
+		action: {
+			type: "open-drawer",
+			drawer: "inspector"
+		}
+	});
+	return items;
+}
+function filterPaletteItems(items, query, scope) {
+	const scoped = scope === "all" ? items : items.filter((item) => item.scope === scope);
+	const q = query.trim();
+	if (!q) return scoped;
+	return scoped.map((item) => {
+		const titleScore = scoreFuzzyMatch(q, item.title);
+		const subScore = item.subtitle ? scoreFuzzyMatch(q, item.subtitle) * .65 : -1;
+		const kwScore = item.keywords ? scoreFuzzyMatch(q, item.keywords) * .55 : -1;
+		return {
+			item,
+			score: Math.max(titleScore, subScore, kwScore)
+		};
+	}).filter((entry) => entry.score > 0).sort((a, b) => b.score - a.score).map((entry) => entry.item);
+}
+// src/components/CommandPalette.tsx
+var SCOPE_TABS = [
 	{
-		keys: "⌘K / Ctrl+K",
-		desc: "Focus message composer"
+		id: "all",
+		label: "All"
 	},
 	{
-		keys: "⌘B / Ctrl+B",
-		desc: "Toggle project & conversation sidebar"
+		id: "projects",
+		label: "Projects",
+		hint: "⌘P"
 	},
 	{
-		keys: "⌘I / Ctrl+I",
-		desc: "Toggle Execution Transparency Inspector"
+		id: "threads",
+		label: "Threads",
+		hint: "⌘O"
 	},
 	{
-		keys: "Enter / ⇧Enter",
-		desc: "Send message / insert newline"
+		id: "lanes",
+		label: "Lanes"
 	},
 	{
-		keys: "Esc",
-		desc: "Close modal or active overlay"
-	},
-	{
-		keys: "?",
-		desc: "Toggle this keyboard reference"
+		id: "actions",
+		label: "Actions"
 	}
 ];
-var COMMANDS = [
-	{
-		cmd: "/rat status",
-		desc: "Inspect indexed documents and CLI bridge"
-	},
-	{
-		cmd: "/rat search <terms>",
-		desc: "Run hybrid search across project files"
-	},
-	{
-		cmd: "/rat doctor",
-		desc: "Run local RAT environment health checks"
-	},
-	{
-		cmd: "agent: <task>",
-		desc: "Package case_brief and delegate to agent harness"
-	},
-	{
-		cmd: "/race <task>",
-		desc: "Open multi-agent parallel race workbench"
-	},
-	{
-		cmd: "/handoff",
-		desc: "Compress active session context (0 cloud quota)"
-	},
-	{
-		cmd: "/vitals",
-		desc: "Inspect Claude Code & Antigravity context health"
-	},
-	{
-		cmd: "/evolve",
-		desc: "Analyze run history and draft Ollama improvements"
-	},
-	{
-		cmd: "dịch: <text>",
-		desc: "Translate English ↔ Vietnamese with glossary"
-	},
-	{
-		cmd: "ghi chú: <text>",
-		desc: "Save a quick note into project Knowledge"
-	}
+var GROUP_ORDER = [
+	"Actions",
+	"Agent Lanes",
+	"Threads",
+	"Projects",
+	"Drawers"
 ];
-function QuickHelpModal({ open, onClose }) {
+function GroupIcon({ group, id }) {
+	if (id === "act-toggle-race") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Swords, { className: "h-3.5 w-3.5 text-[var(--accent)]" });
+	if (group === "Agent Lanes") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "h-3.5 w-3.5 text-[var(--accent)]" });
+	if (group === "Projects") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Folder, { className: "h-3.5 w-3.5 text-[var(--accent)]" });
+	if (group === "Threads") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5 text-[var(--ink-secondary)]" });
+	if (group === "Drawers") return id.includes("knowledge") ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, { className: "h-3.5 w-3.5 text-[var(--accent)]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, { className: "h-3.5 w-3.5 text-[var(--accent)]" });
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-3.5 w-3.5 text-[var(--marigold)]" });
+}
+function CommandPalette({ open, initialScope, onClose, onExecute, ...buildInput }) {
+	const [query, setQuery] = (0, import_react.useState)("");
+	const [scope, setScope] = (0, import_react.useState)(initialScope);
+	const [selectedIdx, setSelectedIdx] = (0, import_react.useState)(0);
+	const inputRef = (0, import_react.useRef)(null);
+	const listRef = (0, import_react.useRef)(null);
 	(0, import_react.useEffect)(() => {
 		if (!open) return;
-		function onKeyDown(e) {
-			if (e.key === "Escape") {
-				e.preventDefault();
-				onClose();
-			}
+		setScope(initialScope);
+		setQuery("");
+		setSelectedIdx(0);
+		const id = window.setTimeout(() => inputRef.current?.focus(), 15);
+		return () => window.clearTimeout(id);
+	}, [open, initialScope]);
+	const allItems = (0, import_react.useMemo)(() => buildPaletteItems(buildInput), [
+		buildInput.projects,
+		buildInput.activeProjectId,
+		buildInput.conversations,
+		buildInput.activeConversationId,
+		buildInput.pinnedLane,
+		buildInput.status,
+		buildInput.raceMode,
+		buildInput.raceLanes,
+		buildInput.sheetOpen,
+		buildInput.theme,
+		buildInput.docCount,
+		buildInput.noteCount
+	]);
+	const filtered = (0, import_react.useMemo)(() => filterPaletteItems(allItems, query, scope), [
+		allItems,
+		query,
+		scope
+	]);
+	const orderedItems = (0, import_react.useMemo)(() => {
+		if (query.trim()) return filtered;
+		const byGroup = /* @__PURE__ */ new Map();
+		for (const item of filtered) {
+			const arr = byGroup.get(item.group) ?? [];
+			arr.push(item);
+			byGroup.set(item.group, arr);
 		}
-		window.addEventListener("keydown", onKeyDown);
-		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [open, onClose]);
+		const out = [];
+		for (const g of GROUP_ORDER) {
+			const arr = byGroup.get(g);
+			if (arr) out.push(...arr);
+		}
+		return out;
+	}, [filtered, query]);
+	(0, import_react.useEffect)(() => {
+		setSelectedIdx(0);
+	}, [query, scope]);
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		(listRef.current?.querySelector("[data-selected=\"true\"]"))?.scrollIntoView({ block: "nearest" });
+	}, [selectedIdx, open]);
 	if (!open) return null;
+	const clampedIdx = orderedItems.length > 0 ? Math.min(selectedIdx, orderedItems.length - 1) : -1;
+	function handleKeyDown(e) {
+		if (e.key === "Escape") {
+			e.preventDefault();
+			onClose();
+			return;
+		}
+		if (e.key === "ArrowDown") {
+			e.preventDefault();
+			if (orderedItems.length > 0) setSelectedIdx((i) => (i + 1) % orderedItems.length);
+			return;
+		}
+		if (e.key === "ArrowUp") {
+			e.preventDefault();
+			if (orderedItems.length > 0) setSelectedIdx((i) => (i - 1 + orderedItems.length) % orderedItems.length);
+			return;
+		}
+		if (e.key === "Enter" && clampedIdx >= 0 && orderedItems[clampedIdx]) {
+			e.preventDefault();
+			onExecute(orderedItems[clampedIdx]);
+			onClose();
+		}
+	}
+	let lastGroup = null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		role: "dialog",
 		"aria-modal": "true",
-		"aria-label": "Keyboard shortcuts and commands",
-		"data-testid": "quick-help-modal",
-		className: "fixed inset-0 z-50 flex items-center justify-center bg-[rgba(34,27,20,0.3)] p-4 backdrop-blur-[2px]",
+		"aria-label": "Command palette",
+		"data-testid": "command-palette",
+		onKeyDown: handleKeyDown,
+		className: "fixed inset-0 z-50 flex items-start justify-center bg-[rgba(34,27,20,0.32)] px-3 pt-[10vh] backdrop-blur-[2px] sm:px-6",
 		onClick: (e) => {
 			if (e.target === e.currentTarget) onClose();
 		},
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "rat-sheet workspace-fade-in w-full max-w-lg overflow-hidden",
+			className: "rat-sheet rat-sheet-unfold flex w-full max-w-[600px] flex-col overflow-hidden",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2.5 border-b border-[var(--hairline)] px-4 py-3 sm:px-5",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, {
+							className: "h-4 w-4 shrink-0 text-[var(--accent)]",
+							"aria-hidden": "true"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							ref: inputRef,
+							type: "text",
+							value: query,
+							onChange: (e) => setQuery(e.target.value),
+							placeholder: "Jump to project, thread, agent lane, or action…",
+							"aria-label": "Search commands, projects, threads, and lanes",
+							"data-testid": "command-palette-input",
+							className: "w-full bg-transparent text-[14.5px] text-[var(--ink)] placeholder:text-[var(--muted)] outline-none"
+						}),
+						query && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => {
+								setQuery("");
+								inputRef.current?.focus();
+							},
+							"aria-label": "Clear search",
+							className: "rounded-full p-1 text-[var(--muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: onClose,
+							"aria-label": "Close command palette",
+							className: "rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono-tabular text-[10.5px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer",
+							children: "esc"
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex items-center gap-1 overflow-x-auto border-b border-[var(--hairline)] px-4 py-2 sm:px-5",
+					children: SCOPE_TABS.map((tab) => {
+						const active = scope === tab.id;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": `palette-scope-${tab.id}`,
+							onClick: () => {
+								setScope(tab.id);
+								inputRef.current?.focus();
+							},
+							className: `inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[12px] transition-colors whitespace-nowrap cursor-pointer ${active ? "bg-[var(--accent)] font-medium text-[var(--accent-fg)]" : "text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }), tab.hint && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: `font-mono-tabular text-[10px] ${active ? "opacity-80" : "text-[var(--muted)]"}`,
+								children: tab.hint
+							})]
+						}, tab.id);
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					ref: listRef,
+					role: "listbox",
+					"aria-label": "Command palette results",
+					className: "max-h-[52vh] overflow-y-auto px-2.5 py-2 sm:px-3",
+					children: orderedItems.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "px-4 py-8 text-center",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "font-hand text-[19px] text-[var(--ink)]",
+							children: "No matching commands or threads"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-1 text-[12.5px] text-[var(--muted)]",
+							children: "Try another keyword or switch scope above."
+						})]
+					}) : orderedItems.map((item, idx) => {
+						const showHeader = !query.trim() && item.group !== lastGroup;
+						lastGroup = item.group;
+						const selected = idx === clampedIdx;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [showHeader && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "px-2.5 pt-2.5 pb-1 font-hand text-[14.5px] text-[var(--muted)] first:pt-1",
+							children: item.group
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							role: "option",
+							"aria-selected": selected,
+							"data-selected": selected ? "true" : "false",
+							"data-testid": `palette-item-${item.id}`,
+							onMouseEnter: () => setSelectedIdx(idx),
+							onClick: () => {
+								onExecute(item);
+								onClose();
+							},
+							className: `flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-2 text-left transition-colors cursor-pointer ${selected ? "bg-[var(--accent-subtle)] text-[var(--ink)]" : "text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)]/70"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex min-w-0 items-center gap-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--sticker)]",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GroupIcon, {
+										group: item.group,
+										id: item.id
+									})
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "truncate text-[13.5px] font-medium text-[var(--ink)]",
+											children: item.title
+										}), item.active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
+											className: "h-3.5 w-3.5 shrink-0 text-[var(--accent)]",
+											"aria-label": "Active"
+										})]
+									}), item.subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "truncate text-[11.5px] text-[var(--muted)]",
+										children: item.subtitle
+									})]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex shrink-0 items-center gap-2 font-mono-tabular text-[11px]",
+								children: [item.badge && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[var(--ink-secondary)]",
+									children: item.badge
+								}), item.shortcut && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
+									className: "rounded-full border border-[var(--border-ink)] bg-[var(--sticker)] px-2 py-0.5 text-[10.5px] text-[var(--ink-secondary)]",
+									children: item.shortcut
+								})]
+							})]
+						})] }, item.id);
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] bg-[var(--bg-elevated)]/45 px-4 py-2 font-mono-tabular text-[10.5px] text-[var(--muted)] sm:px-5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "↑↓ navigate · ↵ run · esc close" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "⌘K palette · ⌘P projects · ⌘O threads · ⌘B notebooks · ⌘I trace" })]
+				})
+			]
+		})
+	});
+}
+// src/components/QuietSlideDrawer.tsx
+/**
+* Quiet slide-in antique-paper drawer for secondary tools (Knowledge, Vitals & Run History)
+* so the main unfolded sheet remains a calm, single-flow coding & orchestration canvas.
+*/
+function QuietSlideDrawer({ open, title, subtitle, icon, testId, onClose, children }) {
+	if (!open) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "fixed inset-0 z-40 flex justify-end p-3 sm:p-5",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": title,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "fixed inset-0 bg-[rgba(34,27,20,0.28)] backdrop-blur-[2px]",
+			onClick: onClose,
+			"aria-hidden": "true"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+			"data-testid": testId,
+			className: "rat-sheet workspace-fade-in relative z-10 flex h-full w-full max-w-[680px] flex-col overflow-hidden",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5",
+				className: "flex shrink-0 items-center justify-between gap-3 border-b border-[var(--hairline)] px-4 py-3 sm:px-5",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Keyboard, { className: "h-4 w-4 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "font-hand text-[22px] leading-none text-[var(--ink)]",
-						children: "Shortcuts & Commands"
-					})]
+					className: "flex min-w-0 items-center gap-2",
+					children: [
+						icon,
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "truncate font-hand text-[22px] leading-none text-[var(--ink)]",
+							children: title
+						}),
+						subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "hidden truncate text-[12px] text-[var(--muted)] sm:inline",
+							children: ["· ", subtitle]
+						})
+					]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
 					onClick: onClose,
-					"aria-label": "Close shortcuts",
-					className: "inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
+					"aria-label": `Close ${title}`,
+					className: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
 				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "max-h-[75vh] space-y-5 overflow-y-auto p-5 text-[12.5px]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "space-y-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-						className: "font-hand text-[16px] text-[var(--muted)]",
-						children: "Keyboard Shortcuts"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--sticker)]",
-						children: SHORTCUTS.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-3 px-3.5 py-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[var(--ink-secondary)]",
-								children: s.desc
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
-								className: "rounded-full border border-[var(--border-ink)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono-tabular text-[11px] text-[var(--ink)]",
-								children: s.keys
-							})]
-						}, s.keys))
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "space-y-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-						className: "font-hand text-[16px] text-[var(--muted)]",
-						children: "Composer Commands & Prefixes"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--sticker)]",
-						children: COMMANDS.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col gap-0.5 px-3.5 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-								className: "font-mono-tabular text-[11.5px] text-[var(--accent)]",
-								children: c.cmd
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[12px] text-[var(--muted)]",
-								children: c.desc
-							})]
-						}, c.cmd))
-					})]
-				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex min-h-0 flex-1 flex-col overflow-hidden",
+				children
 			})]
-		})
+		})]
 	});
 }
 // src/components/BotanicalDeskBackdrop.tsx
@@ -20110,32 +20981,10 @@ function resolveShowWallpaper(snapshot) {
 }
 // src/App.tsx
 var CHUOT_POKE_LINES = [
-	"ears perked! what are we building next?",
-	"ready when you are — try /rat status or drop a file.",
+	"ears perked! press ⌘K to jump anywhere.",
+	"toggle race in the dock to verify 2–4 agents on worktrees.",
 	"local-first and listening quietly.",
-	"need a second opinion? try Agent Workbench or /vitals."
-];
-var NAV_ITEMS = [
-	{
-		id: "workspace",
-		label: "Workspace",
-		icon: Search
-	},
-	{
-		id: "agent",
-		label: "Agent",
-		icon: Swords
-	},
-	{
-		id: "knowledge",
-		label: "Knowledge",
-		icon: BookOpen
-	},
-	{
-		id: "diagnostics",
-		label: "Vitals",
-		icon: Activity
-	}
+	"try /rat status, /handoff, or drop a file."
 ];
 var STORAGE_DOCS_KEY = "rat_desk_custom_docs_v1";
 var STORAGE_NOTES_KEY = "rat_desk_notes_v1";
@@ -20162,14 +21011,14 @@ function readFileAsDataUrl(file) {
 		reader.readAsDataURL(file);
 	});
 }
-function computeRouteHint(input) {
+function computeRouteHint(input, raceMode, raceLaneCount) {
 	const trimmed = input.trim();
-	if (!trimmed) return null;
+	if (!trimmed) return raceMode ? `rat_core · parallel race (${raceLaneCount} lanes)` : null;
 	if (/^\/handoff\b/i.test(trimmed)) return "rat_core · handoff";
-	if (/^\/vitals\b/i.test(trimmed)) return "diagnostics · vitals";
-	if (/^\/evolve\b/i.test(trimmed)) return "workbench · evolve";
-	if (/^\/history\b/i.test(trimmed)) return "workbench · history";
-	if (/^\/race\b/i.test(trimmed)) return "workbench · race";
+	if (/^\/vitals\b/i.test(trimmed)) return "drawer · vitals";
+	if (/^\/evolve\b/i.test(trimmed)) return "drawer · evolve";
+	if (/^\/history\b/i.test(trimmed)) return "drawer · history";
+	if (/^\/race\b/i.test(trimmed) || raceMode) return `rat_core · parallel race (${raceLaneCount} lanes)`;
 	const route = routeInput(trimmed);
 	if (route.kind === "tools") return "local CLI bridge";
 	if (route.kind === "extension") return "agent harness · case_brief";
@@ -20188,11 +21037,13 @@ function App() {
 	});
 	const [sheetOpen, setSheetOpen] = (0, import_react.useState)(false);
 	const showWallpaper = (0, import_react.useMemo)(() => resolveShowWallpaper(), []);
-	const [sidebarOpen, setSidebarOpen] = (0, import_react.useState)(false);
-	const [inspectorOpen, setInspectorOpen] = (0, import_react.useState)(false);
-	const [quickHelpOpen, setQuickHelpOpen] = (0, import_react.useState)(false);
-	const [activeSection, setActiveSection] = (0, import_react.useState)("workspace");
+	const [activeDrawer, setActiveDrawer] = (0, import_react.useState)("none");
+	const [vitalsDrawerTab, setVitalsDrawerTab] = (0, import_react.useState)("vitals");
+	const [paletteOpen, setPaletteOpen] = (0, import_react.useState)(false);
+	const [paletteScope, setPaletteScope] = (0, import_react.useState)("all");
 	const [knowledgeTab, setKnowledgeTab] = (0, import_react.useState)("documents");
+	const [raceMode, setRaceMode] = (0, import_react.useState)(false);
+	const [raceLanes, setRaceLanes] = (0, import_react.useState)(["agy-claude", "ollama"]);
 	const [pokeIndex, setPokeIndex] = (0, import_react.useState)(0);
 	const [companionNote, setCompanionNote] = (0, import_react.useState)(null);
 	const [chuotMood, setChuotMood] = (0, import_react.useState)("idle");
@@ -20252,7 +21103,11 @@ function App() {
 		return null;
 	}, [activeConversation?.messages, selectedTraceMessageId]);
 	const activeReaderDoc = (0, import_react.useMemo)(() => pageReader ? documents.find((d) => d.id === pageReader.docId) ?? null : null, [documents, pageReader]);
-	const routeHint = (0, import_react.useMemo)(() => computeRouteHint(composerText), [composerText]);
+	const routeHint = (0, import_react.useMemo)(() => computeRouteHint(composerText, raceMode, raceLanes.length), [
+		composerText,
+		raceLanes.length,
+		raceMode
+	]);
 	(0, import_react.useEffect)(() => {
 		document.documentElement.classList.toggle("dark", theme === "dark");
 		try {
@@ -20429,31 +21284,122 @@ function App() {
 		setIsStreaming(false);
 		setIsBusy(false);
 	}, []);
+	const openPalette = (0, import_react.useCallback)((scope = "all") => {
+		setPaletteScope(scope);
+		setPaletteOpen(true);
+	}, []);
+	const openDrawer = (0, import_react.useCallback)((drawer, opts) => {
+		setActiveDrawer(drawer);
+		if (drawer === "knowledge" && opts?.knowledgeTab) setKnowledgeTab(opts.knowledgeTab);
+		if (drawer === "vitals") {
+			const nextTab = opts?.vitalsTab ?? "vitals";
+			setVitalsDrawerTab(nextTab);
+			refreshHealth();
+			ratCore.refreshStatusAndVitals();
+			if (opts?.agentSubView) {
+				ratCore.setActiveSubView(opts.agentSubView);
+				if (opts.agentSubView === "history") ratCore.refreshHistory();
+				else if (opts.agentSubView === "evolve") ratCore.refreshEvolve();
+			}
+		}
+	}, [ratCore, refreshHealth]);
+	const handleToggleRaceLane = (0, import_react.useCallback)((lane) => {
+		setRaceLanes((prev) => {
+			if (prev.includes(lane)) {
+				if (prev.length <= 2) {
+					showToast("Parallel --race needs at least 2 lanes.");
+					return prev;
+				}
+				return prev.filter((item) => item !== lane);
+			}
+			if (prev.length >= 4) {
+				showToast("Parallel --race supports up to 4 lanes.");
+				return prev;
+			}
+			return [...prev, lane];
+		});
+	}, [showToast]);
+	const handleCheckUndoPatch = (0, import_react.useCallback)(async (messageId, patch) => {
+		const convId = activeConversation.id;
+		patchMessageInConversation(convId, messageId, (m) => ({
+			...m,
+			undoState: {
+				status: "checking",
+				message: "Running git apply -R --check…"
+			}
+		}));
+		const res = await requestUndoPatch(patch, false);
+		patchMessageInConversation(convId, messageId, (m) => ({
+			...m,
+			undoState: res.ok ? {
+				status: "confirm",
+				message: res.message
+			} : {
+				status: "conflict",
+				message: res.message
+			}
+		}));
+	}, [activeConversation.id, patchMessageInConversation]);
+	const handleApplyUndoPatch = (0, import_react.useCallback)(async (messageId, patch) => {
+		const convId = activeConversation.id;
+		patchMessageInConversation(convId, messageId, (m) => ({
+			...m,
+			undoState: {
+				status: "applying",
+				message: "Reversing verified diff cleanly…"
+			}
+		}));
+		const res = await requestUndoPatch(patch, true);
+		if (res.ok && res.applied) {
+			patchMessageInConversation(convId, messageId, (m) => ({
+				...m,
+				undoState: {
+					status: "reverted",
+					message: res.message
+				}
+			}));
+			showToast("Patch safely reversed");
+			flashMood("happy", "cleanly reversed without touching newer edits!");
+		} else patchMessageInConversation(convId, messageId, (m) => ({
+			...m,
+			undoState: {
+				status: "conflict",
+				message: res.message
+			}
+		}));
+	}, [
+		activeConversation.id,
+		flashMood,
+		patchMessageInConversation,
+		showToast
+	]);
 	const submitPrompt = (0, import_react.useCallback)(async (rawText, attachedItems = []) => {
 		const trimmed = rawText.trim();
 		if (!trimmed && attachedItems.length === 0) return;
 		if (isBusy) return;
 		if (/^\/vitals\b/i.test(trimmed)) {
-			setActiveSection("diagnostics");
-			refreshHealth();
-			ratCore.refreshStatusAndVitals();
+			openDrawer("vitals", { vitalsTab: "vitals" });
 			return;
 		}
 		if (/^\/history\b/i.test(trimmed)) {
-			setActiveSection("agent");
-			ratCore.setActiveSubView("history");
-			ratCore.refreshHistory();
+			openDrawer("vitals", {
+				vitalsTab: "agent",
+				agentSubView: "history"
+			});
 			return;
 		}
 		if (/^\/evolve\b/i.test(trimmed)) {
-			setActiveSection("agent");
-			ratCore.setActiveSubView("evolve");
-			ratCore.refreshEvolve();
+			openDrawer("vitals", {
+				vitalsTab: "agent",
+				agentSubView: "evolve"
+			});
 			return;
 		}
-		if (/^\/race(?:\s|$)/i.test(trimmed)) {
-			setActiveSection("agent");
-			ratCore.setActiveSubView("run");
+		const isSlashRace = /^\/race(?:\s|$)/i.test(trimmed);
+		if (isSlashRace && !trimmed.replace(/^\/race\s*/i, "").trim()) {
+			setRaceMode(true);
+			showToast(`Parallel --race armed (${raceLanes.join(" vs ")}) — describe your coding task.`);
+			window.setTimeout(() => composerRef.current?.focus(), 20);
 			return;
 		}
 		const convId = activeConversation.id;
@@ -20467,9 +21413,81 @@ function App() {
 		};
 		const assistantMsgId = makeId("msg-a");
 		const autoTitle = deriveConversationTitle(userMsg.content);
-		setActiveSection("workspace");
+		setSheetOpen(true);
 		setIsBusy(true);
 		const startedAt = performance.now();
+		if (raceMode || isSlashRace) {
+			const racePrompt = isSlashRace ? trimmed.replace(/^\/race\s*/i, "").trim() : trimmed;
+			const placeholder = {
+				id: assistantMsgId,
+				role: "assistant",
+				content: "",
+				createdAt: now,
+				streaming: true,
+				execution: {
+					agent: raceLanes.join(" vs "),
+					routeKind: "rat_core:race",
+					routeReason: `Parallel isolated git worktree race (${raceLanes.length} lanes)`,
+					escalated: true,
+					escalationNote: `Racing ${raceLanes.join(", ")} with deterministic verifier`,
+					stage: "executing",
+					processStatus: "running",
+					verification: {
+						status: "unverified",
+						label: `Racing ${raceLanes.length} lanes on isolated worktrees…`
+					},
+					steps: raceLanes.map((lane, idx) => ({
+						id: `lane-${idx}`,
+						label: `Spawn worktree · ${lane}`,
+						status: "running"
+					}))
+				}
+			};
+			appendMessagesToConversation(convId, [userMsg, placeholder], autoTitle);
+			setSelectedTraceMessageId(assistantMsgId);
+			const res = await ratCore.runCoreTask({
+				prompt: racePrompt,
+				raceAgents: raceLanes
+			});
+			const elapsed = Number(((performance.now() - startedAt) / 1e3).toFixed(2));
+			const winner = res.winner_agent || res.agent || raceLanes[0];
+			const summaryBody = res.ok ? res.verified ? `**${winner}** won the parallel race and passed verification (${res.reason || "deterministic checks passed"}). Review the verified diff below or safely undo it in one step.` : `Race finished (**${winner}**) with status \`${res.status}\`: ${res.reason || "verification did not pass"}.` : res.error || res.reason || "Parallel race could not run because local agent runtimes are offline.";
+			patchMessageInConversation(convId, assistantMsgId, (m) => ({
+				...m,
+				content: summaryBody,
+				streaming: false,
+				coreRun: res,
+				error: res.ok ? void 0 : res.error,
+				execution: {
+					agent: winner,
+					routeKind: "rat_core:race",
+					routeReason: `Parallel worktree race (${raceLanes.join(" vs ")})`,
+					escalated: true,
+					escalationNote: res.reason || void 0,
+					stage: res.ok ? "completed" : "failed",
+					processStatus: res.ok ? res.verified ? "ok" : "refused" : "error",
+					verification: {
+						status: res.verified ? "verified" : res.ok ? "low" : "rejected",
+						label: res.verified ? `Winner ${winner} verified on isolated worktree` : res.reason || res.error || "Race unverified"
+					},
+					seconds: res.duration_s || elapsed,
+					steps: res.candidates.length > 0 ? res.candidates.map((cand, idx) => ({
+						id: cand.task_id || `cand-${idx}`,
+						label: `${cand.agent} (${cand.duration_s.toFixed(1)}s)`,
+						detail: cand.verified ? "verified" : cand.status,
+						status: cand.verified ? "done" : "missed"
+					})) : [{
+						id: "race",
+						label: "POST /api/rat-core/run",
+						detail: res.ok ? res.status : "error",
+						status: res.ok ? "done" : "missed"
+					}]
+				}
+			}));
+			if (res.verified) flashMood("happy", `${winner} won and verified cleanly!`);
+			setIsBusy(false);
+			return;
+		}
 		if (/^\/handoff\b/i.test(trimmed)) {
 			appendMessagesToConversation(convId, [userMsg, {
 				id: assistantMsgId,
@@ -20604,8 +21622,7 @@ function App() {
 		}
 		if (route.kind === "notes") {
 			if (!route.payload) {
-				setActiveSection("knowledge");
-				setKnowledgeTab("notes");
+				openDrawer("knowledge", { knowledgeTab: "notes" });
 				setIsBusy(false);
 				return;
 			}
@@ -20644,8 +21661,7 @@ function App() {
 		if (route.kind === "translate") {
 			const direction = route.direction ?? "en-vi";
 			if (!route.payload) {
-				setActiveSection("knowledge");
-				setKnowledgeTab("translate");
+				openDrawer("knowledge", { knowledgeTab: "translate" });
 				setTranslateDirection(direction);
 				setIsBusy(false);
 				return;
@@ -21227,13 +22243,17 @@ function App() {
 		activeProject.name,
 		appendMessagesToConversation,
 		documents,
+		flashMood,
 		handleCreateNote,
 		health,
 		isBusy,
 		notes,
+		openDrawer,
 		patchMessageInConversation,
+		raceLanes,
+		raceMode,
 		ratCore,
-		refreshHealth
+		showToast
 	]);
 	const handleComposerSubmit = (0, import_react.useCallback)(() => {
 		const text = composerText;
@@ -21246,45 +22266,126 @@ function App() {
 		composerText,
 		submitPrompt
 	]);
+	const handleExecutePaletteItem = (0, import_react.useCallback)((item) => {
+		setPaletteOpen(false);
+		const act = item.action;
+		switch (act.type) {
+			case "select-project":
+				setWorkspace((prev) => switchProject(prev, act.projectId));
+				setSelectedTraceMessageId(null);
+				setSheetOpen(true);
+				showToast(`Switched project to ${item.title}`);
+				break;
+			case "create-project":
+				openDrawer("notebooks");
+				break;
+			case "select-thread": {
+				const targetConv = workspace.conversations.find((c) => c.id === act.conversationId);
+				setWorkspace((prev) => ({
+					...prev,
+					activeProjectId: targetConv ? targetConv.projectId : prev.activeProjectId,
+					activeConversationId: act.conversationId
+				}));
+				setSelectedTraceMessageId(null);
+				setSheetOpen(true);
+				window.setTimeout(() => composerRef.current?.focus(), 20);
+				break;
+			}
+			case "create-thread":
+				setWorkspace((prev) => createConversation(prev));
+				setSelectedTraceMessageId(null);
+				setSheetOpen(true);
+				window.setTimeout(() => composerRef.current?.focus(), 20);
+				break;
+			case "select-lane":
+				ratCore.setPinnedLane(act.lane);
+				showToast(`Agent lane set to ${act.lane}`);
+				flashMood("happy", `routed to ${act.lane}!`);
+				break;
+			case "toggle-race":
+				setRaceMode((prev) => {
+					const next = !prev;
+					showToast(next ? `Parallel --race armed (${raceLanes.join(" vs ")})` : "Parallel --race turned off");
+					return next;
+				});
+				window.setTimeout(() => composerRef.current?.focus(), 20);
+				break;
+			case "run-handoff":
+				setSheetOpen(true);
+				submitPrompt("/handoff", []);
+				break;
+			case "toggle-sheet":
+				setSheetOpen((v) => !v);
+				break;
+			case "toggle-theme":
+				setTheme((t) => t === "dark" ? "light" : "dark");
+				break;
+			case "open-drawer": if (act.drawer === "vitals") {
+				if (act.subTab === "history" || act.subTab === "evolve" || act.subTab === "run") openDrawer("vitals", {
+					vitalsTab: "agent",
+					agentSubView: act.subTab
+				});
+				else openDrawer("vitals", { vitalsTab: "vitals" });
+			} else if (act.drawer === "knowledge") openDrawer("knowledge", { knowledgeTab: act.subTab === "notes" || act.subTab === "translate" ? act.subTab : "documents" });
+			else openDrawer(act.drawer);
+		}
+	}, [
+		flashMood,
+		openDrawer,
+		raceLanes,
+		ratCore,
+		showToast,
+		submitPrompt,
+		workspace.conversations
+	]);
 	(0, import_react.useEffect)(() => {
 		function onKeyDown(e) {
 			const target = e.target;
 			const isEditing = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.tagName === "SELECT" || target?.isContentEditable;
 			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
 				e.preventDefault();
-				setActiveSection("workspace");
-				window.setTimeout(() => composerRef.current?.focus(), 20);
+				setPaletteScope("all");
+				setPaletteOpen((v) => !v);
+				return;
+			}
+			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "p") {
+				e.preventDefault();
+				openPalette("projects");
+				return;
+			}
+			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "o") {
+				e.preventDefault();
+				openPalette("threads");
 				return;
 			}
 			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
 				e.preventDefault();
-				setSidebarOpen((v) => !v);
+				setActiveDrawer((prev) => prev === "notebooks" ? "none" : "notebooks");
 				return;
 			}
 			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "i") {
 				e.preventDefault();
-				setInspectorOpen((v) => !v);
+				setActiveDrawer((prev) => prev === "inspector" ? "none" : "inspector");
 				return;
 			}
 			if (e.key === "?" && !isEditing && !e.metaKey && !e.ctrlKey && !e.altKey) {
 				e.preventDefault();
-				setQuickHelpOpen((v) => !v);
+				openPalette("actions");
 				return;
 			}
 			if (e.key === "Escape") {
-				if (quickHelpOpen) setQuickHelpOpen(false);
+				if (paletteOpen) setPaletteOpen(false);
 				else if (pageReader) setPageReader(null);
-				else if (sidebarOpen) setSidebarOpen(false);
-				else if (inspectorOpen) setInspectorOpen(false);
+				else if (activeDrawer !== "none") setActiveDrawer("none");
 			}
 		}
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, [
-		inspectorOpen,
+		activeDrawer,
+		openPalette,
 		pageReader,
-		quickHelpOpen,
-		sidebarOpen
+		paletteOpen
 	]);
 	const activeProjectConversationsCount = (0, import_react.useMemo)(() => workspace.conversations.filter((c) => c.projectId === activeProject.id && !c.archived).length, [workspace.conversations, activeProject.id]);
 	const contextHealth = (0, import_react.useMemo)(() => computeWorkspaceContextHealth({
@@ -21299,32 +22400,29 @@ function App() {
 		ratCore.vitals
 	]);
 	const companionLine = (0, import_react.useMemo)(() => {
+		if (ratCore.activeTask) return `Chuột is racing ${ratCore.activeTask.lanes.join(" vs ")} on isolated worktrees…`;
 		if (isBusy) return "Chuột is working through your request…";
 		if (companionNote) return companionNote;
+		if (raceMode) return `parallel --race armed (${raceLanes.join(" vs ")}) — describe your coding task.`;
 		if (attachments.length > 0) return `${attachments.length} file${attachments.length === 1 ? "" : "s"} ready — ask Chuột anything!`;
 		if (documents.length > 0) return `document tools are ready for ${documents[0].name} — ask Chuột now.`;
-		if (activeConversation.messages.length > 0) return "what should we explore or verify next?";
-		return "what are we building today? ask Chuột or drop a file.";
+		if (activeConversation.messages.length > 0) return "what should we verify or build next?";
+		return "what are we building today? press ⌘K or toggle race.";
 	}, [
 		activeConversation.messages.length,
 		attachments.length,
 		companionNote,
 		documents,
-		isBusy
+		isBusy,
+		raceLanes,
+		raceMode,
+		ratCore.activeTask
 	]);
 	const activeDocLabel = (0, import_react.useMemo)(() => {
 		if (attachments.length > 0) return `file: ${attachments[0].name}`;
 		if (documents.length > 0) return `doc: ${documents[0].name}`;
 		return null;
 	}, [attachments, documents]);
-	function handleSelectSection(sec) {
-		setSheetOpen(true);
-		setActiveSection(sec);
-		if (sec === "diagnostics") {
-			refreshHealth();
-			ratCore.refreshStatusAndVitals();
-		} else if (sec === "agent") ratCore.refreshStatusAndVitals();
-	}
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: `relative flex min-h-screen w-screen flex-col items-center justify-center overflow-x-hidden px-3 py-6 text-[var(--ink)] sm:px-6 sm:py-10 ${showWallpaper ? "rat-desk-backdrop" : "bg-transparent"}`,
 		children: [
@@ -21341,39 +22439,74 @@ function App() {
 						className: "rat-sheet relative z-10 flex max-h-[72vh] flex-col",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-								className: "flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-t-[24px] px-4 pt-3 pb-2.5 sm:flex-nowrap sm:px-5",
+								className: "flex shrink-0 items-center justify-between gap-2 rounded-t-[24px] px-4 pt-3 pb-2.5 sm:px-5",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => handleSelectSection("workspace"),
-										className: "order-1 inline-flex shrink-0 items-center gap-1.5 transition-opacity hover:opacity-80 cursor-pointer sm:order-none",
-										title: "Workspace",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex min-w-0 items-center gap-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-hand text-[24px] leading-none text-[var(--ink)]",
+											className: "shrink-0 font-hand text-[24px] leading-none text-[var(--ink)]",
 											children: "rat desk"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "hidden rounded-full border border-[var(--border-ink)] bg-[var(--sticker)] px-2 py-0.5 font-hand text-[12px] leading-none text-[var(--ink-secondary)] md:inline-block",
-											children: "by chuột"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											"data-testid": "toggle-sidebar-btn",
+											onClick: () => setActiveDrawer((prev) => prev === "notebooks" ? "none" : "notebooks"),
+											"aria-expanded": activeDrawer === "notebooks",
+											"aria-label": "Open notebooks and projects",
+											title: `${activeProject.name} · Projects & threads (⌘B)`,
+											className: `inline-flex h-7 max-w-[148px] items-center gap-1 rounded-full border px-2.5 text-[12px] transition-colors cursor-pointer sm:max-w-[180px] ${activeDrawer === "notebooks" ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]" : "border-[var(--border-ink)] bg-[var(--sticker)] text-[var(--ink-secondary)] hover:border-[var(--line)] hover:text-[var(--ink)]"}`,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Folder, { className: "h-3.5 w-3.5 shrink-0 text-[var(--accent)]" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "truncate font-medium",
+													children: activeProject.name
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "shrink-0 font-mono-tabular text-[10.5px] text-[var(--muted)]",
+													children: activeProjectConversationsCount
+												})
+											]
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-										"aria-label": "Primary workspace navigation",
-										className: "rat-nav-track order-3 flex w-full items-center justify-between gap-0.5 p-0.5 sm:order-none sm:w-auto sm:justify-start",
-										children: NAV_ITEMS.map((item) => {
-											const active = activeSection === item.id;
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												"data-testid": `nav-${item.id}`,
-												"aria-current": active ? "page" : void 0,
-												onClick: () => handleSelectSection(item.id),
-												className: `flex-1 rounded-full px-2.5 py-1 text-center font-hand text-[14.5px] leading-none transition-colors whitespace-nowrap cursor-pointer sm:flex-none sm:px-3 ${active ? "bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs" : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"}`,
-												children: item.label
-											}, item.id);
-										})
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										"data-testid": "header-palette-trigger",
+										onClick: () => openPalette("all"),
+										title: "Jump to threads, projects, agent lanes, or actions (⌘K)",
+										className: "hidden h-7 max-w-[240px] flex-1 items-center justify-between gap-2 rounded-full border border-[var(--border-ink)] bg-[var(--bg-subtle)] px-3 text-[12px] text-[var(--muted)] transition-colors hover:border-[var(--line)] hover:text-[var(--ink)] cursor-pointer sm:inline-flex",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "h-3 w-3 shrink-0 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "truncate",
+												children: "Jump to thread, lane…"
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
+											className: "shrink-0 rounded-full border border-[var(--border-ink)] bg-[var(--sticker)] px-1.5 py-0.5 font-mono text-[10px] leading-none text-[var(--ink-secondary)]",
+											children: "⌘K"
+										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "order-2 flex shrink-0 items-center gap-1.5 sm:order-none",
+										className: "flex shrink-0 items-center gap-1.5",
 										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												"data-testid": "open-knowledge-drawer",
+												onClick: () => activeDrawer === "knowledge" ? setActiveDrawer("none") : openDrawer("knowledge"),
+												"aria-expanded": activeDrawer === "knowledge",
+												"aria-label": "Open Knowledge drawer (Documents, Notes, Translate)",
+												title: "Knowledge drawer (Docs, Notes, Translate)",
+												className: `inline-flex h-7 w-7 items-center justify-center rounded-full border transition-colors cursor-pointer ${activeDrawer === "knowledge" ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]" : "border-[var(--border-ink)] bg-[var(--sticker)] text-[var(--ink-secondary)] hover:border-[var(--line)] hover:text-[var(--ink)]"}`,
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, { className: "h-3.5 w-3.5" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												"data-testid": "open-vitals-drawer",
+												onClick: () => activeDrawer === "vitals" ? setActiveDrawer("none") : openDrawer("vitals", { vitalsTab: "vitals" }),
+												"aria-expanded": activeDrawer === "vitals",
+												"aria-label": "Open Vitals, Run History & Evolve drawer",
+												title: "Vitals, Run History & Evolve",
+												className: `inline-flex h-7 w-7 items-center justify-center rounded-full border transition-colors cursor-pointer ${activeDrawer === "vitals" ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]" : "border-[var(--border-ink)] bg-[var(--sticker)] text-[var(--ink-secondary)] hover:border-[var(--line)] hover:text-[var(--ink)]"}`,
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, { className: "h-3.5 w-3.5" })
+											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												"data-testid": "theme-toggle",
@@ -21387,19 +22520,6 @@ function App() {
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: `inline-flex h-5.5 w-5.5 items-center justify-center rounded-full transition-colors ${theme === "dark" ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--muted)]"}`,
 													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "h-3 w-3" })
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												"data-testid": "toggle-sidebar-btn",
-												onClick: () => setSidebarOpen((v) => !v),
-												"aria-expanded": sidebarOpen,
-												"aria-label": "Open notebooks and projects",
-												title: `${activeProject.name} · Projects & threads (⌘B)`,
-												className: "inline-flex h-7 items-center gap-1 rounded-full border border-[var(--border-ink)] bg-[var(--sticker)] px-2.5 text-[12px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--line)] hover:text-[var(--ink)] cursor-pointer",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Folder, { className: "h-3.5 w-3.5 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "font-mono-tabular text-[11px]",
-													children: activeProjectConversationsCount
 												})]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -21434,107 +22554,52 @@ function App() {
 								onNewConversation: () => {
 									setWorkspace((prev) => createConversation(prev));
 									setSelectedTraceMessageId(null);
-									setActiveSection("workspace");
 									window.setTimeout(() => composerRef.current?.focus(), 20);
 								},
-								onOpenVitals: () => handleSelectSection("diagnostics"),
-								onOpenAgentRun: () => {
-									setActiveSection("agent");
-									ratCore.setActiveSubView("run");
-								}
+								onOpenVitals: () => openDrawer("vitals", { vitalsTab: "vitals" }),
+								onOpenAgentRun: () => openDrawer("vitals", {
+									vitalsTab: "agent",
+									agentSubView: "run"
+								})
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 								className: "flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-[24px]",
-								children: [
-									activeSection === "workspace" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-										className: "flex min-h-0 flex-1 flex-col overflow-hidden",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConversationView, {
-											projectName: activeProject.name,
-											messages: activeConversation.messages,
-											selectedTraceMessageId: inspectorOpen ? inspectedMessage?.id ?? null : null,
-											onInspectMessage: (msgId) => {
-												setSelectedTraceMessageId(msgId);
-												setInspectorOpen(true);
-											},
-											onSaveToNote: handleCreateNote,
-											onOpenPage: (docId, pageNumber, terms = []) => setPageReader({
-												docId,
-												pageNumber,
-												highlightTerms: terms
-											}),
-											onRunQuickPrompt: (prompt) => {
-												setSheetOpen(true);
-												submitPrompt(prompt, []);
-											},
-											onOpenWorkbench: () => handleSelectSection("agent"),
-											onOpenKnowledge: (tab) => {
-												if (tab) setKnowledgeTab(tab);
-												handleSelectSection("knowledge");
-											},
-											hasGeminiKey: Boolean(health?.hasGeminiKey),
-											docCount: documents.length
-										})
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConversationView, {
+									projectName: activeProject.name,
+									messages: activeConversation.messages,
+									activeTask: ratCore.activeTask,
+									raceMode,
+									selectedTraceMessageId: activeDrawer === "inspector" ? inspectedMessage?.id ?? null : null,
+									onInspectMessage: (msgId) => {
+										setSelectedTraceMessageId(msgId);
+										setActiveDrawer("inspector");
+									},
+									onSaveToNote: handleCreateNote,
+									onOpenPage: (docId, pageNumber, terms = []) => setPageReader({
+										docId,
+										pageNumber,
+										highlightTerms: terms
 									}),
-									activeSection === "agent" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgentWorkbench, {
-										core: ratCore,
-										onSaveToNote: handleCreateNote,
-										onOpenDiagnostics: () => handleSelectSection("diagnostics")
-									}),
-									activeSection === "knowledge" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KnowledgeView, {
-										activeTab: knowledgeTab,
-										onChangeTab: setKnowledgeTab,
-										documents,
-										uploading: uploadingDocs,
-										uploadError,
-										onUploadFiles: (files) => void handleUploadDocuments(files),
-										onDeleteDocument: (docId) => {
-											setDocuments((prev) => prev.filter((d) => d.id !== docId));
-											if (pageReader?.docId === docId) setPageReader(null);
-											showToast("Document removed from index");
-										},
-										onOpenPage: (docId, pageNumber) => setPageReader({
-											docId,
-											pageNumber,
-											highlightTerms: []
-										}),
-										onAskAboutDocument: (doc) => {
-											setActiveSection("workspace");
-											setComposerText(`Summarize key points in ${doc.name}`);
-											window.setTimeout(() => composerRef.current?.focus(), 20);
-										},
-										notes,
-										onCreateNote: handleCreateNote,
-										onUpdateNote: handleUpdateNote,
-										onDeleteNote: handleDeleteNote,
-										translateSource,
-										translateDirection,
-										onChangeTranslateSource: setTranslateSource,
-										onChangeTranslateDirection: setTranslateDirection,
-										onTranslate: (text, dir) => handleRunTranslateTab(text, dir),
-										translateLoading,
-										translateError,
-										activeTranslation,
-										translateHistory,
-										onSelectTranslationHistory: (rec) => {
-											setActiveTranslation(rec);
-											setTranslateDirection(rec.direction);
-											setTranslateSource(rec.sourceText);
-										},
-										onSaveTranslationToNotes: (rec) => {
-											handleCreateNote(`Translation (${rec.direction.toUpperCase()})`, `${rec.translatedText}\n\n---\n\n> Source:\n> ${rec.sourceText}`, ["Translation"]);
-										}
-									}),
-									activeSection === "diagnostics" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DiagnosticsView, {
-										core: ratCore,
-										health,
-										loadingHealth,
-										onRefreshAll: () => {
-											refreshHealth();
-											ratCore.refreshStatusAndVitals();
-										},
-										onSaveToNote: handleCreateNote
-									})
-								]
+									onRunQuickPrompt: (prompt) => {
+										setSheetOpen(true);
+										submitPrompt(prompt, []);
+									},
+									onOpenPalette: () => openPalette("all"),
+									onToggleRaceMode: () => {
+										setRaceMode((prev) => {
+											const next = !prev;
+											showToast(next ? `Parallel --race armed (${raceLanes.join(" vs ")})` : "Parallel --race turned off");
+											return next;
+										});
+										window.setTimeout(() => composerRef.current?.focus(), 20);
+									},
+									onOpenVitals: () => openDrawer("vitals", { vitalsTab: "vitals" }),
+									onOpenKnowledge: (tab) => openDrawer("knowledge", { knowledgeTab: tab ?? "documents" }),
+									onCheckUndoPatch: (msgId, patch) => void handleCheckUndoPatch(msgId, patch),
+									onApplyUndoPatch: (msgId, patch) => void handleApplyUndoPatch(msgId, patch),
+									hasGeminiKey: Boolean(health?.hasGeminiKey),
+									docCount: documents.length
+								})
 							})
 						]
 					})]
@@ -21562,24 +22627,36 @@ function App() {
 					onToggleSheet: () => setSheetOpen((v) => !v),
 					theme,
 					onToggleTheme: () => setTheme((t) => t === "dark" ? "light" : "dark"),
+					raceMode,
+					raceLanes,
+					runtimes: ratCore.status?.runtimes ?? [],
+					onToggleRaceMode: () => {
+						setRaceMode((prev) => {
+							const next = !prev;
+							showToast(next ? `Parallel --race armed (${raceLanes.join(" vs ")})` : "Parallel --race turned off");
+							return next;
+						});
+					},
+					onToggleRaceLane: handleToggleRaceLane,
 					activeDocLabel,
-					onOpenShortcuts: () => setQuickHelpOpen(true),
+					onOpenPalette: () => openPalette("all"),
 					textareaRef: composerRef
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkspaceSidebar, {
-				open: sidebarOpen,
-				onClose: () => setSidebarOpen(false),
+				open: activeDrawer === "notebooks",
+				onClose: () => setActiveDrawer("none"),
 				projects: workspace.projects,
 				activeProject,
 				onSelectProject: (projectId) => {
 					setWorkspace((prev) => switchProject(prev, projectId));
 					setSelectedTraceMessageId(null);
+					setSheetOpen(true);
 				},
 				onCreateProject: (name) => {
 					setWorkspace((prev) => createProject(prev, name));
-					setActiveSection("workspace");
 					setSelectedTraceMessageId(null);
+					setSheetOpen(true);
 					showToast(`Created project "${name}"`);
 				},
 				conversations: workspace.conversations,
@@ -21589,13 +22666,13 @@ function App() {
 						...prev,
 						activeConversationId: convId
 					}));
-					setActiveSection("workspace");
 					setSelectedTraceMessageId(null);
+					setSheetOpen(true);
 				},
 				onCreateConversation: () => {
 					setWorkspace((prev) => createConversation(prev));
-					setActiveSection("workspace");
 					setSelectedTraceMessageId(null);
+					setSheetOpen(true);
 				},
 				onRenameConversation: (convId, title) => {
 					setWorkspace((prev) => renameConversation(prev, convId, title));
@@ -21610,9 +22687,112 @@ function App() {
 					showToast("Conversation deleted");
 				}
 			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuietSlideDrawer, {
+				open: activeDrawer === "knowledge",
+				title: "knowledge",
+				subtitle: `${documents.length} docs · ${notes.length} notes`,
+				icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, { className: "h-4 w-4 text-[var(--accent)]" }),
+				testId: "knowledge-drawer",
+				onClose: () => setActiveDrawer("none"),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KnowledgeView, {
+					activeTab: knowledgeTab,
+					onChangeTab: setKnowledgeTab,
+					documents,
+					uploading: uploadingDocs,
+					uploadError,
+					onUploadFiles: (files) => void handleUploadDocuments(files),
+					onDeleteDocument: (docId) => {
+						setDocuments((prev) => prev.filter((d) => d.id !== docId));
+						if (pageReader?.docId === docId) setPageReader(null);
+						showToast("Document removed from index");
+					},
+					onOpenPage: (docId, pageNumber) => setPageReader({
+						docId,
+						pageNumber,
+						highlightTerms: []
+					}),
+					onAskAboutDocument: (doc) => {
+						setActiveDrawer("none");
+						setSheetOpen(true);
+						setComposerText(`Summarize key points in ${doc.name}`);
+						window.setTimeout(() => composerRef.current?.focus(), 20);
+					},
+					notes,
+					onCreateNote: handleCreateNote,
+					onUpdateNote: handleUpdateNote,
+					onDeleteNote: handleDeleteNote,
+					translateSource,
+					translateDirection,
+					onChangeTranslateSource: setTranslateSource,
+					onChangeTranslateDirection: setTranslateDirection,
+					onTranslate: (text, dir) => handleRunTranslateTab(text, dir),
+					translateLoading,
+					translateError,
+					activeTranslation,
+					translateHistory,
+					onSelectTranslationHistory: (rec) => {
+						setActiveTranslation(rec);
+						setTranslateDirection(rec.direction);
+						setTranslateSource(rec.sourceText);
+					},
+					onSaveTranslationToNotes: (rec) => {
+						handleCreateNote(`Translation (${rec.direction.toUpperCase()})`, `${rec.translatedText}\n\n---\n\n> Source:\n> ${rec.sourceText}`, ["Translation"]);
+					}
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(QuietSlideDrawer, {
+				open: activeDrawer === "vitals",
+				title: "vitals & history",
+				subtitle: "live quotas · worktree logs · evolve",
+				icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, { className: "h-4 w-4 text-[var(--accent)]" }),
+				testId: "vitals-drawer",
+				onClose: () => setActiveDrawer("none"),
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex shrink-0 items-center justify-between gap-2 border-b border-[var(--hairline)] px-4 py-2 sm:px-5",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "rat-nav-track inline-flex items-center gap-0.5 p-0.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "vitals-drawer-tab-vitals",
+							onClick: () => {
+								setVitalsDrawerTab("vitals");
+								refreshHealth();
+								ratCore.refreshStatusAndVitals();
+							},
+							className: `inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-hand text-[14.5px] leading-none transition-colors cursor-pointer ${vitalsDrawerTab === "vitals" ? "bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs" : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Vitals" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "vitals-drawer-tab-agent",
+							onClick: () => {
+								setVitalsDrawerTab("agent");
+								ratCore.refreshHistory();
+							},
+							className: `inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-hand text-[14.5px] leading-none transition-colors cursor-pointer ${vitalsDrawerTab === "agent" ? "bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs" : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Swords, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Workbench & History" })]
+						})]
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex min-h-0 flex-1 flex-col overflow-hidden",
+					children: vitalsDrawerTab === "vitals" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DiagnosticsView, {
+						core: ratCore,
+						health,
+						loadingHealth,
+						onRefreshAll: () => {
+							refreshHealth();
+							ratCore.refreshStatusAndVitals();
+						},
+						onSaveToNote: handleCreateNote
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgentWorkbench, {
+						core: ratCore,
+						onSaveToNote: handleCreateNote,
+						onOpenDiagnostics: () => setVitalsDrawerTab("vitals")
+					})
+				})]
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExecutionInspector, {
-				open: inspectorOpen,
-				onClose: () => setInspectorOpen(false),
+				open: activeDrawer === "inspector",
+				onClose: () => setActiveDrawer("none"),
 				message: inspectedMessage,
 				status: ratCore.status,
 				pinnedLane: ratCore.pinnedLane,
@@ -21631,14 +22811,14 @@ function App() {
 				onClose: () => setPageReader(null),
 				onAskAboutPage: (doc, pageNum) => {
 					setPageReader(null);
-					setActiveSection("workspace");
+					setActiveDrawer("none");
+					setSheetOpen(true);
 					setComposerText(`What does ${doc.name} page ${pageNum} say about `);
 					window.setTimeout(() => composerRef.current?.focus(), 20);
 				},
 				onTranslatePage: (text, docName, pageNum) => {
 					setPageReader(null);
-					setActiveSection("knowledge");
-					setKnowledgeTab("translate");
+					openDrawer("knowledge", { knowledgeTab: "translate" });
 					setTranslateSource(text);
 					handleRunTranslateTab(text, translateDirection, {
 						docName,
@@ -21649,9 +22829,23 @@ function App() {
 					handleCreateNote(heading, `> Source: ${docName} · p.${pageNum}\n\n${text}`, ["Excerpt"]);
 				}
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuickHelpModal, {
-				open: quickHelpOpen,
-				onClose: () => setQuickHelpOpen(false)
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommandPalette, {
+				open: paletteOpen,
+				initialScope: paletteScope,
+				onClose: () => setPaletteOpen(false),
+				onExecute: handleExecutePaletteItem,
+				projects: workspace.projects,
+				activeProjectId: activeProject.id,
+				conversations: workspace.conversations,
+				activeConversationId: activeConversation.id,
+				pinnedLane: ratCore.pinnedLane,
+				status: ratCore.status,
+				raceMode,
+				raceLanes,
+				sheetOpen,
+				theme,
+				docCount: documents.length,
+				noteCount: notes.length
 			}),
 			toast && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				role: "status",
