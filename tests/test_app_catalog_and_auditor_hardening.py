@@ -1,5 +1,5 @@
 """
-Tests for Turn 3: Grid App Catalog, ContradictionAuditor hardening, and Quick controller boundary integrity.
+Tests for the Grid App Catalog, ContradictionAuditor hardening, and Quick controller boundary integrity.
 """
 
 from __future__ import annotations
