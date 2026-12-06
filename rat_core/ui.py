@@ -369,7 +369,7 @@ def _format_toolbar(
         and _TOOLBAR_CACHE["base"] is not None
         and (now - float(_TOOLBAR_CACHE["ts"])) < _TOOLBAR_TTL_SECONDS
     ):
-        repo_row, ctx_row = _TOOLBAR_CACHE["base"]  # type: ignore[misc]
+        repo_row, ctx_row, why_row = _TOOLBAR_CACHE["base"]  # type: ignore[misc]
         health_score = int(_TOOLBAR_CACHE.get("score") or 100)  # type: ignore[arg-type]
     else:
         turns = engine.store.load_turns(cwd, chat_id=chat_id)
@@ -377,9 +377,10 @@ def _format_toolbar(
         health_score = health.score
         repo_row = _dock_repo_row(cwd)
         ctx_row = _dock_context_row(health)
+        why_row = _dock_why_row(health)
         _TOOLBAR_CACHE["key"] = cache_key
         _TOOLBAR_CACHE["ts"] = now
-        _TOOLBAR_CACHE["base"] = (repo_row, ctx_row)
+        _TOOLBAR_CACHE["base"] = (repo_row, ctx_row, why_row)
         _TOOLBAR_CACHE["score"] = health_score
 
     skey = session_key(cwd, chat_id)
@@ -394,6 +395,8 @@ def _format_toolbar(
         set_terminal_title(f"wakeup · {cwd.name} · ♥ {health_score}%")
 
     rows = [repo_row, ctx_row]
+    if why_row:
+        rows.append(why_row)
     sess = _dock_sessions_row(wc, uc, qc)
     if sess:
         rows.append(sess)
@@ -492,6 +495,15 @@ def _dock_context_row(health) -> str:
     elif health.est_turns_left is not None:
         tail = f"  {C_MUTED}~{health.est_turns_left} turns left\033[0m"
     return f" {C_MUTED}context\033[0m {bar} {C_TEXT}{used}\033[0m  {state}{tail}"
+
+
+def _dock_why_row(health) -> str:
+    """Why the chat is unhealthy, in health.py's own words; hidden while the chat is fine."""
+    if health.level == "ok" or not health.reason:
+        return ""
+    reasons = [r.strip() for r in health.reason.split(";") if r.strip()]
+    col = C_DANGER if health.level == "rot" else C_WARN
+    return f" {C_MUTED}why\033[0m     {col}" + f"\033[0m {C_MUTED}·\033[0m {col}".join(reasons) + "\033[0m"
 
 
 def _dock_sessions_row(working: int, unread: int, queued: int) -> str:
