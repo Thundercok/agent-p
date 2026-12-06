@@ -517,6 +517,14 @@ def _dock_sessions_row(working: int, unread: int, queued: int) -> str:
     return (" " + f"  {C_MUTED}·\033[0m  ".join(parts)) if parts else ""
 
 
+def _is_narration(markdown_text: str) -> bool:
+    """A one-line, short, plain sentence: the kind agents emit between tool calls ("I'll quote them")."""
+    t = markdown_text.strip()
+    if not t or "\n" in t or len(t) > 180:
+        return False
+    return not t.startswith(("#", "-", "*", "|", "```", ">", "1.", "!"))
+
+
 class ShellEventView:
     """Drains RuntimeEvents on the main thread into append-only scrollback."""
 
@@ -528,6 +536,10 @@ class ShellEventView:
         self.unread_finished: dict[str, TurnFinishedEvent] = {}
         self.pending_steps: dict[str, list[StepRecord]] = {}
         self.last_steps: dict[str, tuple[float, list[StepRecord]]] = {}
+        # Short paragraph held back until we know if tools follow it (narration) or not (answer).
+        self.held_para: dict[str, str] = {}
+        # Narration folded into the next "Ran N steps" line instead of printed as its own block.
+        self.step_caption: dict[str, str] = {}
 
     def _record(self, skey: str, text: str) -> None:
         buf = self.in_flight_rendered.setdefault(skey, [])
@@ -552,33 +564,35 @@ class ShellEventView:
                         write_fn(msg)
 
             elif isinstance(ev, ToolEvent):
+                held = self.held_para.pop(ev.session_key, None)
+                if held:
+                    prev_cap = self.step_caption.get(ev.session_key, "")
+                    self.step_caption[ev.session_key] = f"{prev_cap} {held}".strip() if prev_cap else held
                 self.pending_steps.setdefault(ev.session_key, []).append(
                     StepRecord(ev.step, ev.verb, ev.detail, ev.detail, "done", ev.elapsed)
                 )
 
             elif isinstance(ev, ParagraphEvent):
-                p_steps = self.pending_steps.pop(ev.session_key, None)
-                if p_steps:
-                    el_tot = p_steps[-1].elapsed
-                    summary_ln = f"\n  \033[2m▸ Ran {len(p_steps)} step(s) · {_format_duration(el_tot)}  (/steps to expand)\033[0m"
-                    self._record(ev.session_key, summary_ln)
-                    self.last_steps[ev.session_key] = (el_tot, p_steps)
-                    if is_active:
-                        write_fn(summary_ln)
-                rendered = render_markdown_ansi(ev.markdown_text)
-                if rendered:
-                    block = f"\n{rendered}"
-                    self._record(ev.session_key, block)
-                    if is_active:
-                        write_fn(block)
+                self._flush_held(ev.session_key, is_active, write_fn)
+                self._emit_steps_summary(ev.session_key, is_active, write_fn)
+                if _is_narration(ev.markdown_text):
+                    self.held_para[ev.session_key] = ev.markdown_text.strip()
+                else:
+                    self._emit_block(ev.session_key, ev.markdown_text, is_active, write_fn)
 
             elif isinstance(ev, TurnFinishedEvent):
-                p_steps = self.pending_steps.pop(ev.session_key, None)
-                if p_steps:
-                    el_tot = p_steps[-1].elapsed
-                    self.last_steps[ev.session_key] = (el_tot, p_steps)
-                    if is_active and not ev.had_streamed_output:
-                        write_fn(f"\n  \033[2m▸ Ran {len(p_steps)} step(s) · {_format_duration(el_tot)}  (/steps to expand)\033[0m")
+                if ev.had_streamed_output:
+                    self._emit_steps_summary(ev.session_key, is_active, write_fn)
+                    self._flush_held(ev.session_key, is_active, write_fn)
+                else:
+                    self.held_para.pop(ev.session_key, None)
+                    p_steps = self.pending_steps.pop(ev.session_key, None)
+                    self.step_caption.pop(ev.session_key, None)
+                    if p_steps:
+                        el_tot = p_steps[-1].elapsed
+                        self.last_steps[ev.session_key] = (el_tot, p_steps)
+                        if is_active:
+                            write_fn(f"\n  \033[2m▸ Ran {len(p_steps)} step(s) · {_format_duration(el_tot)}  (/steps to expand)\033[0m")
                 self.in_flight_rendered.pop(ev.session_key, None)
                 _invalidate_toolbar_cache()
 
@@ -593,6 +607,40 @@ class ShellEventView:
                             f"\n  \033[2m· [{ev.project_dir.name}/{ev.title[:28]}] {tag} · ^O to switch\033[0m"
                         )
         return had_any
+
+    def _emit_block(self, skey: str, markdown_text: str, is_active: bool, write_fn: Callable[[str], None]) -> None:
+        rendered = render_markdown_ansi(markdown_text)
+        if rendered:
+            block = f"\n{rendered}"
+            self._record(skey, block)
+            if is_active:
+                write_fn(block)
+
+    def _flush_held(self, skey: str, is_active: bool, write_fn: Callable[[str], None]) -> None:
+        """A held short paragraph not followed by tools is part of the answer: print it as-is."""
+        held = self.held_para.pop(skey, None)
+        if held:
+            self._emit_block(skey, held, is_active, write_fn)
+
+    def _emit_steps_summary(self, skey: str, is_active: bool, write_fn: Callable[[str], None]) -> None:
+        p_steps = self.pending_steps.pop(skey, None)
+        caption = self.step_caption.pop(skey, "")
+        if not p_steps:
+            return
+        el_tot = p_steps[-1].elapsed
+        self.last_steps[skey] = (el_tot, p_steps)
+        head = f"▸ Ran {len(p_steps)} step(s) · {_format_duration(el_tot)}"
+        if caption:
+            cols = shutil.get_terminal_size((100, 24)).columns
+            room = max(20, cols - len(head) - 8)
+            cap = " ".join(re.sub(r"[`*_]", "", caption).split())
+            cap = cap if len(cap) <= room else cap[: room - 1] + "…"
+            line = f"\n  \033[2m{head} — {cap}\033[0m"
+        else:
+            line = f"\n  \033[2m{head}  (/steps to expand)\033[0m"
+        self._record(skey, line)
+        if is_active:
+            write_fn(line)
 
     def _emit_finished(self, ev: TurnFinishedEvent, write_fn: Callable[[str], None]) -> None:
         if ev.cancelled:
