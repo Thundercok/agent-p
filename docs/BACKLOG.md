@@ -13,8 +13,19 @@ Items agreed but not yet scheduled. Newest first.
 ### Next shell overhaul: candidates
 - ~~**One style layer.**~~ Done: every color now comes from `rat_core/style.py` (role-named, honors `NO_COLOR`); `tests/test_style_layer.py` blocks raw codes.
 - **One routing path.** `shell.py` intercepts `/c`, `/archived`, `/p`, `/agent`, `/doctor`, `/pin` before `dispatch_command` to run the async pickers, while the registry holds sync twins of the same commands. Let a handler be async and drop the intercept list.
-- **`agy-orch` in the dock.** Known to `config.py` and the agent picker, missing from `CYCLE_AGENTS` (^A) and `RUNTIME_MODELS` (`/model`) in `ui/theme.py`.
+- ~~**`agy-orch` in the dock.**~~ Done: `CYCLE_AGENTS`, `RUNTIME_MODELS` and the adapter default models are built from one lane table, `rat_core/lanes.py`; `tests/test_lanes.py` checks config and adapters name only known lanes.
 - **Big modules left:** `engine.py` (982), `store.py` (760), `token_diet.py` (755).
+
+### ~~Verifier number check still finds the agent's own reply~~ (done)
+- Claims are now checked only against what the agent did not write (`verifier.evidence_log`); numbers may also come from the prompt. Replayed on 175 stored runs: 40 went from "verified" to "low".
+- Watch for noise after real use: numbers inside inline code (`\033`, `id 2038`), thresholds the agent read in an earlier turn of the same conversation, and percentages it worked out itself. Skipping numbers in backticks is the first thing to try if `/why` gets noisy.
+
+### /env, /do and /f (new, watch after real use)
+- `/env` lists keys (values hidden), `/env set KEY` (hidden prompt; `KEY=VALUE` on the line is refused because it lands in prompt history), `/env rm KEY`, `/env edit`. The project's `.env` reaches agent CLIs (via `lifeline.popen`), the project check, `!cmd` and the subshell. Changing it adds `.env` to `.gitignore` and restarts that project's warm agents.
+- `/do` lists what the last reply asked for (keys, commands, files it names that exist in the project, links); `/do N` acts (files open in `$EDITOR` at `:LINE`). The turn card shows `→ reply asks for: …` and a `/do` hint; files already listed on the card are not counted again.
+- `/f [words]` fuzzy-finds any project file (fzf with preview; git's tracked and new files, ignored ones left out) and opens it in `$EDITOR`. Without fzf: substring matches by number.
+- Watch: the card hint may fire on replies that only mention a variable name, a file or a link. If noisy, show it only for keys and runnable commands.
+- Later: an fzf picker for `/do` with no number.
 
 ### Tune the quiet hint after real use
 - `ui/dock.py::_quiet_hint`: 30s threshold rising to 90s (15% of turn age), `· ^C?` after 3 min. Adjust if it cries wolf or stays silent on real stalls.
@@ -51,10 +62,11 @@ Items agreed but not yet scheduled. Newest first.
 ### ~~Break up `dispatch_command`~~ (done in b277627)
 - `rat_core/commands/dispatch.py` is ~770 lines, mostly one `if` chain. Split into per-command handlers behind a registry keyed by the `SLASH_COMMANDS` table.
 
-### Verify quota sync end to end
-- Compare `/status` against real Antigravity and Claude usage pages.
-- `server.ts` keeps a separate prepaid-token ledger (`.rat_prepaid_quota.json`) that rat_core never syncs with; confirm whether that one matters.
+### ~~Verify quota sync end to end~~ (done 2026-12-08)
+- Live check: claude 79%/43% vs real 79/44; agy-gemini 20/90 vs real 21/89. Found and fixed: the Claude probe returned nothing when `claude -p` exited 1 (max-turns) in the repo folder; it now runs in a temp folder and reads stdout whatever the exit code.
+- The prepaid ledger (`.rat_prepaid_quota.json`) is the web desk's own budget, not a provider quota: no sync needed. The file is ignored and not tracked.
+- Not done: agy `/usage` prints reset times that rat does not parse yet.
 
 ### Housekeeping
-- Run the full test suite on a normal machine: 13 tests failed only because of sandbox file and network limits (`test_agentic_finder`, `test_frcot`, `test_portability_and_performance`, `test_rat`, `test_semantic_reranker`).
+- ~~Run the full test suite on a normal machine.~~ Done 2026-12-08: all pass except `test_semantic_reranker.py::test_reranker_real_db_latency` (latency assert on the real DB).
 - ~~Run `npm run build` to confirm the `useWorkspaceStore.ts` rename.~~ Moot: upstream removed `src/state/` (merge f3fe95d).
