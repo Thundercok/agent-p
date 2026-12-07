@@ -17,7 +17,8 @@ const DEFAULT_LABELS: Record<RubberStampVariant, string> = {
 
 /**
  * Handcrafted editorial ink-pad rubber stamp for ConversationView slips.
- * Renders a faded, slightly tilted double-framed stamp in the active stationery palette.
+ * Keyed on variant+label so transitions (e.g. draft -> verified) replay the
+ * tactile slide-in and scale-down stamp press animation cleanly.
  */
 export function RubberStamp({
   variant,
@@ -29,6 +30,7 @@ export function RubberStamp({
 
   return (
     <span
+      key={`${variant}-${displayLabel}`}
       role="status"
       aria-label={`Message status: ${displayLabel.toLowerCase()}`}
       data-testid={`rubber-stamp-${variant}`}
