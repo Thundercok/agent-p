@@ -4,6 +4,7 @@ import { normalizeCaseReport } from './caseContract';
 export const RAT_CORE_LANES = [
   'agy-claude',
   'agy-gemini',
+  'agy-orch',
   'agy-cheap',
   'claude',
   'gemini',
@@ -56,12 +57,65 @@ export interface PrepaidQuotaSnapshot {
   error?: string;
 }
 
+export type RatCoreHealthSyndrome =
+  | 'healthy'
+  | 'bloat'
+  | 'sludge'
+  | 'thrashing'
+  | 'spinning'
+  | 'topic_shift';
+
+export interface RatCoreChatHealth {
+  level: ChatHealthState;
+  score: number;
+  syndrome: RatCoreHealthSyndrome;
+  reason: string;
+  prescription: string;
+  recommended_cmd: string;
+  burn_per_turn: number;
+  est_turns_left: number | null;
+  signal_pct: number;
+  cache_hit_pct: number | null;
+  turn_count: number;
+  tokens_used: number;
+  token_cap: number;
+}
+
+export interface RatCoreDietSavings {
+  lean_saved_tokens: number;
+  cache_read_tokens: number;
+  slice_saved_tokens: number;
+  radar_saved_tokens: number;
+  local_intercept_saved_tokens: number;
+  handoff_saved_tokens: number;
+  total_saved_tokens: number;
+}
+
+export interface RatCoreModelOption {
+  slug: string;
+  label: string;
+}
+
+export interface RatCoreTrimResponse {
+  ok: boolean;
+  available: boolean;
+  chat_id?: string;
+  tokens_before: number;
+  tokens_after: number;
+  saved: number;
+  reason?: string;
+}
+
 export interface RatCoreStatus {
   available: boolean;
   reason?: string;
   auto_triage: boolean;
   local_model: string;
   credits: number | null;
+  lean_mode?: boolean;
+  assist_mode?: boolean;
+  chat_health?: RatCoreChatHealth | null;
+  diet_savings?: RatCoreDietSavings | null;
   route: {
     agent: string;
     reason: string;
@@ -306,11 +360,20 @@ export function resolveActiveRuntime(
 ): RuntimeStatusItem | null {
   if (!status || status.runtimes.length === 0) return null;
   if (pinnedLane !== 'auto') {
-    const lookup = pinnedLane === 'agy-cheap' ? 'agy-gemini' : pinnedLane;
-    return status.runtimes.find((r) => r.name === lookup) ?? null;
+    const exact = status.runtimes.find((r) => r.name === pinnedLane);
+    if (exact) return exact;
+    if (pinnedLane === 'agy-cheap' || pinnedLane === 'agy-orch') {
+      return status.runtimes.find((r) => r.name === 'agy-gemini') ?? null;
+    }
+    return null;
   }
   if (status.route?.agent) {
-    const lookup = status.route.agent === 'agy-cheap' ? 'agy-gemini' : status.route.agent;
+    const exact = status.runtimes.find((r) => r.name === status.route?.agent);
+    if (exact) return exact;
+    const lookup =
+      status.route.agent === 'agy-cheap' || status.route.agent === 'agy-orch'
+        ? 'agy-gemini'
+        : status.route.agent;
     const matched = status.runtimes.find((r) => r.name === lookup);
     if (matched) return matched;
   }
@@ -348,14 +411,77 @@ function asVerdict(v: unknown): VerifierVerdictStatus {
   return 'low';
 }
 
+function normalizeRatCoreChatHealth(raw: unknown): RatCoreChatHealth | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const level: ChatHealthState =
+    obj.level === 'rot' ? 'rot' : obj.level === 'drifting' ? 'drifting' : 'ok';
+  const validSyndromes = new Set([
+    'healthy',
+    'bloat',
+    'sludge',
+    'thrashing',
+    'spinning',
+    'topic_shift',
+  ]);
+  const syndrome = (
+    typeof obj.syndrome === 'string' && validSyndromes.has(obj.syndrome)
+      ? obj.syndrome
+      : 'healthy'
+  ) as RatCoreHealthSyndrome;
+  return {
+    level,
+    score: Math.max(0, Math.min(100, Math.round(Number(obj.score) || 100))),
+    syndrome,
+    reason: typeof obj.reason === 'string' ? obj.reason : '',
+    prescription: typeof obj.prescription === 'string' ? obj.prescription : '',
+    recommended_cmd: typeof obj.recommended_cmd === 'string' ? obj.recommended_cmd : '',
+    burn_per_turn: Math.max(0, Math.round(Number(obj.burn_per_turn) || 0)),
+    est_turns_left: asNumberOrNull(obj.est_turns_left),
+    signal_pct: Math.max(0, Math.min(100, Math.round(Number(obj.signal_pct) || 100))),
+    cache_hit_pct: asNumberOrNull(obj.cache_hit_pct),
+    turn_count: Math.max(0, Math.round(Number(obj.turn_count) || 0)),
+    tokens_used: Math.max(0, Math.round(Number(obj.tokens_used) || 0)),
+    token_cap: Math.max(1, Math.round(Number(obj.token_cap) || 180_000)),
+  };
+}
+
+function normalizeRatCoreDietSavings(raw: unknown): RatCoreDietSavings | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const lean = Math.max(0, Math.round(Number(obj.lean_saved_tokens) || 0));
+  const cache = Math.max(0, Math.round(Number(obj.cache_read_tokens) || 0));
+  const slc = Math.max(0, Math.round(Number(obj.slice_saved_tokens) || 0));
+  const rad = Math.max(0, Math.round(Number(obj.radar_saved_tokens) || 0));
+  const loc = Math.max(0, Math.round(Number(obj.local_intercept_saved_tokens) || 0));
+  const ho = Math.max(0, Math.round(Number(obj.handoff_saved_tokens) || 0));
+  const total = Math.max(
+    lean + cache + slc + rad + loc + ho,
+    Math.round(Number(obj.total_saved_tokens) || 0)
+  );
+  return {
+    lean_saved_tokens: lean,
+    cache_read_tokens: cache,
+    slice_saved_tokens: slc,
+    radar_saved_tokens: rad,
+    local_intercept_saved_tokens: loc,
+    handoff_saved_tokens: ho,
+    total_saved_tokens: total,
+  };
+}
+
 export function normalizeRatCoreStatus(raw: unknown): RatCoreStatus {
   if (!raw || typeof raw !== 'object') {
     return {
       available: false,
       reason: 'rat_core chưa phản hồi',
       auto_triage: true,
-      local_model: 'qwen2.5:7b',
+      local_model: 'qwen3:4b-instruct',
       credits: null,
+      lean_mode: true,
+      assist_mode: true,
+      chat_health: null,
+      diet_savings: null,
       route: null,
       runtimes: [],
     };
@@ -374,7 +500,8 @@ export function normalizeRatCoreStatus(raw: unknown): RatCoreStatus {
       quota_source:
         r.quota_source === 'exact' ||
         r.quota_source === 'estimated' ||
-        r.quota_source === 'unlimited'
+        r.quota_source === 'unlimited' ||
+        r.quota_source === 'api'
           ? r.quota_source
           : 'none',
       quota_age_seconds: asNumberOrNull(r.quota_age_seconds),
@@ -387,8 +514,12 @@ export function normalizeRatCoreStatus(raw: unknown): RatCoreStatus {
     available: Boolean(obj.available),
     reason: typeof obj.reason === 'string' ? obj.reason : undefined,
     auto_triage: obj.auto_triage !== false,
-    local_model: typeof obj.local_model === 'string' ? obj.local_model : 'qwen2.5:7b',
+    local_model: typeof obj.local_model === 'string' ? obj.local_model : 'qwen3:4b-instruct',
     credits: asNumberOrNull(obj.credits),
+    lean_mode: obj.lean_mode !== false,
+    assist_mode: obj.assist_mode !== false,
+    chat_health: normalizeRatCoreChatHealth(obj.chat_health),
+    diet_savings: normalizeRatCoreDietSavings(obj.diet_savings),
     route:
       routeObj && typeof routeObj.agent === 'string'
         ? {
@@ -647,5 +778,51 @@ export async function updatePrepaidQuota(payload: {
     return normalizePrepaidQuota(await resp.json());
   } catch {
     return null;
+  }
+}
+
+export async function requestRatCoreTrim(): Promise<RatCoreTrimResponse> {
+  try {
+    const resp = await fetch('/api/rat-core/trim', { method: 'POST' });
+    const data = (await resp.json().catch(() => null)) as Partial<RatCoreTrimResponse> | null;
+    if (!data) {
+      return {
+        ok: false,
+        available: false,
+        tokens_before: 0,
+        tokens_after: 0,
+        saved: 0,
+        reason: `HTTP ${resp.status}`,
+      };
+    }
+    return {
+      ok: Boolean(data.ok),
+      available: Boolean(data.available),
+      chat_id: typeof data.chat_id === 'string' ? data.chat_id : undefined,
+      tokens_before: Math.max(0, Math.round(Number(data.tokens_before) || 0)),
+      tokens_after: Math.max(0, Math.round(Number(data.tokens_after) || 0)),
+      saved: Math.max(0, Math.round(Number(data.saved) || 0)),
+      reason: typeof data.reason === 'string' ? data.reason : undefined,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      available: false,
+      tokens_before: 0,
+      tokens_after: 0,
+      saved: 0,
+      reason: err instanceof Error ? err.message : 'Could not reach /api/rat-core/trim.',
+    };
+  }
+}
+
+export async function fetchRatCoreModels(agent: string): Promise<RatCoreModelOption[]> {
+  try {
+    const resp = await fetch(`/api/rat-core/models?agent=${encodeURIComponent(agent)}`);
+    if (!resp.ok) return [];
+    const data = (await resp.json()) as { ok?: boolean; models?: RatCoreModelOption[] };
+    return Array.isArray(data.models) ? data.models : [];
+  } catch {
+    return [];
   }
 }

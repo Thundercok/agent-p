@@ -1,129 +1,127 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@font-face {
-  font-family: 'Patrick Hand';
-  src: url('/fonts/PatrickHand-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* ============================================================================
-   RAT Desk — Warm Linen Paper & Botanical Sage (Linen) / Candlelight (Lantern)
-   Clean, calm, handmade personal instrument aesthetic
+   Desk V1.0.0 — Warm Linen & Lantern Charcoal Modular Agentic Workbench
+   Clean 60-30-10 surfaces, editorial typography, single-elevation borders
    ============================================================================ */
 
 :root {
   color-scheme: light;
-  --bg-canvas: #ece5d8;
-  --bg-sidebar: #f5efe3;
-  --bg-surface: #faf5ea;
-  --bg-elevated: #efe8da;
-  --bg-code: #f2ebdd;
+
+  /* 60% Warm linen canvas, 30% structural paper surfaces */
+  --bg-canvas: #f5f1e8;
+  --bg-sidebar: #efe9dc;
+  --bg-surface: #faf7f0;
+  --bg-elevated: #ece5d8;
+  --bg-code: #f1ebde;
 
   --bg: var(--bg-canvas);
   --paper: var(--bg-surface);
   --paper-alt: var(--bg-elevated);
-  --sticker: #fcf8ef;
-  --sticker-rim: #faf5ea;
+  --sticker: #fcf9f2;
+  --sticker-rim: #f5f1e8;
 
-  /* Warm espresso-charcoal ink — crisp, calm, high-contrast */
-  --ink: #2f2922;
-  --ink-secondary: #564d42;
-  --muted: #827667;
-  --border: rgba(58, 49, 39, 0.15);
-  --border-ink: rgba(58, 49, 39, 0.36);
-  --border-strong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.14' numOctaves='3' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.23  0 0 0 0 0.196  0 0 0 0 0.157  0 0 0 2.4 -0.45' in='n'/%3E%3C/filter%3E%3Crect width='160' height='160' fill='%233b3228' fill-opacity='0.42'/%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.76' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.35 0 0 0 0.18  0 0.30 0 0 0.14  0 0 0.22 0 0.09  0 0 0 1.25 -0.08'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
-  --hairline: rgba(58, 49, 39, 0.12);
+  /* Warm espresso ink — WCAG AA+ contrast */
+  --ink: #27221c;
+  --ink-secondary: #544b40;
+  --muted: #7c7163;
+  --border: rgba(47, 41, 34, 0.12);
+  --border-ink: rgba(47, 41, 34, 0.24);
+  --border-strong: rgba(47, 41, 34, 0.34);
+  --hairline: rgba(47, 41, 34, 0.09);
   --line: #3b3228;
 
-  /* Calm botanical sage primary & warm muted paper tones */
-  --accent: #476853;
-  --accent-hover: #3a5744;
-  --accent-subtle: #dde6dc;
-  --accent-fg: #faf6ed;
+  /* 10% Botanical sage primary accent */
+  --accent: #3f624c;
+  --accent-hover: #32503d;
+  --accent-subtle: rgba(63, 98, 76, 0.12);
+  --accent-fg: #faf8f2;
 
-  --lavender: #476853;
-  --lavender-soft: rgba(71, 104, 83, 0.13);
-  --lavender-pill: #dde6dc;
-  --lavender-pill-hover: #cfdccd;
-  --marigold: #c7842e;
-  --marigold-soft: rgba(199, 132, 46, 0.16);
+  --lavender: #3f624c;
+  --lavender-soft: rgba(63, 98, 76, 0.12);
+  --lavender-pill: rgba(63, 98, 76, 0.14);
+  --lavender-pill-hover: rgba(63, 98, 76, 0.22);
+  --marigold: #c07b28;
+  --marigold-soft: rgba(192, 123, 40, 0.14);
   --butter: #efe4c8;
-  --blush: #d6a49a;
-  --blush-ink: #a65c53;
-  --blush-soft: rgba(214, 164, 154, 0.18);
-  --slate-ink: #3c6072;
-  --slate-soft: rgba(60, 96, 114, 0.13);
+  --blush: #c7867c;
+  --blush-ink: #a34d44;
+  --blush-soft: rgba(199, 134, 124, 0.16);
+  --slate-ink: #375b6d;
+  --slate-soft: rgba(55, 91, 109, 0.13);
 
-  --ok: #3a6f4e;
-  --ok-subtle: rgba(58, 111, 78, 0.12);
-  --warn: #a86a1d;
-  --warn-subtle: rgba(168, 106, 29, 0.12);
-  --danger: #b5483d;
-  --danger-subtle: rgba(181, 72, 61, 0.11);
+  /* Semantic state tokens (always paired with explicit labels) */
+  --ok: #336a48;
+  --ok-subtle: rgba(51, 106, 72, 0.11);
+  --warn: #a66619;
+  --warn-subtle: rgba(166, 102, 25, 0.11);
+  --danger: #b44237;
+  --danger-subtle: rgba(180, 66, 55, 0.1);
 
-  --sheet-shadow: 0 3px 0 rgba(58, 49, 39, 0.08), 0 14px 34px rgba(58, 49, 39, 0.08);
-  --paper-shadow: 0 2px 0 rgba(58, 49, 39, 0.11);
+  --sheet-shadow: 0 12px 32px rgba(47, 41, 34, 0.08);
+  --paper-shadow: 0 6px 20px rgba(47, 41, 34, 0.08);
 
+  /* Syntax highlighting (light) */
   --syn-kw: #6b4c9a;
-  --syn-str: #2f6b47;
-  --syn-num: #a85c1b;
-  --syn-cmt: #857a6d;
-  --syn-fn: #2d5d8c;
-  --syn-type: #2a6f75;
-  --syn-diff-add-bg: rgba(58, 111, 78, 0.12);
-  --syn-diff-add-fg: #26593b;
-  --syn-diff-del-bg: rgba(181, 72, 61, 0.11);
-  --syn-diff-del-fg: #9c342b;
-  --syn-diff-hunk: #2d5d8c;
+  --syn-str: #2c6844;
+  --syn-num: #a65a19;
+  --syn-cmt: #827769;
+  --syn-fn: #295986;
+  --syn-type: #266b70;
+  --syn-diff-add-bg: rgba(51, 106, 72, 0.12);
+  --syn-diff-add-fg: #245738;
+  --syn-diff-del-bg: rgba(180, 66, 55, 0.11);
+  --syn-diff-del-fg: #993127;
+  --syn-diff-hunk: #295986;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 html.dark {
   color-scheme: dark;
-  --bg-canvas: #191612;
-  --bg-sidebar: #221d17;
-  --bg-surface: #26211b;
-  --bg-elevated: #312a22;
-  --bg-code: #1e1a15;
+
+  /* 60% Deep warm lantern charcoal, 30% obsidian structural surfaces */
+  --bg-canvas: #171512;
+  --bg-sidebar: #1f1c18;
+  --bg-surface: #25211c;
+  --bg-elevated: #2e2922;
+  --bg-code: #1b1814;
 
   --bg: var(--bg-canvas);
   --paper: var(--bg-surface);
   --paper-alt: var(--bg-elevated);
-  --sticker: #2c251e;
-  --sticker-rim: #26211b;
+  --sticker: #2a251f;
+  --sticker-rim: #171512;
 
-  --ink: #f4ede0;
-  --ink-secondary: #d4c9b8;
-  --muted: #9e917e;
-  --border: rgba(244, 237, 224, 0.13);
-  --border-ink: rgba(244, 237, 224, 0.3);
-  --border-strong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.14' numOctaves='3' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.84  0 0 0 0 0.784  0 0 0 0 0.698  0 0 0 2.2 -0.45' in='n'/%3E%3C/filter%3E%3Crect width='160' height='160' fill='%23d6c8b2' fill-opacity='0.38'/%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E");
-  --hairline: rgba(244, 237, 224, 0.11);
-  --line: #d6c8b2;
+  /* Optical-compensated warm ivory ink */
+  --ink: #f3ece0;
+  --ink-secondary: #cdc2b0;
+  --muted: #988b79;
+  --border: rgba(243, 236, 224, 0.11);
+  --border-ink: rgba(243, 236, 224, 0.22);
+  --border-strong: rgba(243, 236, 224, 0.3);
+  --hairline: rgba(243, 236, 224, 0.08);
+  --line: #d4c6b0;
 
+  /* 10% Luminous botanical sage accent */
   --accent: #7ab18e;
-  --accent-hover: #8fc3a2;
-  --accent-subtle: rgba(122, 177, 142, 0.18);
-  --accent-fg: #151e18;
+  --accent-hover: #8fc4a2;
+  --accent-subtle: rgba(122, 177, 142, 0.16);
+  --accent-fg: #141c17;
 
   --lavender: #7ab18e;
-  --lavender-soft: rgba(122, 177, 142, 0.16);
-  --lavender-pill: rgba(122, 177, 142, 0.18);
-  --lavender-pill-hover: rgba(122, 177, 142, 0.28);
+  --lavender-soft: rgba(122, 177, 142, 0.15);
+  --lavender-pill: rgba(122, 177, 142, 0.16);
+  --lavender-pill-hover: rgba(122, 177, 142, 0.25);
   --marigold: #e0a854;
-  --marigold-soft: rgba(224, 168, 84, 0.18);
+  --marigold-soft: rgba(224, 168, 84, 0.16);
   --butter: #3d3426;
   --blush: #c78f84;
   --blush-ink: #e0a095;
-  --blush-soft: rgba(199, 143, 132, 0.18);
+  --blush-soft: rgba(199, 143, 132, 0.16);
   --slate-ink: #82b3ca;
-  --slate-soft: rgba(130, 179, 202, 0.16);
+  --slate-soft: rgba(130, 179, 202, 0.15);
 
   --ok: #7dbb93;
   --ok-subtle: rgba(125, 187, 147, 0.14);
@@ -132,9 +130,10 @@ html.dark {
   --danger: #e0766c;
   --danger-subtle: rgba(224, 118, 108, 0.14);
 
-  --sheet-shadow: 0 4px 0 rgba(0, 0, 0, 0.34), 0 18px 42px rgba(0, 0, 0, 0.42);
-  --paper-shadow: 0 2px 0 rgba(0, 0, 0, 0.32);
+  --sheet-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+  --paper-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
 
+  /* Syntax highlighting (dark) */
   --syn-kw: #cbb2eb;
   --syn-str: #93d4a8;
   --syn-num: #ebc078;
@@ -168,6 +167,10 @@ html.dark {
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html.dark body {
+    letter-spacing: 0.008em;
+  }
+
   ::selection {
     background: var(--accent-subtle);
     color: var(--ink);
@@ -183,30 +186,27 @@ html.dark {
   }
 }
 
-/* Calm sunlit warm linen desk backdrop (ultra-subtle sage & warm sand pools — zero noisy patterns) */
+/* Subtle warm atmospheric canvas — zero noisy patterns or gimmicks */
 .rat-desk-backdrop {
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(58% 52% at 12% 16%, rgba(164, 190, 166, 0.28) 0%, transparent 66%),
-    radial-gradient(54% 50% at 88% 22%, rgba(232, 206, 168, 0.36) 0%, transparent 64%),
-    radial-gradient(48% 46% at 80% 88%, rgba(214, 197, 174, 0.3) 0%, transparent 65%),
-    radial-gradient(46% 42% at 15% 86%, rgba(178, 198, 176, 0.22) 0%, transparent 62%);
+    radial-gradient(56% 48% at 14% 12%, rgba(63, 98, 76, 0.06) 0%, transparent 64%),
+    radial-gradient(50% 44% at 88% 18%, rgba(192, 123, 40, 0.06) 0%, transparent 62%);
 }
 
 html.dark .rat-desk-backdrop {
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(56% 48% at 16% 18%, rgba(102, 146, 117, 0.12) 0%, transparent 66%),
-    radial-gradient(52% 46% at 84% 22%, rgba(201, 149, 86, 0.12) 0%, transparent 64%),
-    radial-gradient(46% 40% at 50% 94%, rgba(145, 118, 86, 0.09) 0%, transparent 64%);
+    radial-gradient(54% 46% at 14% 12%, rgba(122, 177, 142, 0.07) 0%, transparent 64%),
+    radial-gradient(50% 44% at 86% 18%, rgba(224, 168, 84, 0.06) 0%, transparent 62%);
 }
 
-/* Balanced handwritten display utility — airy letter-spacing & comfortable line-height for readability + warmth */
+/* Clean geometric display typography (replaces novelty handwritten font) */
+.font-display,
 .font-hand {
-  font-family: 'Patrick Hand', 'Be Vietnam Pro', cursive, sans-serif;
-  line-height: 1.32;
-  letter-spacing: 0.022em;
-  word-spacing: 0.03em;
+  font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', -apple-system, sans-serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .font-mono-tabular {
@@ -214,248 +214,142 @@ html.dark .rat-desk-backdrop {
   font-variant-numeric: tabular-nums;
 }
 
-/* Warm paper sheet with organic repeating SVG hand-torn paper-edge border & soft die-cut halo */
-.rat-sheet {
-  position: relative;
+/* Single-elevation Companion Card & Popover surfaces */
+.rat-companion-card {
   background-color: var(--bg-surface);
-  border: 2.5px solid transparent;
-  border-radius: 26px 24px 27px 25px / 25px 27px 24px 26px;
-  box-shadow:
-    0 0 0 4.5px var(--sticker-rim),
-    0 14px 34px rgba(58, 49, 39, 0.1);
+  border: 1px solid var(--border-ink);
+  border-radius: 18px;
+  box-shadow: var(--sheet-shadow);
 }
 
-.rat-sheet::before {
-  content: '';
-  position: absolute;
-  inset: -2.5px;
-  border-radius: inherit;
-  padding: 2.5px;
-  background-image: var(--border-strong);
-  background-repeat: repeat;
-  background-size: 160px 160px;
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* Tactile antique-notebook SVG fractalNoise grain overlay (kept < 0.08 opacity for crisp text contrast) */
-.rat-sheet::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-image: var(--paper-grain);
-  background-repeat: repeat;
-  background-size: 175px 175px;
-  opacity: 0.072;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  z-index: 1;
-}
-
-html.dark .rat-sheet {
-  box-shadow:
-    0 0 0 4px var(--sticker-rim),
-    0 18px 42px rgba(0, 0, 0, 0.46);
-}
-
-html.dark .rat-sheet::after {
-  opacity: 0.075;
-  mix-blend-mode: soft-light;
-}
-
-/* Subtle paper card (inside workspace or popovers) */
 .rat-paper-sheet {
-  background-color: var(--sticker);
-  border: 1.5px solid var(--border-ink);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-ink);
   box-shadow: var(--paper-shadow);
 }
 
-/* Quiet soft-tinted status pill chip */
+.rat-sheet {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+/* Quiet reusable chips & buttons (kept clean for legacy child components) */
 .rat-soft-chip {
   background-color: var(--bg-elevated);
-  border: 1.25px solid var(--border);
-  border-radius: 9999px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }
 
-/* Soft recessed track for inner sub-tabs */
 .rat-nav-track {
   background-color: var(--bg-elevated);
-  border: 1.25px solid var(--border);
-  border-radius: 9999px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 
-/* Perched die-cut Chuột sage tag & fold rim pill */
-.rat-chuot-tab {
-  background-color: var(--accent);
-  color: var(--accent-fg);
-  border: 1.7px solid var(--line);
-  box-shadow:
-    0 0 0 3.5px var(--bg-surface),
-    0 2px 0 rgba(58, 49, 39, 0.14);
-  border-radius: 9999px;
-}
-
-.rat-rim-pill {
-  background-color: var(--sticker);
-  color: var(--ink);
-  border: 1.5px solid var(--line);
-  box-shadow:
-    0 0 0 3.5px var(--bg-surface),
-    0 2px 0 rgba(58, 49, 39, 0.11);
-  border-radius: 9999px;
-  cursor: pointer;
-  transition:
-    transform 160ms var(--ease-out),
-    background-color 140ms var(--ease-out),
-    box-shadow 160ms var(--ease-out);
-}
-
-.rat-rim-pill:hover {
-  background-color: var(--bg-elevated);
-  transform: translateY(-1px);
-}
-
-.rat-rim-pill:active {
-  transform: translateY(0) scale(0.98);
-}
-
-/* Clean handmade rounded pill button */
 .rat-hand-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  border-radius: 9999px;
-  border: 1.5px solid var(--line);
-  background-color: var(--sticker);
+  border-radius: 8px;
+  border: 1px solid var(--border-ink);
+  background-color: var(--bg-surface);
   color: var(--ink);
-  box-shadow: 0 2px 0 rgba(58, 49, 39, 0.12);
   cursor: pointer;
   transition:
-    transform 160ms var(--ease-out),
     background-color 140ms var(--ease-out),
-    border-color 140ms var(--ease-out);
+    border-color 140ms var(--ease-out),
+    transform 140ms var(--ease-out);
 }
 
 .rat-hand-btn:hover:not(:disabled) {
   background-color: var(--bg-elevated);
-  transform: translateY(-1px);
 }
 
 .rat-hand-btn:active:not(:disabled) {
-  transform: translateY(0) scale(0.98);
+  transform: scale(0.985);
 }
 
 .rat-hand-btn-soft {
   background-color: var(--accent-subtle);
-  border-color: var(--line);
+  border-color: transparent;
   color: var(--ink);
-}
-
-.rat-hand-btn-soft:hover:not(:disabled) {
-  background-color: rgba(71, 104, 83, 0.22);
 }
 
 .rat-hand-btn-primary {
   background-color: var(--accent);
-  border-color: var(--line);
+  border-color: var(--accent);
   color: var(--accent-fg);
 }
 
 .rat-hand-btn-primary:hover:not(:disabled) {
   background-color: var(--accent-hover);
-  border-color: var(--line);
 }
 
-/* Real-time race & verification progress pulse animations (compositor-safe) */
-@keyframes rat-verify-ripple {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.8;
-  }
-  75% {
-    transform: scale(2.1);
+/* ============================================================================
+   Compositor-Only Motion Primitives (<= 220ms, transform + opacity only)
+   ============================================================================ */
+
+@keyframes rat-fade-in {
+  from {
     opacity: 0;
+    transform: translateY(4px);
   }
-  100% {
-    transform: scale(2.1);
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.workspace-fade-in {
+  animation: rat-fade-in 180ms var(--ease-out) both;
+}
+
+@keyframes rat-surface-expand {
+  from {
     opacity: 0;
+    transform: scale(0.988);
   }
-}
-
-@keyframes rat-race-beacon {
-  0% {
-    transform: translateX(0%);
-    opacity: 0.72;
-  }
-  50% {
-    transform: translateX(78%);
+  to {
     opacity: 1;
-  }
-  100% {
-    transform: translateX(0%);
-    opacity: 0.72;
+    transform: scale(1);
   }
 }
 
-@keyframes rat-wave-flow {
-  0% {
-    stroke-dashoffset: 28;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
+.rat-surface-expand {
+  animation: rat-surface-expand 200ms var(--ease-out) both;
 }
 
-.rat-verify-ripple {
-  animation: rat-verify-ripple 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-.rat-race-beacon {
-  animation: rat-race-beacon 1.9s ease-in-out infinite;
-}
-
-.rat-wave-flow {
-  stroke-dasharray: 14 6;
-  animation: rat-wave-flow 1.1s linear infinite;
-}
-
-/* Snappy, light physical paper sheet unfold with subtle hand-placed micro-settle */
-@keyframes rat-sheet-unfold {
-  0% {
+@keyframes rat-popover-in {
+  from {
     opacity: 0;
-    transform: translateY(12px) scale(0.986, 0.968) rotate(-0.42deg);
+    transform: translateY(-4px) scale(0.985);
   }
-  58% {
+  to {
     opacity: 1;
-    transform: translateY(-1.2px) scale(1.003, 1.005) rotate(0.16deg);
-  }
-  82% {
-    opacity: 1;
-    transform: translateY(0.4px) scale(1.001, 0.998) rotate(-0.05deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1, 1) rotate(0deg);
+    transform: translateY(0) scale(1);
   }
 }
 
-.rat-sheet-unfold {
-  transform-origin: center bottom;
-  will-change: transform, opacity;
-  animation: rat-sheet-unfold 320ms cubic-bezier(0.2, 0.9, 0.28, 1) both;
+.rat-popover-in {
+  animation: rat-popover-in 150ms var(--ease-out) both;
 }
 
-/* Crisp compositor-only overlay, drawer, palette, and popover motions */
+@keyframes rat-drawer-slide {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.rat-drawer-slide {
+  animation: rat-drawer-slide 190ms var(--ease-out) both;
+}
+
 @keyframes rat-backdrop-fade {
   from {
     opacity: 0;
@@ -466,176 +360,105 @@ html.dark .rat-sheet::after {
 }
 
 .rat-backdrop-fade {
-  animation: rat-backdrop-fade 180ms ease-out both;
+  animation: rat-backdrop-fade 160ms ease-out both;
 }
 
-@keyframes rat-drawer-slide {
-  from {
-    opacity: 0;
-    transform: translateX(22px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.rat-drawer-slide {
-  will-change: transform, opacity;
-  animation: rat-drawer-slide 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes rat-palette-pop {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.rat-palette-pop {
-  transform-origin: top center;
-  will-change: transform, opacity;
-  animation: rat-palette-pop 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes rat-popover-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.975);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.rat-popover-in {
-  transform-origin: top left;
-  will-change: transform, opacity;
-  animation: rat-popover-in 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Gentle sunlit botanical meadow breeze animations */
-@keyframes daisy-sway-a {
-  0%,
-  100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-5px) rotate(6deg);
-  }
-}
-
-@keyframes daisy-sway-b {
-  0%,
-  100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(4px) rotate(-7deg);
-  }
-}
-
-@keyframes stem-breeze {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(2.4deg);
-  }
-}
-
-@keyframes meadow-mote-drift {
+/* Real-time multi-agent race beacon progress animation (compositor-safe) */
+@keyframes rat-verify-ripple {
   0% {
-    transform: translate3d(0, 12px, 0) scale(0.8);
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.65);
     opacity: 0;
   }
-  20% {
-    opacity: 0.55;
-  }
-  80% {
-    opacity: 0.45;
-  }
   100% {
-    transform: translate3d(14px, -44px, 0) scale(1.1);
+    transform: scale(1.65);
     opacity: 0;
   }
 }
 
-@keyframes orb-breathe {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
+@keyframes rat-race-beacon {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0.35;
   }
   50% {
-    transform: translate3d(14px, -10px, 0) scale(1.06);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translateX(230%);
+    opacity: 0.35;
   }
 }
 
-@keyframes cup-liquid-wave {
+@keyframes rat-lane-dot-pulse {
   0%,
   100% {
-    transform: translateX(0px);
+    transform: scale(0.9);
+    opacity: 0.6;
   }
   50% {
-    transform: translateX(-3px);
-  }
-}
-
-.daisy-sway-a {
-  animation: daisy-sway-a 7.8s ease-in-out infinite;
-}
-
-.daisy-sway-b {
-  animation: daisy-sway-b 9.4s ease-in-out infinite;
-}
-
-.stem-breeze-left {
-  transform-origin: 12px 100%;
-  animation: stem-breeze 8.6s ease-in-out infinite;
-}
-
-.stem-breeze-right {
-  transform-origin: calc(100% - 14px) 100%;
-  animation: stem-breeze 10.2s ease-in-out 1.4s infinite reverse;
-}
-
-.meadow-mote {
-  animation: meadow-mote-drift 13s ease-in-out infinite;
-}
-
-.orb-breathe {
-  animation: orb-breathe 14s ease-in-out infinite;
-}
-
-.cup-liquid-wave {
-  animation: cup-liquid-wave 3.4s ease-in-out infinite;
-}
-
-.workspace-fade-in {
-  animation: workspace-fade 190ms var(--ease-out) both;
-}
-
-@keyframes workspace-fade {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
+    transform: scale(1.22);
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
-/* Soft paper scrollbar */
+.rat-verify-ripple {
+  animation: rat-verify-ripple 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.rat-race-beacon {
+  will-change: transform, opacity;
+  animation: rat-race-beacon 1.35s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.rat-lane-dot-pulse {
+  will-change: transform, opacity;
+  animation: rat-lane-dot-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes rat-caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.stream-caret {
+  display: inline-block;
+  width: 0.45rem;
+  height: 1em;
+  margin-left: 0.15rem;
+  vertical-align: -0.15em;
+  border-radius: 2px;
+  background-color: var(--accent);
+  animation: rat-caret-blink 0.95s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-fade-in,
+  .rat-surface-expand,
+  .rat-popover-in,
+  .rat-drawer-slide,
+  .rat-backdrop-fade,
+  .rat-verify-ripple,
+  .rat-race-beacon,
+  .rat-lane-dot-pulse,
+  .stream-caret {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Clean custom scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -643,31 +466,10 @@ html.dark .rat-sheet::after {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-ink);
+  background: rgba(124, 113, 99, 0.26);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .workspace-fade-in,
-  .rat-sheet-unfold,
-  .rat-backdrop-fade,
-  .rat-drawer-slide,
-  .rat-palette-pop,
-  .rat-popover-in,
-  .daisy-sway-a,
-  .daisy-sway-b,
-  .stem-breeze-left,
-  .stem-breeze-right,
-  .meadow-mote,
-  .orb-breathe,
-  .cup-liquid-wave,
-  .rat-verify-ripple,
-  .rat-race-beacon,
-  .rat-wave-flow {
-    animation: none !important;
-  }
+  background: rgba(124, 113, 99, 0.44);
 }
