@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Activity,
   Archive,
@@ -6,6 +6,7 @@ import {
   BookOpen,
   Check,
   ChevronDown,
+  Download,
   FolderPlus,
   Languages,
   PanelLeftClose,
@@ -16,12 +17,14 @@ import {
   SlidersHorizontal,
   StickyNote,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import type {
   WorkspaceConversation,
   WorkspaceProject,
 } from '../engine/workspaceStore';
 import type { RunLogEntryItem } from '../engine/ratCoreBridge';
+import type { WorkspaceSyncState } from '../engine/workspaceSync';
 import type { ExternalToolId, ExternalToolManifest } from '../tools/registry';
 
 interface WorkspaceSidebarProps {
@@ -44,6 +47,11 @@ interface WorkspaceSidebarProps {
   activeToolId: ExternalToolId | 'manage' | null;
   onOpenTool: (toolId: ExternalToolId) => void;
   onManageTools: () => void;
+  docCount: number;
+  noteCount: number;
+  syncState: WorkspaceSyncState;
+  onExportWorkspace: () => void;
+  onImportWorkspace: (file: File) => void;
 }
 
 function SidebarToolIcon({ id }: { id: ExternalToolId }) {
@@ -73,7 +81,13 @@ export function WorkspaceSidebar({
   activeToolId,
   onOpenTool,
   onManageTools,
+  docCount,
+  noteCount,
+  syncState,
+  onExportWorkspace,
+  onImportWorkspace,
 }: WorkspaceSidebarProps) {
+  const importInputRef = useRef<HTMLInputElement | null>(null);
   const [search, setSearch] = useState('');
   const [showArchived, setShowArchived] = useState(false);
   const [creatingProject, setCreatingProject] = useState(false);
@@ -119,16 +133,16 @@ export function WorkspaceSidebar({
     >
       {/* Top Rail Header */}
       <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--hairline)] px-3.5">
-        <span className="font-display text-[15px] font-semibold tracking-tight text-[var(--ink)] whitespace-nowrap">
-          desk
+        <span className="font-hand text-[21px] leading-none text-[var(--ink)] whitespace-nowrap">
+          rat desk
         </span>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             data-testid="sidebar-new-chat"
             onClick={onCreateConversation}
             title="New thread"
-            className="inline-flex h-7 items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 text-[12px] font-medium text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] cursor-pointer whitespace-nowrap"
+            className="rat-hand-btn rat-hand-btn-primary h-7 px-2.5 text-[12px] font-medium"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New</span>
@@ -422,6 +436,8 @@ export function WorkspaceSidebar({
           <div className="space-y-0.5">
             {enabledTools.map((tool) => {
               const isOpen = activeToolId === tool.id;
+              const itemCount =
+                tool.id === 'documents' ? docCount : tool.id === 'notes' ? noteCount : null;
               return (
                 <button
                   key={tool.id}
@@ -438,14 +454,82 @@ export function WorkspaceSidebar({
                     <SidebarToolIcon id={tool.id} />
                     <span className="truncate">{tool.shortLabel}</span>
                   </span>
-                  <span className="shrink-0 font-mono-tabular text-[10.5px] text-[var(--muted)]">
-                    {tool.slashCommands[0]?.cmd.trim()}
+                  <span className="flex shrink-0 items-center gap-1.5 font-mono-tabular text-[10.5px] text-[var(--muted)]">
+                    {itemCount !== null && itemCount > 0 && (
+                      <span className="text-[var(--ink-secondary)]">{itemCount}</span>
+                    )}
+                    <span>{tool.slashCommands[0]?.cmd.trim()}</span>
                   </span>
                 </button>
               );
             })}
           </div>
         )}
+      </div>
+
+      {/* Quiet Local Workspace Persistence & Backup Footer */}
+      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[var(--hairline)] px-3 py-2 text-[11px] text-[var(--muted)]">
+        <span
+          data-testid="workspace-sync-status"
+          className={`truncate font-mono-tabular ${
+            syncState === 'synced'
+              ? 'text-[var(--ok)]'
+              : syncState === 'saving'
+                ? 'text-[var(--accent)]'
+                : 'text-[var(--muted)]'
+          }`}
+          title={
+            syncState === 'synced'
+              ? 'Synced to local .rat_workspace.json'
+              : syncState === 'saving'
+                ? 'Saving workspace to disk…'
+                : 'Using browser localStorage fallback'
+          }
+        >
+          {syncState === 'synced'
+            ? 'saved locally'
+            : syncState === 'saving'
+              ? 'saving…'
+              : 'browser cache'}
+        </span>
+
+        <div className="flex shrink-0 items-center gap-1">
+          <input
+            ref={importInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                onImportWorkspace(file);
+                e.target.value = '';
+              }
+            }}
+          />
+          <button
+            type="button"
+            data-testid="workspace-export-btn"
+            onClick={onExportWorkspace}
+            title="Export workspace JSON backup"
+            aria-label="Export workspace JSON backup"
+            className="inline-flex h-6 items-center gap-1 rounded px-1.5 text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer"
+          >
+            <Download className="h-3 w-3" />
+            <span>Export</span>
+          </button>
+          <button
+            type="button"
+            data-testid="workspace-import-btn"
+            onClick={() => importInputRef.current?.click()}
+            title="Import workspace JSON backup"
+            aria-label="Import workspace JSON backup"
+            className="inline-flex h-6 items-center gap-1 rounded px-1.5 text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer"
+          >
+            <Upload className="h-3 w-3" />
+            <span>Import</span>
+          </button>
+        </div>
       </div>
     </aside>
   );
