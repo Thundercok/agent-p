@@ -209,9 +209,11 @@ export function AgentWorkbench({
                       const selectedIdx = raceLanes.indexOf(lane);
                       const selected = selectedIdx >= 0;
                       const accent = getLaneAccent(selected ? selectedIdx : 0);
-                      const rt = core.status?.runtimes.find(
-                        (r) => r.name === (lane === 'agy-cheap' ? 'agy-gemini' : lane)
-                      );
+                      const rt =
+                        core.status?.runtimes.find((r) => r.name === lane) ??
+                        (lane === 'agy-cheap' || lane === 'agy-orch'
+                          ? core.status?.runtimes.find((r) => r.name === 'agy-gemini')
+                          : undefined);
                       return (
                         <button
                           key={lane}
@@ -780,7 +782,6 @@ function ActiveRaceArena({ task }: { task: ActiveCoreTask }) {
         </div>
 
         <div className="rat-soft-chip flex items-center gap-1.5 px-2.5 py-0.5 font-mono-tabular text-[11.5px] font-medium text-[var(--ink)]">
-          <SparkleStarGlyph className="h-3.5 w-3.5" />
           <span>{formatElapsedSeconds(task.startedAt, nowMs)}</span>
         </div>
       </div>
@@ -818,6 +819,13 @@ function ActiveRaceArena({ task }: { task: ActiveCoreTask }) {
       <div className="space-y-2">
         {task.lanes.map((lane, idx) => {
           const accent = getLaneAccent(idx);
+          const laneState = task.laneStates[lane];
+          const laneDone = laneState?.status === 'done' || laneState?.status === 'error';
+          const laneLabel = laneState?.verdict
+            ? `${laneState.verdict}${laneState.seconds != null ? ` · ${laneState.seconds}s` : ''}`
+            : laneState?.detail
+              ? laneState.detail.replace(`${lane}: `, '')
+              : `${getCorePhaseShort(task.phase)}…`;
           return (
             <div
               key={lane}
@@ -828,22 +836,42 @@ function ActiveRaceArena({ task }: { task: ActiveCoreTask }) {
                 <span
                   aria-hidden="true"
                   className="h-2.5 w-2.5 shrink-0 rounded-full border border-[var(--line)]/75"
-                  style={{ backgroundColor: accent.dot }}
+                  style={{
+                    backgroundColor:
+                      laneState?.status === 'done'
+                        ? 'var(--ok)'
+                        : laneState?.status === 'error'
+                          ? 'var(--danger)'
+                          : accent.dot,
+                  }}
                 />
                 <span className="truncate">{lane}</span>
               </span>
 
               <BracketedTrack
-                active
-                strokeColor={accent.stroke}
+                active={!laneDone}
+                strokeColor={
+                  laneState?.status === 'done'
+                    ? 'var(--ok)'
+                    : laneState?.status === 'error'
+                      ? 'var(--danger)'
+                      : accent.stroke
+                }
                 delayMs={idx * 240}
               />
 
               <span
-                className="shrink-0 text-[11px] font-medium"
-                style={{ color: accent.badgeText }}
+                className="max-w-[160px] shrink-0 truncate text-[11px] font-medium"
+                style={{
+                  color:
+                    laneState?.status === 'done'
+                      ? 'var(--ok)'
+                      : laneState?.status === 'error'
+                        ? 'var(--danger)'
+                        : accent.badgeText,
+                }}
               >
-                {getCorePhaseShort(task.phase)}…
+                {laneLabel}
               </span>
             </div>
           );

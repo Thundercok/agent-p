@@ -408,11 +408,15 @@ async function startServer() {
   const ALLOWED_RAT_CORE_AGENTS = new Set([
     'agy-claude',
     'agy-gemini',
+    'agy-orch',
     'agy-cheap',
     'claude',
     'gemini',
     'ollama',
   ]);
+  const ALLOWED_RAT_MODES = new Set(['build', 'plan', 'architect', 'ask']);
+  const ALLOWED_RAT_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
+  const SAFE_MODEL_SLUG_RE = /^[a-zA-Z0-9._:/-]{1,80}$/;
   const SAFE_TASK_ID_RE = /^[a-zA-Z0-9_.-]{1,120}$/;
 
   async function runRatCorePython<T = Record<string, unknown>>(
@@ -485,10 +489,118 @@ async function startServer() {
     });
   }
 
-  // 1. Probe rat_core runtimes, quotas & default route
+  function runRatCorePythonStream<T = Record<string, unknown>>(
+    script: string,
+    stdinPayload: unknown,
+    onEvent: (event: Record<string, unknown>) => void,
+    timeoutMs = 125000,
+    signal?: AbortSignal
+  ): Promise<{ ok: true; data: T } | { ok: false; reason: string }> {
+    if (!hasRatCore) {
+      return Promise.resolve({ ok: false, reason: 'rat_core package not present' });
+    }
+    const pyBin = pythonRunner?.bin || process.env.RAT_PYTHON_BIN?.trim() || 'python3';
+    return new Promise((resolve) => {
+      let stdoutBuf = '';
+      let lastNonEventLine = '';
+      let stderr = '';
+      let settled = false;
+      const EVENT_PREFIX = '__RAT_EVENT__';
+
+      const done = (val: { ok: true; data: T } | { ok: false; reason: string }) => {
+        if (!settled) {
+          settled = true;
+          resolve(val);
+        }
+      };
+
+      try {
+        const child = spawn(pyBin, ['-u', '-c', script], {
+          cwd: __dirname,
+          env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' },
+          stdio: ['pipe', 'pipe', 'pipe'],
+        });
+
+        const handleAbort = () => {
+          child.kill('SIGTERM');
+          done({ ok: false, reason: 'Request cancelled by client' });
+        };
+        if (signal) {
+          if (signal.aborted) {
+            handleAbort();
+            return;
+          }
+          signal.addEventListener('abort', handleAbort, { once: true });
+        }
+
+        const timer = setTimeout(() => {
+          child.kill('SIGTERM');
+          done({ ok: false, reason: 'rat_core timed out' });
+        }, timeoutMs);
+
+        const processLine = (line: string) => {
+          const clean = line.trim();
+          if (!clean) return;
+          if (clean.startsWith(EVENT_PREFIX)) {
+            try {
+              const evt = JSON.parse(clean.slice(EVENT_PREFIX.length)) as Record<string, unknown>;
+              onEvent(evt);
+            } catch {
+              // ignore malformed progress event
+            }
+          } else {
+            lastNonEventLine = clean;
+          }
+        };
+
+        child.stdout.on('data', (chunk: Buffer) => {
+          stdoutBuf += chunk.toString('utf-8');
+          const lines = stdoutBuf.split(/\r?\n/);
+          stdoutBuf = lines.pop() ?? '';
+          for (const ln of lines) {
+            processLine(ln);
+          }
+        });
+        child.stderr.on('data', (chunk: Buffer) => {
+          if (stderr.length < 32768) {
+            stderr += chunk.toString('utf-8');
+          }
+        });
+        child.on('error', (err) => {
+          clearTimeout(timer);
+          signal?.removeEventListener('abort', handleAbort);
+          done({ ok: false, reason: err.message });
+        });
+        child.on('close', () => {
+          clearTimeout(timer);
+          signal?.removeEventListener('abort', handleAbort);
+          if (stdoutBuf.trim()) {
+            processLine(stdoutBuf);
+          }
+          try {
+            const parsed = JSON.parse(lastNonEventLine) as T;
+            done({ ok: true, data: parsed });
+          } catch {
+            done({
+              ok: false,
+              reason: stderr.trim().split(/\r?\n/).pop() || 'rat_core returned invalid JSON',
+            });
+          }
+        });
+
+        child.stdin.write(JSON.stringify(stdinPayload ?? {}));
+        child.stdin.end();
+      } catch (err) {
+        done({ ok: false, reason: err instanceof Error ? err.message : 'rat_core spawn error' });
+      }
+    });
+  }
+
+  // 1. Probe rat_core runtimes, quotas, 5-signal chat health & token diet savings
   app.get('/api/rat-core/status', async (_req, res) => {
     const script = [
       'import json',
+      'from pathlib import Path',
       'from rat_core.config import load_config',
       'from rat_core.engine import WakeupEngine',
       'cfg = load_config()',
@@ -498,15 +610,53 @@ async function startServer() {
       'try:',
       '    dec = eng.choose_agent(runtimes=runtimes)',
       '    route = {"agent": dec.agent, "reason": dec.reason, "triaged_local": dec.triaged_local}',
-      'except Exception as exc:',
+      'except Exception:',
       '    route = None',
       'credits = eng.store.read_credits()',
+      'state = eng.store.load_state()',
+      'workdir = Path(".").resolve()',
+      'cid = eng.store.get_active_chat(workdir, state)',
+      'turns = eng.store.load_turns(workdir, chat_id=cid)',
+      'chat_health = None',
+      'try:',
+      '    h = eng.assess_chat_health(turns, lane=(route["agent"] if route else None))',
+      '    chat_health = {',
+      '        "level": h.level,',
+      '        "score": int(h.score),',
+      '        "syndrome": h.syndrome,',
+      '        "reason": h.reason,',
+      '        "prescription": h.prescription,',
+      '        "recommended_cmd": h.recommended_cmd,',
+      '        "burn_per_turn": int(h.burn_per_turn),',
+      '        "est_turns_left": h.est_turns_left,',
+      '        "signal_pct": int(h.signal_pct),',
+      '        "cache_hit_pct": h.cache_hit_pct,',
+      '        "turn_count": int(h.turns),',
+      '        "tokens_used": int(h.last_tokens),',
+      '        "token_cap": int(h.token_cap),',
+      '    }',
+      'except Exception:',
+      '    chat_health = None',
+      'ds = state.diet_stats if isinstance(state.diet_stats, dict) else {}',
+      'diet_savings = {',
+      '    "lean_saved_tokens": int(ds.get("lean_saved_tokens") or 0),',
+      '    "cache_read_tokens": int(ds.get("cache_read_tokens") or 0),',
+      '    "slice_saved_tokens": int(ds.get("slice_saved_tokens") or 0),',
+      '    "radar_saved_tokens": int(ds.get("radar_saved_tokens") or 0),',
+      '    "local_intercept_saved_tokens": int(ds.get("local_intercept_saved_tokens") or 0),',
+      '    "handoff_saved_tokens": int(ds.get("handoff_saved_tokens") or 0),',
+      '}',
+      'diet_savings["total_saved_tokens"] = sum(diet_savings.values())',
       'print(json.dumps({',
       '    "available": True,',
       '    "auto_triage": bool(cfg.auto_triage),',
       '    "local_model": cfg.local_model,',
       '    "credits": credits,',
+      '    "lean_mode": bool(getattr(state, "lean_mode", True)),',
+      '    "assist_mode": bool(getattr(state, "assist_mode", True)),',
       '    "route": route,',
+      '    "chat_health": chat_health,',
+      '    "diet_savings": diet_savings,',
       '    "runtimes": [{',
       '        "name": r.name,',
       '        "available": r.available,',
@@ -530,6 +680,10 @@ async function startServer() {
           auto_triage: false,
           local_model: MODEL,
           credits: null,
+          lean_mode: true,
+          assist_mode: true,
+          chat_health: null,
+          diet_savings: null,
           route: {
             agent: 'gemini',
             reason: `Server Gemini API (${MODEL})`,
@@ -603,6 +757,30 @@ async function startServer() {
     }
 
     res.json(data);
+  });
+
+  // 1b. Live model catalog from rat_core.models
+  app.get('/api/rat-core/models', async (req, res) => {
+    const rawAgent = typeof req.query.agent === 'string' ? req.query.agent.trim().toLowerCase() : 'agy-claude';
+    const agent = ALLOWED_RAT_CORE_AGENTS.has(rawAgent) ? rawAgent : 'agy-claude';
+
+    const script = [
+      'import json, sys',
+      'from rat_core.config import load_config',
+      'from rat_core.models import models_for_agent',
+      'payload = json.loads(sys.stdin.read() or "{}")',
+      'agent = str(payload.get("agent") or "agy-claude")',
+      'cfg = load_config()',
+      'opts = models_for_agent(agent, cfg.state_dir)',
+      'print(json.dumps({"ok": True, "available": True, "agent": agent, "models": [{"slug": s, "label": l} for s, l in opts]}, ensure_ascii=False))',
+    ].join('\n');
+
+    const result = await runRatCorePython(script, { agent }, 6000);
+    if (!result.ok) {
+      res.json({ ok: false, available: false, agent, models: [], reason: result.reason });
+      return;
+    }
+    res.json(result.data);
   });
 
   // 2. Inspect Claude Code & Antigravity session vitals
@@ -768,17 +946,28 @@ async function startServer() {
     res.json(result.data);
   });
 
-  // 6. Execute single routed/pinned run OR multi-agent --race on isolated worktrees
-  app.post('/api/rat-core/run', async (req, res) => {
-    const body = (req.body ?? {}) as {
-      prompt?: string;
-      agent?: string | null;
-      raceAgents?: string[];
+  function parseRatCoreRunBody(rawBody: unknown):
+    | {
+        ok: true;
+        prompt: string;
+        pinnedAgent: string | null;
+        raceAgents: string[];
+        model: string | null;
+        effort: string;
+        mode: string;
+      }
+    | { ok: false; error: string } {
+    const body = (rawBody ?? {}) as {
+      prompt?: unknown;
+      agent?: unknown;
+      raceAgents?: unknown;
+      model?: unknown;
+      effort?: unknown;
+      mode?: unknown;
     };
     const prompt = typeof body.prompt === 'string' ? body.prompt.trim().slice(0, 4000) : '';
     if (!prompt) {
-      res.status(400).json({ ok: false, available: true, mode: 'unavailable', reason: 'Prompt is required.' });
-      return;
+      return { ok: false, error: 'Prompt is required.' };
     }
 
     const rawRace = Array.isArray(body.raceAgents) ? body.raceAgents : [];
@@ -787,8 +976,7 @@ async function startServer() {
       if (typeof item !== 'string') continue;
       const clean = item.trim().toLowerCase();
       if (!ALLOWED_RAT_CORE_AGENTS.has(clean)) {
-        res.status(400).json({ ok: false, available: true, mode: 'unavailable', reason: `Invalid race agent "${item}".` });
-        return;
+        return { ok: false, error: `Invalid race agent "${item}".` };
       }
       if (!raceAgents.includes(clean)) raceAgents.push(clean);
     }
@@ -797,23 +985,47 @@ async function startServer() {
     if (typeof body.agent === 'string' && body.agent.trim() && body.agent.trim() !== 'auto') {
       const clean = body.agent.trim().toLowerCase();
       if (!ALLOWED_RAT_CORE_AGENTS.has(clean)) {
-        res.status(400).json({ ok: false, available: true, mode: 'unavailable', reason: `Invalid agent "${body.agent}".` });
-        return;
+        return { ok: false, error: `Invalid agent "${body.agent}".` };
       }
       pinnedAgent = clean;
     }
 
-    const script = [
-      'import json, sys',
+    const rawModel = typeof body.model === 'string' ? body.model.trim() : '';
+    const model = rawModel && SAFE_MODEL_SLUG_RE.test(rawModel) ? rawModel : null;
+
+    const rawEffort = typeof body.effort === 'string' ? body.effort.trim().toLowerCase() : 'medium';
+    const effort = ALLOWED_RAT_EFFORTS.has(rawEffort) ? rawEffort : 'medium';
+
+    const rawMode = typeof body.mode === 'string' ? body.mode.trim().toLowerCase() : 'build';
+    const mode = ALLOWED_RAT_MODES.has(rawMode) ? rawMode : 'build';
+
+    return { ok: true, prompt, pinnedAgent, raceAgents, model, effort, mode };
+  }
+
+  function buildRatCoreRunScript(emitEvents: boolean): string {
+    return [
+      'import json, sys, threading, time',
+      'from concurrent.futures import ThreadPoolExecutor',
       'from pathlib import Path',
       'from rat_core.config import load_config',
-      'from rat_core.engine import WakeupEngine',
+      'from rat_core.engine import WakeupEngine, score_candidate',
+      'from rat_core.worktree import TaskWorktree, cleanup_worktree',
       'payload = json.loads(sys.stdin.read() or "{}")',
       'prompt = str(payload.get("prompt") or "").strip()',
       'pinned = payload.get("agent")',
       'race = payload.get("raceAgents") or []',
+      'model = payload.get("model") or None',
+      'effort = str(payload.get("effort") or "medium")',
+      'mode = str(payload.get("mode") or "build")',
       'workdir = Path(payload.get("workdir") or ".").resolve()',
       'eng = WakeupEngine(load_config())',
+      '_ev_lock = threading.Lock()',
+      `EMIT = ${emitEvents ? 'True' : 'False'}`,
+      'def emit(evt):',
+      '    if not EMIT:',
+      '        return',
+      '    with _ev_lock:',
+      '        print("__RAT_EVENT__" + json.dumps(evt, ensure_ascii=False), flush=True)',
       'def ser(o, is_win=False):',
       '    return {',
       '        "task_id": o.task_id,',
@@ -830,7 +1042,34 @@ async function startServer() {
       '    }',
       'try:',
       '    if len(race) >= 2:',
-      '        outcomes, winner = eng.execute_race(list(race), prompt, workdir)',
+      '        total_lanes = len(race)',
+      '        completed = {"n": 0}',
+      '        emit({"phase": "worktree", "detail": f"preparing {total_lanes} isolated worktrees", "completedLanes": 0, "totalLanes": total_lanes})',
+      '        def _run_lane(ag):',
+      '            t0 = time.monotonic()',
+      '            emit({"phase": "running", "lane": ag, "laneStatus": "running", "detail": f"{ag}: executing in worktree", "completedLanes": completed["n"], "totalLanes": total_lanes})',
+      '            def _on_tool(tool_name):',
+      '                emit({"phase": "running", "lane": ag, "laneStatus": "running", "detail": f"{ag}: {tool_name}", "completedLanes": completed["n"], "totalLanes": total_lanes})',
+      '            def _on_step(kind, text):',
+      '                clean_txt = str(text or "").strip().splitlines()[0][:64] if text else kind',
+      '                emit({"phase": "running", "lane": ag, "laneStatus": "running", "detail": f"{ag}: {clean_txt}", "completedLanes": completed["n"], "totalLanes": total_lanes})',
+      '            def _on_progress(tok_s):',
+      '                emit({"phase": "running", "lane": ag, "laneStatus": "running", "detail": f"{ag}: {tok_s}", "completedLanes": completed["n"], "totalLanes": total_lanes})',
+      '            o = eng.execute_once(ag, prompt, workdir, model=model, use_worktree=True, on_progress=_on_progress, effort=effort, mode=mode, on_tool=_on_tool, on_step=_on_step)',
+      '            with _ev_lock:',
+      '                completed["n"] += 1',
+      '                done_n = completed["n"]',
+      '            st = "done" if o.result.exit_code == 0 else "error"',
+      '            emit({"phase": "verifying" if done_n >= total_lanes else "running", "lane": ag, "laneStatus": st, "verdict": o.verdict.status, "seconds": round(time.monotonic() - t0, 2), "detail": f"{ag}: {o.verdict.status}", "completedLanes": done_n, "totalLanes": total_lanes})',
+      '            return o',
+      '        with ThreadPoolExecutor(max_workers=total_lanes) as pool:',
+      '            futs = [pool.submit(_run_lane, ag) for ag in race]',
+      '            outcomes = [f.result() for f in futs]',
+      '        emit({"phase": "verifying", "detail": "scoring verified candidates", "completedLanes": total_lanes, "totalLanes": total_lanes})',
+      '        winner = max(outcomes, key=score_candidate)',
+      '        for o in outcomes:',
+      '            if o is not winner and o.worktree_path is not None and o.worktree_branch is not None:',
+      '                cleanup_worktree(TaskWorktree(workdir, o.worktree_path, o.worktree_branch))',
       '        cands = [ser(o, o.task_id == winner.task_id) for o in outcomes]',
       '        w = ser(winner, True)',
       '        report = {',
@@ -841,10 +1080,20 @@ async function startServer() {
       '            "cost": {"tokens": int(winner.result.tokens or 0), "seconds": w["seconds"], "agents": [{"name": c["agent"], "version": c["version"] or "cli"} for c in cands]},',
       '            "verifier_verdict": {"status": winner.verdict.status, "unsupported_claims": w["unsupported_claims"]},',
       '        }',
-      '        print(json.dumps({"ok": True, "available": True, "mode": "race", "winner": w, "candidates": cands, "case_report": report}, ensure_ascii=False))',
+      '        print(json.dumps({"ok": True, "available": True, "mode": "race", "winner": w, "candidates": cands, "case_report": report}, ensure_ascii=False), flush=True)',
       '    else:',
       '        dec = eng.choose_agent(prompt=prompt, preferred=pinned)',
-      '        outcome = eng.execute_once(dec.agent, prompt, workdir, use_worktree=True, triaged_local=dec.triaged_local)',
+      '        emit({"phase": "worktree", "lane": dec.agent, "laneStatus": "worktree", "detail": f"preparing worktree for {dec.agent}", "completedLanes": 0, "totalLanes": 1})',
+      '        def _on_tool(tool_name):',
+      '            emit({"phase": "running", "lane": dec.agent, "laneStatus": "running", "detail": f"{dec.agent}: {tool_name}", "completedLanes": 0, "totalLanes": 1})',
+      '        def _on_step(kind, text):',
+      '            clean_txt = str(text or "").strip().splitlines()[0][:64] if text else kind',
+      '            emit({"phase": "running", "lane": dec.agent, "laneStatus": "running", "detail": f"{dec.agent}: {clean_txt}", "completedLanes": 0, "totalLanes": 1})',
+      '        def _on_progress(tok_s):',
+      '            emit({"phase": "running", "lane": dec.agent, "laneStatus": "running", "detail": f"{dec.agent}: {tok_s}", "completedLanes": 0, "totalLanes": 1})',
+      '        emit({"phase": "running", "lane": dec.agent, "laneStatus": "running", "detail": f"running {dec.agent}", "completedLanes": 0, "totalLanes": 1})',
+      '        outcome = eng.execute_once(dec.agent, prompt, workdir, model=model, use_worktree=True, triaged_local=dec.triaged_local, on_progress=_on_progress, effort=effort, mode=mode, on_tool=_on_tool, on_step=_on_step)',
+      '        emit({"phase": "verifying", "lane": dec.agent, "laneStatus": "done" if outcome.result.exit_code == 0 else "error", "verdict": outcome.verdict.status, "detail": f"verified ({outcome.verdict.status})", "completedLanes": 1, "totalLanes": 1})',
       '        w = ser(outcome, True)',
       '        report = {',
       '            "case_id": outcome.task_id,',
@@ -854,14 +1103,101 @@ async function startServer() {
       '            "cost": {"tokens": int(outcome.result.tokens or 0), "seconds": w["seconds"], "agents": [{"name": w["agent"], "version": w["version"] or "cli"}]},',
       '            "verifier_verdict": {"status": outcome.verdict.status, "unsupported_claims": w["unsupported_claims"]},',
       '        }',
-      '        print(json.dumps({"ok": True, "available": True, "mode": "single", "winner": w, "candidates": [w], "case_report": report}, ensure_ascii=False))',
+      '        print(json.dumps({"ok": True, "available": True, "mode": "single", "winner": w, "candidates": [w], "case_report": report}, ensure_ascii=False), flush=True)',
       'except Exception as exc:',
-      '    print(json.dumps({"ok": False, "available": True, "mode": "unavailable", "reason": str(exc)}, ensure_ascii=False))',
+      '    print(json.dumps({"ok": False, "available": True, "mode": "unavailable", "reason": str(exc)}, ensure_ascii=False), flush=True)',
     ].join('\n');
+  }
+
+  async function runServerGeminiSingleFallback(
+    prompt: string,
+    mode: string = 'build'
+  ): Promise<Record<string, unknown>> {
+    const startedMs = Date.now();
+    const modeDirectives: Record<string, string> = {
+      build: 'Mode: BUILD. Provide direct, concrete implementation code or patch steps.',
+      plan: 'Mode: PLAN (read-only). Provide a crisp step-by-step engineering plan and verification checklist without fabricating edits.',
+      architect: 'Mode: ARCHITECT (read-only). Focus on system boundaries, trade-offs, data flow, and clean component architecture.',
+      ask: 'Mode: ASK (read-only Q&A). Answer clearly and concisely without proposing unsolicited file changes.',
+    };
+    const modeDirective = modeDirectives[mode] ?? modeDirectives.build;
+    try {
+      const ai = getAiClient();
+      const response = await ai.models.generateContent({
+        model: MODEL,
+        contents: prompt,
+        config: {
+          systemInstruction:
+            `You are the Gemini agent inside RAT Desk. ${modeDirective} Reply in the same language as the user (Vietnamese or English). Use fenced code blocks when sharing code. Never fabricate git diffs or command outputs. No emojis.`,
+        },
+      });
+      const text = (response.text ?? '').trim() || '(no output)';
+      const seconds = Number(((Date.now() - startedMs) / 1000).toFixed(2));
+      const totalTokens =
+        (response.usageMetadata?.totalTokenCount as number | undefined) ??
+        Math.max(1, Math.round((prompt.length + text.length) / 4));
+      recordPrepaidUsage('agent', totalTokens, MODEL);
+      const taskId = `gemini-api-${Date.now()}`;
+      const candidate = {
+        task_id: taskId,
+        agent: 'gemini',
+        version: MODEL,
+        verdict: 'low',
+        exit_code: 0,
+        seconds,
+        tokens: totalTokens,
+        response: text.slice(0, 12000),
+        diff: '',
+        unsupported_claims: [],
+        is_winner: true,
+      };
+      return {
+        ok: true,
+        available: true,
+        mode: 'single',
+        winner: candidate,
+        candidates: [candidate],
+        case_report: {
+          case_id: taskId,
+          status: 'solved',
+          answer: candidate.response,
+          claims: [],
+          cost: {
+            tokens: totalTokens,
+            seconds,
+            agents: [{ name: 'gemini', version: MODEL }],
+          },
+          verifier_verdict: {
+            status: 'low',
+            unsupported_claims: [],
+          },
+        },
+      };
+    } catch (err) {
+      const formatted = formatApiError(err);
+      return {
+        ok: false,
+        available: true,
+        mode: 'unavailable',
+        reason: formatted.message,
+      };
+    }
+  }
+
+  // 6. Execute single routed/pinned run OR multi-agent --race on isolated worktrees (JSON)
+  app.post('/api/rat-core/run', async (req, res) => {
+    const parsed = parseRatCoreRunBody(req.body);
+    if (!parsed.ok) {
+      res.status(400).json({ ok: false, available: true, mode: 'unavailable', reason: parsed.error });
+      return;
+    }
+
+    const { prompt, pinnedAgent, raceAgents, model, effort, mode } = parsed;
+    const script = buildRatCoreRunScript(false);
 
     const result = await runRatCorePython(
       script,
-      { prompt, agent: pinnedAgent, raceAgents, workdir: __dirname },
+      { prompt, agent: pinnedAgent, raceAgents, model, effort, mode, workdir: __dirname },
       125000
     );
 
@@ -869,7 +1205,6 @@ async function startServer() {
       ? (result.data as { ok?: boolean; reason?: string; [key: string]: unknown })
       : null;
 
-    // Fallback to server-side Gemini API for single-lane runs when local CLI runtimes are unavailable
     const shouldUseServerGemini =
       Boolean(getGeminiApiKey()) &&
       raceAgents.length < 2 &&
@@ -877,70 +1212,8 @@ async function startServer() {
       (pinnedAgent === null || pinnedAgent === 'gemini');
 
     if (shouldUseServerGemini) {
-      const startedMs = Date.now();
-      try {
-        const ai = getAiClient();
-        const response = await ai.models.generateContent({
-          model: MODEL,
-          contents: prompt,
-          config: {
-            systemInstruction:
-              'You are the Gemini coding agent inside RAT Desk. Give a direct, accurate engineering answer or concrete patch steps in the same language as the user (Vietnamese or English). Use fenced code blocks when sharing code. Never fabricate git diffs or command outputs. No emojis.',
-          },
-        });
-        const text = (response.text ?? '').trim() || '(no output)';
-        const seconds = Number(((Date.now() - startedMs) / 1000).toFixed(2));
-        const totalTokens =
-          (response.usageMetadata?.totalTokenCount as number | undefined) ??
-          Math.max(1, Math.round((prompt.length + text.length) / 4));
-        recordPrepaidUsage('agent', totalTokens, MODEL);
-        const taskId = `gemini-api-${Date.now()}`;
-        const candidate = {
-          task_id: taskId,
-          agent: 'gemini',
-          version: MODEL,
-          verdict: 'low',
-          exit_code: 0,
-          seconds,
-          tokens: totalTokens,
-          response: text.slice(0, 12000),
-          diff: '',
-          unsupported_claims: [],
-          is_winner: true,
-        };
-        res.json({
-          ok: true,
-          available: true,
-          mode: 'single',
-          winner: candidate,
-          candidates: [candidate],
-          case_report: {
-            case_id: taskId,
-            status: 'solved',
-            answer: candidate.response,
-            claims: [],
-            cost: {
-              tokens: totalTokens,
-              seconds,
-              agents: [{ name: 'gemini', version: MODEL }],
-            },
-            verifier_verdict: {
-              status: 'low',
-              unsupported_claims: [],
-            },
-          },
-        });
-        return;
-      } catch (err) {
-        const formatted = formatApiError(err);
-        res.json({
-          ok: false,
-          available: true,
-          mode: 'unavailable',
-          reason: formatted.message,
-        });
-        return;
-      }
+      res.json(await runServerGeminiSingleFallback(prompt, mode));
+      return;
     }
 
     if (!result.ok) {
@@ -948,6 +1221,94 @@ async function startServer() {
       return;
     }
     res.json(result.data);
+  });
+
+  // 6b. Live SSE streaming execution with real rat_core runtime feedback events
+  app.post('/api/rat-core/run/stream', async (req, res) => {
+    const parsed = parseRatCoreRunBody(req.body);
+    if (!parsed.ok) {
+      res.status(400).json({ ok: false, available: true, mode: 'unavailable', reason: parsed.error });
+      return;
+    }
+
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    const writeSse = (event: string, data: unknown) => {
+      if (!res.writableEnded) {
+        res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+      }
+    };
+
+    const controller = new AbortController();
+    req.on('close', () => {
+      if (!res.writableEnded) {
+        controller.abort();
+      }
+    });
+
+    const { prompt, pinnedAgent, raceAgents, model, effort, mode } = parsed;
+    const script = buildRatCoreRunScript(true);
+
+    const result = await runRatCorePythonStream(
+      script,
+      { prompt, agent: pinnedAgent, raceAgents, model, effort, mode, workdir: __dirname },
+      (evt) => {
+        writeSse('progress', evt);
+      },
+      125000,
+      controller.signal
+    );
+
+    const parsedData = result.ok
+      ? (result.data as { ok?: boolean; reason?: string; [key: string]: unknown })
+      : null;
+
+    const shouldUseServerGemini =
+      !controller.signal.aborted &&
+      Boolean(getGeminiApiKey()) &&
+      raceAgents.length < 2 &&
+      (!result.ok || !parsedData?.ok) &&
+      (pinnedAgent === null || pinnedAgent === 'gemini');
+
+    if (shouldUseServerGemini) {
+      writeSse('progress', {
+        phase: 'running',
+        lane: 'gemini',
+        laneStatus: 'running',
+        detail: `gemini: ${MODEL}`,
+        completedLanes: 0,
+        totalLanes: 1,
+      });
+      const fallback = await runServerGeminiSingleFallback(prompt, mode);
+      writeSse('progress', {
+        phase: 'verifying',
+        lane: 'gemini',
+        laneStatus: fallback.ok ? 'done' : 'error',
+        detail: fallback.ok ? 'gemini: complete' : 'gemini: unavailable',
+        completedLanes: 1,
+        totalLanes: 1,
+      });
+      writeSse('result', fallback);
+      res.end();
+      return;
+    }
+
+    if (!result.ok) {
+      writeSse('result', {
+        ok: false,
+        available: false,
+        mode: 'unavailable',
+        reason: result.reason,
+      });
+      res.end();
+      return;
+    }
+
+    writeSse('result', result.data);
+    res.end();
   });
 
   // 7. Zero-quota structured session handoff
@@ -963,6 +1324,9 @@ async function startServer() {
       'state = eng.store.load_state()',
       'cid = eng.store.get_active_chat(workdir, state)',
       'out = eng.run_handoff(workdir, cid, state, use_ollama=True)',
+      'saved = max(0, int(out.tokens_before) - int(out.tokens_after))',
+      'if saved > 0:',
+      '    eng.store.record_diet_savings(state, "handoff_saved_tokens", saved)',
       'print(json.dumps({',
       '    "ok": True,',
       '    "available": True,',
@@ -983,6 +1347,44 @@ async function startServer() {
         tokens_before: 0,
         tokens_after: 0,
         used_ollama: false,
+        reason: result.reason,
+      });
+      return;
+    }
+    res.json(result.data);
+  });
+
+  // 7b. Zero-quota in-place /trim (drops hidden upstream tool sludge while keeping current chat)
+  app.post('/api/rat-core/trim', async (_req, res) => {
+    const script = [
+      'import json, sys',
+      'from pathlib import Path',
+      'from rat_core.config import load_config',
+      'from rat_core.engine import WakeupEngine',
+      'payload = json.loads(sys.stdin.read() or "{}")',
+      'workdir = Path(payload.get("workdir") or ".").resolve()',
+      'eng = WakeupEngine(load_config())',
+      'state = eng.store.load_state()',
+      'cid = eng.store.get_active_chat(workdir, state)',
+      'before_t, after_t = eng.trim_chat(workdir, cid, state)',
+      'print(json.dumps({',
+      '    "ok": True,',
+      '    "available": True,',
+      '    "chat_id": cid,',
+      '    "tokens_before": int(before_t),',
+      '    "tokens_after": int(after_t),',
+      '    "saved": max(0, int(before_t) - int(after_t)),',
+      '}, ensure_ascii=False))',
+    ].join('\n');
+
+    const result = await runRatCorePython(script, { workdir: __dirname }, 15000);
+    if (!result.ok) {
+      res.json({
+        ok: false,
+        available: false,
+        tokens_before: 0,
+        tokens_after: 0,
+        saved: 0,
         reason: result.reason,
       });
       return;
@@ -2061,6 +2463,7 @@ async function startServer() {
       images?: Array<{ name?: string; mimeType?: string; data?: string }>;
       textExcerpts?: Array<{ name?: string; excerpt?: string }>;
       projectName?: string;
+      mode?: string;
       docNames?: string[];
       projectContext?: {
         projectName?: string;
@@ -2251,8 +2654,19 @@ async function startServer() {
         return { role: msg.role, parts };
       });
 
+      const rawMode = typeof body.mode === 'string' ? body.mode.trim().toLowerCase() : 'build';
+      const modeDirective =
+        rawMode === 'plan'
+          ? 'Active mode: PLAN. Produce a crisp, ordered implementation plan and verify assumptions before writing code.'
+          : rawMode === 'architect'
+            ? 'Active mode: ARCHITECT. Focus on clean module boundaries, contracts, invariants, and trade-offs.'
+            : rawMode === 'ask'
+              ? 'Active mode: ASK. Explain concisely and directly without proposing unsolicited rewrites.'
+              : 'Active mode: BUILD. Give direct, actionable implementation guidance and concrete code.';
+
       const systemInstruction =
         `You are RAT, a deterministic local-first AI engineering assistant operating in project "${projectName}". ` +
+        `${modeDirective} ` +
         `Attached project documents: ${docSummary}. ` +
         'Answer directly, clearly, and accurately in the same language as the user (Vietnamese or English). ' +
         'Use crisp Markdown and fenced language-tagged code blocks when sharing code or commands. ' +

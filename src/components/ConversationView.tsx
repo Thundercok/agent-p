@@ -103,53 +103,50 @@ export function ConversationView({
     window.setTimeout(() => setSavedId((prev) => (prev === msg.id ? null : prev)), 1800);
   }
 
-  /* Calm, coding-first handmade idle surface — warm paper, sage accent, zero tab clutter */
   if (messages.length === 0 && !activeTask) {
     return (
       <div
         ref={scrollRef}
-        className="overflow-y-auto px-5 py-5 sm:px-6 sm:py-5"
+        className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto px-5 py-8 sm:px-8"
       >
-        <div className="space-y-4">
-          <div className="space-y-1.5">
-            <p className="text-[12px] text-[var(--muted)]">
-              Chuột · {hasGeminiKey ? 'Local + Gemini ready' : 'Local-first coding'}
-              {projectName ? ` · ${projectName}` : ''}
-              {docCount > 0 ? ` · ${docCount} doc${docCount === 1 ? '' : 's'} indexed` : ''}
+        <div className="mx-auto w-full max-w-[740px] space-y-5">
+          <div className="space-y-2">
+            <p className="font-mono-tabular text-[12px] text-[var(--muted)]">
+              desk · {projectName || 'Local Workspace'} ·{' '}
+              {hasGeminiKey ? 'local + gemini ready' : 'local-first'}
             </p>
 
-            <h1 className="font-hand text-[24px] text-[var(--ink)] sm:text-[26px]">
-              One calm thread for code, races, and verified diffs
+            <h1 className="font-display text-[26px] font-semibold tracking-tight text-[var(--ink)] sm:text-[30px]">
+              One calm desk for agents, races, and verified diffs
             </h1>
 
-            <p className="max-w-[64ch] text-[13.5px] leading-[1.65] text-[var(--ink-secondary)]">
-              Press <kbd className="font-mono-tabular text-[12px] text-[var(--ink)]">⌘K</kbd> to jump between projects, threads, and agent lanes, toggle{' '}
-              <code className="font-mono-tabular text-[12px] text-[var(--ink)]">race</code> in the dock to run isolated git worktrees, or type{' '}
-              <code className="font-mono-tabular text-[12px] text-[var(--ink)]">/rat status</code> and{' '}
-              <code className="font-mono-tabular text-[12px] text-[var(--ink)]">/handoff</code>.
+            <p className="max-w-[64ch] text-[14px] leading-[1.65] text-[var(--ink-secondary)]">
+              Switch modes with{' '}
+              <kbd className="font-mono-tabular text-[12px] text-[var(--ink)]">Shift+Tab</kbd>, toggle{' '}
+              <code className="font-mono-tabular text-[12px] text-[var(--ink)]">race</code> for isolated git worktrees, press{' '}
+              <kbd className="font-mono-tabular text-[12px] text-[var(--ink)]">⌘K</kbd> to jump anywhere, or open modular external tools from the sidebar.
             </p>
           </div>
 
-          {/* Clean single row of level handmade warm-paper oval pills */}
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onOpenPalette}
-              className="rat-hand-btn rat-hand-btn-soft px-3.5 py-1 font-hand text-[15px]"
+              className="rat-hand-btn rat-hand-btn-soft px-3.5 py-1.5 text-[13px] font-medium"
             >
-              ⌘K jump
+              ⌘K Jump & Commands
             </button>
             <button
               type="button"
               onClick={onToggleRaceMode}
-              className="rat-hand-btn px-3.5 py-1 font-hand text-[15px]"
+              className="rat-hand-btn px-3.5 py-1.5 text-[13px] font-medium"
             >
-              {raceMode ? 'race armed' : 'parallel --race'}
+              {raceMode ? 'Race Armed' : 'Parallel --race'}
             </button>
             <button
               type="button"
               onClick={() => onRunQuickPrompt('/rat status')}
-              className="rat-hand-btn px-3.5 py-1 font-hand text-[15px]"
+              className="rat-hand-btn px-3.5 py-1.5 font-mono-tabular text-[12.5px]"
             >
               /rat status
             </button>
@@ -164,9 +161,9 @@ export function ConversationView({
       ref={scrollRef}
       onScroll={handleScroll}
       data-testid="conversation-stream"
-      className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5"
+      className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6"
     >
-      <div className="space-y-5">
+      <div className="mx-auto w-full max-w-[920px] space-y-6">
         {messages.map((msg) => {
           if (msg.role === 'user') {
             return (
