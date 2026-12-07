@@ -1,4 +1,3 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/DocumentsToolPanel-It5DER0w.js","assets/arrow-up-right-BApzscTZ.js","assets/NotesToolPanel-o12Dp75B.js","assets/TranslateToolPanel-CE6cSCap.js","assets/ToolModulesManager-4l5gsZTK.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
 // \0vite/modulepreload-polyfill.js
@@ -11595,7 +11594,7 @@ function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
 	return Component;
 }
 // node_modules/lucide-react/dist/esm/icons/activity.mjs
-var __iconData$50 = {
+var __iconData$52 = {
 	name: "activity",
 	size: 24,
 	node: [["path", {
@@ -11603,10 +11602,10 @@ var __iconData$50 = {
 		key: "169zse"
 	}]]
 };
-__iconData$50.node;
-var Activity = createLucideIcon(__iconData$50);
+__iconData$52.node;
+var Activity = createLucideIcon(__iconData$52);
 // node_modules/lucide-react/dist/esm/icons/archive-arrow-up.mjs
-var __iconData$49 = {
+var __iconData$51 = {
 	name: "archive-arrow-up",
 	size: 24,
 	node: [
@@ -11637,10 +11636,10 @@ var __iconData$49 = {
 	],
 	aliases: ["archive-restore"]
 };
-__iconData$49.node;
-var ArchiveArrowUp = createLucideIcon(__iconData$49);
+__iconData$51.node;
+var ArchiveArrowUp = createLucideIcon(__iconData$51);
 // node_modules/lucide-react/dist/esm/icons/archive.mjs
-var __iconData$48 = {
+var __iconData$50 = {
 	name: "archive",
 	size: 24,
 	node: [
@@ -11662,10 +11661,24 @@ var __iconData$48 = {
 		}]
 	]
 };
-__iconData$48.node;
-var Archive = createLucideIcon(__iconData$48);
+__iconData$50.node;
+var Archive = createLucideIcon(__iconData$50);
+// node_modules/lucide-react/dist/esm/icons/arrow-up-right.mjs
+var __iconData$49 = {
+	name: "arrow-up-right",
+	size: 24,
+	node: [["path", {
+		d: "M7 7h10v10",
+		key: "1tivn9"
+	}], ["path", {
+		d: "M7 17 17 7",
+		key: "1vkiza"
+	}]]
+};
+__iconData$49.node;
+var ArrowUpRight = createLucideIcon(__iconData$49);
 // node_modules/lucide-react/dist/esm/icons/arrow-up.mjs
-var __iconData$47 = {
+var __iconData$48 = {
 	name: "arrow-up",
 	size: 24,
 	node: [["path", {
@@ -11676,10 +11689,10 @@ var __iconData$47 = {
 		key: "x0mq9r"
 	}]]
 };
-__iconData$47.node;
-var ArrowUp = createLucideIcon(__iconData$47);
+__iconData$48.node;
+var ArrowUp = createLucideIcon(__iconData$48);
 // node_modules/lucide-react/dist/esm/icons/book-open.mjs
-var __iconData$46 = {
+var __iconData$47 = {
 	name: "book-open",
 	size: 24,
 	node: [["path", {
@@ -11690,10 +11703,10 @@ var __iconData$46 = {
 		key: "1fyvmf"
 	}]]
 };
-__iconData$46.node;
-var BookOpen = createLucideIcon(__iconData$46);
+__iconData$47.node;
+var BookOpen = createLucideIcon(__iconData$47);
 // node_modules/lucide-react/dist/esm/icons/bookmark-plus.mjs
-var __iconData$45 = {
+var __iconData$46 = {
 	name: "bookmark-plus",
 	size: 24,
 	node: [
@@ -11711,10 +11724,10 @@ var __iconData$45 = {
 		}]
 	]
 };
-__iconData$45.node;
-var BookmarkPlus = createLucideIcon(__iconData$45);
+__iconData$46.node;
+var BookmarkPlus = createLucideIcon(__iconData$46);
 // node_modules/lucide-react/dist/esm/icons/check.mjs
-var __iconData$44 = {
+var __iconData$45 = {
 	name: "check",
 	size: 24,
 	node: [["path", {
@@ -11722,10 +11735,10 @@ var __iconData$44 = {
 		key: "1gmf2c"
 	}]]
 };
-__iconData$44.node;
-var Check = createLucideIcon(__iconData$44);
+__iconData$45.node;
+var Check = createLucideIcon(__iconData$45);
 // node_modules/lucide-react/dist/esm/icons/chevron-down.mjs
-var __iconData$43 = {
+var __iconData$44 = {
 	name: "chevron-down",
 	size: 24,
 	node: [["path", {
@@ -11733,10 +11746,10 @@ var __iconData$43 = {
 		key: "qrunsl"
 	}]]
 };
-__iconData$43.node;
-var ChevronDown = createLucideIcon(__iconData$43);
+__iconData$44.node;
+var ChevronDown = createLucideIcon(__iconData$44);
 // node_modules/lucide-react/dist/esm/icons/chevron-right.mjs
-var __iconData$42 = {
+var __iconData$43 = {
 	name: "chevron-right",
 	size: 24,
 	node: [["path", {
@@ -11744,10 +11757,10 @@ var __iconData$42 = {
 		key: "mthhwq"
 	}]]
 };
-__iconData$42.node;
-var ChevronRight = createLucideIcon(__iconData$42);
+__iconData$43.node;
+var ChevronRight = createLucideIcon(__iconData$43);
 // node_modules/lucide-react/dist/esm/icons/circle-check.mjs
-var __iconData$41 = {
+var __iconData$42 = {
 	name: "circle-check",
 	size: 24,
 	node: [["circle", {
@@ -11761,10 +11774,10 @@ var __iconData$41 = {
 	}]],
 	aliases: ["check-circle-2"]
 };
-__iconData$41.node;
-var CircleCheck = createLucideIcon(__iconData$41);
+__iconData$42.node;
+var CircleCheck = createLucideIcon(__iconData$42);
 // node_modules/lucide-react/dist/esm/icons/circle-x.mjs
-var __iconData$40 = {
+var __iconData$41 = {
 	name: "circle-x",
 	size: 24,
 	node: [
@@ -11785,10 +11798,10 @@ var __iconData$40 = {
 	],
 	aliases: ["x-circle"]
 };
-__iconData$40.node;
-var CircleX = createLucideIcon(__iconData$40);
+__iconData$41.node;
+var CircleX = createLucideIcon(__iconData$41);
 // node_modules/lucide-react/dist/esm/icons/copy.mjs
-var __iconData$39 = {
+var __iconData$40 = {
 	name: "copy",
 	size: 24,
 	node: [["rect", {
@@ -11804,10 +11817,10 @@ var __iconData$39 = {
 		key: "zix9uf"
 	}]]
 };
-__iconData$39.node;
-var Copy = createLucideIcon(__iconData$39);
+__iconData$40.node;
+var Copy = createLucideIcon(__iconData$40);
 // node_modules/lucide-react/dist/esm/icons/cpu.mjs
-var __iconData$38 = {
+var __iconData$39 = {
 	name: "cpu",
 	size: 24,
 	node: [
@@ -11877,8 +11890,29 @@ var __iconData$38 = {
 		}]
 	]
 };
+__iconData$39.node;
+var Cpu = createLucideIcon(__iconData$39);
+// node_modules/lucide-react/dist/esm/icons/download.mjs
+var __iconData$38 = {
+	name: "download",
+	size: 24,
+	node: [
+		["path", {
+			d: "M12 15V3",
+			key: "m9g1x1"
+		}],
+		["path", {
+			d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
+			key: "ih7n3h"
+		}],
+		["path", {
+			d: "m7 10 5 5 5-5",
+			key: "brsn70"
+		}]
+	]
+};
 __iconData$38.node;
-var Cpu = createLucideIcon(__iconData$38);
+var Download = createLucideIcon(__iconData$38);
 // node_modules/lucide-react/dist/esm/icons/file-code-corner.mjs
 var __iconData$37 = {
 	name: "file-code-corner",
@@ -12249,19 +12283,8 @@ var __iconData$20 = {
 };
 __iconData$20.node;
 var Pin = createLucideIcon(__iconData$20);
-// node_modules/lucide-react/dist/esm/icons/play.mjs
-var __iconData$19 = {
-	name: "play",
-	size: 24,
-	node: [["path", {
-		d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z",
-		key: "10ikf1"
-	}]]
-};
-__iconData$19.node;
-var Play = createLucideIcon(__iconData$19);
 // node_modules/lucide-react/dist/esm/icons/plus.mjs
-var __iconData$18 = {
+var __iconData$19 = {
 	name: "plus",
 	size: 24,
 	node: [["path", {
@@ -12272,10 +12295,10 @@ var __iconData$18 = {
 		key: "s699le"
 	}]]
 };
-__iconData$18.node;
-var Plus = createLucideIcon(__iconData$18);
+__iconData$19.node;
+var Plus = createLucideIcon(__iconData$19);
 // node_modules/lucide-react/dist/esm/icons/puzzle.mjs
-var __iconData$17 = {
+var __iconData$18 = {
 	name: "puzzle",
 	size: 24,
 	node: [["path", {
@@ -12283,10 +12306,10 @@ var __iconData$17 = {
 		key: "w46dr5"
 	}]]
 };
-__iconData$17.node;
-var Puzzle = createLucideIcon(__iconData$17);
+__iconData$18.node;
+var Puzzle = createLucideIcon(__iconData$18);
 // node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs
-var __iconData$16 = {
+var __iconData$17 = {
 	name: "refresh-cw",
 	size: 24,
 	node: [
@@ -12308,10 +12331,10 @@ var __iconData$16 = {
 		}]
 	]
 };
-__iconData$16.node;
-var RefreshCw = createLucideIcon(__iconData$16);
+__iconData$17.node;
+var RefreshCw = createLucideIcon(__iconData$17);
 // node_modules/lucide-react/dist/esm/icons/rotate-ccw-clock.mjs
-var __iconData$15 = {
+var __iconData$16 = {
 	name: "rotate-ccw-clock",
 	size: 24,
 	node: [
@@ -12330,10 +12353,10 @@ var __iconData$15 = {
 	],
 	aliases: ["history"]
 };
-__iconData$15.node;
-var RotateCcwClock = createLucideIcon(__iconData$15);
+__iconData$16.node;
+var RotateCcwClock = createLucideIcon(__iconData$16);
 // node_modules/lucide-react/dist/esm/icons/rotate-ccw.mjs
-var __iconData$14 = {
+var __iconData$15 = {
 	name: "rotate-ccw",
 	size: 24,
 	node: [["path", {
@@ -12344,10 +12367,10 @@ var __iconData$14 = {
 		key: "1xhq8a"
 	}]]
 };
-__iconData$14.node;
-var RotateCcw = createLucideIcon(__iconData$14);
+__iconData$15.node;
+var RotateCcw = createLucideIcon(__iconData$15);
 // node_modules/lucide-react/dist/esm/icons/scissors.mjs
-var __iconData$13 = {
+var __iconData$14 = {
 	name: "scissors",
 	size: 24,
 	node: [
@@ -12377,10 +12400,10 @@ var __iconData$13 = {
 		}]
 	]
 };
-__iconData$13.node;
-var Scissors = createLucideIcon(__iconData$13);
+__iconData$14.node;
+var Scissors = createLucideIcon(__iconData$14);
 // node_modules/lucide-react/dist/esm/icons/search.mjs
-var __iconData$12 = {
+var __iconData$13 = {
 	name: "search",
 	size: 24,
 	node: [["path", {
@@ -12393,10 +12416,10 @@ var __iconData$12 = {
 		key: "4ej97u"
 	}]]
 };
-__iconData$12.node;
-var Search = createLucideIcon(__iconData$12);
+__iconData$13.node;
+var Search = createLucideIcon(__iconData$13);
 // node_modules/lucide-react/dist/esm/icons/server.mjs
-var __iconData$11 = {
+var __iconData$12 = {
 	name: "server",
 	size: 24,
 	node: [
@@ -12434,10 +12457,10 @@ var __iconData$11 = {
 		}]
 	]
 };
-__iconData$11.node;
-var Server = createLucideIcon(__iconData$11);
+__iconData$12.node;
+var Server = createLucideIcon(__iconData$12);
 // node_modules/lucide-react/dist/esm/icons/sliders-horizontal.mjs
-var __iconData$10 = {
+var __iconData$11 = {
 	name: "sliders-horizontal",
 	size: 24,
 	node: [
@@ -12479,10 +12502,10 @@ var __iconData$10 = {
 		}]
 	]
 };
-__iconData$10.node;
-var SlidersHorizontal = createLucideIcon(__iconData$10);
+__iconData$11.node;
+var SlidersHorizontal = createLucideIcon(__iconData$11);
 // node_modules/lucide-react/dist/esm/icons/sparkles.mjs
-var __iconData$9 = {
+var __iconData$10 = {
 	name: "sparkles",
 	size: 24,
 	node: [
@@ -12507,10 +12530,10 @@ var __iconData$9 = {
 	],
 	aliases: ["stars"]
 };
-__iconData$9.node;
-var Sparkles = createLucideIcon(__iconData$9);
+__iconData$10.node;
+var Sparkles = createLucideIcon(__iconData$10);
 // node_modules/lucide-react/dist/esm/icons/square.mjs
-var __iconData$8 = {
+var __iconData$9 = {
 	name: "square",
 	size: 24,
 	node: [["rect", {
@@ -12522,10 +12545,10 @@ var __iconData$8 = {
 		key: "afitv7"
 	}]]
 };
-__iconData$8.node;
-var Square = createLucideIcon(__iconData$8);
+__iconData$9.node;
+var Square = createLucideIcon(__iconData$9);
 // node_modules/lucide-react/dist/esm/icons/sticky-note.mjs
-var __iconData$7 = {
+var __iconData$8 = {
 	name: "sticky-note",
 	size: 24,
 	node: [["path", {
@@ -12536,10 +12559,10 @@ var __iconData$7 = {
 		key: "6s6qgf"
 	}]]
 };
-__iconData$7.node;
-var StickyNote = createLucideIcon(__iconData$7);
+__iconData$8.node;
+var StickyNote = createLucideIcon(__iconData$8);
 // node_modules/lucide-react/dist/esm/icons/sun.mjs
-var __iconData$6 = {
+var __iconData$7 = {
 	name: "sun",
 	size: 24,
 	node: [
@@ -12583,10 +12606,10 @@ var __iconData$6 = {
 		}]
 	]
 };
-__iconData$6.node;
-var Sun = createLucideIcon(__iconData$6);
+__iconData$7.node;
+var Sun = createLucideIcon(__iconData$7);
 // node_modules/lucide-react/dist/esm/icons/swords.mjs
-var __iconData$5 = {
+var __iconData$6 = {
 	name: "swords",
 	size: 24,
 	node: [
@@ -12624,10 +12647,10 @@ var __iconData$5 = {
 		}]
 	]
 };
-__iconData$5.node;
-var Swords = createLucideIcon(__iconData$5);
+__iconData$6.node;
+var Swords = createLucideIcon(__iconData$6);
 // node_modules/lucide-react/dist/esm/icons/terminal.mjs
-var __iconData$4 = {
+var __iconData$5 = {
 	name: "terminal",
 	size: 24,
 	node: [["path", {
@@ -12638,10 +12661,10 @@ var __iconData$4 = {
 		key: "1yngyt"
 	}]]
 };
-__iconData$4.node;
-var Terminal = createLucideIcon(__iconData$4);
+__iconData$5.node;
+var Terminal = createLucideIcon(__iconData$5);
 // node_modules/lucide-react/dist/esm/icons/trash.mjs
-var __iconData$3 = {
+var __iconData$4 = {
 	name: "trash",
 	size: 24,
 	node: [
@@ -12668,10 +12691,10 @@ var __iconData$3 = {
 	],
 	aliases: ["trash-2"]
 };
-__iconData$3.node;
-var Trash = createLucideIcon(__iconData$3);
+__iconData$4.node;
+var Trash = createLucideIcon(__iconData$4);
 // node_modules/lucide-react/dist/esm/icons/triangle-exclamation-point.mjs
-var __iconData$2 = {
+var __iconData$3 = {
 	name: "triangle-exclamation-point",
 	size: 24,
 	node: [
@@ -12690,10 +12713,10 @@ var __iconData$2 = {
 	],
 	aliases: ["alert-triangle", "triangle-alert"]
 };
-__iconData$2.node;
-var TriangleExclamationPoint = createLucideIcon(__iconData$2);
+__iconData$3.node;
+var TriangleExclamationPoint = createLucideIcon(__iconData$3);
 // node_modules/lucide-react/dist/esm/icons/trophy.mjs
-var __iconData$1 = {
+var __iconData$2 = {
 	name: "trophy",
 	size: 24,
 	node: [
@@ -12723,8 +12746,29 @@ var __iconData$1 = {
 		}]
 	]
 };
+__iconData$2.node;
+var Trophy = createLucideIcon(__iconData$2);
+// node_modules/lucide-react/dist/esm/icons/upload.mjs
+var __iconData$1 = {
+	name: "upload",
+	size: 24,
+	node: [
+		["path", {
+			d: "M12 3v12",
+			key: "1x0j5s"
+		}],
+		["path", {
+			d: "m17 8-5-5-5 5",
+			key: "7q97r8"
+		}],
+		["path", {
+			d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
+			key: "ih7n3h"
+		}]
+	]
+};
 __iconData$1.node;
-var Trophy = createLucideIcon(__iconData$1);
+var Upload = createLucideIcon(__iconData$1);
 // node_modules/lucide-react/dist/esm/icons/x.mjs
 var __iconData = {
 	name: "x",
@@ -12739,636 +12783,15 @@ var __iconData = {
 };
 __iconData.node;
 var X = createLucideIcon(__iconData);
-// src/engine/hybridSearch.ts
-var import_client = require_client();
-var STOP_WORDS = /* @__PURE__ */ new Set([
-	"la",
-	"gi",
-	"cua",
-	"va",
-	"cac",
-	"nhung",
-	"mot",
-	"trong",
-	"cho",
-	"voi",
-	"tai",
-	"tu",
-	"den",
-	"khi",
-	"nao",
-	"co",
-	"duoc",
-	"khong",
-	"hay",
-	"ve",
-	"theo",
-	"tren",
-	"duoi",
-	"bao",
-	"nhieu",
-	"nhu",
-	"the",
-	"sao",
-	"de",
-	"bang",
-	"nay",
-	"do",
-	"o",
-	"bi",
-	"ma",
-	"thi",
-	"se",
-	"da",
-	"dang",
-	"the",
-	"is",
-	"are",
-	"was",
-	"were",
-	"what",
-	"which",
-	"who",
-	"where",
-	"when",
-	"how",
-	"why",
-	"of",
-	"in",
-	"to",
-	"for",
-	"with",
-	"on",
-	"at",
-	"by",
-	"from",
-	"and",
-	"or",
-	"a",
-	"an",
-	"it",
-	"this",
-	"that",
-	"be",
-	"as",
-	"about",
-	"can",
-	"do",
-	"does",
-	"if",
-	"into"
-]);
-function foldVietnamese(input) {
-	return input.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-}
-function tokenize(input, dropStopWords = true) {
-	const raw = foldVietnamese(input).match(/[a-z0-9]+/g) ?? [];
-	if (!dropStopWords) return raw;
-	const filtered = raw.filter((tok) => tok.length >= 2 && !STOP_WORDS.has(tok));
-	return filtered.length > 0 ? filtered : raw.filter((tok) => tok.length >= 2);
-}
-function charNgrams(input, n = 3) {
-	const clean = foldVietnamese(input).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
-	const counts = /* @__PURE__ */ new Map();
-	if (clean.length < n) {
-		if (clean.length > 0) counts.set(clean, 1);
-		return counts;
-	}
-	for (let i = 0; i <= clean.length - n; i += 1) {
-		const gram = clean.slice(i, i + n);
-		if (gram.trim().length < 2) continue;
-		counts.set(gram, (counts.get(gram) ?? 0) + 1);
-	}
-	return counts;
-}
-function cosineSimilarity(a, b) {
-	if (a.size === 0 || b.size === 0) return 0;
-	let dot = 0;
-	let normA = 0;
-	let normB = 0;
-	for (const val of a.values()) normA += val * val;
-	for (const val of b.values()) normB += val * val;
-	const [smaller, larger] = a.size <= b.size ? [a, b] : [b, a];
-	for (const [key, val] of smaller.entries()) {
-		const other = larger.get(key);
-		if (other !== void 0) dot += val * other;
-	}
-	if (normA === 0 || normB === 0) return 0;
-	return dot / (Math.sqrt(normA) * Math.sqrt(normB));
-}
-function extractSnippet(text, queryTokens, maxLen = 220) {
-	const clean = text.replace(/\s+/g, " ").trim();
-	if (clean.length <= maxLen) return clean;
-	const folded = foldVietnamese(clean);
-	let bestPos = -1;
-	for (const tok of queryTokens) {
-		const idx = folded.indexOf(tok);
-		if (idx !== -1 && (bestPos === -1 || idx < bestPos)) bestPos = idx;
-	}
-	if (bestPos === -1) return `${clean.slice(0, maxLen).trimEnd()}…`;
-	const start = Math.max(0, bestPos - 55);
-	const end = Math.min(clean.length, start + maxLen);
-	const prefix = start > 0 ? "…" : "";
-	const suffix = end < clean.length ? "…" : "";
-	return `${prefix}${clean.slice(start, end).trim()}${suffix}`;
-}
-/**
-* Hybrid page retrieval mirroring RAT's BM25 + semantic similarity + RRF fusion.
-* Enforces a lexical/semantic evidence gate so out-of-scope queries return [] cleanly.
-*/
-function hybridSearchPages(documents, query, options = {}) {
-	const trimmed = query.trim();
-	if (!trimmed) return [];
-	const targetDocs = options.docId ? documents.filter((d) => d.id === options.docId) : documents;
-	if (targetDocs.length === 0) return [];
-	const queryTokens = tokenize(trimmed, true);
-	if (queryTokens.length === 0) return [];
-	const uniqueQueryTokens = Array.from(new Set(queryTokens));
-	const queryNgrams = charNgrams(trimmed, 4);
-	const foldedQuery = foldVietnamese(trimmed);
-	const pages = [];
-	for (const doc of targetDocs) {
-		const titleTokens = new Set(tokenize(doc.name, false));
-		for (const page of doc.pages) {
-			const combined = `${page.heading ?? ""} ${page.text}`;
-			const bodyTokens = tokenize(combined, false);
-			const tf = /* @__PURE__ */ new Map();
-			for (const tok of bodyTokens) tf.set(tok, (tf.get(tok) ?? 0) + 1);
-			pages.push({
-				docId: doc.id,
-				docName: doc.name,
-				pageNumber: page.pageNumber,
-				heading: page.heading,
-				text: page.text,
-				bodyTokens,
-				titleTokens,
-				tf,
-				ngrams: charNgrams(`${doc.name} ${combined}`, 4)
-			});
-		}
-	}
-	if (pages.length === 0) return [];
-	const totalDocs = pages.length;
-	const avgLen = pages.reduce((sum, p) => sum + Math.max(1, p.bodyTokens.length), 0) / totalDocs;
-	const df = /* @__PURE__ */ new Map();
-	for (const qt of uniqueQueryTokens) {
-		let count = 0;
-		for (const p of pages) if (p.tf.has(qt) || p.titleTokens.has(qt)) count += 1;
-		df.set(qt, count);
-	}
-	const k1 = 1.5;
-	const b = .75;
-	const queryBigrams = [];
-	for (let i = 0; i < queryTokens.length - 1; i += 1) queryBigrams.push(`${queryTokens[i]} ${queryTokens[i + 1]}`);
-	const scored = pages.map((page) => {
-		let bm25 = 0;
-		const matchedTerms = [];
-		const docLen = Math.max(1, page.bodyTokens.length);
-		const headingFolded = foldVietnamese(page.heading ?? "");
-		const bodyFolded = foldVietnamese(page.text);
-		const fullFolded = `${foldVietnamese(page.docName)} ${headingFolded} ${bodyFolded}`;
-		for (const qt of uniqueQueryTokens) {
-			const freq = page.tf.get(qt) ?? 0;
-			const inTitle = page.titleTokens.has(qt);
-			const inHeading = headingFolded.includes(qt);
-			const substringHit = freq === 0 && qt.length >= 5 && bodyFolded.includes(qt);
-			if (freq > 0 || inTitle || inHeading || substringHit) matchedTerms.push(qt);
-			if (freq > 0) {
-				const docFreq = df.get(qt) ?? 0;
-				const idf = Math.log(1 + (totalDocs - docFreq + .5) / (docFreq + .5));
-				const tfNorm = freq * 2.5 / (freq + k1 * (.25 + b * (docLen / avgLen)));
-				bm25 += idf * tfNorm;
-			} else if (substringHit) bm25 += .35;
-			if (inHeading) bm25 += .65;
-			if (inTitle) bm25 += .4;
-		}
-		let bigramMatches = 0;
-		for (const bg of queryBigrams) if (fullFolded.includes(bg)) {
-			bigramMatches += 1;
-			bm25 += .9;
-		}
-		if (foldedQuery.length >= 5 && (bodyFolded.includes(foldedQuery) || headingFolded.includes(foldedQuery))) bm25 += 2.2;
-		const semantic = cosineSimilarity(queryNgrams, page.ngrams);
-		const coverage = matchedTerms.length / uniqueQueryTokens.length;
-		const hasDistinctiveToken = matchedTerms.some((t) => t.length >= 6);
-		return {
-			page,
-			bm25,
-			semantic,
-			coverage,
-			bigramMatches,
-			hasDistinctiveToken,
-			matchedTerms
-		};
-	});
-	const byBm25 = [...scored].sort((a, b) => b.bm25 - a.bm25);
-	const bySemantic = [...scored].sort((a, b) => b.semantic - a.semantic);
-	const rrfK = 60;
-	const bm25Rank = /* @__PURE__ */ new Map();
-	byBm25.forEach((item, idx) => bm25Rank.set(item.page, idx + 1));
-	const semRank = /* @__PURE__ */ new Map();
-	bySemantic.forEach((item, idx) => semRank.set(item.page, idx + 1));
-	const minScore = options.minScore ?? .28;
-	const hits = [];
-	for (const item of scored) {
-		const strongShortQuery = uniqueQueryTokens.length <= 2 && item.matchedTerms.length >= 1 && item.bm25 >= .7;
-		const strongLongQuery = item.bigramMatches >= 1 || item.hasDistinctiveToken && item.matchedTerms.length >= 1 || item.coverage >= .4 && item.bm25 >= 1.2 || item.semantic >= .48;
-		if (!(strongShortQuery || strongLongQuery)) continue;
-		const rrf = 1 / (rrfK + (bm25Rank.get(item.page) ?? totalDocs)) + 1 / (rrfK + (semRank.get(item.page) ?? totalDocs));
-		const combined = Math.min(1, Math.min(1, item.bm25 / 4.5) * .55 + Math.min(1, item.semantic * 2.2) * .25 + item.coverage * .2 + rrf * 1.5);
-		if (combined < minScore) continue;
-		hits.push({
-			docId: item.page.docId,
-			docName: item.page.docName,
-			pageNumber: item.page.pageNumber,
-			heading: item.page.heading,
-			snippet: extractSnippet(item.page.text, item.matchedTerms.length ? item.matchedTerms : uniqueQueryTokens),
-			score: Number(combined.toFixed(3)),
-			bm25Score: Number(item.bm25.toFixed(3)),
-			semanticScore: Number(item.semantic.toFixed(3)),
-			matchedTerms: item.matchedTerms
-		});
-	}
-	hits.sort((a, b) => b.score - a.score);
-	return hits.slice(0, options.limit ?? 6);
-}
-/**
-* Deterministic verification check (mirrors RAT's verification.py literal/evidence guard).
-* Checks how many key tokens & numbers in the answer appear in the cited source excerpts.
-*/
-function verifyAnswerAgainstEvidence(answerText, evidenceTexts) {
-	const combinedEvidence = foldVietnamese(evidenceTexts.join(" "));
-	const evidenceTokens = new Set(tokenize(combinedEvidence, true));
-	const evidenceNumbers = new Set(combinedEvidence.match(/\d+(?:[.,]\d+)?%?/g) ?? []);
-	const answerTokens = Array.from(new Set(tokenize(answerText, true)));
-	const answerNumbers = Array.from(new Set(foldVietnamese(answerText).match(/\d+(?:[.,]\d+)?%?/g) ?? []));
-	if (answerTokens.length === 0 || combinedEvidence.trim().length === 0) return {
-		passed: false,
-		matchRatio: 0,
-		matchedClaims: 0,
-		totalClaims: 0,
-		label: "chưa khớp nguồn"
-	};
-	let matchedTokens = 0;
-	for (const tok of answerTokens) if (evidenceTokens.has(tok) || tok.length >= 4 && combinedEvidence.includes(tok)) matchedTokens += 1;
-	let numberMismatch = false;
-	for (const num of answerNumbers) if (num.length >= 2 && !evidenceNumbers.has(num) && !combinedEvidence.includes(num)) numberMismatch = true;
-	const ratio = matchedTokens / answerTokens.length;
-	const passed = ratio >= .32 && !numberMismatch;
-	return {
-		passed,
-		matchRatio: Number(ratio.toFixed(2)),
-		matchedClaims: matchedTokens,
-		totalClaims: answerTokens.length,
-		label: passed ? "đạt kiểm tra" : "chưa khớp nguồn"
-	};
-}
-// src/engine/slashCommands.ts
-var BROWSER_ONLY_COMMANDS = /* @__PURE__ */ new Set([
-	"dedup",
-	"tools",
-	"help"
-]);
-function formatBytes(bytes) {
-	if (bytes < 1024) return `${bytes} B`;
-	if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
-	return `${(bytes / 1048576).toFixed(2)} MB`;
-}
-function parseSlashCommandArgv(rawCommand) {
-	const cleaned = rawCommand.trim().replace(/^\/rat\b\s*/i, "").replace(/^\//, "").trim();
-	if (!cleaned) return ["help"];
-	const tokens = [];
-	const regex = /"([^"]*)"|'([^']*)'|(\S+)/g;
-	let match;
-	while ((match = regex.exec(cleaned)) !== null) {
-		const token = match[1] ?? match[2] ?? match[3];
-		if (token !== void 0 && token.length > 0) tokens.push(token);
-	}
-	return tokens.length > 0 ? tokens : ["help"];
-}
-function normalizeExitCode(code, ok) {
-	const n = Number(code);
-	if (n === 0 || n === 1 || n === 2 || n === 3) return n;
-	return ok ? 0 : 1;
-}
-function stringifyCell(value) {
-	if (value === null || value === void 0) return "—";
-	if (typeof value === "string") return value;
-	if (typeof value === "number" || typeof value === "boolean") return String(value);
-	try {
-		return JSON.stringify(value);
-	} catch {
-		return String(value);
-	}
-}
-function parseRatCliEnvelope(envelope, rawCommand) {
-	const exitCode = normalizeExitCode(envelope.exit_code, Boolean(envelope.ok));
-	const blocks = Array.isArray(envelope.view?.blocks) ? envelope.view.blocks : [];
-	const data = envelope.data && typeof envelope.data === "object" ? envelope.data : {};
-	let title = typeof envelope.view?.title === "string" && envelope.view.title.trim() || (envelope.command ? `rat ${envelope.command}` : rawCommand.trim());
-	let summary = typeof envelope.view?.subtitle === "string" && envelope.view.subtitle.trim() || "";
-	let columns = ["Mục", "Nội dung"];
-	let rows = [];
-	let refusalNote;
-	for (const block of blocks) {
-		const bData = block?.data && typeof block.data === "object" ? block.data : {};
-		const bType = (block?.type || "").toLowerCase();
-		if (bType === "table" && Array.isArray(bData.columns) && Array.isArray(bData.rows)) {
-			columns = bData.columns.map((c) => stringifyCell(c));
-			rows = bData.rows.map((r) => Array.isArray(r) ? r.map((cell) => stringifyCell(cell)) : [stringifyCell(r)]);
-			continue;
-		}
-		if (bType === "summary") {
-			const text = typeof bData.text === "string" ? bData.text.trim() : "";
-			const bTitle = typeof bData.title === "string" ? bData.title.trim() : "";
-			if (text && !summary) summary = text;
-			if (exitCode === 3 && text && !refusalNote) refusalNote = text;
-			if (bTitle && text && rows.length === 0) rows.push([bTitle, text]);
-			continue;
-		}
-		if (bType === "details") {
-			const bTitle = typeof bData.title === "string" ? bData.title.trim() : "Chi tiết";
-			const content = typeof bData.content === "string" ? bData.content.trim() : "";
-			if (content) {
-				const lines = content.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-				if (lines.length > 1) {
-					columns = ["Dòng", "Kết quả CLI"];
-					rows = lines.slice(0, 24).map((line, i) => [String(i + 1), line]);
-				} else rows.push([bTitle, content]);
-			}
-			continue;
-		}
-		if ((bType === "kv" || bType === "metrics") && Array.isArray(bData.items)) {
-			for (const item of bData.items) {
-				const k = stringifyCell(item.label ?? item.key ?? item.name);
-				const v = stringifyCell(item.value ?? item.text);
-				rows.push([k, v]);
-			}
-			continue;
-		}
-		if (bType === "list" && Array.isArray(bData.items)) for (const item of bData.items) if (item && typeof item === "object") {
-			const obj = item;
-			rows.push([stringifyCell(obj.title ?? obj.label ?? obj.id ?? "Mục"), stringifyCell(obj.subtitle ?? obj.detail ?? obj.text ?? obj.value ?? "")]);
-		} else rows.push(["•", stringifyCell(item)]);
-	}
-	if (rows.length === 0) {
-		const entries = Object.entries(data);
-		if (entries.length > 0) {
-			if (typeof data.stdout === "string" && data.stdout.trim()) {
-				const lines = data.stdout.trim().split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-				columns = ["Dòng", "Kết quả CLI"];
-				rows = lines.slice(0, 24).map((line, idx) => [String(idx + 1), line]);
-			} else {
-				columns = ["Trường", "Giá trị"];
-				rows = entries.slice(0, 20).map(([k, v]) => [k, stringifyCell(v)]);
-			}
-		} else rows = [["Trạng thái", exitCode === 0 ? "Hoàn tất (exit 0)" : `Kết thúc với mã ${exitCode}`]];
-	}
-	if (exitCode === 3) {
-		const rawReason = refusalNote || typeof data.reason === "string" && data.reason.trim() || typeof data.error === "string" && data.error.trim() || "Lệnh bị từ chối bởi chính sách bảo vệ của RAT CLI (exit 3).";
-		refusalNote = rawReason;
-		if (!summary) summary = rawReason;
-		if (title === rawCommand.trim()) title = "Lệnh bị từ chối (exit 3)";
-	} else if (!summary) {
-		if (exitCode === 0) summary = "Đã thực thi trực tiếp qua RAT Python CLI (rat.cli/1).";
-		else if (exitCode === 2) summary = typeof data.error === "string" && data.error.trim() || "Tham số lệnh không hợp lệ (exit 2).";
-		else summary = typeof data.error === "string" && data.error.trim() || "RAT Python CLI báo lỗi khi thực thi (exit 1).";
-	}
-	return {
-		command: rawCommand.trim(),
-		title,
-		summary,
-		columns,
-		rows,
-		source: "python-cli",
-		exitCode,
-		refusalNote,
-		latencyMs: typeof envelope.latency_ms === "number" ? envelope.latency_ms : void 0,
-		actions: [{
-			label: "Xem trạng thái",
-			command: "/rat status"
-		}, {
-			label: "Danh sách công cụ",
-			command: "/rat tools"
-		}]
-	};
-}
-function executeSlashCommand(rawCommand, documents, notes) {
-	const [sub = "help", ...rest] = rawCommand.trim().replace(/^\/rat\s*/i, "").trim().split(/\s+/);
-	const arg = rest.join(" ").trim();
-	const cmd = sub.toLowerCase();
-	if (cmd === "status") {
-		const totalPages = documents.reduce((sum, d) => sum + d.pages.length, 0);
-		const totalChars = documents.reduce((sum, d) => sum + d.pages.reduce((pSum, p) => pSum + p.text.length, 0), 0);
-		return {
-			command: "/rat status",
-			title: "Trạng thái bàn làm việc RAT",
-			summary: `${documents.length} tài liệu đã đánh chỉ mục (${totalPages} trang · ${Math.round(totalChars / 1e3)}k ký tự) · ${notes.length} ghi chú đã lưu.`,
-			columns: [
-				"Tài liệu",
-				"Loại",
-				"Trang",
-				"Dung lượng",
-				"Danh mục"
-			],
-			rows: documents.map((d) => [
-				d.name,
-				d.kind.toUpperCase(),
-				String(d.pages.length),
-				formatBytes(d.sizeBytes),
-				d.category
-			]),
-			actions: [{
-				label: "Kiểm tra trùng lặp",
-				command: "/rat dedup"
-			}, {
-				label: "Danh sách công cụ",
-				command: "/rat tools"
-			}],
-			source: "browser-fallback",
-			exitCode: 0
-		};
-	}
-	if (cmd === "search") {
-		const query = arg || "tín chỉ";
-		const hits = hybridSearchPages(documents, query, { limit: 6 });
-		return {
-			command: `/rat search ${query}`,
-			title: `Kết quả tìm lai: "${query}"`,
-			summary: hits.length > 0 ? `Tìm thấy ${hits.length} trang khớp bằng BM25 + 3-gram cosine (RRF k=60).` : `Không có trang nào khớp với "${query}" trong ${documents.length} tài liệu hiện có.`,
-			columns: [
-				"Tài liệu",
-				"Trang",
-				"Điểm",
-				"Trích đoạn"
-			],
-			rows: hits.map((h) => [
-				h.docName,
-				`trang ${h.pageNumber}`,
-				h.score.toFixed(2),
-				h.snippet.slice(0, 96) + (h.snippet.length > 96 ? "…" : "")
-			]),
-			actions: [{
-				label: "Xem trạng thái chỉ mục",
-				command: "/rat status"
-			}],
-			source: "browser-fallback",
-			exitCode: 0
-		};
-	}
-	if (cmd === "dedup") {
-		const seen = /* @__PURE__ */ new Map();
-		for (const doc of documents) {
-			const key = doc.name.toLowerCase().replace(/\s*\(\d+\)|\s*v\d+/g, "").trim();
-			const bucket = seen.get(key) ?? [];
-			bucket.push(doc);
-			seen.set(key, bucket);
-		}
-		const dupes = Array.from(seen.entries()).filter(([, list]) => list.length > 1);
-		return {
-			command: "/rat dedup",
-			title: "Kiểm tra tài liệu trùng lặp",
-			summary: dupes.length === 0 ? `Không phát hiện bản sao trùng lặp trong ${documents.length} tài liệu.` : `Phát hiện ${dupes.length} nhóm tài liệu có tên hoặc phiên bản trùng.`,
-			columns: [
-				"Nhóm",
-				"Số bản",
-				"Danh sách tệp"
-			],
-			rows: dupes.length > 0 ? dupes.map(([key, list]) => [
-				key,
-				String(list.length),
-				list.map((d) => d.name).join(", ")
-			]) : [[
-				"Toàn bộ thư viện",
-				"0 trùng",
-				"Tất cả tệp hiện đều duy nhất"
-			]],
-			actions: [{
-				label: "Xem trạng thái chỉ mục",
-				command: "/rat status"
-			}],
-			source: "browser-fallback",
-			exitCode: 0
-		};
-	}
-	if (cmd === "tools") return {
-		command: "/rat tools",
-		title: "Danh mục thao tác RAT Kernel & Core",
-		summary: "Các lệnh chạy trực tiếp ngay tại ô soạn mà không cần rời bàn làm việc.",
-		columns: [
-			"Lệnh / Tiền tố",
-			"Chức năng",
-			"Ví dụ"
-		],
-		rows: [
-			[
-				"agent: / @<lane>",
-				"Chạy tác vụ qua rat_core với kiểm chứng xác định",
-				"agent: kiểm tra kiến trúc"
-			],
-			[
-				"/handoff",
-				"Nén phiên làm việc thành bản bàn giao gọn",
-				"/handoff"
-			],
-			[
-				"/vitals · /history · /evolve",
-				"Mở nhanh tab sức khỏe phiên, lịch sử diff hoặc evolve",
-				"/vitals"
-			],
-			[
-				"ghi chú: <nội dung>",
-				"Lưu nhanh ghi chú Markdown vào sổ tay",
-				"ghi chú: việc cần làm"
-			],
-			[
-				"dịch: <đoạn văn>",
-				"Dịch Anh ↔ Việt cục bộ có chú giải thuật ngữ",
-				"dịch: Reciprocal Rank Fusion"
-			],
-			[
-				"tìm: <từ khóa>",
-				"Tìm kiếm lai BM25 + ngữ nghĩa theo trang tệp",
-				"tìm: Dijkstra"
-			],
-			[
-				"/rat status · /rat dedup",
-				"Thống kê chỉ mục & kiểm tra tệp trùng lặp",
-				"/rat status"
-			]
-		],
-		actions: [{
-			label: "Chạy /rat status",
-			command: "/rat status"
-		}, {
-			label: "Mở vitals",
-			command: "/vitals"
-		}],
-		source: "browser-fallback",
-		exitCode: 0
-	};
-	return {
-		command: "/rat help",
-		title: "Hướng dẫn lệnh /rat",
-		summary: "Gõ câu hỏi tự nhiên, tiền tố lệnh hoặc mở nhanh các góc nhìn của rat_core.",
-		columns: ["Lệnh", "Mô tả"],
-		rows: [
-			["agent: <tác vụ>", "Ủy thác tác vụ cho rat_core (hỗ trợ @claude, @ollama, @agy-claude)"],
-			["/vitals · /handoff", "Kiểm tra sức khỏe ngữ cảnh Claude/Antigravity & nén bàn giao"],
-			["/history · /evolve", "Xem runlog.jsonl + raw diff hoặc gợi ý cải thiện hệ thống"],
-			["/rat status", "Xem toàn bộ tài liệu đã nạp và số trang chỉ mục"],
-			["/rat search <từ khóa>", "Chạy tìm kiếm lai dạng bảng ViewSpec"],
-			["/rat dedup", "Kiểm tra tệp trùng tên / phiên bản"],
-			["/rat debug", "Bật/tắt Chuột Lab kiểm thử trên bản preview"]
-		],
-		actions: [{
-			label: "Xem trạng thái",
-			command: "/rat status"
-		}, {
-			label: "Xem công cụ",
-			command: "/rat tools"
-		}],
-		source: "browser-fallback",
-		exitCode: 0
-	};
-}
-/**
-* Executes a `/rat <cmd>` slash command via POST /api/rat/exec (rat.cli/1 envelope),
-* preserving exit codes 0, 1, 2, and 3 (refused). Gracefully falls back to the
-* in-browser handler if the server or Python CLI is unreachable or does not expose
-* browser-local commands (`dedup`, `tools`, `help`).
-*/
-async function executeSlashCommandWithBridge(rawCommand, documents, notes, fetchImpl = globalThis.fetch) {
-	const argv = parseSlashCommandArgv(rawCommand);
-	const subcommand = (argv[0] ?? "help").toLowerCase();
-	try {
-		const resp = await fetchImpl("/api/rat/exec", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ argv })
-		});
-		if (!(resp.headers?.get?.("content-type") ?? "").includes("application/json") && !resp.ok) return executeSlashCommand(rawCommand, documents, notes);
-		const payload = await resp.json();
-		if (payload.bridgeAvailable === true && payload.envelope?.schema === "rat.cli/1") return parseRatCliEnvelope(payload.envelope, rawCommand);
-		if (payload.bridgeAvailable === false) return executeSlashCommand(rawCommand, documents, notes);
-		if (payload.schema === "rat.cli/1") {
-			const errText = payload.data && typeof payload.data.error === "string" ? payload.data.error : "";
-			if (BROWSER_ONLY_COMMANDS.has(subcommand) && /not in the RAT CLI allowlist/i.test(errText)) return executeSlashCommand(rawCommand, documents, notes);
-			return parseRatCliEnvelope(payload, rawCommand);
-		}
-		return executeSlashCommand(rawCommand, documents, notes);
-	} catch {
-		return executeSlashCommand(rawCommand, documents, notes);
-	}
-}
 // src/engine/workspaceStore.ts
+var import_client = require_client();
 var WORKSPACE_STORAGE_KEY = "rat_workspace_state_v2";
 var DEFAULT_PROJECT_ID = "proj-local-workspace";
 function makeId(prefix) {
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 function deriveConversationTitle(prompt) {
-	const cleaned = prompt.replace(/\s+/g, " ").replace(/^(agent:|@[\w-]+|dịch:|translate:|tìm:|search:|ghi chú:|note:)\s*/i, "").trim();
+	const cleaned = prompt.replace(/\s+/g, " ").replace(/^(agent:|@[\w-]+|\/(build|plan|architect|ask|race|rat|docs|notes|note|translate)|translate:|search:|note:)\s*/i, "").trim();
 	if (!cleaned) return "Untitled thread";
 	return cleaned.length > 52 ? `${cleaned.slice(0, 52).trim()}…` : cleaned;
 }
@@ -13695,10 +13118,7 @@ async function requestUndoPatch(patch, apply) {
 		};
 	}
 }
-var VALID_LANES_SET = new Set(RAT_CORE_LANES);
-function isValidRatCoreAgent(value) {
-	return VALID_LANES_SET.has(value);
-}
+new Set(RAT_CORE_LANES);
 function mapVitalsLevelToHealth(level) {
 	if (level === "red") return "rot";
 	if (level === "yellow") return "drifting";
@@ -13719,7 +13139,7 @@ function formatTokensCompact(tokens) {
 	return String(Math.round(tokens));
 }
 function formatQuotaCompact(rt) {
-	if (!rt) return "chưa nối core";
+	if (!rt) return "core offline";
 	if (!rt.available) return "off";
 	if (rt.quota_source === "unlimited") return "∞ local";
 	const tilde = rt.quota_source === "estimated" ? "~" : "";
@@ -13745,29 +13165,6 @@ function resolveActiveRuntime(status, pinnedLane) {
 		if (matched) return matched;
 	}
 	return status.runtimes.find((r) => r.available && r.healthy) ?? status.runtimes[0] ?? null;
-}
-function validateRaceLanes(lanes) {
-	const unique = [];
-	for (const raw of lanes) {
-		const clean = raw.trim().toLowerCase();
-		if (!isValidRatCoreAgent(clean)) return {
-			ok: false,
-			error: `Lane "${raw}" không hợp lệ.`
-		};
-		if (!unique.includes(clean)) unique.push(clean);
-	}
-	if (unique.length < 2) return {
-		ok: false,
-		error: "Cần chọn ít nhất 2 agent để chạy race."
-	};
-	if (unique.length > 4) return {
-		ok: false,
-		error: "Tối đa 4 agent trong một lượt race."
-	};
-	return {
-		ok: true,
-		lanes: unique
-	};
 }
 function asNumberOrNull(v) {
 	return typeof v === "number" && Number.isFinite(v) ? v : null;
@@ -13827,7 +13224,7 @@ function normalizeRatCoreDietSavings(raw) {
 function normalizeRatCoreStatus(raw) {
 	if (!raw || typeof raw !== "object") return {
 		available: false,
-		reason: "rat_core chưa phản hồi",
+		reason: "rat_core did not respond",
 		auto_triage: true,
 		local_model: "qwen3:4b-instruct",
 		credits: null,
@@ -13871,7 +13268,7 @@ function normalizeRatCoreStatus(raw) {
 function normalizeRatCoreVitals(raw) {
 	if (!raw || typeof raw !== "object") return {
 		available: false,
-		reason: "vitals chưa khả dụng",
+		reason: "vitals unavailable",
 		sessions: [],
 		claude_limits: null,
 		overall: "ok"
@@ -13903,7 +13300,7 @@ function normalizeRatCoreHistory(raw) {
 	if (!raw || typeof raw !== "object") return {
 		available: false,
 		entries: [],
-		reason: "history chưa khả dụng"
+		reason: "history unavailable"
 	};
 	const obj = raw;
 	const entries = (Array.isArray(obj.entries) ? obj.entries : []).filter((e) => Boolean(e && typeof e === "object")).map((e) => ({
@@ -13925,7 +13322,7 @@ function normalizeRatCoreHistory(raw) {
 function normalizeRatCoreEvolve(raw) {
 	if (!raw || typeof raw !== "object") return {
 		available: false,
-		reason: "evolve chưa khả dụng",
+		reason: "evolve unavailable",
 		total_runs: 0,
 		by_agent: [],
 		corrected_count: 0,
@@ -13957,7 +13354,7 @@ function normalizeRatCoreRunResponse(raw) {
 		ok: false,
 		available: false,
 		mode: "unavailable",
-		reason: "không nhận được phản hồi"
+		reason: "no response received"
 	};
 	const obj = raw;
 	const normalizeCand = (c) => ({
@@ -14197,22 +13594,12 @@ var LANE_ACCENTS = [
 function getLaneAccent(index) {
 	return LANE_ACCENTS[Math.abs(Math.floor(index)) % LANE_ACCENTS.length];
 }
-function getCorePhaseLabel(phase, isRace) {
-	switch (phase) {
-		case "worktree": return isRace ? "spinning up worktrees" : "preparing worktree";
-		case "running": return isRace ? "racing lanes" : "running agent";
-		case "verifying": return "verifying claims";
-	}
-}
 function getCorePhaseShort(phase) {
 	switch (phase) {
 		case "worktree": return "worktree";
 		case "running": return "execute";
 		case "verifying": return "verify";
 	}
-}
-function getCorePhaseIndex(phase) {
-	return CORE_TASK_PHASES.indexOf(phase);
 }
 function formatElapsedSeconds(startedAt, now = Date.now()) {
 	return `${(Math.max(0, now - startedAt) / 1e3).toFixed(1)}s`;
@@ -14806,6 +14193,1600 @@ function matchExternalToolSlashCommand(input, tools, enabledIds) {
 	}
 	return null;
 }
+// src/engine/workspaceSync.ts
+var VALID_TOOL_IDS = /* @__PURE__ */ new Set([
+	"documents",
+	"notes",
+	"translate"
+]);
+/**
+* Strip transient streaming flags and large base64 previews before persistence/export.
+*/
+function compactWorkspaceForStorage(snapshot) {
+	return {
+		...snapshot,
+		conversations: snapshot.conversations.slice(0, 60).map((c) => ({
+			...c,
+			messages: c.messages.slice(-60).map((m) => ({
+				...m,
+				streaming: false,
+				attachments: m.attachments?.map((att) => ({
+					...att,
+					base64Data: void 0,
+					previewDataUrl: void 0
+				}))
+			}))
+		}))
+	};
+}
+function buildWorkspaceBundle(snapshot, notes, enabledToolIds, updatedAt = (/* @__PURE__ */ new Date()).toISOString()) {
+	const compact = compactWorkspaceForStorage(snapshot);
+	return {
+		version: 1,
+		updatedAt,
+		projects: compact.projects,
+		activeProjectId: compact.activeProjectId,
+		conversations: compact.conversations,
+		activeConversationId: compact.activeConversationId,
+		notes: notes.slice(0, 300),
+		enabledToolIds: enabledToolIds.filter((id) => VALID_TOOL_IDS.has(id))
+	};
+}
+function normalizeWorkspaceBundle(raw) {
+	if (!raw || typeof raw !== "object") return null;
+	const obj = raw;
+	if (!Array.isArray(obj.projects) || obj.projects.length === 0) return null;
+	if (!Array.isArray(obj.conversations) || obj.conversations.length === 0) return null;
+	const projects = obj.projects.filter((p) => Boolean(p && typeof p === "object" && typeof p.id === "string"));
+	const conversations = obj.conversations.filter((c) => Boolean(c && typeof c === "object" && typeof c.id === "string" && Array.isArray(c.messages)));
+	if (projects.length === 0 || conversations.length === 0) return null;
+	const activeProjectId = typeof obj.activeProjectId === "string" && projects.some((p) => p.id === obj.activeProjectId) ? obj.activeProjectId : projects[0].id;
+	const activeConversationId = typeof obj.activeConversationId === "string" && conversations.some((c) => c.id === obj.activeConversationId) ? obj.activeConversationId : conversations.find((c) => c.projectId === activeProjectId && !c.archived)?.id ?? conversations[0].id;
+	const notes = Array.isArray(obj.notes) ? obj.notes.filter((n) => Boolean(n && typeof n === "object" && typeof n.id === "string")) : [];
+	const rawTools = Array.isArray(obj.enabledToolIds) ? obj.enabledToolIds : null;
+	const enabledToolIds = rawTools ? rawTools.filter((id) => VALID_TOOL_IDS.has(id)) : [
+		"documents",
+		"notes",
+		"translate"
+	];
+	return {
+		version: 1,
+		updatedAt: typeof obj.updatedAt === "string" && obj.updatedAt.trim() ? obj.updatedAt : (/* @__PURE__ */ new Date()).toISOString(),
+		projects,
+		activeProjectId,
+		conversations,
+		activeConversationId,
+		notes,
+		enabledToolIds
+	};
+}
+function hasSubstantiveBrowserData(bundle) {
+	const hasMessages = bundle.conversations.some((c) => c.messages.length > 0);
+	const hasExtraThreads = bundle.conversations.length > 1;
+	const hasExtraProjects = bundle.projects.length > 1;
+	const hasNotes = bundle.notes.length > 0;
+	return hasMessages || hasExtraThreads || hasExtraProjects || hasNotes;
+}
+/**
+* Reconcile local browser state against the server-backed `.rat_workspace.json` file.
+* - If server exists and is valid, hydrate from server.
+* - If server does not exist yet and browser already has threads/notes, migrate browser -> server.
+* - Otherwise keep default/browser state cleanly.
+*/
+function reconcileWorkspaceBundles(browserBundle, serverRaw) {
+	const serverBundle = normalizeWorkspaceBundle(serverRaw);
+	if (serverBundle) return {
+		resolved: serverBundle,
+		source: "server"
+	};
+	if (hasSubstantiveBrowserData(browserBundle)) return {
+		resolved: browserBundle,
+		source: "migrate-browser"
+	};
+	return {
+		resolved: browserBundle,
+		source: "browser"
+	};
+}
+function serializeWorkspaceForExport(bundle) {
+	return JSON.stringify(bundle, null, 2);
+}
+function parseImportedWorkspace(jsonText) {
+	try {
+		const normalized = normalizeWorkspaceBundle(JSON.parse(jsonText));
+		if (!normalized) return {
+			ok: false,
+			error: "Invalid RAT Desk backup file. Expected projects and conversations arrays."
+		};
+		return {
+			ok: true,
+			bundle: normalized
+		};
+	} catch {
+		return {
+			ok: false,
+			error: "Could not parse JSON backup file."
+		};
+	}
+}
+function extractSnapshotFromBundle(bundle) {
+	const base = createDefaultSnapshot();
+	return {
+		projects: bundle.projects.length > 0 ? bundle.projects : base.projects,
+		conversations: bundle.conversations.length > 0 ? bundle.conversations : base.conversations,
+		activeProjectId: bundle.activeProjectId || base.activeProjectId,
+		activeConversationId: bundle.activeConversationId || base.activeConversationId
+	};
+}
+// src/hooks/useWorkspacePersistence.ts
+var STORAGE_NOTES_KEY = "rat_desk_notes_v1";
+function loadStoredNotes() {
+	try {
+		const raw = window.localStorage.getItem(STORAGE_NOTES_KEY);
+		const parsed = raw ? JSON.parse(raw) : [];
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
+}
+function saveStoredNotes(notes) {
+	try {
+		window.localStorage.setItem(STORAGE_NOTES_KEY, JSON.stringify(notes));
+	} catch {}
+}
+function useWorkspacePersistence(notify) {
+	const [workspace, setWorkspace] = (0, import_react.useState)(() => loadWorkspaceSnapshot());
+	const [notes, setNotes] = (0, import_react.useState)(() => loadStoredNotes());
+	const [enabledToolIds, setEnabledToolIds] = (0, import_react.useState)(() => loadEnabledToolIds());
+	const [syncState, setSyncState] = (0, import_react.useState)("fallback");
+	const hydratedRef = (0, import_react.useRef)(false);
+	const saveTimerRef = (0, import_react.useRef)(null);
+	const skipNextRemoteSaveRef = (0, import_react.useRef)(false);
+	const pushToServer = (0, import_react.useCallback)(async (nextWorkspace, nextNotes, nextTools) => {
+		setSyncState("saving");
+		try {
+			const bundle = buildWorkspaceBundle(nextWorkspace, nextNotes, nextTools);
+			if (!(await fetch("/api/workspace", {
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(bundle)
+			})).ok) {
+				setSyncState("fallback");
+				return false;
+			}
+			setSyncState("synced");
+			return true;
+		} catch {
+			setSyncState("fallback");
+			return false;
+		}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		let cancelled = false;
+		const browserBundle = buildWorkspaceBundle(loadWorkspaceSnapshot(), loadStoredNotes(), loadEnabledToolIds());
+		async function hydrate() {
+			try {
+				const resp = await fetch("/api/workspace");
+				if (!resp.ok) {
+					if (!cancelled) {
+						hydratedRef.current = true;
+						setSyncState("fallback");
+					}
+					return;
+				}
+				const data = await resp.json();
+				if (cancelled) return;
+				const { resolved, source } = reconcileWorkspaceBundles(browserBundle, data.exists ? data.workspace : null);
+				hydratedRef.current = true;
+				if (source === "server") {
+					skipNextRemoteSaveRef.current = true;
+					setWorkspace(extractSnapshotFromBundle(resolved));
+					setNotes(resolved.notes);
+					setEnabledToolIds(resolved.enabledToolIds);
+					setSyncState("synced");
+				} else {
+					const ok = await pushToServer(extractSnapshotFromBundle(resolved), resolved.notes, resolved.enabledToolIds);
+					if (!cancelled && ok && source === "migrate-browser") notify("Migrated local threads & notes to workspace storage.");
+				}
+			} catch {
+				if (!cancelled) {
+					hydratedRef.current = true;
+					setSyncState("fallback");
+				}
+			}
+		}
+		hydrate();
+		return () => {
+			cancelled = true;
+		};
+	}, [notify, pushToServer]);
+	(0, import_react.useEffect)(() => {
+		saveWorkspaceSnapshot(workspace);
+	}, [workspace]);
+	(0, import_react.useEffect)(() => {
+		saveStoredNotes(notes);
+	}, [notes]);
+	(0, import_react.useEffect)(() => {
+		saveEnabledToolIds(enabledToolIds);
+	}, [enabledToolIds]);
+	(0, import_react.useEffect)(() => {
+		if (!hydratedRef.current) return;
+		if (skipNextRemoteSaveRef.current) {
+			skipNextRemoteSaveRef.current = false;
+			return;
+		}
+		if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+		saveTimerRef.current = window.setTimeout(() => {
+			pushToServer(workspace, notes, enabledToolIds);
+		}, 550);
+		return () => {
+			if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+		};
+	}, [
+		enabledToolIds,
+		notes,
+		pushToServer,
+		workspace
+	]);
+	return {
+		workspace,
+		setWorkspace,
+		notes,
+		handleCreateNote: (0, import_react.useCallback)((title, content, tags = []) => {
+			const now = (/* @__PURE__ */ new Date()).toISOString();
+			const note = {
+				id: makeId("note"),
+				title: title.trim() || "Untitled note",
+				content,
+				tags,
+				createdAt: now,
+				updatedAt: now
+			};
+			setNotes((prev) => [note, ...prev]);
+		}, []),
+		handleUpdateNote: (0, import_react.useCallback)((id, title, content) => {
+			const now = (/* @__PURE__ */ new Date()).toISOString();
+			setNotes((prev) => prev.map((n) => n.id === id ? {
+				...n,
+				title,
+				content,
+				updatedAt: now
+			} : n));
+		}, []),
+		handleDeleteNote: (0, import_react.useCallback)((id) => {
+			setNotes((prev) => prev.filter((n) => n.id !== id));
+		}, []),
+		enabledToolIds,
+		handleToggleTool: (0, import_react.useCallback)((toolId) => {
+			setEnabledToolIds((prev) => toggleToolEnabled(prev, toolId));
+		}, []),
+		syncState,
+		exportWorkspace: (0, import_react.useCallback)(() => {
+			const json = serializeWorkspaceForExport(buildWorkspaceBundle(workspace, notes, enabledToolIds));
+			const blob = new Blob([json], { type: "application/json" });
+			const url = URL.createObjectURL(blob);
+			const anchor = document.createElement("a");
+			const stamp = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+			anchor.href = url;
+			anchor.download = `rat-desk-workspace-${stamp}.json`;
+			document.body.appendChild(anchor);
+			anchor.click();
+			document.body.removeChild(anchor);
+			URL.revokeObjectURL(url);
+			notify("Exported workspace JSON backup.");
+		}, [
+			enabledToolIds,
+			notes,
+			notify,
+			workspace
+		]),
+		importWorkspaceFromFile: (0, import_react.useCallback)(async (file) => {
+			try {
+				const parsed = parseImportedWorkspace(await file.text());
+				if (!parsed.ok) {
+					notify(parsed.error);
+					return;
+				}
+				const nextSnap = extractSnapshotFromBundle(parsed.bundle);
+				setWorkspace(nextSnap);
+				setNotes(parsed.bundle.notes);
+				setEnabledToolIds(parsed.bundle.enabledToolIds);
+				pushToServer(nextSnap, parsed.bundle.notes, parsed.bundle.enabledToolIds);
+				notify(`Imported ${nextSnap.projects.length} project(s), ${nextSnap.conversations.length} thread(s), and ${parsed.bundle.notes.length} note(s).`);
+			} catch {
+				notify("Could not read workspace backup file.");
+			}
+		}, [notify, pushToServer])
+	};
+}
+// src/engine/hybridSearch.ts
+var STOP_WORDS = /* @__PURE__ */ new Set([
+	"la",
+	"gi",
+	"cua",
+	"va",
+	"cac",
+	"nhung",
+	"mot",
+	"trong",
+	"cho",
+	"voi",
+	"tai",
+	"tu",
+	"den",
+	"khi",
+	"nao",
+	"co",
+	"duoc",
+	"khong",
+	"hay",
+	"ve",
+	"theo",
+	"tren",
+	"duoi",
+	"bao",
+	"nhieu",
+	"nhu",
+	"the",
+	"sao",
+	"de",
+	"bang",
+	"nay",
+	"do",
+	"o",
+	"bi",
+	"ma",
+	"thi",
+	"se",
+	"da",
+	"dang",
+	"the",
+	"is",
+	"are",
+	"was",
+	"were",
+	"what",
+	"which",
+	"who",
+	"where",
+	"when",
+	"how",
+	"why",
+	"of",
+	"in",
+	"to",
+	"for",
+	"with",
+	"on",
+	"at",
+	"by",
+	"from",
+	"and",
+	"or",
+	"a",
+	"an",
+	"it",
+	"this",
+	"that",
+	"be",
+	"as",
+	"about",
+	"can",
+	"do",
+	"does",
+	"if",
+	"into"
+]);
+function foldVietnamese(input) {
+	return input.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function tokenize(input, dropStopWords = true) {
+	const raw = foldVietnamese(input).match(/[a-z0-9]+/g) ?? [];
+	if (!dropStopWords) return raw;
+	const filtered = raw.filter((tok) => tok.length >= 2 && !STOP_WORDS.has(tok));
+	return filtered.length > 0 ? filtered : raw.filter((tok) => tok.length >= 2);
+}
+function charNgrams(input, n = 3) {
+	const clean = foldVietnamese(input).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+	const counts = /* @__PURE__ */ new Map();
+	if (clean.length < n) {
+		if (clean.length > 0) counts.set(clean, 1);
+		return counts;
+	}
+	for (let i = 0; i <= clean.length - n; i += 1) {
+		const gram = clean.slice(i, i + n);
+		if (gram.trim().length < 2) continue;
+		counts.set(gram, (counts.get(gram) ?? 0) + 1);
+	}
+	return counts;
+}
+function cosineSimilarity(a, b) {
+	if (a.size === 0 || b.size === 0) return 0;
+	let dot = 0;
+	let normA = 0;
+	let normB = 0;
+	for (const val of a.values()) normA += val * val;
+	for (const val of b.values()) normB += val * val;
+	const [smaller, larger] = a.size <= b.size ? [a, b] : [b, a];
+	for (const [key, val] of smaller.entries()) {
+		const other = larger.get(key);
+		if (other !== void 0) dot += val * other;
+	}
+	if (normA === 0 || normB === 0) return 0;
+	return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+function extractSnippet(text, queryTokens, maxLen = 220) {
+	const clean = text.replace(/\s+/g, " ").trim();
+	if (clean.length <= maxLen) return clean;
+	const folded = foldVietnamese(clean);
+	let bestPos = -1;
+	for (const tok of queryTokens) {
+		const idx = folded.indexOf(tok);
+		if (idx !== -1 && (bestPos === -1 || idx < bestPos)) bestPos = idx;
+	}
+	if (bestPos === -1) return `${clean.slice(0, maxLen).trimEnd()}…`;
+	const start = Math.max(0, bestPos - 55);
+	const end = Math.min(clean.length, start + maxLen);
+	const prefix = start > 0 ? "…" : "";
+	const suffix = end < clean.length ? "…" : "";
+	return `${prefix}${clean.slice(start, end).trim()}${suffix}`;
+}
+/**
+* Hybrid page retrieval mirroring RAT's BM25 + semantic similarity + RRF fusion.
+* Enforces a lexical/semantic evidence gate so out-of-scope queries return [] cleanly.
+*/
+function hybridSearchPages(documents, query, options = {}) {
+	const trimmed = query.trim();
+	if (!trimmed) return [];
+	const targetDocs = options.docId ? documents.filter((d) => d.id === options.docId) : documents;
+	if (targetDocs.length === 0) return [];
+	const queryTokens = tokenize(trimmed, true);
+	if (queryTokens.length === 0) return [];
+	const uniqueQueryTokens = Array.from(new Set(queryTokens));
+	const queryNgrams = charNgrams(trimmed, 4);
+	const foldedQuery = foldVietnamese(trimmed);
+	const pages = [];
+	for (const doc of targetDocs) {
+		const titleTokens = new Set(tokenize(doc.name, false));
+		for (const page of doc.pages) {
+			const combined = `${page.heading ?? ""} ${page.text}`;
+			const bodyTokens = tokenize(combined, false);
+			const tf = /* @__PURE__ */ new Map();
+			for (const tok of bodyTokens) tf.set(tok, (tf.get(tok) ?? 0) + 1);
+			pages.push({
+				docId: doc.id,
+				docName: doc.name,
+				pageNumber: page.pageNumber,
+				heading: page.heading,
+				text: page.text,
+				bodyTokens,
+				titleTokens,
+				tf,
+				ngrams: charNgrams(`${doc.name} ${combined}`, 4)
+			});
+		}
+	}
+	if (pages.length === 0) return [];
+	const totalDocs = pages.length;
+	const avgLen = pages.reduce((sum, p) => sum + Math.max(1, p.bodyTokens.length), 0) / totalDocs;
+	const df = /* @__PURE__ */ new Map();
+	for (const qt of uniqueQueryTokens) {
+		let count = 0;
+		for (const p of pages) if (p.tf.has(qt) || p.titleTokens.has(qt)) count += 1;
+		df.set(qt, count);
+	}
+	const k1 = 1.5;
+	const b = .75;
+	const queryBigrams = [];
+	for (let i = 0; i < queryTokens.length - 1; i += 1) queryBigrams.push(`${queryTokens[i]} ${queryTokens[i + 1]}`);
+	const scored = pages.map((page) => {
+		let bm25 = 0;
+		const matchedTerms = [];
+		const docLen = Math.max(1, page.bodyTokens.length);
+		const headingFolded = foldVietnamese(page.heading ?? "");
+		const bodyFolded = foldVietnamese(page.text);
+		const fullFolded = `${foldVietnamese(page.docName)} ${headingFolded} ${bodyFolded}`;
+		for (const qt of uniqueQueryTokens) {
+			const freq = page.tf.get(qt) ?? 0;
+			const inTitle = page.titleTokens.has(qt);
+			const inHeading = headingFolded.includes(qt);
+			const substringHit = freq === 0 && qt.length >= 5 && bodyFolded.includes(qt);
+			if (freq > 0 || inTitle || inHeading || substringHit) matchedTerms.push(qt);
+			if (freq > 0) {
+				const docFreq = df.get(qt) ?? 0;
+				const idf = Math.log(1 + (totalDocs - docFreq + .5) / (docFreq + .5));
+				const tfNorm = freq * 2.5 / (freq + k1 * (.25 + b * (docLen / avgLen)));
+				bm25 += idf * tfNorm;
+			} else if (substringHit) bm25 += .35;
+			if (inHeading) bm25 += .65;
+			if (inTitle) bm25 += .4;
+		}
+		let bigramMatches = 0;
+		for (const bg of queryBigrams) if (fullFolded.includes(bg)) {
+			bigramMatches += 1;
+			bm25 += .9;
+		}
+		if (foldedQuery.length >= 5 && (bodyFolded.includes(foldedQuery) || headingFolded.includes(foldedQuery))) bm25 += 2.2;
+		const semantic = cosineSimilarity(queryNgrams, page.ngrams);
+		const coverage = matchedTerms.length / uniqueQueryTokens.length;
+		const hasDistinctiveToken = matchedTerms.some((t) => t.length >= 6);
+		return {
+			page,
+			bm25,
+			semantic,
+			coverage,
+			bigramMatches,
+			hasDistinctiveToken,
+			matchedTerms
+		};
+	});
+	const byBm25 = [...scored].sort((a, b) => b.bm25 - a.bm25);
+	const bySemantic = [...scored].sort((a, b) => b.semantic - a.semantic);
+	const rrfK = 60;
+	const bm25Rank = /* @__PURE__ */ new Map();
+	byBm25.forEach((item, idx) => bm25Rank.set(item.page, idx + 1));
+	const semRank = /* @__PURE__ */ new Map();
+	bySemantic.forEach((item, idx) => semRank.set(item.page, idx + 1));
+	const minScore = options.minScore ?? .28;
+	const hits = [];
+	for (const item of scored) {
+		const strongShortQuery = uniqueQueryTokens.length <= 2 && item.matchedTerms.length >= 1 && item.bm25 >= .7;
+		const strongLongQuery = item.bigramMatches >= 1 || item.hasDistinctiveToken && item.matchedTerms.length >= 1 || item.coverage >= .4 && item.bm25 >= 1.2 || item.semantic >= .48;
+		if (!(strongShortQuery || strongLongQuery)) continue;
+		const rrf = 1 / (rrfK + (bm25Rank.get(item.page) ?? totalDocs)) + 1 / (rrfK + (semRank.get(item.page) ?? totalDocs));
+		const combined = Math.min(1, Math.min(1, item.bm25 / 4.5) * .55 + Math.min(1, item.semantic * 2.2) * .25 + item.coverage * .2 + rrf * 1.5);
+		if (combined < minScore) continue;
+		hits.push({
+			docId: item.page.docId,
+			docName: item.page.docName,
+			pageNumber: item.page.pageNumber,
+			heading: item.page.heading,
+			snippet: extractSnippet(item.page.text, item.matchedTerms.length ? item.matchedTerms : uniqueQueryTokens),
+			score: Number(combined.toFixed(3)),
+			bm25Score: Number(item.bm25.toFixed(3)),
+			semanticScore: Number(item.semantic.toFixed(3)),
+			matchedTerms: item.matchedTerms
+		});
+	}
+	hits.sort((a, b) => b.score - a.score);
+	return hits.slice(0, options.limit ?? 6);
+}
+/**
+* Deterministic verification check (mirrors RAT's verification.py literal/evidence guard).
+* Checks how many key tokens & numbers in the answer appear in the cited source excerpts.
+*/
+function verifyAnswerAgainstEvidence(answerText, evidenceTexts) {
+	const combinedEvidence = foldVietnamese(evidenceTexts.join(" "));
+	const evidenceTokens = new Set(tokenize(combinedEvidence, true));
+	const evidenceNumbers = new Set(combinedEvidence.match(/\d+(?:[.,]\d+)?%?/g) ?? []);
+	const answerTokens = Array.from(new Set(tokenize(answerText, true)));
+	const answerNumbers = Array.from(new Set(foldVietnamese(answerText).match(/\d+(?:[.,]\d+)?%?/g) ?? []));
+	if (answerTokens.length === 0 || combinedEvidence.trim().length === 0) return {
+		passed: false,
+		matchRatio: 0,
+		matchedClaims: 0,
+		totalClaims: 0,
+		label: "unverified"
+	};
+	let matchedTokens = 0;
+	for (const tok of answerTokens) if (evidenceTokens.has(tok) || tok.length >= 4 && combinedEvidence.includes(tok)) matchedTokens += 1;
+	let numberMismatch = false;
+	for (const num of answerNumbers) if (num.length >= 2 && !evidenceNumbers.has(num) && !combinedEvidence.includes(num)) numberMismatch = true;
+	const ratio = matchedTokens / answerTokens.length;
+	const passed = ratio >= .32 && !numberMismatch;
+	return {
+		passed,
+		matchRatio: Number(ratio.toFixed(2)),
+		matchedClaims: matchedTokens,
+		totalClaims: answerTokens.length,
+		label: passed ? "grounded" : "unverified"
+	};
+}
+// src/engine/slashCommands.ts
+var BROWSER_ONLY_COMMANDS = /* @__PURE__ */ new Set([
+	"dedup",
+	"tools",
+	"help"
+]);
+function formatBytes(bytes) {
+	if (bytes < 1024) return `${bytes} B`;
+	if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+	return `${(bytes / 1048576).toFixed(2)} MB`;
+}
+function parseSlashCommandArgv(rawCommand) {
+	const cleaned = rawCommand.trim().replace(/^\/rat\b\s*/i, "").replace(/^\//, "").trim();
+	if (!cleaned) return ["help"];
+	const tokens = [];
+	const regex = /"([^"]*)"|'([^']*)'|(\S+)/g;
+	let match;
+	while ((match = regex.exec(cleaned)) !== null) {
+		const token = match[1] ?? match[2] ?? match[3];
+		if (token !== void 0 && token.length > 0) tokens.push(token);
+	}
+	return tokens.length > 0 ? tokens : ["help"];
+}
+function normalizeExitCode(code, ok) {
+	const n = Number(code);
+	if (n === 0 || n === 1 || n === 2 || n === 3) return n;
+	return ok ? 0 : 1;
+}
+function stringifyCell(value) {
+	if (value === null || value === void 0) return "—";
+	if (typeof value === "string") return value;
+	if (typeof value === "number" || typeof value === "boolean") return String(value);
+	try {
+		return JSON.stringify(value);
+	} catch {
+		return String(value);
+	}
+}
+function parseRatCliEnvelope(envelope, rawCommand) {
+	const exitCode = normalizeExitCode(envelope.exit_code, Boolean(envelope.ok));
+	const blocks = Array.isArray(envelope.view?.blocks) ? envelope.view.blocks : [];
+	const data = envelope.data && typeof envelope.data === "object" ? envelope.data : {};
+	let title = typeof envelope.view?.title === "string" && envelope.view.title.trim() || (envelope.command ? `rat ${envelope.command}` : rawCommand.trim());
+	let summary = typeof envelope.view?.subtitle === "string" && envelope.view.subtitle.trim() || "";
+	let columns = ["Field", "Value"];
+	let rows = [];
+	let refusalNote;
+	for (const block of blocks) {
+		const bData = block?.data && typeof block.data === "object" ? block.data : {};
+		const bType = (block?.type || "").toLowerCase();
+		if (bType === "table" && Array.isArray(bData.columns) && Array.isArray(bData.rows)) {
+			columns = bData.columns.map((c) => stringifyCell(c));
+			rows = bData.rows.map((r) => Array.isArray(r) ? r.map((cell) => stringifyCell(cell)) : [stringifyCell(r)]);
+			continue;
+		}
+		if (bType === "summary") {
+			const text = typeof bData.text === "string" ? bData.text.trim() : "";
+			const bTitle = typeof bData.title === "string" ? bData.title.trim() : "";
+			if (text && !summary) summary = text;
+			if (exitCode === 3 && text && !refusalNote) refusalNote = text;
+			if (bTitle && text && rows.length === 0) rows.push([bTitle, text]);
+			continue;
+		}
+		if (bType === "details") {
+			const bTitle = typeof bData.title === "string" ? bData.title.trim() : "Details";
+			const content = typeof bData.content === "string" ? bData.content.trim() : "";
+			if (content) {
+				const lines = content.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+				if (lines.length > 1) {
+					columns = ["Line", "CLI Output"];
+					rows = lines.slice(0, 24).map((line, i) => [String(i + 1), line]);
+				} else rows.push([bTitle, content]);
+			}
+			continue;
+		}
+		if ((bType === "kv" || bType === "metrics") && Array.isArray(bData.items)) {
+			for (const item of bData.items) {
+				const k = stringifyCell(item.label ?? item.key ?? item.name);
+				const v = stringifyCell(item.value ?? item.text);
+				rows.push([k, v]);
+			}
+			continue;
+		}
+		if (bType === "list" && Array.isArray(bData.items)) for (const item of bData.items) if (item && typeof item === "object") {
+			const obj = item;
+			rows.push([stringifyCell(obj.title ?? obj.label ?? obj.id ?? "Item"), stringifyCell(obj.subtitle ?? obj.detail ?? obj.text ?? obj.value ?? "")]);
+		} else rows.push(["•", stringifyCell(item)]);
+	}
+	if (rows.length === 0) {
+		const entries = Object.entries(data);
+		if (entries.length > 0) {
+			if (typeof data.stdout === "string" && data.stdout.trim()) {
+				const lines = data.stdout.trim().split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+				columns = ["Line", "CLI Output"];
+				rows = lines.slice(0, 24).map((line, idx) => [String(idx + 1), line]);
+			} else {
+				columns = ["Field", "Value"];
+				rows = entries.slice(0, 20).map(([k, v]) => [k, stringifyCell(v)]);
+			}
+		} else rows = [["Status", exitCode === 0 ? "Completed (exit 0)" : `Exited with code ${exitCode}`]];
+	}
+	if (exitCode === 3) {
+		const rawReason = refusalNote || typeof data.reason === "string" && data.reason.trim() || typeof data.error === "string" && data.error.trim() || "Command refused by RAT CLI safety guard (exit 3).";
+		refusalNote = rawReason;
+		if (!summary) summary = rawReason;
+		if (title === rawCommand.trim()) title = "Command refused (exit 3)";
+	} else if (!summary) {
+		if (exitCode === 0) summary = "Executed directly via the local RAT Python CLI (rat.cli/1).";
+		else if (exitCode === 2) summary = typeof data.error === "string" && data.error.trim() || "Invalid command arguments (exit 2).";
+		else summary = typeof data.error === "string" && data.error.trim() || "RAT Python CLI reported an execution error (exit 1).";
+	}
+	return {
+		command: rawCommand.trim(),
+		title,
+		summary,
+		columns,
+		rows,
+		source: "python-cli",
+		exitCode,
+		refusalNote,
+		latencyMs: typeof envelope.latency_ms === "number" ? envelope.latency_ms : void 0,
+		actions: [{
+			label: "Workspace status",
+			command: "/rat status"
+		}, {
+			label: "List commands",
+			command: "/rat tools"
+		}]
+	};
+}
+function executeSlashCommand(rawCommand, documents, notes, workspaceContext) {
+	const [sub = "help", ...rest] = rawCommand.trim().replace(/^\/rat\s*/i, "").trim().split(/\s+/);
+	const arg = rest.join(" ").trim();
+	const cmd = sub.toLowerCase();
+	if (cmd === "status") {
+		const totalPages = documents.reduce((sum, d) => sum + d.pages.length, 0);
+		const totalChars = documents.reduce((sum, d) => sum + d.pages.reduce((pSum, p) => pSum + p.text.length, 0), 0);
+		const hasDocs = documents.length > 0;
+		const summaryParts = [`${documents.length} indexed ${documents.length === 1 ? "document" : "documents"} (${totalPages} ${totalPages === 1 ? "page" : "pages"} · ${Math.round(totalChars / 1e3)}k chars)`, `${notes.length} ${notes.length === 1 ? "note" : "notes"}`];
+		if (typeof workspaceContext?.threadCount === "number") summaryParts.push(`${workspaceContext.threadCount} ${workspaceContext.threadCount === 1 ? "thread" : "threads"}`);
+		const storageLabel = workspaceContext?.storageMode === "synced" ? "Local workspace file (.rat_workspace.json)" : workspaceContext?.storageMode === "saving" ? "Syncing to local workspace file" : "Browser local storage fallback";
+		return {
+			command: "/rat status",
+			title: "RAT Desk Status",
+			summary: summaryParts.join(" · ") + ".",
+			columns: hasDocs ? [
+				"Document",
+				"Type",
+				"Pages",
+				"Size",
+				"Category"
+			] : ["Metric", "Value"],
+			rows: hasDocs ? documents.map((d) => [
+				d.name,
+				d.kind.toUpperCase(),
+				String(d.pages.length),
+				formatBytes(d.sizeBytes),
+				d.category
+			]) : [
+				["Projects", String(workspaceContext?.projectCount ?? 1)],
+				["Threads", String(workspaceContext?.threadCount ?? 1)],
+				["Saved Notes", String(notes.length)],
+				["Indexed Documents", "0 (open /docs to index PDFs or Markdown)"],
+				["Active Route", workspaceContext?.activeRoute || "auto"],
+				["Storage", storageLabel]
+			],
+			actions: [{
+				label: "Check duplicates",
+				command: "/rat dedup"
+			}, {
+				label: "List commands",
+				command: "/rat tools"
+			}],
+			source: "browser-fallback",
+			exitCode: 0
+		};
+	}
+	if (cmd === "search") {
+		const query = arg;
+		if (!query) return {
+			command: "/rat search",
+			title: "Hybrid Document Search",
+			summary: "Provide a search query after /rat search (for example: /rat search architecture).",
+			columns: ["Usage", "Example"],
+			rows: [["/rat search <query>", "/rat search worktree"], ["/docs <query>", "Open the Documents & PDF tool filtered to your query"]],
+			actions: [{
+				label: "Workspace status",
+				command: "/rat status"
+			}],
+			source: "browser-fallback",
+			exitCode: 2
+		};
+		const hits = hybridSearchPages(documents, query, { limit: 6 });
+		return {
+			command: `/rat search ${query}`,
+			title: `Hybrid Search: "${query}"`,
+			summary: hits.length > 0 ? `Found ${hits.length} matching ${hits.length === 1 ? "page" : "pages"} using BM25 + 3-gram cosine (RRF k=60).` : `No pages matched "${query}" across ${documents.length} indexed ${documents.length === 1 ? "document" : "documents"}.`,
+			columns: [
+				"Document",
+				"Page",
+				"Score",
+				"Excerpt"
+			],
+			rows: hits.map((h) => [
+				h.docName,
+				`p.${h.pageNumber}`,
+				h.score.toFixed(2),
+				h.snippet.slice(0, 96) + (h.snippet.length > 96 ? "…" : "")
+			]),
+			actions: [{
+				label: "Workspace status",
+				command: "/rat status"
+			}],
+			source: "browser-fallback",
+			exitCode: 0
+		};
+	}
+	if (cmd === "dedup") {
+		const seen = /* @__PURE__ */ new Map();
+		for (const doc of documents) {
+			const key = doc.name.toLowerCase().replace(/\s*\(\d+\)|\s*v\d+/g, "").trim();
+			const bucket = seen.get(key) ?? [];
+			bucket.push(doc);
+			seen.set(key, bucket);
+		}
+		const dupes = Array.from(seen.entries()).filter(([, list]) => list.length > 1);
+		return {
+			command: "/rat dedup",
+			title: "Duplicate Document Check",
+			summary: dupes.length === 0 ? `No duplicate documents detected across ${documents.length} indexed ${documents.length === 1 ? "file" : "files"}.` : `Detected ${dupes.length} duplicate ${dupes.length === 1 ? "group" : "groups"} with matching filenames or versions.`,
+			columns: [
+				"Group",
+				"Copies",
+				"Files"
+			],
+			rows: dupes.length > 0 ? dupes.map(([key, list]) => [
+				key,
+				String(list.length),
+				list.map((d) => d.name).join(", ")
+			]) : [[
+				"Library",
+				"0 duplicates",
+				"All indexed documents are unique"
+			]],
+			actions: [{
+				label: "Workspace status",
+				command: "/rat status"
+			}],
+			source: "browser-fallback",
+			exitCode: 0
+		};
+	}
+	if (cmd === "tools") return {
+		command: "/rat tools",
+		title: "RAT Desk Command & Tool Directory",
+		summary: "Run these commands directly from the composer without leaving your thread.",
+		columns: [
+			"Command",
+			"Action",
+			"Example"
+		],
+		rows: [
+			[
+				"/build · /plan · /architect · /ask",
+				"Switch active session mode or run one turn in that mode",
+				"/plan refactor auth"
+			],
+			[
+				"/race <prompt>",
+				"Run selected lanes in parallel isolated git worktrees",
+				"/race fix parser edge case"
+			],
+			[
+				"/trim · /handoff",
+				"Trim tool sludge or compress context at zero cloud quota",
+				"/trim"
+			],
+			[
+				"/vitals · /history · /evolve",
+				"Open Health & Quotas, Run History, or Evolve drawer",
+				"/vitals"
+			],
+			[
+				"/docs · /notes · /translate",
+				"Open modular external tools (PDF index, Notes, En↔Vi)",
+				"/note check diff"
+			],
+			[
+				"/rat status · /rat search · /rat dedup",
+				"Inspect workspace index, hybrid search, or duplicate files",
+				"/rat status"
+			]
+		],
+		actions: [{
+			label: "Workspace status",
+			command: "/rat status"
+		}, {
+			label: "Open vitals",
+			command: "/vitals"
+		}],
+		source: "browser-fallback",
+		exitCode: 0
+	};
+	return {
+		command: "/rat help",
+		title: "RAT Command Guide",
+		summary: "Ask a direct engineering question, switch modes, race lanes, or invoke local commands.",
+		columns: ["Command", "Description"],
+		rows: [
+			["/build · /plan · /architect · /ask", "Switch session mode (Shift+Tab cycles modes in the composer)"],
+			["/race <prompt>", "Race 2–4 agents in isolated git worktrees and score verified diffs"],
+			["/vitals · /trim · /handoff", "Inspect session context health, drop tool sludge, or run zero-quota handoff"],
+			["/history · /evolve", "Review verified runlog entries, raw diffs, and local improvement suggestions"],
+			["/docs · /notes · /translate", "Open modular external tools for PDF search, Markdown notes, or translation"],
+			["/rat status · /rat search <query>", "Inspect workspace state or run hybrid BM25 + cosine document search"],
+			["/rat dedup · /rat tools", "Check for duplicate documents or view the full command directory"]
+		],
+		actions: [{
+			label: "Workspace status",
+			command: "/rat status"
+		}, {
+			label: "List commands",
+			command: "/rat tools"
+		}],
+		source: "browser-fallback",
+		exitCode: 0
+	};
+}
+/**
+* Executes a `/rat <cmd>` slash command via POST /api/rat/exec (rat.cli/1 envelope),
+* preserving exit codes 0, 1, 2, and 3 (refused). Gracefully falls back to the
+* in-browser handler if the server or Python CLI is unreachable or does not expose
+* browser-local commands (`dedup`, `tools`, `help`).
+*/
+async function executeSlashCommandWithBridge(rawCommand, documents, notes, fetchImpl = globalThis.fetch, workspaceContext) {
+	const argv = parseSlashCommandArgv(rawCommand);
+	const subcommand = (argv[0] ?? "help").toLowerCase();
+	if (BROWSER_ONLY_COMMANDS.has(subcommand)) return executeSlashCommand(rawCommand, documents, notes, workspaceContext);
+	try {
+		const resp = await fetchImpl("/api/rat/exec", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ argv })
+		});
+		if (!(resp.headers?.get?.("content-type") ?? "").includes("application/json") && !resp.ok) return executeSlashCommand(rawCommand, documents, notes, workspaceContext);
+		const payload = await resp.json();
+		if (payload.bridgeAvailable === true && payload.envelope?.schema === "rat.cli/1") return parseRatCliEnvelope(payload.envelope, rawCommand);
+		if (payload.bridgeAvailable === false) return executeSlashCommand(rawCommand, documents, notes, workspaceContext);
+		if (payload.schema === "rat.cli/1") {
+			const errText = payload.data && typeof payload.data.error === "string" ? payload.data.error : "";
+			if (BROWSER_ONLY_COMMANDS.has(subcommand) && /not in the RAT CLI allowlist/i.test(errText)) return executeSlashCommand(rawCommand, documents, notes, workspaceContext);
+			return parseRatCliEnvelope(payload, rawCommand);
+		}
+		return executeSlashCommand(rawCommand, documents, notes, workspaceContext);
+	} catch {
+		return executeSlashCommand(rawCommand, documents, notes, workspaceContext);
+	}
+}
+// src/hooks/useTurnExecution.ts
+var ALLOWED_IMAGE_MIME = /* @__PURE__ */ new Set([
+	"image/png",
+	"image/jpeg",
+	"image/webp",
+	"image/gif"
+]);
+function readFileAsDataUrl(file) {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+		reader.onerror = () => reject(/* @__PURE__ */ new Error(`Could not read ${file.name}`));
+		reader.readAsDataURL(file);
+	});
+}
+function readIndexedDocuments() {
+	try {
+		const raw = window.localStorage.getItem("rat_desk_custom_docs_v1");
+		const parsed = raw ? JSON.parse(raw) : [];
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
+}
+function computeRouteHint(input, sessionMode, raceMode, raceLaneCount, enabledToolIds) {
+	const trimmed = input.trim();
+	if (!trimmed) return raceMode ? `rat_core · parallel race (${raceLaneCount} lanes)` : null;
+	if (/^\/(build|plan|architect|ask)\b/i.test(trimmed)) return `rat_core · mode ${trimmed.slice(1).split(/\s+/)[0].toLowerCase()}`;
+	if (/^\/trim\b/i.test(trimmed)) return "rat_core · /trim (0 quota)";
+	if (/^\/handoff\b/i.test(trimmed)) return "rat_core · /handoff (0 quota)";
+	if (/^\/vitals\b/i.test(trimmed)) return "drawer · health & quotas";
+	if (/^\/evolve\b/i.test(trimmed)) return "drawer · evolve";
+	if (/^\/history\b/i.test(trimmed)) return "drawer · run history";
+	if (/^\/race\b/i.test(trimmed) || raceMode) return `rat_core · parallel race (${raceLaneCount} lanes)`;
+	if (/^\/rat\b/i.test(trimmed)) return "local CLI bridge";
+	const toolMatch = matchExternalToolSlashCommand(trimmed, DEFAULT_EXTERNAL_TOOLS, enabledToolIds);
+	if (toolMatch) return `external tool · ${DEFAULT_EXTERNAL_TOOLS.find((t) => t.id === toolMatch.toolId)?.shortLabel ?? toolMatch.toolId}`;
+	return `rat_core · ${sessionMode}`;
+}
+function useTurnExecution(opts) {
+	const { workspace, setWorkspace, activeProject, activeConversation, notes, enabledToolIds, syncState, ratCore, raceMode, raceLanes, serverModel, setExpanded, setDrawer, handleCreateNote, notify } = opts;
+	const [composerText, setComposerText] = (0, import_react.useState)("");
+	const [attachments, setAttachments] = (0, import_react.useState)([]);
+	const [isBusy, setIsBusy] = (0, import_react.useState)(false);
+	const [isStreaming, setIsStreaming] = (0, import_react.useState)(false);
+	const abortControllerRef = (0, import_react.useRef)(null);
+	const appendMessageToConversation = (0, import_react.useCallback)((conversationId, message, maybeDeriveTitleFrom) => {
+		setWorkspace((prev) => ({
+			...prev,
+			conversations: prev.conversations.map((c) => {
+				if (c.id !== conversationId) return c;
+				const isDefaultTitle = c.title === "New session" || c.title === "New conversation";
+				const nextTitle = maybeDeriveTitleFrom && (isDefaultTitle || c.messages.length === 0) ? deriveConversationTitle(maybeDeriveTitleFrom) : c.title;
+				return {
+					...c,
+					title: nextTitle,
+					updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+					messages: [...c.messages, message]
+				};
+			})
+		}));
+	}, [setWorkspace]);
+	const updateMessageInConversation = (0, import_react.useCallback)((conversationId, messageId, updater) => {
+		setWorkspace((prev) => ({
+			...prev,
+			conversations: prev.conversations.map((c) => {
+				if (c.id !== conversationId) return c;
+				return {
+					...c,
+					updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+					messages: c.messages.map((m) => m.id === messageId ? updater(m) : m)
+				};
+			})
+		}));
+	}, [setWorkspace]);
+	const handleAttachFiles = (0, import_react.useCallback)(async (fileList) => {
+		const files = Array.from(fileList);
+		if (files.length === 0) return;
+		for (const file of files) {
+			if (ALLOWED_IMAGE_MIME.has(file.type)) {
+				try {
+					const dataUrl = await readFileAsDataUrl(file);
+					const commaIdx = dataUrl.indexOf(",");
+					const base64Data = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : "";
+					setAttachments((prev) => [...prev, {
+						id: makeId("att"),
+						kind: "image",
+						name: file.name,
+						mimeType: file.type,
+						sizeBytes: file.size,
+						previewDataUrl: dataUrl,
+						base64Data
+					}]);
+				} catch {
+					notify(`Could not attach ${file.name}`);
+				}
+				continue;
+			}
+			if (file.name.toLowerCase().endsWith(".pdf")) {
+				if (enabledToolIds.includes("documents")) {
+					setExpanded(true);
+					setDrawer({
+						kind: "tool",
+						toolId: "documents"
+					});
+					notify("Opened Documents & PDF tool to index PDF.");
+				} else notify("Enable the Documents & PDF external tool to index PDFs.");
+				continue;
+			}
+			try {
+				const text = await file.text();
+				setAttachments((prev) => [...prev, {
+					id: makeId("att"),
+					kind: "document",
+					name: file.name,
+					mimeType: file.type || "text/plain",
+					sizeBytes: file.size,
+					textExcerpt: text.slice(0, 12e3)
+				}]);
+			} catch {
+				notify(`Could not read ${file.name}`);
+			}
+		}
+	}, [
+		enabledToolIds,
+		notify,
+		setDrawer,
+		setExpanded
+	]);
+	const handleCheckUndoPatch = (0, import_react.useCallback)(async (messageId, patch) => {
+		if (!activeConversation) return;
+		const convId = activeConversation.id;
+		updateMessageInConversation(convId, messageId, (m) => ({
+			...m,
+			undoState: {
+				status: "checking",
+				message: "Dry-running git apply --reverse…"
+			}
+		}));
+		const res = await requestUndoPatch(patch, false);
+		updateMessageInConversation(convId, messageId, (m) => ({
+			...m,
+			undoState: {
+				status: res.ok ? "confirm" : "conflict",
+				message: res.message || "Dry-run complete."
+			}
+		}));
+	}, [activeConversation, updateMessageInConversation]);
+	const handleApplyUndoPatch = (0, import_react.useCallback)(async (messageId, patch) => {
+		if (!activeConversation) return;
+		const convId = activeConversation.id;
+		updateMessageInConversation(convId, messageId, (m) => ({
+			...m,
+			undoState: {
+				status: "checking",
+				message: "Reverting patch…"
+			}
+		}));
+		const res = await requestUndoPatch(patch, true);
+		updateMessageInConversation(convId, messageId, (m) => ({
+			...m,
+			undoState: {
+				status: res.ok ? "reverted" : "conflict",
+				message: res.message || "Patch revert finished."
+			}
+		}));
+		if (res.ok) notify("Patch reverted cleanly.");
+	}, [
+		activeConversation,
+		notify,
+		updateMessageInConversation
+	]);
+	const handleRunHandoff = (0, import_react.useCallback)(async () => {
+		if (!activeConversation) return;
+		setExpanded(true);
+		const convId = activeConversation.id;
+		const res = await ratCore.runHandoff();
+		const content = res.ok ? `### Context handoff complete\n\n- Tokens: **${res.tokens_before.toLocaleString()} → ${res.tokens_after.toLocaleString()}**\n- Engine: \`${res.used_ollama ? "local Ollama (0 cloud quota)" : "deterministic ledger"}\`\n\n${res.summary || ""}` : `Context handoff could not run: ${res.reason ?? "rat_core unavailable"}.`;
+		appendMessageToConversation(convId, {
+			id: makeId("msg"),
+			role: "assistant",
+			content,
+			createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+			execution: {
+				stage: res.ok ? "completed" : "failed",
+				routeKind: "agent",
+				agent: res.used_ollama ? "ollama" : "rat_core",
+				routeReason: "/handoff context compression",
+				escalated: false,
+				processStatus: res.ok ? "ok" : "error",
+				exitCode: res.ok ? 0 : 1,
+				verification: {
+					status: res.ok ? "verified" : "unverified",
+					label: res.ok ? "handoff complete" : "handoff failed"
+				},
+				steps: [{
+					id: "handoff",
+					label: "Compress session context",
+					status: res.ok ? "done" : "missed"
+				}]
+			}
+		});
+	}, [
+		activeConversation,
+		appendMessageToConversation,
+		ratCore,
+		setExpanded
+	]);
+	const handleRunTrim = (0, import_react.useCallback)(async () => {
+		if (!activeConversation) return;
+		setExpanded(true);
+		const convId = activeConversation.id;
+		const res = await ratCore.runTrim();
+		const content = res.ok ? res.saved > 0 ? `### Session trimmed (0 quota)\n\nDropped **${res.saved.toLocaleString()}** hidden sludge tokens (${res.tokens_before.toLocaleString()} → ${res.tokens_after.toLocaleString()}).` : `Session already clean — no removable tool sludge found (${res.tokens_after.toLocaleString()} tokens).` : `Could not trim session: ${res.reason ?? "rat_core unavailable"}.`;
+		appendMessageToConversation(convId, {
+			id: makeId("msg"),
+			role: "assistant",
+			content,
+			createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+			execution: {
+				stage: res.ok ? "completed" : "failed",
+				routeKind: "agent",
+				agent: "rat_core",
+				routeReason: "/trim in-place token diet",
+				escalated: false,
+				processStatus: res.ok ? "ok" : "error",
+				exitCode: res.ok ? 0 : 1,
+				verification: {
+					status: res.ok ? "verified" : "unverified",
+					label: res.ok ? "trimmed" : "trim failed"
+				},
+				steps: [{
+					id: "trim",
+					label: "Trim tool sludge in-place",
+					status: res.ok ? "done" : "missed"
+				}]
+			}
+		});
+	}, [
+		activeConversation,
+		appendMessageToConversation,
+		ratCore,
+		setExpanded
+	]);
+	const handleStopStreaming = (0, import_react.useCallback)(() => {
+		abortControllerRef.current?.abort();
+		abortControllerRef.current = null;
+		setIsStreaming(false);
+		setIsBusy(false);
+	}, []);
+	const handleSendMessage = (0, import_react.useCallback)(async (overrideInput) => {
+		const rawInput = (overrideInput ?? composerText).trim();
+		const pendingAttachments = overrideInput ? [] : attachments;
+		if (!rawInput && pendingAttachments.length === 0) return;
+		if (!activeConversation || isBusy) return;
+		setExpanded(true);
+		const convId = activeConversation.id;
+		if (!overrideInput) {
+			setComposerText("");
+			setAttachments([]);
+		}
+		const modeMatch = rawInput.match(/^\/(build|plan|architect|ask)(?:\s+([\s\S]+))?$/i);
+		if (modeMatch) {
+			const nextMode = modeMatch[1].toLowerCase();
+			const remainder = (modeMatch[2] ?? "").trim();
+			if (RAT_CORE_MODES.includes(nextMode)) {
+				ratCore.setSessionMode(nextMode);
+				if (!remainder) {
+					notify(`Switched mode to ${nextMode}.`);
+					return;
+				}
+				handleSendMessage(remainder);
+				return;
+			}
+		}
+		if (/^\/handoff\b/i.test(rawInput)) {
+			handleRunHandoff();
+			return;
+		}
+		if (/^\/trim\b/i.test(rawInput)) {
+			handleRunTrim();
+			return;
+		}
+		if (/^\/vitals\b/i.test(rawInput)) {
+			setDrawer({
+				kind: "activity",
+				tab: "health"
+			});
+			ratCore.refreshStatusAndVitals();
+			return;
+		}
+		if (/^\/history\b/i.test(rawInput)) {
+			setDrawer({
+				kind: "activity",
+				tab: "history"
+			});
+			ratCore.refreshHistory();
+			return;
+		}
+		if (/^\/evolve\b/i.test(rawInput)) {
+			setDrawer({
+				kind: "activity",
+				tab: "evolve"
+			});
+			ratCore.refreshEvolve();
+			return;
+		}
+		const toolMatch = matchExternalToolSlashCommand(rawInput, DEFAULT_EXTERNAL_TOOLS, enabledToolIds);
+		if (toolMatch) {
+			if (toolMatch.toolId === "notes" && toolMatch.command === "/note" && toolMatch.arg) {
+				handleCreateNote(deriveConversationTitle(toolMatch.arg), toolMatch.arg, ["Quick note"]);
+				notify("Saved note to Notes tool.");
+				setDrawer({
+					kind: "tool",
+					toolId: "notes"
+				});
+				return;
+			}
+			setDrawer({
+				kind: "tool",
+				toolId: toolMatch.toolId,
+				initialQuery: toolMatch.arg || void 0
+			});
+			return;
+		}
+		const userMsg = {
+			id: makeId("msg"),
+			role: "user",
+			content: rawInput || "Attached files",
+			createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+			attachments: pendingAttachments.length > 0 ? pendingAttachments : void 0
+		};
+		appendMessageToConversation(convId, userMsg, rawInput || pendingAttachments[0]?.name);
+		if (/^\/rat\b/i.test(rawInput)) {
+			setIsBusy(true);
+			try {
+				const cliResult = await executeSlashCommandWithBridge(rawInput, readIndexedDocuments(), notes, globalThis.fetch, {
+					projectCount: workspace.projects.length,
+					threadCount: workspace.conversations.filter((c) => !c.archived).length,
+					activeRoute: ratCore.pinnedLane !== "auto" ? ratCore.pinnedLane : ratCore.status?.route?.agent || "auto",
+					storageMode: syncState
+				});
+				const exitCode = cliResult.exitCode ?? 0;
+				appendMessageToConversation(convId, {
+					id: makeId("msg"),
+					role: "assistant",
+					content: cliResult.summary || cliResult.title,
+					createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+					commandSpec: cliResult,
+					execution: {
+						stage: exitCode === 0 ? "completed" : "failed",
+						routeKind: "tools",
+						agent: cliResult.source === "python-cli" ? "rat-cli" : "local-cli",
+						routeReason: "Local CLI command bridge",
+						escalated: false,
+						processStatus: exitCode === 0 ? "ok" : exitCode === 3 ? "refused" : "error",
+						exitCode,
+						commands: [{
+							command: rawInput,
+							exitCode,
+							latencyMs: cliResult.latencyMs,
+							transport: cliResult.source
+						}],
+						verification: {
+							status: exitCode === 0 ? "verified" : "unverified",
+							label: exitCode === 0 ? "exit 0" : `exit ${exitCode}`
+						},
+						steps: [{
+							id: "cli",
+							label: rawInput,
+							status: exitCode === 0 ? "done" : "missed"
+						}]
+					}
+				});
+			} finally {
+				setIsBusy(false);
+			}
+			return;
+		}
+		const isSlashRace = /^\/race\b/i.test(rawInput);
+		const effectivePrompt = isSlashRace ? rawInput.replace(/^\/race\s*/i, "").trim() : rawInput;
+		const shouldRunRace = isSlashRace || raceMode;
+		const hasImages = pendingAttachments.some((a) => a.kind === "image");
+		if (shouldRunRace || !hasImages && ratCore.pinnedLane !== "auto") {
+			if (!effectivePrompt) {
+				notify("Add a prompt after /race.");
+				return;
+			}
+			setIsBusy(true);
+			setIsStreaming(true);
+			const controller = new AbortController();
+			abortControllerRef.current = controller;
+			try {
+				const runRes = await ratCore.runCoreTask({
+					prompt: effectivePrompt,
+					agent: shouldRunRace ? void 0 : ratCore.pinnedLane,
+					raceAgents: shouldRunRace ? raceLanes : void 0,
+					mode: ratCore.sessionMode,
+					model: ratCore.selectedModel !== "default" ? ratCore.selectedModel : void 0,
+					effort: ratCore.effort,
+					signal: controller.signal
+				});
+				const winner = runRes.winner;
+				const answer = winner?.response || runRes.case_report?.answer || runRes.reason || "No output returned from rat_core.";
+				const verdictStatus = winner?.verdict ?? (runRes.ok ? "low" : "unverified");
+				const trace = {
+					stage: runRes.ok ? "completed" : "failed",
+					routeKind: "agent",
+					agent: winner?.agent || ratCore.pinnedLane,
+					routeReason: shouldRunRace ? `Parallel worktree race (${raceLanes.join(" vs ")})` : `rat_core · ${ratCore.sessionMode} mode`,
+					escalated: false,
+					processStatus: runRes.ok ? "ok" : "error",
+					exitCode: winner?.exit_code ?? (runRes.ok ? 0 : 1),
+					tokens: winner?.tokens ?? runRes.case_report?.cost?.tokens,
+					seconds: winner?.seconds ?? runRes.case_report?.cost?.seconds,
+					taskId: winner?.task_id,
+					diff: winner?.diff,
+					verification: {
+						status: verdictStatus,
+						label: verdictStatus,
+						unsupportedClaims: winner?.unsupported_claims
+					},
+					steps: [{
+						id: "core-run",
+						label: shouldRunRace ? "Multi-agent worktree race" : `Execute in ${ratCore.sessionMode} mode`,
+						status: runRes.ok ? "done" : "missed"
+					}]
+				};
+				appendMessageToConversation(convId, {
+					id: makeId("msg"),
+					role: "assistant",
+					content: answer,
+					createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+					execution: trace,
+					coreRun: runRes.ok ? runRes : void 0,
+					error: runRes.ok ? void 0 : runRes.reason
+				});
+			} finally {
+				abortControllerRef.current = null;
+				setIsStreaming(false);
+				setIsBusy(false);
+			}
+			return;
+		}
+		const assistantId = makeId("msg");
+		const startedAt = Date.now();
+		const controller = new AbortController();
+		abortControllerRef.current = controller;
+		setIsBusy(true);
+		setIsStreaming(true);
+		appendMessageToConversation(convId, {
+			id: assistantId,
+			role: "assistant",
+			content: "",
+			createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+			streaming: true,
+			execution: {
+				stage: "executing",
+				routeKind: "chat",
+				agent: serverModel,
+				routeReason: `${ratCore.sessionMode} mode · streaming`,
+				escalated: false,
+				processStatus: "running",
+				verification: {
+					status: "unverified",
+					label: "streaming"
+				},
+				steps: [{
+					id: "stream",
+					label: "Streaming response",
+					status: "running"
+				}]
+			}
+		});
+		const docAttachmentContext = pendingAttachments.filter((a) => a.kind === "document" && a.textExcerpt).map((a) => `File: ${a.name}\n${a.textExcerpt}`).join("\n\n---\n\n");
+		const historyMessages = [...(activeConversation.messages ?? []).slice(-10).map((m) => ({
+			role: m.role,
+			content: m.content
+		})), {
+			role: "user",
+			content: docAttachmentContext ? `${rawInput}\n\n[Attached context]\n${docAttachmentContext}` : rawInput
+		}];
+		const imagePayload = pendingAttachments.filter((a) => a.kind === "image" && a.base64Data).map((a) => ({
+			mimeType: a.mimeType,
+			data: a.base64Data
+		}));
+		try {
+			const resp = await fetch("/api/chat/stream", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					messages: historyMessages,
+					images: imagePayload,
+					mode: ratCore.sessionMode,
+					projectName: activeProject?.name
+				}),
+				signal: controller.signal
+			});
+			if (!resp.ok || !resp.body) {
+				const errPayload = await resp.json().catch(() => null);
+				const errMsg = errPayload && typeof errPayload.error === "string" && errPayload.error || `Stream request failed (${resp.status})`;
+				updateMessageInConversation(convId, assistantId, (m) => ({
+					...m,
+					content: errMsg,
+					error: errMsg,
+					streaming: false,
+					execution: m.execution ? {
+						...m.execution,
+						stage: "failed"
+					} : void 0
+				}));
+				return;
+			}
+			const reader = resp.body.getReader();
+			const decoder = new TextDecoder();
+			let buffer = "";
+			let accumulated = "";
+			let finalModel = serverModel;
+			let finalTokens = null;
+			while (true) {
+				const { value, done } = await reader.read();
+				if (done) break;
+				buffer += decoder.decode(value, { stream: true });
+				const frames = buffer.split("\n\n");
+				buffer = frames.pop() ?? "";
+				for (const frame of frames) {
+					if (!frame.trim()) continue;
+					let eventName = "";
+					const dataLines = [];
+					for (const line of frame.split("\n")) if (line.startsWith("event:")) eventName = line.slice(6).trim();
+					else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
+					if (dataLines.length === 0) continue;
+					try {
+						const payload = JSON.parse(dataLines.join("\n"));
+						const kind = typeof payload.type === "string" && payload.type ? payload.type : eventName || "message";
+						if (typeof payload.model === "string" && payload.model) finalModel = payload.model;
+						if (kind === "delta") {
+							const chunk = typeof payload.text === "string" ? payload.text : typeof payload.delta === "string" ? payload.delta : "";
+							if (chunk) {
+								accumulated += chunk;
+								updateMessageInConversation(convId, assistantId, (m) => ({
+									...m,
+									content: accumulated
+								}));
+							}
+						} else if (kind === "done") {
+							if (typeof payload.tokens === "number" && Number.isFinite(payload.tokens)) finalTokens = payload.tokens;
+						} else if (kind === "error") {
+							const errMsg = typeof payload.message === "string" ? payload.message : typeof payload.error === "string" ? payload.error : "Stream error.";
+							updateMessageInConversation(convId, assistantId, (m) => ({
+								...m,
+								content: accumulated || errMsg,
+								error: errMsg,
+								streaming: false,
+								execution: m.execution ? {
+									...m.execution,
+									stage: "failed"
+								} : void 0
+							}));
+						}
+					} catch {}
+				}
+			}
+			const seconds = Number(((Date.now() - startedAt) / 1e3).toFixed(2));
+			updateMessageInConversation(convId, assistantId, (m) => ({
+				...m,
+				content: accumulated || m.content || "(no output)",
+				streaming: false,
+				execution: {
+					stage: m.error ? "failed" : "completed",
+					routeKind: "chat",
+					agent: finalModel,
+					routeReason: `${ratCore.sessionMode} mode`,
+					escalated: false,
+					processStatus: m.error ? "error" : "ok",
+					seconds,
+					tokens: finalTokens,
+					verification: {
+						status: m.error ? "unverified" : "low",
+						label: m.error ? "error" : "streamed"
+					},
+					steps: [{
+						id: "stream",
+						label: "Streamed reply",
+						status: m.error ? "missed" : "done"
+					}]
+				}
+			}));
+			ratCore.refreshPrepaidQuota();
+		} catch (err) {
+			const aborted = err instanceof DOMException && err.name === "AbortError";
+			const errMsg = aborted ? "Generation stopped." : err instanceof Error ? err.message : "Stream connection failed.";
+			updateMessageInConversation(convId, assistantId, (m) => ({
+				...m,
+				content: m.content || errMsg,
+				error: aborted ? void 0 : errMsg,
+				streaming: false,
+				execution: m.execution ? {
+					...m.execution,
+					stage: aborted ? "completed" : "failed"
+				} : void 0
+			}));
+		} finally {
+			abortControllerRef.current = null;
+			setIsStreaming(false);
+			setIsBusy(false);
+		}
+	}, [
+		activeConversation,
+		activeProject?.name,
+		appendMessageToConversation,
+		attachments,
+		composerText,
+		enabledToolIds,
+		handleCreateNote,
+		handleRunHandoff,
+		handleRunTrim,
+		isBusy,
+		notes,
+		notify,
+		raceLanes,
+		raceMode,
+		ratCore,
+		serverModel,
+		setDrawer,
+		setExpanded,
+		syncState,
+		updateMessageInConversation,
+		workspace.conversations,
+		workspace.projects.length
+	]);
+	return {
+		composerText,
+		setComposerText,
+		attachments,
+		setAttachments,
+		isBusy,
+		isStreaming,
+		handleAttachFiles,
+		handleCheckUndoPatch,
+		handleApplyUndoPatch,
+		handleRunHandoff,
+		handleRunTrim,
+		handleStopStreaming,
+		handleSendMessage
+	};
+}
 // node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
@@ -14852,7 +15833,8 @@ function SidebarToolIcon({ id }) {
 	if (id === "translate") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Languages, { className: "h-3.5 w-3.5 shrink-0 text-[var(--accent)]" });
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Puzzle, { className: "h-3.5 w-3.5 shrink-0 text-[var(--accent)]" });
 }
-function WorkspaceSidebar({ open, onCollapse, projects, activeProject, onSelectProject, onCreateProject, conversations, activeConversationId, onSelectConversation, onCreateConversation, onRenameConversation, onArchiveConversation, onDeleteConversation, recentRuns, onInspectRun, enabledTools, activeToolId, onOpenTool, onManageTools }) {
+function WorkspaceSidebar({ open, onCollapse, projects, activeProject, onSelectProject, onCreateProject, conversations, activeConversationId, onSelectConversation, onCreateConversation, onRenameConversation, onArchiveConversation, onDeleteConversation, recentRuns, onInspectRun, enabledTools, activeToolId, onOpenTool, onManageTools, docCount, noteCount, syncState, onExportWorkspace, onImportWorkspace }) {
+	const importInputRef = (0, import_react.useRef)(null);
 	const [search, setSearch] = (0, import_react.useState)("");
 	const [showArchived, setShowArchived] = (0, import_react.useState)(false);
 	const [creatingProject, setCreatingProject] = (0, import_react.useState)(false);
@@ -14890,16 +15872,16 @@ function WorkspaceSidebar({ open, onCollapse, projects, activeProject, onSelectP
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--hairline)] px-3.5",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "font-display text-[15px] font-semibold tracking-tight text-[var(--ink)] whitespace-nowrap",
-					children: "desk"
+					className: "font-hand text-[21px] leading-none text-[var(--ink)] whitespace-nowrap",
+					children: "rat desk"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-1",
+					className: "flex items-center gap-1.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						"data-testid": "sidebar-new-chat",
 						onClick: onCreateConversation,
 						title: "New thread",
-						className: "inline-flex h-7 items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 text-[12px] font-medium text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] cursor-pointer whitespace-nowrap",
+						className: "rat-hand-btn rat-hand-btn-primary h-7 px-2.5 text-[12px] font-medium",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "New" })]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
@@ -15143,6 +16125,7 @@ function WorkspaceSidebar({ open, onCollapse, projects, activeProject, onSelectP
 					className: "space-y-0.5",
 					children: enabledTools.map((tool) => {
 						const isOpen = activeToolId === tool.id;
+						const itemCount = tool.id === "documents" ? docCount : tool.id === "notes" ? noteCount : null;
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							"data-testid": `sidebar-tool-${tool.id}`,
@@ -15154,12 +16137,59 @@ function WorkspaceSidebar({ open, onCollapse, projects, activeProject, onSelectP
 									className: "truncate",
 									children: tool.shortLabel
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "shrink-0 font-mono-tabular text-[10.5px] text-[var(--muted)]",
-								children: tool.slashCommands[0]?.cmd.trim()
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "flex shrink-0 items-center gap-1.5 font-mono-tabular text-[10.5px] text-[var(--muted)]",
+								children: [itemCount !== null && itemCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[var(--ink-secondary)]",
+									children: itemCount
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tool.slashCommands[0]?.cmd.trim() })]
 							})]
 						}, tool.id);
 					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex shrink-0 items-center justify-between gap-2 border-t border-[var(--hairline)] px-3 py-2 text-[11px] text-[var(--muted)]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"data-testid": "workspace-sync-status",
+					className: `truncate font-mono-tabular ${syncState === "synced" ? "text-[var(--ok)]" : syncState === "saving" ? "text-[var(--accent)]" : "text-[var(--muted)]"}`,
+					title: syncState === "synced" ? "Synced to local .rat_workspace.json" : syncState === "saving" ? "Saving workspace to disk…" : "Using browser localStorage fallback",
+					children: syncState === "synced" ? "saved locally" : syncState === "saving" ? "saving…" : "browser cache"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex shrink-0 items-center gap-1",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							ref: importInputRef,
+							type: "file",
+							accept: "application/json,.json",
+							className: "hidden",
+							onChange: (e) => {
+								const file = e.target.files?.[0];
+								if (file) {
+									onImportWorkspace(file);
+									e.target.value = "";
+								}
+							}
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "workspace-export-btn",
+							onClick: onExportWorkspace,
+							title: "Export workspace JSON backup",
+							"aria-label": "Export workspace JSON backup",
+							className: "inline-flex h-6 items-center gap-1 rounded px-1.5 text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Export" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "workspace-import-btn",
+							onClick: () => importInputRef.current?.click(),
+							title: "Import workspace JSON backup",
+							"aria-label": "Import workspace JSON backup",
+							className: "inline-flex h-6 items-center gap-1 rounded px-1.5 text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Import" })]
+						})
+					]
 				})]
 			})
 		]
@@ -15674,18 +16704,33 @@ function ConversationView({ projectName, messages, activeTask, raceMode, selecte
 				className: "space-y-2",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "font-mono-tabular text-[12px] text-[var(--muted)]",
+						className: "flex flex-wrap items-baseline gap-1.5 text-[var(--muted)]",
 						children: [
-							"desk · ",
-							projectName || "Local Workspace",
-							" ·",
-							" ",
-							hasGeminiKey ? "local + gemini ready" : "local-first"
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-hand text-[16px] leading-none text-[var(--ink-secondary)]",
+								children: "desk"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								children: "·"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-hand text-[16px] leading-none",
+								children: projectName || "Local Workspace"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								children: "·"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-hand text-[15px] leading-none text-[var(--ok)]",
+								children: hasGeminiKey ? "local + gemini ready" : "local-first"
+							})
 						]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						className: "font-display text-[26px] font-semibold tracking-tight text-[var(--ink)] sm:text-[30px]",
-						children: "One calm desk for agents, races, and verified diffs"
+						className: "font-hand text-[32px] leading-[1.12] text-[var(--ink)] sm:text-[36px]",
+						children: "one calm desk for agents, races, and verified diffs"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 						className: "max-w-[64ch] text-[14px] leading-[1.65] text-[var(--ink-secondary)]",
@@ -15713,24 +16758,33 @@ function ConversationView({ projectName, messages, activeTask, raceMode, selecte
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-center gap-2",
+				className: "flex flex-wrap items-center gap-2.5 pt-0.5",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: onOpenPalette,
-						className: "rat-hand-btn rat-hand-btn-soft px-3.5 py-1.5 text-[13px] font-medium",
-						children: "⌘K Jump & Commands"
+						className: "rat-hand-btn rat-hand-btn-soft px-4 py-1.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
+							className: "font-mono-tabular text-[11px] opacity-80",
+							children: "⌘K"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-hand text-[15.5px] leading-none",
+							children: "Jump & Commands"
+						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: onToggleRaceMode,
-						className: "rat-hand-btn px-3.5 py-1.5 text-[13px] font-medium",
-						children: raceMode ? "Race Armed" : "Parallel --race"
+						className: "rat-hand-btn px-4 py-1.5",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-hand text-[15.5px] leading-none",
+							children: raceMode ? "Race Armed" : "Parallel Race"
+						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: () => onRunQuickPrompt("/rat status"),
-						className: "rat-hand-btn px-3.5 py-1.5 font-mono-tabular text-[12.5px]",
+						className: "rat-hand-btn px-4 py-1.5 font-mono-tabular text-[12px]",
 						children: "/rat status"
 					})
 				]
@@ -15743,7 +16797,7 @@ function ConversationView({ projectName, messages, activeTask, raceMode, selecte
 		"data-testid": "conversation-stream",
 		className: "min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "mx-auto w-full max-w-[920px] space-y-6",
+			className: "mx-auto w-full max-w-[820px] space-y-5",
 			children: [messages.map((msg) => {
 				if (msg.role === "user") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "workspace-fade-in space-y-2",
@@ -15780,9 +16834,10 @@ function ConversationView({ projectName, messages, activeTask, raceMode, selecte
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "flex items-start gap-2.5",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "min-w-0 flex-1 rounded-2xl border border-dashed border-[var(--border-ink)] bg-[var(--sticker)]/75 px-3.5 py-2 text-[13.5px] leading-relaxed text-[var(--ink)]",
+							"data-testid": "user-ask-slip",
+							className: "rat-ask-slip min-w-0 flex-1 px-4 py-3 text-[14px] leading-relaxed text-[var(--ink)]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "mr-2.5 font-mono-tabular text-[10.5px] font-medium uppercase tracking-wider text-[var(--accent)]",
+								className: "mr-2.5 inline-block font-hand text-[15px] leading-none tracking-wide text-[var(--accent)]",
 								children: "ASK"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "whitespace-pre-wrap break-words",
@@ -15797,62 +16852,77 @@ function ConversationView({ projectName, messages, activeTask, raceMode, selecte
 				const verTone = verStatus === "verified" ? "text-[var(--ok)]" : verStatus === "rejected" ? "text-[var(--danger)]" : verStatus === "low" ? "text-[var(--warn)]" : "text-[var(--muted)]";
 				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 					"data-testid": `assistant-message-${msg.id}`,
-					className: "workspace-fade-in group space-y-2.5 border-b border-[var(--border)] pb-5 last:border-b-0 last:pb-1",
+					className: "rat-reply-slip workspace-fade-in group space-y-3 px-4 py-3.5 sm:px-5 sm:py-4",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center justify-between gap-2 text-[11.5px]",
+							className: "flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[var(--border-ink)]/50 pb-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-1.5 font-mono-tabular text-[var(--muted)]",
+								className: "flex flex-wrap items-baseline gap-1.5 text-[var(--muted)]",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-medium text-[var(--ink)]",
-										children: exec?.agent || "Chuột"
+										className: "font-hand text-[17.5px] leading-none text-[var(--ink)]",
+										children: exec?.agent || "rat desk"
 									}),
 									exec?.escalated && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										"aria-hidden": "true",
 										children: "·"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[var(--warn)]",
+										className: "font-hand text-[14px] leading-none text-[var(--warn)]",
 										children: "escalated"
 									})] }),
 									exec && exec.stage !== "completed" && msg.streaming && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										"aria-hidden": "true",
 										children: "·"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "inline-flex items-center gap-1 text-[var(--accent)]",
+										className: "inline-flex items-center gap-1 font-hand text-[14.5px] leading-none text-[var(--accent)]",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3 w-3 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: exec.stage })]
 									})] }),
 									exec && !msg.streaming && verStatus !== "unverified" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										"aria-hidden": "true",
 										children: "·"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: `inline-flex items-center gap-1 ${verTone}`,
-										children: [verStatus === "verified" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3 w-3" }) : verStatus === "rejected" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "h-3 w-3" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleExclamationPoint, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: exec.verification.label })]
+									}), verStatus === "verified" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "rat-verified-stamp font-hand text-[13.5px] leading-none",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: exec.verification.label })]
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: `inline-flex items-center gap-1 font-hand text-[14px] leading-none ${verTone}`,
+										children: [verStatus === "rejected" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "h-3 w-3" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleExclamationPoint, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: exec.verification.label })]
 									})] }),
 									exec?.seconds != null && !msg.streaming && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										"aria-hidden": "true",
 										children: "·"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [exec.seconds, "s"] })] })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono-tabular text-[11px]",
+										children: [exec.seconds, "s"]
+									})] })
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-1",
+								className: "flex items-center gap-1.5",
 								children: [!msg.streaming && msg.content && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => handleCopy(msg),
-									className: "inline-flex h-6 items-center gap-1 rounded-full px-2 text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
-									children: copiedId === msg.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-[var(--ok)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "copied" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "copy" })] })
+									className: "rat-sticker-btn h-6 px-2.5",
+									children: copiedId === msg.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-[var(--ok)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-hand text-[13.5px] leading-none",
+										children: "copied"
+									})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-hand text-[13.5px] leading-none",
+										children: "copy"
+									})] })
 								}), exec && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									"data-testid": "inspect-execution-btn",
 									onClick: () => onInspectMessage(msg.id),
-									className: `inline-flex h-6 items-center gap-1 rounded-full px-2 text-[11px] transition-colors cursor-pointer ${isInspected ? "bg-[var(--accent-subtle)] font-medium text-[var(--accent)]" : "text-[var(--muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)]"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isInspected ? "trace open" : "trace" })]
+									className: `rat-sticker-btn h-6 px-2.5 ${isInspected ? "rat-hand-btn-soft" : ""}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-hand text-[13.5px] leading-none",
+										children: isInspected ? "trace open" : "trace"
+									})]
 								})]
 							})]
 						}),
 						msg.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							role: "alert",
-							className: "rounded-2xl border border-[var(--danger)]/35 bg-[var(--danger-subtle)] px-3.5 py-2 text-[12.5px] text-[var(--ink)]",
+							className: "rounded-xl border border-dashed border-[var(--danger)]/50 bg-[var(--danger-subtle)] px-3.5 py-2 text-[12.5px] text-[var(--ink)]",
 							children: msg.error
 						}),
 						msg.content && (!msg.error || msg.content.trim() !== msg.error.trim()) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -15870,7 +16940,7 @@ function ConversationView({ projectName, messages, activeTask, raceMode, selecte
 							onApplyUndoPatch
 						}),
 						msg.commandSpec && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-2 rounded-2xl border border-[var(--border)] bg-[var(--sticker)] p-3.5",
+							className: "space-y-2 rounded-xl border border-dashed border-[var(--border-ink)] bg-[var(--bg-surface)]/80 p-3.5",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex flex-wrap items-center justify-between gap-2 text-[11.5px]",
@@ -15914,14 +16984,14 @@ function ConversationView({ projectName, messages, activeTask, raceMode, selecte
 									children: msg.commandSpec.actions.map((act) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => onRunQuickPrompt(act.command),
-										className: "rounded-full border border-[var(--border-ink)] bg-[var(--bg-elevated)] px-2.5 py-0.5 font-mono-tabular text-[11px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--line)] hover:text-[var(--ink)] cursor-pointer",
+										className: "rounded-full border border-[var(--border-ink)] bg-[var(--bg-elevated)] px-2.5 py-0.5 font-hand text-[14px] leading-snug text-[var(--ink-secondary)] transition-colors hover:border-[var(--line)] hover:text-[var(--ink)] cursor-pointer",
 										children: act.label
 									}, act.command))
 								})
 							]
 						}),
 						msg.searchHits && msg.searchHits.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--sticker)]",
+							className: "divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-dashed border-[var(--border-ink)] bg-[var(--bg-surface)]/80",
 							children: msg.searchHits.map((hit) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => onOpenPage(hit.docId, hit.pageNumber, hit.matchedTerms),
@@ -15950,12 +17020,12 @@ function ConversationView({ projectName, messages, activeTask, raceMode, selecte
 						msg.citations && msg.citations.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex flex-wrap items-center gap-2 pt-0.5 text-[11.5px]",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[var(--muted)]",
+								className: "font-hand text-[14.5px] leading-none text-[var(--muted)]",
 								children: "Sources:"
 							}), msg.citations.map((src, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => onOpenPage(src.docId, src.pageNumber),
-								className: "inline-flex items-center gap-1 rounded-full border border-[var(--border-ink)] bg-[var(--sticker)] px-2.5 py-0.5 font-mono-tabular text-[11px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer",
+								className: "inline-flex items-center gap-1 rounded-full border border-[var(--border-ink)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono-tabular text-[11px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: src.docName }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 									className: "text-[var(--muted)]",
 									children: ["p.", src.pageNumber]
@@ -15963,15 +17033,18 @@ function ConversationView({ projectName, messages, activeTask, raceMode, selecte
 							}, `${src.docId}-${src.pageNumber}-${idx}`))]
 						}),
 						!msg.streaming && msg.content && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex items-center gap-2 pt-0.5 text-[11.5px] text-[var(--muted)]",
+							className: "flex items-center gap-2 pt-0.5 text-[var(--muted)]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => handleSave(msg),
 								className: "inline-flex items-center gap-1 rounded-full px-2 py-0.5 transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
 								children: savedId === msg.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-[var(--ok)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[var(--ok)]",
+									className: "font-hand text-[14px] leading-none text-[var(--ok)]",
 									children: "Saved to notes"
-								})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookmarkPlus, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Save note" })] })
+								})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookmarkPlus, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-hand text-[14px] leading-none",
+									children: "Save note"
+								})] })
 							})
 						})
 					]
@@ -16291,8 +17364,8 @@ function resolveComposerShortcuts(input) {
 					label: "exit race"
 				},
 				{
-					keys: "⌘K",
-					label: "jump"
+					keys: "⇧Tab",
+					label: "mode"
 				}
 			]
 		};
@@ -16405,12 +17478,12 @@ function resolveComposerShortcuts(input) {
 				label: "commands"
 			},
 			{
-				keys: "⌘⇧R",
-				label: "race"
+				keys: "⇧Tab",
+				label: "mode"
 			},
 			{
-				keys: "⌘K",
-				label: "jump"
+				keys: "⌘⇧R",
+				label: "race"
 			}
 		]
 	};
@@ -16447,11 +17520,23 @@ var CORE_SLASH_HINTS = [
 	},
 	{
 		cmd: "/vitals",
-		desc: "Inspect runtime quotas, health & run history"
+		desc: "Open Health & Quotas drawer"
+	},
+	{
+		cmd: "/history",
+		desc: "Open Run History & Diff ledger"
+	},
+	{
+		cmd: "/evolve",
+		desc: "Open Evolve diagnostics & proposals"
 	},
 	{
 		cmd: "/rat status",
-		desc: "Check local index and CLI status"
+		desc: "Check local workspace & CLI status"
+	},
+	{
+		cmd: "/rat help",
+		desc: "Show full RAT command guide"
 	}
 ];
 var MODE_ACCENT = {
@@ -16460,11 +17545,24 @@ var MODE_ACCENT = {
 	architect: "text-[var(--slate-ink)]",
 	ask: "text-[var(--accent)]"
 };
+var MODE_DESC = {
+	build: "edit & verify",
+	plan: "read-only steps",
+	architect: "system design",
+	ask: "direct Q&A"
+};
+var EFFORT_DESC = {
+	low: "quick pass",
+	medium: "balanced",
+	high: "deep check",
+	xhigh: "extra deep",
+	max: "thorough"
+};
 function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, isStreaming, attachments, onAttachFiles, onRemoveAttachment, routeHint, sessionMode, onChangeMode, onCycleMode, pinnedLane, onSelectLane, selectedModel, availableModels, onSelectModel, effort, onSelectEffort, raceMode, raceLanes, runtimes, onToggleRaceMode, onToggleRaceLane, toolSlashHints, onOpenPalette, textareaRef, variant = "docked" }) {
 	const fileInputRef = (0, import_react.useRef)(null);
-	const lanePopoverRef = (0, import_react.useRef)(null);
+	const toolbarRef = (0, import_react.useRef)(null);
 	const [dragging, setDragging] = (0, import_react.useState)(false);
-	const [lanePickerOpen, setLanePickerOpen] = (0, import_react.useState)(false);
+	const [openMenu, setOpenMenu] = (0, import_react.useState)(null);
 	const [slashDismissed, setSlashDismissed] = (0, import_react.useState)(false);
 	const [selectedSlashIdx, setSelectedSlashIdx] = (0, import_react.useState)(0);
 	const allSlashHints = (0, import_react.useMemo)(() => {
@@ -16480,12 +17578,12 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 		return combined;
 	}, [toolSlashHints]);
 	(0, import_react.useEffect)(() => {
-		if (!lanePickerOpen) return;
+		if (!openMenu) return;
 		function onDocClick(e) {
-			if (lanePopoverRef.current && !lanePopoverRef.current.contains(e.target)) setLanePickerOpen(false);
+			if (toolbarRef.current && !toolbarRef.current.contains(e.target)) setOpenMenu(null);
 		}
 		function onKey(e) {
-			if (e.key === "Escape") setLanePickerOpen(false);
+			if (e.key === "Escape") setOpenMenu(null);
 		}
 		window.addEventListener("mousedown", onDocClick);
 		window.addEventListener("keydown", onKey);
@@ -16493,7 +17591,7 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 			window.removeEventListener("mousedown", onDocClick);
 			window.removeEventListener("keydown", onKey);
 		};
-	}, [lanePickerOpen]);
+	}, [openMenu]);
 	(0, import_react.useEffect)(() => {
 		if (!isStreaming) return;
 		function onStreamEsc(e) {
@@ -16556,9 +17654,9 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 				setSlashDismissed(true);
 				return;
 			}
-			if (lanePickerOpen) {
+			if (openMenu) {
 				e.preventDefault();
-				setLanePickerOpen(false);
+				setOpenMenu(null);
 				return;
 			}
 			if (value.length > 0) {
@@ -16600,18 +17698,20 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 		setDragging(false);
 		if (e.dataTransfer.files && e.dataTransfer.files.length > 0) onAttachFiles(e.dataTransfer.files);
 	}
+	const activeModelOption = availableModels.find((m) => m.slug === selectedModel);
+	const activeModelLabel = !activeModelOption || activeModelOption.slug === "default" ? "default model" : activeModelOption.label;
 	const canSend = !isBusy && (value.trim().length > 0 || attachments.length > 0);
 	const showAdaptiveActionText = canSend && shortcutCtx.mode !== "chat" && shortcutCtx.mode !== "idle" && shortcutCtx.mode !== "streaming";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: `relative shrink-0 ${variant === "docked" ? "border-t border-[var(--hairline)] bg-[var(--bg-canvas)]/85 px-4 pt-3 pb-3 sm:px-6" : ""}`,
+		className: `relative shrink-0 ${variant === "docked" ? "border-t border-dashed border-[var(--border-ink)]/65 bg-[var(--bg-canvas)]/88 px-4 pt-3 pb-3 sm:px-6" : ""}`,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: variant === "docked" ? "mx-auto w-full max-w-[920px]" : "w-full",
+			className: variant === "docked" ? "mx-auto w-full max-w-[820px]" : "w-full",
 			children: [
 				slashMenuVisible && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					role: "listbox",
 					"aria-label": "Slash commands",
 					"data-testid": "composer-slash-menu",
-					className: "rat-paper-sheet rat-popover-in absolute bottom-full left-4 right-4 z-30 mx-auto mb-2 max-w-[920px] overflow-hidden rounded-xl py-1",
+					className: "rat-paper-sheet rat-popover-in absolute bottom-full left-4 right-4 z-30 mx-auto mb-2 max-w-[820px] overflow-hidden rounded-xl py-1",
 					children: matchingSlashes.map((item, idx) => {
 						const active = idx === clampedSlashIdx;
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -16638,12 +17738,12 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 					},
 					onDragLeave: () => setDragging(false),
 					onDrop: handleDrop,
-					className: `rounded-xl border transition-colors ${dragging ? "border-[var(--accent)] bg-[var(--accent-subtle)]" : "border-[var(--border-ink)] bg-[var(--bg-surface)] focus-within:border-[var(--accent)]"}`,
+					className: `rat-composer-well ${dragging ? "!border-[var(--accent)] !bg-[var(--accent-subtle)]" : ""}`,
 					children: [
 						attachments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex flex-wrap gap-1.5 border-b border-[var(--hairline)] px-3 pt-2.5 pb-2",
+							className: "flex flex-wrap gap-1.5 border-b border-dashed border-[var(--border-ink)]/60 px-3.5 pt-2.5 pb-2",
 							children: attachments.map((att) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11.5px] text-[var(--ink)]",
+								className: "inline-flex items-center gap-1.5 rounded-full border border-[var(--border-ink)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11.5px] text-[var(--ink)]",
 								children: [
 									att.kind === "image" && att.previewDataUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 										src: att.previewDataUrl,
@@ -16665,7 +17765,7 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 							}, att.id))
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "px-3.5 pt-2.5 pb-1.5",
+							className: "px-4 pt-3 pb-2",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
 								ref: textareaRef,
 								rows: variant === "companion" ? 2 : 1,
@@ -16679,26 +17779,53 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-2 border-t border-[var(--hairline)] px-2.5 py-1.5",
+							ref: toolbarRef,
+							className: "rat-composer-rail flex items-center justify-between gap-2 px-3 py-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex min-w-0 items-center gap-0.5 font-mono-tabular text-[11.5px]",
+								className: "flex min-w-0 items-center gap-1",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative inline-flex items-center",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-											"aria-label": "Execution mode",
+										className: "relative",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
 											"data-testid": "composer-mode-select",
+											"aria-label": "Execution mode",
+											"aria-haspopup": "listbox",
+											"aria-expanded": openMenu === "mode",
 											title: "Execution mode (Shift+Tab to cycle)",
-											value: sessionMode,
-											onChange: (e) => onChangeMode(e.target.value),
-											className: `appearance-none rounded-md bg-transparent py-1 pl-1.5 pr-4 font-medium transition-colors hover:bg-[var(--bg-elevated)] outline-none cursor-pointer ${MODE_ACCENT[sessionMode]}`,
-											children: RAT_CORE_MODES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: m,
-												children: m
-											}, m))
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, {
-											"aria-hidden": "true",
-											className: "pointer-events-none absolute right-1 h-3 w-3 text-[var(--muted)]"
+											onClick: () => setOpenMenu((m) => m === "mode" ? null : "mode"),
+											className: `rat-inline-trigger font-hand text-[15.5px] ${MODE_ACCENT[sessionMode]}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sessionMode }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, {
+												"aria-hidden": "true",
+												className: `h-3 w-3 opacity-65 transition-transform duration-150 ${openMenu === "mode" ? "rotate-180" : ""}`
+											})]
+										}), openMenu === "mode" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											role: "listbox",
+											"aria-label": "Choose execution mode",
+											className: "rat-paper-sheet rat-popover-in absolute bottom-full left-0 z-30 mb-2 w-[196px] rounded-xl p-1.5",
+											children: RAT_CORE_MODES.map((m) => {
+												const active = m === sessionMode;
+												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													role: "option",
+													"aria-selected": active,
+													onClick: () => {
+														onChangeMode(m);
+														setOpenMenu(null);
+													},
+													className: `flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors cursor-pointer ${active ? "bg-[var(--accent-subtle)]" : "hover:bg-[var(--bg-elevated)]"}`,
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-baseline gap-2",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: `font-hand text-[15.5px] leading-none ${MODE_ACCENT[m]}`,
+															children: m
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "text-[11px] text-[var(--muted)]",
+															children: MODE_DESC[m]
+														})]
+													}), active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3.5 w-3.5 shrink-0 text-[var(--accent)]" })]
+												}, m);
+											})
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -16707,23 +17834,47 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 										children: "·"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative inline-flex items-center",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-											"aria-label": "Agent routing lane",
+										className: "relative",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
 											"data-testid": "composer-lane-select",
-											value: pinnedLane,
-											onChange: (e) => onSelectLane(e.target.value),
-											className: "appearance-none rounded-md bg-transparent py-1 pl-1.5 pr-4 text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] outline-none cursor-pointer",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "auto",
-												children: "auto"
-											}), RAT_CORE_LANES.map((lane) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: lane,
-												children: lane
-											}, lane))]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, {
-											"aria-hidden": "true",
-											className: "pointer-events-none absolute right-1 h-3 w-3 text-[var(--muted)]"
+											"aria-label": "Agent routing lane",
+											"aria-haspopup": "listbox",
+											"aria-expanded": openMenu === "lane",
+											onClick: () => setOpenMenu((m) => m === "lane" ? null : "lane"),
+											className: "rat-inline-trigger font-hand text-[15.5px] text-[var(--ink-secondary)] hover:text-[var(--ink)]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pinnedLane }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, {
+												"aria-hidden": "true",
+												className: `h-3 w-3 opacity-60 transition-transform duration-150 ${openMenu === "lane" ? "rotate-180" : ""}`
+											})]
+										}), openMenu === "lane" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											role: "listbox",
+											"aria-label": "Choose agent routing lane",
+											className: "rat-paper-sheet rat-popover-in absolute bottom-full left-0 z-30 mb-2 w-[190px] rounded-xl p-1.5",
+											children: ["auto", ...RAT_CORE_LANES].map((lane) => {
+												const active = lane === pinnedLane;
+												const rt = lane === "auto" ? null : runtimes.find((r) => r.name === lane) ?? (lane === "agy-cheap" || lane === "agy-orch" ? runtimes.find((r) => r.name === "agy-gemini") : void 0);
+												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													role: "option",
+													"aria-selected": active,
+													onClick: () => {
+														onSelectLane(lane);
+														setOpenMenu(null);
+													},
+													className: `flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors cursor-pointer ${active ? "bg-[var(--accent-subtle)]" : "hover:bg-[var(--bg-elevated)]"}`,
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-baseline gap-1.5 truncate",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "font-hand text-[15.5px] leading-none text-[var(--ink)]",
+															children: lane
+														}), rt && !rt.available && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "font-hand text-[12.5px] text-[var(--muted)]",
+															children: "offline"
+														})]
+													}), active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3.5 w-3.5 shrink-0 text-[var(--accent)]" })]
+												}, lane);
+											})
 										})]
 									}),
 									availableModels.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -16731,21 +17882,45 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 										className: "hidden text-[var(--border-ink)] sm:inline",
 										children: "·"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative hidden items-center sm:inline-flex",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-											"aria-label": "Model override",
+										className: "relative hidden sm:block",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
 											"data-testid": "composer-model-select",
+											"aria-label": "Model override",
+											"aria-haspopup": "listbox",
+											"aria-expanded": openMenu === "model",
 											title: "Model override",
-											value: selectedModel,
-											onChange: (e) => onSelectModel(e.target.value),
-											className: "max-w-[132px] appearance-none truncate rounded-md bg-transparent py-1 pl-1.5 pr-4 text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] outline-none cursor-pointer",
-											children: availableModels.map((opt) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: opt.slug,
-												children: opt.slug === "default" ? "default model" : opt.label
-											}, opt.slug))
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, {
-											"aria-hidden": "true",
-											className: "pointer-events-none absolute right-1 h-3 w-3 text-[var(--muted)]"
+											onClick: () => setOpenMenu((m) => m === "model" ? null : "model"),
+											className: "rat-inline-trigger max-w-[152px] font-hand text-[15.5px] text-[var(--muted)] hover:text-[var(--ink)]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "truncate",
+												children: activeModelLabel
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, {
+												"aria-hidden": "true",
+												className: `h-3 w-3 shrink-0 opacity-60 transition-transform duration-150 ${openMenu === "model" ? "rotate-180" : ""}`
+											})]
+										}), openMenu === "model" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											role: "listbox",
+											"aria-label": "Choose model override",
+											className: "rat-paper-sheet rat-popover-in absolute bottom-full left-0 z-30 mb-2 max-h-[240px] w-[224px] overflow-y-auto rounded-xl p-1.5",
+											children: availableModels.map((opt) => {
+												const active = opt.slug === selectedModel;
+												const label = opt.slug === "default" ? "default model" : opt.label;
+												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													role: "option",
+													"aria-selected": active,
+													onClick: () => {
+														onSelectModel(opt.slug);
+														setOpenMenu(null);
+													},
+													className: `flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors cursor-pointer ${active ? "bg-[var(--accent-subtle)]" : "hover:bg-[var(--bg-elevated)]"}`,
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "truncate font-hand text-[15px] leading-none text-[var(--ink)]",
+														children: label
+													}), active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3.5 w-3.5 shrink-0 text-[var(--accent)]" })]
+												}, opt.slug);
+											})
 										})]
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -16754,26 +17929,52 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 										children: "·"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative hidden items-center md:inline-flex",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-											"aria-label": "Reasoning effort",
+										className: "relative hidden md:block",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
 											"data-testid": "composer-effort-select",
+											"aria-label": "Reasoning effort",
+											"aria-haspopup": "listbox",
+											"aria-expanded": openMenu === "effort",
 											title: "Reasoning effort",
-											value: effort,
-											onChange: (e) => onSelectEffort(e.target.value),
-											className: "appearance-none rounded-md bg-transparent py-1 pl-1.5 pr-4 text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] outline-none cursor-pointer",
-											children: RAT_CORE_EFFORTS.map((lvl) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: lvl,
-												children: lvl
-											}, lvl))
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, {
-											"aria-hidden": "true",
-											className: "pointer-events-none absolute right-1 h-3 w-3 text-[var(--muted)]"
+											onClick: () => setOpenMenu((m) => m === "effort" ? null : "effort"),
+											className: "rat-inline-trigger font-hand text-[15.5px] text-[var(--muted)] hover:text-[var(--ink)]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: effort }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, {
+												"aria-hidden": "true",
+												className: `h-3 w-3 opacity-60 transition-transform duration-150 ${openMenu === "effort" ? "rotate-180" : ""}`
+											})]
+										}), openMenu === "effort" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											role: "listbox",
+											"aria-label": "Choose reasoning effort",
+											className: "rat-paper-sheet rat-popover-in absolute bottom-full left-0 z-30 mb-2 w-[176px] rounded-xl p-1.5",
+											children: RAT_CORE_EFFORTS.map((lvl) => {
+												const active = lvl === effort;
+												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													role: "option",
+													"aria-selected": active,
+													onClick: () => {
+														onSelectEffort(lvl);
+														setOpenMenu(null);
+													},
+													className: `flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors cursor-pointer ${active ? "bg-[var(--accent-subtle)]" : "hover:bg-[var(--bg-elevated)]"}`,
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-baseline gap-2",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "font-hand text-[15.5px] leading-none text-[var(--ink)]",
+															children: lvl
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "text-[11px] text-[var(--muted)]",
+															children: EFFORT_DESC[lvl]
+														})]
+													}), active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3.5 w-3.5 shrink-0 text-[var(--accent)]" })]
+												}, lvl);
+											})
 										})]
 									})
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex shrink-0 items-center gap-1.5",
+								className: "flex shrink-0 items-center gap-2",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										ref: fileInputRef,
@@ -16794,48 +17995,54 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 										onClick: () => fileInputRef.current?.click(),
 										title: "Attach files or images",
 										"aria-label": "Attach files or images",
-										className: "inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "h-3.5 w-3.5" })
+										className: "inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Paperclip, { className: "h-4 w-4" })
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										ref: lanePopoverRef,
 										className: "relative flex items-center",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: `inline-flex h-7 items-center rounded-lg transition-colors ${raceMode ? "border border-[var(--accent)]/50 bg-[var(--accent-subtle)] text-[var(--ink)]" : "text-[var(--muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)]"}`,
+											className: `inline-flex h-8 items-center rounded-full border-[1.5px] transition-colors ${raceMode ? "border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--ink)] shadow-[0_2px_0_var(--sticker-edge)]" : "border-[var(--line)] bg-[var(--sticker)] text-[var(--ink)] shadow-[0_2px_0_var(--sticker-edge)] hover:bg-[var(--bg-elevated)] dark:border-[var(--border-strong)]"}`,
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												"data-testid": "composer-race-toggle",
 												"aria-pressed": raceMode,
 												onClick: onToggleRaceMode,
 												title: raceMode ? `Parallel --race active (${raceLanes.join(" vs ")})` : "Toggle parallel multi-agent --race mode (⌘⇧R)",
-												className: "inline-flex h-full items-center gap-1 rounded-l-lg pl-2 pr-1 font-mono-tabular text-[11px] font-medium whitespace-nowrap cursor-pointer",
+												className: "inline-flex h-full items-center gap-1.5 rounded-l-full pl-2.5 pr-1.5 font-hand text-[15px] leading-none whitespace-nowrap cursor-pointer",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Swords, {
-													className: `h-3.5 w-3.5 ${raceMode ? "text-[var(--accent)]" : ""}`,
+													className: `h-3.5 w-3.5 ${raceMode ? "text-[var(--accent)]" : "text-[var(--ink-secondary)]"}`,
 													"aria-hidden": "true"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "hidden sm:inline",
-													children: raceMode ? `race ${raceLanes.length}` : "race"
+													children: raceMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+														"race",
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "font-mono-tabular text-[11.5px]",
+															children: raceLanes.length
+														})
+													] }) : "race"
 												})]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												type: "button",
 												"data-testid": "composer-race-lanes-btn",
-												"aria-expanded": lanePickerOpen,
+												"aria-expanded": openMenu === "race",
 												"aria-label": "Choose race agent lanes",
 												title: "Pick 2–4 race lanes",
-												onClick: () => setLanePickerOpen((v) => !v),
-												className: `inline-flex h-full items-center rounded-r-lg px-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer ${raceMode ? "border-l border-[var(--accent)]/25" : ""}`,
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "h-3 w-3" })
+												onClick: () => setOpenMenu((m) => m === "race" ? null : "race"),
+												className: `inline-flex h-full items-center rounded-r-full border-l px-1.5 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer ${raceMode ? "border-[var(--accent)]/35" : "border-[var(--border-ink)]"}`,
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3 w-3 transition-transform duration-150 ${openMenu === "race" ? "rotate-180" : ""}` })
 											})]
-										}), lanePickerOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										}), openMenu === "race" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											role: "dialog",
 											"aria-label": "Select race lanes",
 											"data-testid": "composer-race-popover",
-											className: "rat-paper-sheet rat-popover-in absolute bottom-full right-0 z-30 mb-2 w-[270px] space-y-2 rounded-xl p-3 text-[12px]",
+											className: "rat-paper-sheet rat-popover-in absolute bottom-full right-0 z-30 mb-2 w-[276px] space-y-2.5 rounded-xl p-3.5 text-[12px]",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center justify-between gap-2",
+													className: "flex items-baseline justify-between gap-2",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "font-display text-[13px] font-semibold text-[var(--ink)]",
+														className: "font-hand text-[17px] leading-none text-[var(--ink)]",
 														children: "Parallel Race Lanes"
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 														className: "font-mono-tabular text-[11px] text-[var(--muted)]",
@@ -16854,18 +18061,18 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 															"data-testid": `composer-lane-${lane}`,
 															"aria-pressed": selected,
 															onClick: () => onToggleRaceLane(lane),
-															className: `inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono-tabular text-[11px] transition-colors cursor-pointer ${selected ? "border-[var(--border-ink)] font-medium text-[var(--ink)]" : "border-[var(--border)] bg-[var(--bg-surface)] text-[var(--muted)] hover:border-[var(--border-ink)] hover:text-[var(--ink)]"}`,
+															className: `inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-hand text-[14.5px] leading-snug transition-colors cursor-pointer ${selected ? "border-[var(--line)] text-[var(--ink)] dark:border-[var(--border-strong)]" : "border-[var(--border-ink)] bg-[var(--bg-surface)] text-[var(--muted)] hover:border-[var(--line)] hover:text-[var(--ink)]"}`,
 															style: selected ? { backgroundColor: accent.tint } : void 0,
 															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																"aria-hidden": "true",
 																className: "h-1.5 w-1.5 rounded-full",
 																style: { backgroundColor: selected ? accent.dot : "var(--border-ink)" }
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [lane, rt && !rt.available ? " (off)" : ""] })]
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [lane, rt && !rt.available ? " (offline)" : ""] })]
 														}, lane);
 													})
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-[11px] text-[var(--muted)]",
+													className: "text-[11.5px] leading-relaxed text-[var(--muted)]",
 													children: "Select 2–4 lanes to run in isolated git worktrees and compare verified diffs."
 												})
 											]
@@ -16877,8 +18084,11 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 										onClick: onStopStreaming,
 										"aria-label": "Stop generation (Esc)",
 										title: "Stop generation (Esc)",
-										className: "inline-flex h-7 items-center gap-1.5 rounded-lg border border-[var(--danger)]/45 bg-[var(--danger-subtle)] px-2.5 text-[12px] font-medium text-[var(--danger)] transition-colors hover:bg-[var(--danger)] hover:text-white cursor-pointer whitespace-nowrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Stop" })]
+										className: "rat-hand-btn h-8 border-[var(--danger)] bg-[var(--danger-subtle)] px-3 text-[var(--danger)] hover:!bg-[var(--danger)] hover:!text-white",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-hand text-[15px] leading-none",
+											children: "Stop"
+										})]
 									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										"data-testid": "composer-send-btn",
@@ -16886,11 +18096,14 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 										onClick: onSubmit,
 										"aria-label": `${shortcutCtx.primaryActionLabel} (${shortcutCtx.primaryShortcut})`,
 										title: `${shortcutCtx.primaryActionLabel} (${shortcutCtx.primaryShortcut})`,
-										className: `inline-flex h-7 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap ${showAdaptiveActionText ? "gap-1.5 px-2.5 text-[12px] font-medium" : "w-7"}`,
-										children: showAdaptiveActionText ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: shortcutCtx.primaryActionLabel }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
-											className: "font-mono-tabular text-[10.5px] opacity-80",
+										className: `rat-hand-btn rat-hand-btn-primary h-8 disabled:opacity-45 disabled:cursor-not-allowed ${showAdaptiveActionText ? "px-3" : "w-8 p-0"}`,
+										children: showAdaptiveActionText ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-hand text-[15px] leading-none",
+											children: shortcutCtx.primaryActionLabel
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
+											className: "font-mono-tabular text-[10.5px] opacity-85",
 											children: shortcutCtx.primaryShortcut
-										})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUp, { className: "h-3.5 w-3.5" })
+										})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUp, { className: "h-4 w-4" })
 									})
 								]
 							})]
@@ -16898,20 +18111,20 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-2 flex items-center justify-between gap-3 px-0.5 text-[11px] text-[var(--muted)]",
+					className: "mt-2.5 flex items-center justify-between gap-3 px-1 text-[var(--muted)]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						"data-testid": "composer-shortcut-hints",
 						"data-context-mode": shortcutCtx.mode,
-						className: "flex min-w-0 items-center gap-x-2 overflow-hidden whitespace-nowrap",
+						className: "flex min-w-0 items-center gap-x-2.5 overflow-hidden whitespace-nowrap",
 						children: [routeHint && shortcutCtx.mode !== "idle" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "truncate font-mono-tabular font-medium text-[var(--accent)]",
+							className: "truncate font-hand text-[14px] text-[var(--accent)]",
 							children: ["→ ", routeHint]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							"aria-hidden": "true",
-							className: "opacity-40",
+							className: "opacity-45",
 							children: "·"
 						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "flex min-w-0 items-center gap-x-2 truncate",
+							className: "flex min-w-0 items-center gap-x-2.5 truncate",
 							children: shortcutCtx.hints.map((hint, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 								className: "inline-flex shrink-0 items-center gap-1",
 								children: [
@@ -16924,17 +18137,26 @@ function MessageComposer({ value, onChange, onSubmit, onStopStreaming, isBusy, i
 										className: "font-mono-tabular text-[10.5px] text-[var(--ink-secondary)]",
 										children: hint.keys
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: hint.label })
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-hand text-[14px] leading-none",
+										children: hint.label
+									})
 								]
 							}, `${hint.keys}-${hint.label}`))
 						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						"data-testid": "palette-trigger-dock",
 						onClick: onOpenPalette,
 						title: "Open command palette (⌘K)",
-						className: "shrink-0 rounded px-1.5 py-0.5 font-mono-tabular text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer whitespace-nowrap",
-						children: "⌘K"
+						className: "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-0.5 text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer whitespace-nowrap",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
+							className: "font-mono-tabular text-[10.5px] text-[var(--ink-secondary)]",
+							children: "⌘K"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-hand text-[14px] leading-none",
+							children: "jump"
+						})]
 					})]
 				})
 			]
@@ -17224,883 +18446,6 @@ function ExecutionInspector({ open, onClose, message, status, pinnedLane, rawPre
 				] })
 			})]
 		})]
-	});
-}
-// src/components/AgentWorkbench.tsx
-var WORKBENCH_TABS = [
-	{
-		id: "run",
-		label: "Run & Race",
-		icon: Swords
-	},
-	{
-		id: "history",
-		label: "Run History & Diffs",
-		icon: RotateCcwClock
-	},
-	{
-		id: "evolve",
-		label: "Evolve",
-		icon: Sparkles
-	}
-];
-function AgentWorkbench({ core, onSaveToNote, onOpenDiagnostics }) {
-	const [taskPrompt, setTaskPrompt] = (0, import_react.useState)("");
-	const [raceMode, setRaceMode] = (0, import_react.useState)(false);
-	const [raceLanes, setRaceLanes] = (0, import_react.useState)(["agy-claude", "ollama"]);
-	const [formError, setFormError] = (0, import_react.useState)(null);
-	const [historyFilter, setHistoryFilter] = (0, import_react.useState)("all");
-	const activeTab = core.activeSubView === "runtimes" ? "run" : core.activeSubView;
-	function toggleRaceLane(lane) {
-		setFormError(null);
-		setRaceLanes((prev) => prev.includes(lane) ? prev.filter((item) => item !== lane) : [...prev, lane].slice(0, 4));
-	}
-	async function handleSubmitCoreTask(e) {
-		e.preventDefault();
-		const cleaned = taskPrompt.trim();
-		if (!cleaned) {
-			setFormError("Enter a task prompt before running.");
-			return;
-		}
-		if (raceMode) {
-			const check = validateRaceLanes(raceLanes);
-			if (!check.ok) {
-				setFormError(check.error);
-				return;
-			}
-			setFormError(null);
-			await core.runCoreTask({
-				prompt: cleaned,
-				raceAgents: check.lanes
-			});
-		} else {
-			setFormError(null);
-			await core.runCoreTask({
-				prompt: cleaned,
-				agent: core.pinnedLane
-			});
-		}
-	}
-	const filteredHistory = (core.history?.entries ?? []).filter((entry) => {
-		if (historyFilter === "all") return true;
-		return entry.verdict === historyFilter;
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		"data-testid": "agent-workbench",
-		className: "min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "mx-auto w-full max-w-4xl space-y-4",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start justify-between gap-3 border-b border-[var(--border)] pb-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "min-w-0 flex-1",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-							className: "font-hand text-[26px] text-[var(--ink)]",
-							children: "Agent Workbench"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-0.5 text-[12.5px] text-[var(--muted)]",
-							children: "Execute tasks in isolated git worktrees, compare parallel races, inspect verified diffs, and review run history."
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex shrink-0 items-center gap-2 font-mono-tabular text-[11px] text-[var(--muted)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "rat-soft-chip px-2.5 py-0.5 text-[var(--ink-secondary)]",
-							children: ["lane: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "text-[var(--ink)]",
-								children: core.pinnedLane
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onOpenDiagnostics,
-							className: "text-[var(--accent)] hover:underline cursor-pointer",
-							children: "Vitals"
-						})]
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					role: "tablist",
-					"aria-label": "Agent Workbench views",
-					className: "rat-nav-track inline-flex items-center gap-0.5 p-1",
-					children: WORKBENCH_TABS.map((tab) => {
-						const Icon = tab.icon;
-						const active = activeTab === tab.id;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							role: "tab",
-							"aria-selected": active,
-							"data-testid": `agent-subtab-${tab.id}`,
-							onClick: () => core.setActiveSubView(tab.id),
-							className: `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 font-hand text-[15.5px] leading-none transition-all whitespace-nowrap cursor-pointer ${active ? "bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs" : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label })]
-						}, tab.id);
-					})
-				}),
-				activeTab === "run" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-testid": "agent-view-run",
-					className: "space-y-4",
-					children: [
-						core.activeTask && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActiveRaceArena, { task: core.activeTask }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-							onSubmit: (e) => void handleSubmitCoreTask(e),
-							className: "rat-paper-sheet space-y-3.5 rounded-2xl p-4",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-2 text-[12.5px]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-hand text-[18px] leading-none text-[var(--ink)]",
-											children: "Isolated Worktree Execution"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "font-mono-tabular text-[11px] text-[var(--muted)]",
-											children: ["· ", raceMode ? `${raceLanes.length} lanes staged` : `lane: ${core.pinnedLane}`]
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: `inline-flex cursor-pointer items-center gap-2 rounded-full border-[1.4px] px-3 py-1 text-[12px] transition-all ${raceMode ? "border-[var(--line)] bg-[var(--accent-subtle)] font-medium text-[var(--ink)] shadow-[0_1.5px_0_rgba(58,49,39,0.1)]" : "border-[var(--border-ink)] bg-[var(--sticker)] text-[var(--muted)] hover:border-[var(--line)] hover:text-[var(--ink)]"}`,
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												type: "checkbox",
-												"data-testid": "race-mode-toggle",
-												checked: raceMode,
-												onChange: (e) => {
-													setRaceMode(e.target.checked);
-													setFormError(null);
-												},
-												className: "accent-[var(--accent)]"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Swords, {
-												className: "h-3.5 w-3.5 text-[var(--accent)]",
-												"aria-hidden": "true"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Parallel --race" })
-										]
-									})]
-								}),
-								raceMode && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									"data-testid": "race-lane-picker",
-									className: "space-y-2.5 border-t border-[var(--border)] pt-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-1.5 text-[11.5px]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[var(--muted)]",
-											children: "Select 2–4 lanes:"
-										}), RAT_CORE_LANES.map((lane) => {
-											const selectedIdx = raceLanes.indexOf(lane);
-											const selected = selectedIdx >= 0;
-											const accent = getLaneAccent(selected ? selectedIdx : 0);
-											const rt = core.status?.runtimes.find((r) => r.name === lane) ?? (lane === "agy-cheap" || lane === "agy-orch" ? core.status?.runtimes.find((r) => r.name === "agy-gemini") : void 0);
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												"data-testid": `race-lane-${lane}`,
-												"aria-pressed": selected,
-												onClick: () => toggleRaceLane(lane),
-												className: `inline-flex items-center gap-1.5 rounded-full border-[1.4px] px-2.5 py-0.5 font-mono-tabular text-[11px] transition-all cursor-pointer ${selected ? "border-[var(--line)] font-medium text-[var(--ink)] shadow-[0_1.5px_0_rgba(45,34,54,0.12)]" : "border-[var(--border)] bg-[var(--sticker)] text-[var(--muted)] hover:border-[var(--border-ink)] hover:text-[var(--ink)]"}`,
-												style: selected ? { backgroundColor: accent.tint } : void 0,
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													className: "h-2 w-2 rounded-full border border-[var(--line)]/60",
-													style: { backgroundColor: selected ? accent.dot : "transparent" }
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [lane, rt && !rt.available ? " (off)" : ""] })]
-											}, lane);
-										})]
-									}), !core.activeTask && raceLanes.length >= 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										"data-testid": "race-staging-preview",
-										className: "rounded-xl border border-dashed border-[var(--border-ink)] bg-[var(--bg-surface)]/80 px-3 py-2.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "mb-2 flex items-center justify-between font-mono-tabular text-[10.5px] text-[var(--muted)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Staged worktree race tracks" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [raceLanes.length, " parallel branches · deterministic verify"] })]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "space-y-1.5",
-											children: raceLanes.map((lane, idx) => {
-												const accent = getLaneAccent(idx);
-												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center gap-2.5 font-mono-tabular text-[11px]",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-															className: "inline-flex w-24 shrink-0 items-center gap-1.5 truncate text-[var(--ink)]",
-															title: lane,
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																"aria-hidden": "true",
-																className: "h-2 w-2 shrink-0 rounded-full border border-[var(--line)]",
-																style: { backgroundColor: accent.dot }
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "truncate",
-																children: lane
-															})]
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BracketedTrack, {
-															active: false,
-															strokeColor: accent.stroke
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "shrink-0 text-[10.5px] text-[var(--muted)]",
-															children: "ready"
-														})
-													]
-												}, lane);
-											})
-										})]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-col gap-2 sm:flex-row sm:items-center",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "text",
-										value: taskPrompt,
-										onChange: (e) => setTaskPrompt(e.target.value),
-										placeholder: raceMode ? "Describe a coding or analysis task to race across isolated git worktrees…" : "Describe a task for rat_core (execute_once + deterministic verifier)…",
-										"aria-label": "rat_core task prompt",
-										"data-testid": "core-task-input",
-										className: "min-w-0 flex-1 rounded-full border-[1.4px] border-[var(--border-ink)] bg-[var(--bg-elevated)]/55 px-4 py-2 text-[13px] text-[var(--ink)] placeholder:text-[var(--muted)] outline-none focus:border-[var(--accent)] focus:bg-[var(--sticker)]"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "submit",
-										disabled: core.runningTask,
-										"data-testid": "core-run-submit",
-										className: "rat-hand-btn rat-hand-btn-primary shrink-0 px-4 py-1.5 font-hand text-[16px] disabled:opacity-50",
-										children: [core.runningTask ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : raceMode ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Swords, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: raceMode ? "Start Race" : "Execute" })]
-									})]
-								}),
-								formError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[12px] text-[var(--danger)]",
-									role: "alert",
-									children: formError
-								})
-							]
-						}),
-						core.lastRun ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-testid": "core-run-outcome",
-							className: "rat-paper-sheet space-y-4 rounded-2xl p-4",
-							children: !core.lastRun.ok ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-start gap-2.5 text-[12.5px]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleExclamationPoint, { className: "mt-0.5 h-4 w-4 shrink-0 text-[var(--warn)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "font-medium text-[var(--ink)]",
-										children: "Execution could not start"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[var(--muted)]",
-										children: core.lastRun.reason || "No active local agent runtime available on PATH."
-									})]
-								})]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [core.lastRun.candidates && core.lastRun.candidates.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "grid gap-3 sm:grid-cols-2",
-								children: core.lastRun.candidates.map((cand, idx) => {
-									const accent = getLaneAccent(idx);
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: `rounded-2xl border-[1.5px] p-3 text-[12px] ${cand.is_winner ? "border-[var(--line)] bg-[var(--accent-subtle)]" : "border-[var(--border)] bg-[var(--bg-surface)]"}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-between gap-2 font-mono-tabular",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "inline-flex items-center gap-1.5 font-medium text-[var(--ink)]",
-												children: [
-													cand.is_winner ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SparkleStarGlyph, { className: "h-4 w-4 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														"aria-hidden": "true",
-														className: "h-2.5 w-2.5 rounded-full border border-[var(--line)]",
-														style: { backgroundColor: accent.dot }
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: cand.agent }),
-													cand.is_winner && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "font-hand text-[14px] text-[var(--accent)]",
-														children: "winner"
-													})
-												]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VerdictInline, { verdict: cand.verdict })]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "mt-1.5 font-mono-tabular text-[11px] text-[var(--muted)]",
-											children: [
-												"exit ",
-												cand.exit_code,
-												" · ",
-												cand.seconds,
-												"s",
-												cand.tokens ? ` · ${formatTokensCompact(cand.tokens)} tok` : ""
-											]
-										})]
-									}, cand.task_id || `${cand.agent}-${idx}`);
-								})
-							}), core.lastRun.winner && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-3",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5 font-mono-tabular text-[11.5px]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center gap-2",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "font-medium text-[var(--ink)]",
-													children: core.lastRun.winner.agent
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[var(--muted)]",
-													children: "·"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "inline-flex items-center gap-1 text-[var(--ink-secondary)]",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Terminal, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["process exit ", core.lastRun.winner.exit_code] })]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[var(--muted)]",
-													children: "·"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(VerdictInline, { verdict: core.lastRun.winner.verdict }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[var(--muted)]",
-													children: "·"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "text-[var(--muted)]",
-													children: [core.lastRun.winner.seconds, "s"]
-												})
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => {
-												const w = core.lastRun?.winner;
-												if (!w) return;
-												onSaveToNote(`Run ${w.agent} (${w.task_id})`, [
-													`Verdict: ${w.verdict} · Process exit: ${w.exit_code} · ${w.seconds}s`,
-													"",
-													w.response,
-													...w.diff ? [
-														"",
-														"```diff",
-														w.diff,
-														"```"
-													] : []
-												].join("\n"), ["rat_core", w.agent]);
-											},
-											className: "inline-flex items-center gap-1 font-sans text-[11.5px] text-[var(--accent)] hover:underline cursor-pointer",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookmarkPlus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Save to Notes" })]
-										})]
-									}),
-									core.lastRun.winner.unsupported_claims.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "rounded-xl border border-[var(--warn)]/35 bg-[var(--warn-subtle)] px-3 py-2 text-[12px] text-[var(--ink)]",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "font-medium",
-												children: "Verifier flags:"
-											}),
-											" ",
-											core.lastRun.winner.unsupported_claims.join(" · ")
-										]
-									}),
-									core.lastRun.winner.response && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MarkdownPreview, { content: core.lastRun.winner.response }),
-									core.lastRun.winner.diff && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "font-mono-tabular text-[11px] text-[var(--muted)]",
-											children: "git diff (isolated worktree)"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MarkdownPreview, { content: `\`\`\`diff\n${core.lastRun.winner.diff}\n\`\`\`` })]
-									})
-								]
-							})] })
-						}) : !core.activeTask ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "rounded-2xl border border-dashed border-[var(--border-ink)] bg-[var(--sticker)]/70 p-5 text-[13px] text-[var(--muted)]",
-							children: [
-								"No workbench execution yet in this session. Enter a task above to execute inside an isolated",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-									className: "font-mono-tabular text-[11.5px] text-[var(--ink-secondary)]",
-									children: "git worktree"
-								}),
-								" ",
-								"with deterministic claim verification, or enable",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "font-medium text-[var(--ink)]",
-									children: "Parallel --race"
-								}),
-								" to compare multiple lanes side by side."
-							]
-						}) : null
-					]
-				}),
-				activeTab === "history" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-testid": "agent-view-history",
-					className: "space-y-4",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex items-center gap-1.5",
-								children: [
-									"all",
-									"verified",
-									"low",
-									"rejected"
-								].map((status) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setHistoryFilter(status),
-									className: `rounded-full px-3 py-1 font-mono-tabular text-[11.5px] transition-colors cursor-pointer ${historyFilter === status ? "bg-[var(--accent-subtle)] font-medium text-[var(--ink)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
-									children: status
-								}, status))
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: core.loadingHistory,
-								onClick: () => void core.refreshHistory(),
-								className: "inline-flex items-center gap-1 text-[12px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${core.loadingHistory ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Refresh" })]
-							})]
-						}),
-						filteredHistory.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--sticker)]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-								className: "w-full border-collapse text-left font-mono-tabular text-[12px]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-									className: "border-b border-[var(--border)] bg-[var(--bg-elevated)]/65 text-[11px] text-[var(--muted)]",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 font-medium",
-											children: "Task ID"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 font-medium",
-											children: "Agent"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 font-medium",
-											children: "Verifier"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 text-right font-medium",
-											children: "Time"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 text-right font-medium",
-											children: "Tokens"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 text-right font-medium",
-											children: "Raw"
-										})
-									]
-								}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-									className: "divide-y divide-[var(--border)]",
-									children: filteredHistory.map((entry) => {
-										const selected = core.selectedRawTaskId === entry.task_id;
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-											className: selected ? "bg-[var(--accent-subtle)]/55" : "",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "px-3.5 py-2 text-[var(--ink)]",
-													children: entry.task_id
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "px-3.5 py-2 text-[var(--ink-secondary)]",
-													children: entry.agent
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "px-3.5 py-2",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VerdictInline, { verdict: entry.verdict })
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-													className: "px-3.5 py-2 text-right text-[var(--muted)]",
-													children: [entry.seconds, "s"]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "px-3.5 py-2 text-right text-[var(--muted)]",
-													children: formatTokensCompact(entry.tokens)
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-													className: "px-3.5 py-2 text-right",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														onClick: () => void core.inspectRawLog(entry.task_id),
-														className: "inline-flex items-center gap-1 rounded-full border border-[var(--border-ink)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)] hover:border-[var(--line)] hover:text-[var(--ink)] cursor-pointer",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileCodeCorner, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: selected ? "Close" : "Diff" })]
-													})
-												})
-											]
-										}, `${entry.task_id}-${entry.timestamp}`);
-									})
-								})]
-							})
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "rounded-2xl border border-dashed border-[var(--border-ink)] bg-[var(--sticker)]/70 px-4 py-4 text-[12.5px] text-[var(--muted)]",
-							children: [
-								"No logged runs in ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-									className: "font-mono-tabular text-[11.5px]",
-									children: "runlog.jsonl"
-								}),
-								" match this filter yet."
-							]
-						}),
-						core.selectedRawTaskId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							"data-testid": "raw-log-preview",
-							className: "rat-paper-sheet space-y-3 rounded-2xl p-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between font-mono-tabular text-[12px]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "font-medium text-[var(--ink)]",
-									children: ["Raw log · ", core.selectedRawTaskId]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: core.clearRawLog,
-									"aria-label": "Close raw log preview",
-									className: "rounded-full p-1 text-[var(--muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
-								})]
-							}), core.loadingRaw ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2 text-[12px] text-[var(--muted)]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reading raw log…" })]
-							}) : core.rawPreview?.ok ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-3",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "font-mono-tabular text-[11.5px] text-[var(--muted)]",
-										children: [
-											core.rawPreview.agent,
-											" · exit ",
-											core.rawPreview.exit_code,
-											" · verifier",
-											" ",
-											core.rawPreview.verdict
-										]
-									}),
-									core.rawPreview.diff && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MarkdownPreview, { content: `\`\`\`diff\n${core.rawPreview.diff}\n\`\`\`` }),
-									core.rawPreview.stdout && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
-										className: "max-h-56 overflow-auto rounded-xl border border-[var(--border)] bg-[var(--bg-code)] p-3 font-mono-tabular text-[11.5px] text-[var(--ink-secondary)]",
-										children: core.rawPreview.stdout
-									}),
-									core.rawPreview.stderr && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
-										className: "max-h-40 overflow-auto rounded-xl border border-[var(--danger)]/35 bg-[var(--danger-subtle)] p-3 font-mono-tabular text-[11.5px] text-[var(--danger)]",
-										children: core.rawPreview.stderr
-									})
-								]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-[12px] text-[var(--warn)]",
-								children: core.rawPreview?.error || "Raw log file not found for this task."
-							})]
-						})
-					]
-				}),
-				activeTab === "evolve" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-testid": "agent-view-evolve",
-					className: "space-y-4",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "rat-paper-sheet flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-0.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "font-hand text-[20px] text-[var(--ink)]",
-									children: "Evolve Analysis"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "font-mono-tabular text-[11.5px] text-[var(--muted)]",
-									children: [
-										core.evolve?.total_runs ?? 0,
-										" runs · ",
-										core.evolve?.corrected_count ?? 0,
-										" corrections ·",
-										" ",
-										core.evolve?.wasted_cloud_count ?? 0,
-										" wasted cloud turns"
-									]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								"data-testid": "evolve-propose-btn",
-								disabled: core.draftingProposal,
-								onClick: () => void core.draftEvolveProposal(),
-								className: "rat-hand-btn rat-hand-btn-primary shrink-0 px-4 py-1.5 font-hand text-[15.5px] disabled:opacity-50",
-								children: [core.draftingProposal ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Draft Proposal (Ollama · 0 quota)" })]
-							})]
-						}),
-						core.evolve && core.evolve.by_agent.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--sticker)]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-								className: "w-full border-collapse text-left font-mono-tabular text-[12px]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-									className: "border-b border-[var(--border)] bg-[var(--bg-elevated)]/65 text-[11px] text-[var(--muted)]",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 font-medium",
-											children: "Agent"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 text-right font-medium",
-											children: "Runs"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 text-right font-medium",
-											children: "Verified"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 text-right font-medium",
-											children: "Rejected"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 text-right font-medium",
-											children: "Avg time"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-											className: "px-3.5 py-2 text-right font-medium",
-											children: "Avg tokens"
-										})
-									]
-								}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-									className: "divide-y divide-[var(--border)]",
-									children: core.evolve.by_agent.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "px-3.5 py-2 font-medium text-[var(--ink)]",
-											children: st.agent
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "px-3.5 py-2 text-right",
-											children: st.runs
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-											className: "px-3.5 py-2 text-right text-[var(--ok)]",
-											children: [st.verified_pct, "%"]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "px-3.5 py-2 text-right text-[var(--danger)]",
-											children: st.rejected
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-											className: "px-3.5 py-2 text-right text-[var(--muted)]",
-											children: [st.avg_seconds, "s"]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "px-3.5 py-2 text-right text-[var(--muted)]",
-											children: formatTokensCompact(st.avg_tokens)
-										})
-									] }, st.agent))
-								})]
-							})
-						}),
-						core.evolve && core.evolve.recommendations.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "rat-paper-sheet space-y-2 rounded-2xl p-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "text-[12px] font-medium text-[var(--muted)]",
-								children: "Recommendations"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-								className: "list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-[var(--ink)]",
-								children: core.evolve.recommendations.map((rec, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: rec }, idx))
-							})]
-						}),
-						core.lastProposal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "rat-paper-sheet space-y-2 rounded-2xl p-4 text-[12.5px]",
-							children: core.lastProposal.ok && core.lastProposal.content ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "font-mono-tabular text-[11.5px] text-[var(--ok)]",
-									children: ["Proposal saved: ", core.lastProposal.proposal_path]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => onSaveToNote(`Evolve: ${core.lastProposal?.proposal_path || "proposal"}`, core.lastProposal?.content || "", ["Evolve", "rat_core"]),
-									className: "inline-flex items-center gap-1 text-[12px] text-[var(--accent)] hover:underline cursor-pointer",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookmarkPlus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Save to Notes" })]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MarkdownPreview, { content: core.lastProposal.content })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-[var(--warn)]",
-								children: core.lastProposal.reason || "Ollama is not available on PATH."
-							})
-						})
-					]
-				})
-			]
-		})
-	});
-}
-/**
-* Vivid real-time Multi-Agent Race & Verification Arena
-* Renders hand-drawn wavy-to-dotted racing lanes and live deterministic verification stages
-*/
-function ActiveRaceArena({ task }) {
-	const [nowMs, setNowMs] = (0, import_react.useState)(() => Date.now());
-	(0, import_react.useEffect)(() => {
-		setNowMs(Date.now());
-		const id = window.setInterval(() => setNowMs(Date.now()), 200);
-		return () => window.clearInterval(id);
-	}, [task.startedAt]);
-	const currentIdx = getCorePhaseIndex(task.phase);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		"data-testid": "active-race-tracker",
-		"aria-live": "polite",
-		className: "rat-paper-sheet workspace-fade-in space-y-3.5 rounded-2xl border-[1.6px] border-[var(--line)] p-4",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-center justify-between gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-2.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "relative inline-flex h-4 w-4 shrink-0 items-center justify-center",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"aria-hidden": "true",
-							className: "rat-verify-ripple absolute inset-0 rounded-full bg-[var(--accent)]"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"aria-hidden": "true",
-							className: "relative h-2.5 w-2.5 rounded-full border-[1.4px] border-[var(--line)] bg-[var(--marigold)]"
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-0.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "font-hand text-[20px] text-[var(--ink)]",
-								children: task.isRace ? `Live Multi-Agent Race (${task.lanes.length} lanes)` : `Live Worktree Run (${task.lanes[0]})`
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "rounded-full border border-[var(--line)]/65 bg-[var(--accent-subtle)] px-2.5 py-0.5 font-mono-tabular text-[10.5px] font-medium text-[var(--ink)]",
-								children: [getCorePhaseLabel(task.phase, task.isRace), "…"]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "max-w-[52ch] truncate text-[12px] text-[var(--ink-secondary)]",
-							children: [
-								"“",
-								task.prompt,
-								"”"
-							]
-						})]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "rat-soft-chip flex items-center gap-1.5 px-2.5 py-0.5 font-mono-tabular text-[11.5px] font-medium text-[var(--ink)]",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatElapsedSeconds(task.startedAt, nowMs) })
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "flex flex-wrap items-center justify-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2.5 font-mono-tabular text-[11px]",
-				children: CORE_TASK_PHASES.map((phase, idx) => {
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "inline-flex items-center gap-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: `inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 transition-colors ${idx === currentIdx ? "border-[var(--line)] bg-[var(--accent-subtle)] font-medium text-[var(--ink)]" : idx < currentIdx ? "border-[var(--ok)]/45 bg-[var(--ok-subtle)] text-[var(--ok)]" : "border-[var(--border)] bg-[var(--sticker)] text-[var(--muted)]"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [idx + 1, "."] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: getCorePhaseShort(phase) })]
-						}), idx < CORE_TASK_PHASES.length - 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"aria-hidden": "true",
-							className: "text-[var(--muted)]",
-							children: "→"
-						})]
-					}, phase);
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "space-y-2",
-				children: task.lanes.map((lane, idx) => {
-					const accent = getLaneAccent(idx);
-					const laneState = task.laneStates[lane];
-					const laneDone = laneState?.status === "done" || laneState?.status === "error";
-					const laneLabel = laneState?.verdict ? `${laneState.verdict}${laneState.seconds != null ? ` · ${laneState.seconds}s` : ""}` : laneState?.detail ? laneState.detail.replace(`${lane}: `, "") : `${getCorePhaseShort(task.phase)}…`;
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						"data-testid": `active-race-lane-${lane}`,
-						className: "flex flex-wrap items-center gap-2.5 rounded-xl border border-[var(--border-ink)] bg-[var(--bg-surface)] px-3 py-2 font-mono-tabular text-[11.5px]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "inline-flex w-28 shrink-0 items-center gap-1.5 font-medium text-[var(--ink)]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									"aria-hidden": "true",
-									className: "h-2.5 w-2.5 shrink-0 rounded-full border border-[var(--line)]/75",
-									style: { backgroundColor: laneState?.status === "done" ? "var(--ok)" : laneState?.status === "error" ? "var(--danger)" : accent.dot }
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "truncate",
-									children: lane
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BracketedTrack, {
-								active: !laneDone,
-								strokeColor: laneState?.status === "done" ? "var(--ok)" : laneState?.status === "error" ? "var(--danger)" : accent.stroke,
-								delayMs: idx * 240
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "max-w-[160px] shrink-0 truncate text-[11px] font-medium",
-								style: { color: laneState?.status === "done" ? "var(--ok)" : laneState?.status === "error" ? "var(--danger)" : accent.badgeText },
-								children: laneLabel
-							})
-						]
-					}, lane);
-				})
-			})
-		]
-	});
-}
-/**
-* Bracketed hand-drawn wavy-to-dotted progress track inspired by indie tactile instruments
-* Uses compositor-safe stroke & transform animations while active
-*/
-function BracketedTrack({ active, strokeColor, delayMs = 0 }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "relative flex min-w-[120px] flex-1 items-center gap-1",
-		"aria-hidden": "true",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "font-mono-tabular text-[13px] font-bold leading-none text-[var(--line)]",
-				children: "["
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "relative h-4 flex-1 overflow-hidden",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-					viewBox: "0 0 180 16",
-					preserveAspectRatio: "none",
-					className: "h-full w-full",
-					fill: "none",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
-						x1: "4",
-						y1: "8",
-						x2: "176",
-						y2: "8",
-						stroke: "var(--border-ink)",
-						strokeWidth: "2.2",
-						strokeLinecap: "round",
-						strokeDasharray: "2 7"
-					}), active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-						d: "M 4 8 Q 14 2, 24 8 T 44 8 T 64 8 T 84 8 T 104 8 T 124 8 T 144 8 T 164 8 T 176 8",
-						stroke: strokeColor,
-						strokeWidth: "2.4",
-						strokeLinecap: "round",
-						className: "rat-wave-flow",
-						style: { animationDelay: `${delayMs}ms` }
-					})]
-				}), active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "rat-race-beacon pointer-events-none absolute inset-y-0 left-2 right-8 flex items-center",
-					style: { animationDelay: `${delayMs}ms` },
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "h-3 w-3 rounded-full border-[1.6px] border-[var(--line)] shadow-xs",
-						style: { backgroundColor: strokeColor }
-					})
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "font-mono-tabular text-[13px] font-bold leading-none text-[var(--line)]",
-				children: "]"
-			})
-		]
-	});
-}
-/** Tiny hand-drawn 4-point storybook star / winner mark */
-function SparkleStarGlyph({ className = "h-4 w-4" }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-		viewBox: "0 0 20 20",
-		fill: "none",
-		"aria-hidden": "true",
-		className,
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-			d: "M10 2 L12.2 7.5 L18 10 L12.2 12.5 L10 18 L7.8 12.5 L2 10 L7.8 7.5 Z",
-			fill: "var(--marigold)",
-			stroke: "var(--line)",
-			strokeWidth: "1.5",
-			strokeLinejoin: "round"
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-			cx: "10",
-			cy: "10",
-			r: "1.7",
-			fill: "var(--sticker)"
-		})]
-	});
-}
-function VerdictInline({ verdict }) {
-	if (verdict === "verified") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: "inline-flex items-center gap-1 text-[var(--ok)]",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "verified" })]
-	});
-	if (verdict === "rejected") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: "inline-flex items-center gap-1 text-[var(--danger)]",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "rejected" })]
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: "inline-flex items-center gap-1 text-[var(--warn)]",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleExclamationPoint, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "low" })]
 	});
 }
 // src/components/DiagnosticsView.tsx
@@ -18410,6 +18755,445 @@ function StatusTile({ label, ready, value, detail }) {
 		]
 	});
 }
+// src/components/ActivityDrawer.tsx
+function ActivityDrawer({ activeTab, onSelectTab, core, health, loadingHealth, onRefreshAll, onSaveToNote, onLoadPromptIntoComposer }) {
+	const [verdictFilter, setVerdictFilter] = (0, import_react.useState)("all");
+	const [historyQuery, setHistoryQuery] = (0, import_react.useState)("");
+	(0, import_react.useEffect)(() => {
+		if (activeTab === "history" && core.history === null) core.refreshHistory();
+		else if (activeTab === "evolve" && core.evolve === null) core.refreshEvolve();
+	}, [activeTab, core]);
+	const filteredHistory = (0, import_react.useMemo)(() => {
+		const entries = core.history?.entries ?? [];
+		const q = historyQuery.trim().toLowerCase();
+		return entries.filter((e) => {
+			if (verdictFilter !== "all" && e.verdict !== verdictFilter) return false;
+			if (q && !e.task_id.toLowerCase().includes(q) && !e.agent.toLowerCase().includes(q)) return false;
+			return true;
+		});
+	}, [
+		core.history?.entries,
+		historyQuery,
+		verdictFilter
+	]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "flex min-h-0 flex-1 flex-col overflow-hidden",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				role: "tablist",
+				"aria-label": "Activity sections",
+				className: "flex shrink-0 items-center gap-1 border-b border-[var(--hairline)] px-4 py-2 text-[12px]",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabButton, {
+						active: activeTab === "health",
+						testId: "activity-tab-health",
+						icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, { className: "h-3.5 w-3.5" }),
+						label: "Health & Quotas",
+						onClick: () => onSelectTab("health")
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabButton, {
+						active: activeTab === "history",
+						testId: "activity-tab-history",
+						icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcwClock, { className: "h-3.5 w-3.5" }),
+						label: "Run History",
+						count: core.history?.entries.length,
+						onClick: () => onSelectTab("history")
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabButton, {
+						active: activeTab === "evolve",
+						testId: "activity-tab-evolve",
+						icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-3.5 w-3.5" }),
+						label: "Evolve",
+						onClick: () => onSelectTab("evolve")
+					})
+				]
+			}),
+			activeTab === "health" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DiagnosticsView, {
+				core,
+				health,
+				loadingHealth,
+				onRefreshAll,
+				onSaveToNote
+			}),
+			activeTab === "history" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-testid": "activity-view-history",
+				className: "min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative min-w-[180px] flex-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: historyQuery,
+								onChange: (e) => setHistoryQuery(e.target.value),
+								placeholder: "Filter by task id or agent…",
+								className: "w-full rounded-lg border border-[var(--hairline)] bg-[var(--bg-surface)] py-1.5 pl-8 pr-3 text-[12px] text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: core.loadingHistory,
+							onClick: () => void core.refreshHistory(),
+							className: "rat-sticker-btn h-8 px-2.5 text-[11.5px] font-medium disabled:opacity-50",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${core.loadingHistory ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Refresh" })]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex flex-wrap items-center gap-1.5 font-mono-tabular text-[11px]",
+						children: [
+							"all",
+							"verified",
+							"low",
+							"rejected"
+						].map((status) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setVerdictFilter(status),
+							className: `rounded-md border px-2.5 py-1 transition-colors cursor-pointer ${verdictFilter === status ? "border-[var(--accent)] bg-[var(--accent-subtle)] font-medium text-[var(--ink)]" : "border-[var(--hairline)] bg-[var(--bg-surface)] text-[var(--muted)] hover:text-[var(--ink)]"}`,
+							children: status
+						}, status))
+					}),
+					filteredHistory.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg-surface)]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+							className: "w-full border-collapse text-left font-mono-tabular text-[11.5px]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "border-b border-[var(--border)] bg-[var(--bg-elevated)]/65 text-[10.5px] text-[var(--muted)]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 font-medium",
+										children: "Task ID"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 font-medium",
+										children: "Agent"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 font-medium",
+										children: "Verifier"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 text-right font-medium",
+										children: "Time"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 text-right font-medium",
+										children: "Tokens"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 text-right font-medium",
+										children: "Inspect"
+									})
+								]
+							}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+								className: "divide-y divide-[var(--hairline)]",
+								children: filteredHistory.map((entry) => {
+									const selected = core.selectedRawTaskId === entry.task_id;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+										className: selected ? "bg-[var(--accent-subtle)]/55" : "",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "max-w-[170px] truncate px-3 py-2 text-[var(--ink)]",
+												children: entry.task_id
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-3 py-2 text-[var(--ink-secondary)]",
+												children: entry.agent
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-3 py-2",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VerdictInline, { verdict: entry.verdict })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+												className: "px-3 py-2 text-right text-[var(--muted)]",
+												children: [entry.seconds, "s"]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-3 py-2 text-right text-[var(--muted)]",
+												children: formatTokensCompact(entry.tokens)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "px-3 py-2 text-right",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => void core.inspectRawLog(entry.task_id),
+													className: "inline-flex items-center gap-1 rounded-md border border-[var(--border-ink)] px-2 py-0.5 text-[11px] text-[var(--ink-secondary)] hover:border-[var(--line)] hover:text-[var(--ink)] cursor-pointer",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileCodeCorner, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: selected ? "Close" : "Diff" })]
+												})
+											})
+										]
+									}, `${entry.task_id}-${entry.timestamp}`);
+								})
+							})]
+						})
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "rounded-xl border border-dashed border-[var(--border-ink)] bg-[var(--bg-surface)]/70 px-4 py-5 text-[12.5px] text-[var(--muted)]",
+						children: [
+							"No logged runs in ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+								className: "font-mono-tabular text-[11.5px]",
+								children: "runlog.jsonl"
+							}),
+							" match this filter yet. Run any task with a pinned lane or ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+								className: "font-mono-tabular text-[11.5px]",
+								children: "/race"
+							}),
+							" in the main composer to record verified runs here."
+						]
+					}),
+					core.selectedRawTaskId && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-testid": "raw-log-preview",
+						className: "rat-paper-sheet space-y-3 rounded-xl p-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2 font-mono-tabular text-[12px]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "truncate font-medium text-[var(--ink)]",
+								children: ["Raw log · ", core.selectedRawTaskId]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex shrink-0 items-center gap-2",
+								children: [core.rawPreview?.ok && core.rawPreview.task && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => onLoadPromptIntoComposer(core.rawPreview?.task ?? ""),
+									className: "inline-flex items-center gap-1 rounded-md border border-[var(--border-ink)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Load prompt" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: core.clearRawLog,
+									"aria-label": "Close raw log preview",
+									className: "rounded-md p-1 text-[var(--muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
+								})]
+							})]
+						}), core.loadingRaw ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2 text-[12px] text-[var(--muted)]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reading raw log…" })]
+						}) : core.rawPreview?.ok ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "font-mono-tabular text-[11.5px] text-[var(--muted)]",
+									children: [
+										core.rawPreview.agent,
+										" · exit ",
+										core.rawPreview.exit_code,
+										" · verifier",
+										" ",
+										core.rawPreview.verdict
+									]
+								}),
+								core.rawPreview.task && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "rounded-lg border border-[var(--hairline)] bg-[var(--bg-elevated)]/60 px-3 py-2 text-[12px] text-[var(--ink-secondary)]",
+									children: core.rawPreview.task
+								}),
+								core.rawPreview.diff && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MarkdownPreview, { content: `\`\`\`diff\n${core.rawPreview.diff}\n\`\`\`` }),
+								core.rawPreview.stdout && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+									className: "max-h-56 overflow-auto rounded-lg border border-[var(--border)] bg-[var(--bg-code)] p-3 font-mono-tabular text-[11.5px] text-[var(--ink-secondary)]",
+									children: core.rawPreview.stdout
+								}),
+								core.rawPreview.stderr && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+									className: "max-h-40 overflow-auto rounded-lg border border-[var(--danger)]/35 bg-[var(--danger-bg)] p-3 font-mono-tabular text-[11.5px] text-[var(--danger)]",
+									children: core.rawPreview.stderr
+								})
+							]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[12px] text-[var(--warn)]",
+							children: core.rawPreview?.error || "Raw log file not found for this task."
+						})]
+					})
+				]
+			}),
+			activeTab === "evolve" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"data-testid": "activity-view-evolve",
+				className: "min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "rat-paper-sheet flex flex-wrap items-center justify-between gap-3 rounded-xl p-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-0.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								className: "font-hand text-[22px] leading-tight text-[var(--ink)]",
+								children: "Evolve Analysis"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "font-mono-tabular text-[11.5px] text-[var(--muted)]",
+								children: [
+									core.evolve?.total_runs ?? 0,
+									" runs · ",
+									core.evolve?.corrected_count ?? 0,
+									" corrections ·",
+									" ",
+									core.evolve?.wasted_cloud_count ?? 0,
+									" wasted cloud turns"
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"data-testid": "evolve-propose-btn",
+							disabled: core.draftingProposal,
+							onClick: () => void core.draftEvolveProposal(),
+							className: "rat-sticker-btn h-8 px-3 text-[12px] font-medium disabled:opacity-50",
+							children: [core.draftingProposal ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-3.5 w-3.5 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Draft Proposal (Ollama · 0 quota)" })]
+						})]
+					}),
+					core.evolve && core.evolve.by_agent.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg-surface)]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+							className: "w-full border-collapse text-left font-mono-tabular text-[11.5px]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "border-b border-[var(--border)] bg-[var(--bg-elevated)]/65 text-[10.5px] text-[var(--muted)]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 font-medium",
+										children: "Agent"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 text-right font-medium",
+										children: "Runs"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 text-right font-medium",
+										children: "Verified"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 text-right font-medium",
+										children: "Rejected"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 text-right font-medium",
+										children: "Avg time"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2 text-right font-medium",
+										children: "Avg tokens"
+									})
+								]
+							}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+								className: "divide-y divide-[var(--hairline)]",
+								children: core.evolve.by_agent.map((st) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "px-3 py-2 font-medium text-[var(--ink)]",
+										children: st.agent
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "px-3 py-2 text-right",
+										children: st.runs
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "px-3 py-2 text-right text-[var(--ok)]",
+										children: [st.verified_pct, "%"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "px-3 py-2 text-right text-[var(--danger)]",
+										children: st.rejected
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										className: "px-3 py-2 text-right text-[var(--muted)]",
+										children: [st.avg_seconds, "s"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "px-3 py-2 text-right text-[var(--muted)]",
+										children: formatTokensCompact(st.avg_tokens)
+									})
+								] }, st.agent))
+							})]
+						})
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "rounded-xl border border-dashed border-[var(--border-ink)] bg-[var(--bg-surface)]/70 px-4 py-4 text-[12.5px] text-[var(--muted)]",
+						children: "Not enough runlog data yet to compare agent accuracy and token efficiency."
+					}),
+					core.evolve && core.evolve.recommendations.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "rat-paper-sheet space-y-2 rounded-xl p-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							className: "text-[11.5px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]",
+							children: "Recommendations"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+							className: "list-disc space-y-1.5 pl-4 text-[12.5px] leading-relaxed text-[var(--ink)]",
+							children: core.evolve.recommendations.map((rec, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: rec }, idx))
+						})]
+					}),
+					core.lastProposal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "rat-paper-sheet space-y-2 rounded-xl p-4 text-[12.5px]",
+						children: core.lastProposal.ok && core.lastProposal.content ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono-tabular text-[11.5px] text-[var(--ok)]",
+								children: ["Proposal saved: ", core.lastProposal.proposal_path]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onSaveToNote(`Evolve: ${core.lastProposal?.proposal_path || "proposal"}`, core.lastProposal?.content || "", ["Evolve", "rat_core"]),
+								className: "inline-flex items-center gap-1 text-[12px] text-[var(--accent)] hover:underline cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookmarkPlus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Save to Notes" })]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MarkdownPreview, { content: core.lastProposal.content })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[var(--warn)]",
+							children: core.lastProposal.reason || "Ollama is not available on PATH."
+						})
+					})
+				]
+			})
+		]
+	});
+}
+function TabButton({ active, testId, icon, label, count, onClick }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+		type: "button",
+		role: "tab",
+		"aria-selected": active,
+		"data-testid": testId,
+		onClick,
+		className: `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium transition-colors cursor-pointer ${active ? "bg-[var(--accent-subtle)] text-[var(--ink)]" : "text-[var(--muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)]"}`,
+		children: [
+			icon,
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label }),
+			typeof count === "number" && count > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "font-mono-tabular text-[10.5px] text-[var(--muted)]",
+				children: count
+			})
+		]
+	});
+}
+function VerdictInline({ verdict }) {
+	if (verdict === "verified") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: "inline-flex items-center gap-1 text-[var(--ok)]",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "verified" })]
+	});
+	if (verdict === "rejected") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: "inline-flex items-center gap-1 text-[var(--danger)]",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "rejected" })]
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: "inline-flex items-center gap-1 text-[var(--warn)]",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleExclamationPoint, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "low" })]
+	});
+}
+// src/components/SunMoonToggle.tsx
+function SunMoonToggle({ theme, onChange, compact = false }) {
+	const isLight = theme === "light";
+	const btnSize = compact ? "h-5 w-5" : "h-6 w-6";
+	const iconSize = compact ? "h-3 w-3" : "h-3.5 w-3.5";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		role: "group",
+		"aria-label": "Theme mode",
+		"data-testid": "theme-toggle",
+		className: "rat-sunmoon-toggle shrink-0",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			onClick: () => onChange("light"),
+			"aria-pressed": isLight,
+			"aria-label": "Switch to light linen theme",
+			title: "Sun — Warm linen theme",
+			className: `inline-flex ${btnSize} items-center justify-center rounded-full transition-colors cursor-pointer ${isLight ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: iconSize })
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			onClick: () => onChange("dark"),
+			"aria-pressed": !isLight,
+			"aria-label": "Switch to dark parchment theme",
+			title: "Moon — Evening parchment theme",
+			className: `inline-flex ${btnSize} items-center justify-center rounded-full transition-colors cursor-pointer ${!isLight ? "bg-[var(--accent)] text-[var(--accent-fg)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: iconSize })
+		})]
+	});
+}
 // src/components/QuietStatusBar.tsx
 var PRESET_BALANCES = [
 	{
@@ -18431,7 +19215,7 @@ function formatTokenShort(tokens) {
 	if (n >= 1e3) return `${(n / 1e3).toFixed(n >= 1e4 ? 0 : 1)}k`;
 	return String(n);
 }
-function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pinnedLane, prepaidQuota, loadingQuota, quotaError, onMutatePrepaidQuota, contextHealth, activeTask, lastRun, runningHandoff, runningTrim = false, refreshing, theme, onToggleTheme, onOpenPalette, onOpenVitals, onOpenAgentRun, onRunHandoff, onRunTrim, onRefresh, onNewConversation, onFoldToCompanion }) {
+function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pinnedLane, prepaidQuota, loadingQuota, quotaError, onMutatePrepaidQuota, contextHealth, activeTask, lastRun, runningHandoff, runningTrim = false, refreshing, theme, onSetTheme, onOpenPalette, onOpenVitals, onOpenAgentRun, onRunHandoff, onRunTrim, onRefresh, onNewConversation, onFoldToCompanion }) {
 	const [popoverOpen, setPopoverOpen] = (0, import_react.useState)(false);
 	const [nowMs, setNowMs] = (0, import_react.useState)(() => Date.now());
 	const popoverRef = (0, import_react.useRef)(null);
@@ -18457,7 +19241,8 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 		};
 	}, [popoverOpen]);
 	const activeRuntime = resolveActiveRuntime(status, pinnedLane);
-	const runtimeLabel = activeRuntime ? `${activeRuntime.name} · ${formatQuotaCompact(activeRuntime)}` : pinnedLane === "auto" ? status?.route?.agent || "auto" : pinnedLane;
+	const activeQuotaLabel = activeRuntime ? formatQuotaCompact(activeRuntime) === "off" ? "offline" : formatQuotaCompact(activeRuntime) : null;
+	const activeRuntimeName = activeRuntime ? activeRuntime.name : pinnedLane === "auto" ? status?.route?.agent || "auto" : pinnedLane;
 	const isAgentActive = Boolean(activeTask);
 	const isRaceActive = Boolean(activeTask?.isRace);
 	const raceProgressRatio = activeTask ? Math.max(activeTask.progressRatio, computeRaceProgressRatio({
@@ -18477,7 +19262,7 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 	const dietSavings = status?.diet_savings ?? null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
 		"data-testid": "quiet-status-bar",
-		className: "flex h-12 shrink-0 items-center justify-between gap-4 border-b border-[var(--hairline)] bg-[var(--bg-surface)] px-3.5 text-[12px] sm:px-4",
+		className: "flex h-12 shrink-0 items-center justify-between gap-4 border-b border-dashed border-[var(--border-ink)]/65 bg-[var(--bg-surface)] px-3.5 text-[12px] sm:px-4",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex min-w-0 items-center gap-2 whitespace-nowrap",
@@ -18492,21 +19277,21 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelLeftOpen, { className: "h-4 w-4" })
 					}),
 					!sidebarOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "font-display text-[14.5px] font-semibold tracking-tight text-[var(--ink)]",
-						children: "desk"
+						className: "font-hand text-[21px] leading-none text-[var(--ink)]",
+						children: "rat desk"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						"aria-hidden": "true",
 						className: "text-[var(--border-ink)]",
 						children: "/"
 					})] }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: `max-w-[220px] truncate text-[13px] ${sidebarOpen ? "font-medium text-[var(--ink)]" : "text-[var(--ink-secondary)]"}`,
+						className: `max-w-[220px] truncate font-hand text-[17.5px] leading-none ${sidebarOpen ? "text-[var(--ink)]" : "text-[var(--ink-secondary)]"}`,
 						children: projectName
 					})
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex min-w-0 items-center gap-2.5 font-mono-tabular",
+				className: "flex min-w-0 items-center gap-2.5",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						"data-testid": "status-agent-pill",
@@ -18518,11 +19303,18 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 							"data-testid": "status-race-pulse",
 							onClick: onOpenAgentRun,
 							title: activeTask.phaseDetail ? `${activeTask.phaseDetail} — click to inspect` : `${isRaceActive ? "Active multi-agent race" : "Active run"} (${phaseLabel})`,
-							className: "inline-flex items-center gap-1.5 text-[11.5px] text-[var(--ink)] cursor-pointer whitespace-nowrap",
+							className: "inline-flex items-center gap-1.5 text-[var(--ink)] cursor-pointer whitespace-nowrap",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-medium text-[var(--accent)]",
-									children: isRaceActive ? `race ${activeTask.lanes.length}` : activeTask.lanes[0] || "run"
+									className: "font-hand text-[15.5px] leading-none text-[var(--accent)]",
+									children: isRaceActive ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+										"race",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-mono-tabular text-[11.5px]",
+											children: activeTask.lanes.length
+										})
+									] }) : activeTask.lanes[0] || "run"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									"aria-hidden": "true",
@@ -18530,7 +19322,7 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 									children: "·"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "max-w-[120px] truncate text-[11px] text-[var(--ink-secondary)]",
+									className: "max-w-[130px] truncate font-hand text-[14.5px] leading-none text-[var(--ink-secondary)]",
 									children: activeTask.phaseDetail || phaseLabel
 								}),
 								activeTask.lanes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -18554,16 +19346,26 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "shrink-0 text-[10.5px] text-[var(--muted)]",
+									className: "shrink-0 font-mono-tabular text-[10.5px] text-[var(--muted)]",
 									children: formatElapsedSeconds(activeTask.startedAt, nowMs)
 								})
 							]
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: onOpenVitals,
 							title: "Inspect runtime quotas & vitals",
-							className: "text-[11.5px] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)] cursor-pointer whitespace-nowrap",
-							children: runtimeLabel
+							className: "inline-flex items-baseline gap-1.5 text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)] cursor-pointer whitespace-nowrap",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-hand text-[15.5px] leading-none",
+								children: activeRuntimeName
+							}), activeQuotaLabel && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								className: "text-[var(--border-ink)]",
+								children: "·"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: /\d/.test(activeQuotaLabel) ? "font-mono-tabular text-[11px] text-[var(--muted)]" : "font-hand text-[14.5px] leading-none text-[var(--muted)]",
+								children: activeQuotaLabel
+							})] })]
 						}), isAgentActive && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 							"aria-hidden": "true",
 							"data-testid": "agent-pill-race-beacon",
@@ -18597,10 +19399,10 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 							onClick: () => setPopoverOpen((v) => !v),
 							className: "inline-flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-[var(--bg-elevated)] cursor-pointer whitespace-nowrap",
 							children: loadingQuota && !prepaidQuota ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[11.5px] text-[var(--muted)]",
+								className: "font-hand text-[14.5px] leading-none text-[var(--muted)]",
 								children: "syncing…"
 							}) : !prepaidQuota && quotaError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[11.5px] text-[var(--muted)]",
+								className: "font-hand text-[14.5px] leading-none text-[var(--muted)]",
 								children: quotaError
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -18617,12 +19419,12 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: `text-[11.5px] font-medium ${quotaToneClass}`,
+									className: `font-hand text-[15.5px] leading-none ${quotaToneClass}`,
 									children: quotaStatusWord
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 									"data-testid": "prepaid-quota-readout",
-									className: "hidden text-[11.5px] text-[var(--ink-secondary)] sm:inline",
+									className: "hidden font-mono-tabular text-[11px] text-[var(--ink-secondary)] sm:inline",
 									children: [
 										formatTokenShort(prepaidQuota?.usedTokens ?? 0),
 										"/",
@@ -18639,7 +19441,7 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-baseline justify-between gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[13.5px] font-semibold tracking-normal text-[var(--ink)]",
+										className: "font-hand text-[18px] leading-none text-[var(--ink)]",
 										children: "Prepaid Quota"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: `font-mono-tabular text-[11.5px] font-medium ${quotaToneClass}`,
@@ -18667,29 +19469,50 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 									})]
 								}),
 								prepaidQuota && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-1 border-t border-[var(--hairline)] pt-2 font-mono-tabular text-[11px]",
+									className: "space-y-1 border-t border-dashed border-[var(--border-ink)]/60 pt-2 text-[11px]",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center justify-between text-[var(--ink-secondary)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chat stream" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatTokenShort(prepaidQuota.breakdown.chat) })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-hand text-[14.5px] leading-none",
+												children: "Chat stream"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-mono-tabular",
+												children: formatTokenShort(prepaidQuota.breakdown.chat)
+											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center justify-between text-[var(--ink-secondary)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Agent runs" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatTokenShort(prepaidQuota.breakdown.agent) })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-hand text-[14.5px] leading-none",
+												children: "Agent runs"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-mono-tabular",
+												children: formatTokenShort(prepaidQuota.breakdown.agent)
+											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center justify-between text-[var(--ink-secondary)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "External tools" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatTokenShort(prepaidQuota.breakdown.qa + prepaidQuota.breakdown.translate) })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-hand text-[14.5px] leading-none",
+												children: "External tools"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-mono-tabular",
+												children: formatTokenShort(prepaidQuota.breakdown.qa + prepaidQuota.breakdown.translate)
+											})]
 										})
 									]
 								}),
 								coreHealth && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-1 border-t border-[var(--hairline)] pt-2 font-mono-tabular text-[11px]",
+									className: "space-y-1 border-t border-dashed border-[var(--border-ink)]/60 pt-2 text-[11px]",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center justify-between text-[var(--ink-secondary)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chat health" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: coreHealth.level === "rot" ? "font-medium text-[var(--danger)]" : coreHealth.level === "drifting" ? "font-medium text-[var(--warn)]" : "font-medium text-[var(--ok)]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-hand text-[14.5px] leading-none",
+												children: "Chat health"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: `font-mono-tabular font-medium ${coreHealth.level === "rot" ? "text-[var(--danger)]" : coreHealth.level === "drifting" ? "text-[var(--warn)]" : "text-[var(--ok)]"}`,
 												children: [
 													coreHealth.score,
 													"% · ",
@@ -18699,24 +19522,36 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 										}),
 										coreHealth.burn_per_turn > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center justify-between text-[var(--muted)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Burn / turn" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-												"~",
-												formatTokenShort(coreHealth.burn_per_turn),
-												coreHealth.est_turns_left != null ? ` · ~${coreHealth.est_turns_left}t left` : ""
-											] })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-hand text-[14px] leading-none",
+												children: "Burn / turn"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono-tabular",
+												children: [
+													"~",
+													formatTokenShort(coreHealth.burn_per_turn),
+													coreHealth.est_turns_left != null ? ` · ~${coreHealth.est_turns_left}t left` : ""
+												]
+											})]
 										}),
 										dietSavings && dietSavings.total_saved_tokens > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center justify-between text-[var(--ok)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Token diet saved" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["+", formatTokenShort(dietSavings.total_saved_tokens)] })]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-hand text-[14px] leading-none",
+												children: "Token diet saved"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono-tabular",
+												children: ["+", formatTokenShort(dietSavings.total_saved_tokens)]
+											})]
 										})
 									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-2 border-t border-[var(--hairline)] pt-2",
+									className: "space-y-2 border-t border-dashed border-[var(--border-ink)]/60 pt-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center justify-between gap-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[11px] text-[var(--muted)]",
+											className: "font-hand text-[14.5px] leading-none text-[var(--muted)]",
 											children: "Balance cap"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "flex items-center gap-1",
@@ -18738,20 +19573,20 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 											"data-testid": "prepaid-topup-btn",
 											disabled: loadingQuota,
 											onClick: () => void onMutatePrepaidQuota({ topUpTokens: 1e5 }),
-											className: "inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] px-2 py-1 font-mono-tabular text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--accent)] cursor-pointer disabled:opacity-45",
+											className: "inline-flex items-center gap-1 rounded-md border border-[var(--border-ink)] bg-[var(--bg-elevated)] px-2 py-1 font-mono-tabular text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--accent)] cursor-pointer disabled:opacity-45",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3 w-3 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "100k" })]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											"data-testid": "prepaid-reset-btn",
 											disabled: loadingQuota || (prepaidQuota?.usedTokens ?? 0) === 0,
 											onClick: () => void onMutatePrepaidQuota({ resetUsage: true }),
-											className: "inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono-tabular text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-40",
+											className: "inline-flex items-center gap-1 rounded-md px-2 py-1 font-hand text-[14.5px] leading-none text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-40",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reset cycle" })]
 										})]
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between gap-2 border-t border-[var(--hairline)] pt-2 text-[11px] text-[var(--muted)]",
+									className: "flex items-center justify-between gap-2 border-t border-dashed border-[var(--border-ink)]/60 pt-2 text-[11px] text-[var(--muted)]",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										title: prepaidQuota?.model ?? "gemini-4-hydrogen",
 										className: "font-mono-tabular whitespace-nowrap",
@@ -18769,7 +19604,7 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 													setPopoverOpen(false);
 													onNewConversation();
 												},
-												className: "rounded px-1.5 py-0.5 text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
+												className: "rounded px-1.5 py-0.5 font-hand text-[14.5px] leading-none text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
 												children: "new"
 											}),
 											onRunTrim && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -18804,7 +19639,7 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 						type: "button",
 						"data-testid": "status-last-race",
 						onClick: onOpenAgentRun,
-						className: "hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer lg:inline-flex whitespace-nowrap",
+						className: "hidden items-center gap-1.5 rounded-full border border-[var(--border-ink)] bg-[var(--bg-elevated)] px-2.5 py-0.5 font-hand text-[14.5px] leading-none text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer lg:inline-flex whitespace-nowrap",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 							"race ",
 							lastRun.winner.agent,
@@ -18816,15 +19651,18 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex shrink-0 items-center gap-1",
+				className: "flex shrink-0 items-center gap-1.5",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						"data-testid": "header-palette-trigger",
 						onClick: onOpenPalette,
 						title: "Command palette (⌘K)",
-						className: "hidden h-7 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-[11px] text-[var(--muted)] transition-colors hover:border-[var(--border-ink)] hover:text-[var(--ink)] cursor-pointer sm:inline-flex whitespace-nowrap",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "⌘K" })]
+						className: "hidden h-7 items-center gap-1.5 rounded-full border border-[var(--border-ink)] bg-[var(--sticker)] px-2.5 text-[var(--ink-secondary)] transition-colors hover:border-[var(--line)] hover:text-[var(--ink)] cursor-pointer sm:inline-flex whitespace-nowrap",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono-tabular text-[10.5px]",
+							children: "⌘K"
+						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
@@ -18832,7 +19670,7 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 						onClick: onOpenVitals,
 						"aria-label": "Open Vitals, Run History and Evolve drawer",
 						title: "Vitals, runs & diffs",
-						className: "inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
+						className: "inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, { className: "h-3.5 w-3.5" })
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -18842,17 +19680,13 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 						onClick: onRefresh,
 						"aria-label": "Refresh status, quota, and vitals",
 						title: "Refresh status & quota",
-						className: "inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] disabled:opacity-45 cursor-pointer",
+						className: "inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] disabled:opacity-45 cursor-pointer",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}` })
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						"data-testid": "theme-toggle",
-						onClick: onToggleTheme,
-						"aria-label": theme === "light" ? "Switch to dark theme" : "Switch to light theme",
-						title: theme === "light" ? "Switch to dark theme" : "Switch to light theme",
-						className: "inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
-						children: theme === "light" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "h-3.5 w-3.5" })
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SunMoonToggle, {
+						theme,
+						onChange: onSetTheme,
+						compact: true
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
@@ -18860,9 +19694,9 @@ function QuietStatusBar({ projectName, sidebarOpen, onToggleSidebar, status, pin
 						onClick: onFoldToCompanion,
 						"aria-label": "Fold to Companion Card",
 						title: "Fold back to centered Companion Card",
-						className: "inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[11.5px] text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer whitespace-nowrap",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minimize2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "hidden md:inline",
+						className: "rat-sticker-btn h-7 px-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minimize2, { className: "h-3 w-3 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "hidden font-hand text-[15px] leading-none md:inline",
 							children: "Fold"
 						})]
 					})
@@ -19440,6 +20274,249 @@ function QuietSlideDrawer({ open, title, subtitle, icon, testId, onClose, childr
 		})]
 	});
 }
+// src/components/PaperTearTransition.tsx
+/**
+* Tactile "paper tear" / physical notebook-opening transition overlay played
+* briefly when expanding from the Companion Card into the Full-Height Workbench.
+* Strictly pointer-events-none so the underlying workbench is interactive immediately.
+*/
+function PaperTearTransition({ active, onComplete }) {
+	(0, import_react.useEffect)(() => {
+		if (!active) return;
+		const timer = window.setTimeout(onComplete, 480);
+		return () => window.clearTimeout(timer);
+	}, [active, onComplete]);
+	if (!active) return null;
+	const tornEdgeRight = "M0,0 L46,0 L34,26 L44,54 L28,88 L42,118 L31,152 L45,186 L29,224 L43,258 L32,296 L46,332 L27,368 L41,406 L30,444 L45,482 L28,518 L43,558 L32,596 L46,634 L29,672 L42,710 L31,748 L45,786 L28,824 L43,862 L31,900 L44,938 L30,972 L42,1000 L0,1000 Z";
+	const tornEdgeLeft = "M60,0 L16,0 L28,26 L18,54 L34,88 L20,118 L31,152 L17,186 L33,224 L19,258 L30,296 L16,332 L35,368 L21,406 L32,444 L17,482 L34,518 L19,558 L30,596 L16,634 L33,672 L20,710 L31,748 L17,786 L34,824 L19,862 L31,900 L18,938 L32,972 L20,1000 L60,1000 Z";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-testid": "paper-tear-overlay",
+		"aria-hidden": "true",
+		className: "pointer-events-none fixed inset-0 z-40 overflow-hidden select-none",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rat-tear-sheet-left absolute inset-y-0 left-0 w-1/2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "h-full w-full",
+					style: {
+						backgroundColor: "var(--bg-sidebar)",
+						backgroundImage: "radial-gradient(var(--dot-tooth) 1px, transparent 1px)",
+						backgroundSize: "20px 20px",
+						boxShadow: "inset -1px 0 0 var(--border)"
+					}
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+					viewBox: "0 0 60 1000",
+					preserveAspectRatio: "none",
+					className: "absolute inset-y-0 left-full h-full w-8 -ml-[1px] drop-shadow-[6px_0_10px_rgba(47,39,30,0.16)]",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+							d: tornEdgeRight,
+							fill: "var(--sticker-rim)",
+							opacity: "0.92"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+							d: tornEdgeRight,
+							fill: "var(--bg-sidebar)",
+							transform: "translate(-4, 0)"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+							d: tornEdgeRight,
+							fill: "none",
+							stroke: "var(--border-ink)",
+							strokeWidth: "1.2",
+							opacity: "0.55"
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rat-tear-sheet-right absolute inset-y-0 right-0 w-1/2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "h-full w-full",
+					style: {
+						backgroundColor: "var(--bg-surface)",
+						backgroundImage: "radial-gradient(var(--dot-tooth) 1px, transparent 1px)",
+						backgroundSize: "20px 20px",
+						boxShadow: "inset 1px 0 0 var(--border)"
+					}
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+					viewBox: "0 0 60 1000",
+					preserveAspectRatio: "none",
+					className: "absolute inset-y-0 right-full h-full w-8 -mr-[1px] drop-shadow-[-6px_0_10px_rgba(47,39,30,0.16)]",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+							d: tornEdgeLeft,
+							fill: "var(--sticker-rim)",
+							opacity: "0.92"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+							d: tornEdgeLeft,
+							fill: "var(--bg-surface)",
+							transform: "translate(4, 0)"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+							d: tornEdgeLeft,
+							fill: "none",
+							stroke: "var(--border-ink)",
+							strokeWidth: "1.2",
+							opacity: "0.55"
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "rat-tear-seam-line absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 border-l-2 border-dashed border-[var(--border-strong)]" }),
+			[
+				{
+					top: "18%",
+					delay: "35ms",
+					dx: "-26px",
+					dy: "-10px",
+					rot: "-24deg",
+					size: 6
+				},
+				{
+					top: "34%",
+					delay: "60ms",
+					dx: "30px",
+					dy: "-14px",
+					rot: "28deg",
+					size: 5
+				},
+				{
+					top: "52%",
+					delay: "45ms",
+					dx: "-34px",
+					dy: "12px",
+					rot: "-35deg",
+					size: 7
+				},
+				{
+					top: "67%",
+					delay: "75ms",
+					dx: "28px",
+					dy: "16px",
+					rot: "22deg",
+					size: 5
+				},
+				{
+					top: "81%",
+					delay: "55ms",
+					dx: "-22px",
+					dy: "14px",
+					rot: "-18deg",
+					size: 6
+				}
+			].map((f, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "rat-tear-fleck absolute left-1/2 rounded-[2px] border border-[var(--border-ink)] bg-[var(--sticker-rim)]",
+				style: {
+					top: f.top,
+					width: `${f.size}px`,
+					height: `${Math.max(3, f.size - 2)}px`,
+					animationDelay: f.delay,
+					["--fleck-dx"]: f.dx,
+					["--fleck-dy"]: f.dy,
+					["--fleck-rot"]: f.rot
+				}
+			}, idx))
+		]
+	});
+}
+// src/components/ErrorBoundary.tsx
+var ErrorBoundary = class extends import_react.Component {
+	state = {
+		hasError: false,
+		message: ""
+	};
+	static getDerivedStateFromError(error) {
+		return {
+			hasError: true,
+			message: error?.message || "An unexpected rendering error occurred."
+		};
+	}
+	componentDidCatch(error, info) {
+		console.error(`[RAT Desk ErrorBoundary:${this.props.scopeLabel ?? "app"}]`, error, info);
+	}
+	handleRetry = () => {
+		this.setState({
+			hasError: false,
+			message: ""
+		});
+		this.props.onReset?.();
+	};
+	render() {
+		if (!this.state.hasError) return this.props.children;
+		const scope = this.props.scopeLabel ?? "Workspace";
+		if (this.props.compact) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "flex flex-1 flex-col items-center justify-center p-6 text-center",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rat-paper-sheet max-w-sm rounded-xl p-5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mx-auto mb-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--danger-bg)] text-[var(--danger)]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleExclamationPoint, { className: "h-4 w-4" })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+						className: "text-[14px] font-semibold text-[var(--ink)]",
+						children: [scope, " hit a snag"]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-1 text-[12px] leading-relaxed text-[var(--muted)]",
+						children: this.state.message
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: this.handleRetry,
+						className: "rat-sticker-btn mt-4 px-3 py-1.5 text-[12px] font-medium",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-3.5 w-3.5 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reload panel" })]
+					})
+				]
+			})
+		});
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "rat-desk-backdrop flex min-h-dvh w-full items-center justify-center px-4 py-8 text-[var(--ink)]",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rat-companion-card w-full max-w-md p-6",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mb-3 flex items-center gap-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--danger-bg)] text-[var(--danger)]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleExclamationPoint, { className: "h-4 w-4" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+							className: "font-hand text-[24px] leading-none text-[var(--ink)]",
+							children: "something tripped in rat desk"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "mt-0.5 text-[11.5px] text-[var(--muted)]",
+							children: [scope, " recovery"]
+						})] })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "rounded-lg border border-[var(--hairline)] bg-[var(--bg-elevated)] px-3 py-2 font-mono-tabular text-[11.5px] text-[var(--ink-secondary)]",
+						children: this.state.message
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-3 text-[12px] text-[var(--muted)]",
+						children: "Your threads and notes remain safely stored. Retry rendering, or reload the workspace."
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-4 flex items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: this.handleRetry,
+							className: "rat-sticker-btn px-3 py-1.5 text-[12px] font-medium",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "h-3.5 w-3.5 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Retry" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => window.location.reload(),
+							className: "rounded-lg border border-[var(--hairline)] px-3 py-1.5 text-[12px] font-medium text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
+							children: "Reload page"
+						})]
+					})
+				]
+			})
+		});
+	}
+};
 // \0vite/preload-helper.js
 var scriptRel = "modulepreload";
 var assetsURL = function(dep) {
@@ -19548,19 +20625,12 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // src/App.tsx
-var DocumentsToolPanel = (0, import_react.lazy)(() => __vitePreload(() => import("./DocumentsToolPanel-It5DER0w.js").then((m) => ({ default: m.DocumentsToolPanel })), __vite__mapDeps([0,1])));
-var NotesToolPanel = (0, import_react.lazy)(() => __vitePreload(() => import("./NotesToolPanel-o12Dp75B.js").then((m) => ({ default: m.NotesToolPanel })), __vite__mapDeps([2,1])));
-var TranslateToolPanel = (0, import_react.lazy)(() => __vitePreload(() => import("./TranslateToolPanel-CE6cSCap.js").then((m) => ({ default: m.TranslateToolPanel })), __vite__mapDeps([3,1])));
-var ToolModulesManager = (0, import_react.lazy)(() => __vitePreload(() => import("./ToolModulesManager-4l5gsZTK.js").then((m) => ({ default: m.ToolModulesManager })), __vite__mapDeps([4,1])));
-var STORAGE_NOTES_KEY = "rat_desk_notes_v1";
+var DocumentsToolPanel = (0, import_react.lazy)(() => __vitePreload(() => import("./DocumentsToolPanel-BNDHVCym.js").then((m) => ({ default: m.DocumentsToolPanel })), []));
+var NotesToolPanel = (0, import_react.lazy)(() => __vitePreload(() => import("./NotesToolPanel-DMy63fZn.js").then((m) => ({ default: m.NotesToolPanel })), []));
+var TranslateToolPanel = (0, import_react.lazy)(() => __vitePreload(() => import("./TranslateToolPanel-QAuqRUof.js").then((m) => ({ default: m.TranslateToolPanel })), []));
+var ToolModulesManager = (0, import_react.lazy)(() => __vitePreload(() => import("./ToolModulesManager-9r6DONyk.js").then((m) => ({ default: m.ToolModulesManager })), []));
 var STORAGE_THEME_KEY = "rat_theme_v3";
 var STORAGE_POSTURE_KEY = "rat_desk_posture_v1";
-var ALLOWED_IMAGE_MIME = /* @__PURE__ */ new Set([
-	"image/png",
-	"image/jpeg",
-	"image/webp",
-	"image/gif"
-]);
 function loadStoredJson(key, fallback) {
 	try {
 		const raw = window.localStorage.getItem(key);
@@ -19569,36 +20639,13 @@ function loadStoredJson(key, fallback) {
 		return fallback;
 	}
 }
-function readFileAsDataUrl(file) {
-	return new Promise((resolve, reject) => {
-		const reader = new FileReader();
-		reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
-		reader.onerror = () => reject(/* @__PURE__ */ new Error(`Could not read ${file.name}`));
-		reader.readAsDataURL(file);
-	});
-}
 function formatTokenCompact(n) {
 	const v = Math.max(0, Math.round(n));
 	if (v >= 1e6) return `${(v / 1e6).toFixed(1)}M`;
 	if (v >= 1e3) return `${(v / 1e3).toFixed(v >= 1e4 ? 0 : 1)}k`;
 	return String(v);
 }
-function computeRouteHint(input, sessionMode, raceMode, raceLaneCount, enabledToolIds) {
-	const trimmed = input.trim();
-	if (!trimmed) return raceMode ? `rat_core · parallel race (${raceLaneCount} lanes)` : null;
-	if (/^\/(build|plan|architect|ask)\b/i.test(trimmed)) return `rat_core · mode ${trimmed.slice(1).split(/\s+/)[0].toLowerCase()}`;
-	if (/^\/trim\b/i.test(trimmed)) return "rat_core · /trim (0 quota)";
-	if (/^\/handoff\b/i.test(trimmed)) return "rat_core · /handoff (0 quota)";
-	if (/^\/vitals\b/i.test(trimmed)) return "drawer · vitals";
-	if (/^\/evolve\b/i.test(trimmed)) return "drawer · evolve";
-	if (/^\/history\b/i.test(trimmed)) return "drawer · run history";
-	if (/^\/race\b/i.test(trimmed) || raceMode) return `rat_core · parallel race (${raceLaneCount} lanes)`;
-	if (/^\/rat\b/i.test(trimmed)) return "local CLI bridge";
-	const toolMatch = matchExternalToolSlashCommand(trimmed, DEFAULT_EXTERNAL_TOOLS, enabledToolIds);
-	if (toolMatch) return `external tool · ${DEFAULT_EXTERNAL_TOOLS.find((t) => t.id === toolMatch.toolId)?.shortLabel ?? toolMatch.toolId}`;
-	return `rat_core · ${sessionMode}`;
-}
-function App() {
+function RatDeskApp() {
 	const [theme, setTheme] = (0, import_react.useState)(() => {
 		try {
 			return window.localStorage.getItem(STORAGE_THEME_KEY) === "dark" ? "dark" : "light";
@@ -19612,6 +20659,15 @@ function App() {
 	}));
 	const expanded = posture.expanded;
 	const sidebarOpen = posture.sidebarOpen;
+	const [paperTearing, setPaperTearing] = (0, import_react.useState)(false);
+	const prevExpandedRef = (0, import_react.useRef)(expanded);
+	(0, import_react.useEffect)(() => {
+		const wasExpanded = prevExpandedRef.current;
+		prevExpandedRef.current = expanded;
+		if (!wasExpanded && expanded) {
+			if (!(typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) setPaperTearing(true);
+		} else if (!expanded) setPaperTearing(false);
+	}, [expanded]);
 	const setExpanded = (0, import_react.useCallback)((next) => {
 		setPosture((prev) => ({
 			...prev,
@@ -19624,37 +20680,31 @@ function App() {
 			sidebarOpen: typeof next === "function" ? next(prev.sidebarOpen) : next
 		}));
 	}, []);
+	const [toastMessage, setToastMessage] = (0, import_react.useState)(null);
+	const toastTimerRef = (0, import_react.useRef)(null);
+	const notify = (0, import_react.useCallback)((msg) => {
+		setToastMessage(msg);
+		if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+		toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2600);
+	}, []);
 	const [drawer, setDrawer] = (0, import_react.useState)({ kind: "none" });
 	const [paletteOpen, setPaletteOpen] = (0, import_react.useState)(false);
 	const [paletteScope, setPaletteScope] = (0, import_react.useState)("all");
-	const [toastMessage, setToastMessage] = (0, import_react.useState)(null);
-	const toastTimerRef = (0, import_react.useRef)(null);
-	const [enabledToolIds, setEnabledToolIds] = (0, import_react.useState)(() => loadEnabledToolIds());
+	const [selectedTraceMessageId, setSelectedTraceMessageId] = (0, import_react.useState)(null);
+	const persistence = useWorkspacePersistence(notify);
+	const { workspace, setWorkspace, notes, enabledToolIds, syncState } = persistence;
 	const enabledTools = (0, import_react.useMemo)(() => getEnabledToolManifests(DEFAULT_EXTERNAL_TOOLS, enabledToolIds), [enabledToolIds]);
 	const toolSlashHints = (0, import_react.useMemo)(() => getEnabledToolSlashHints(DEFAULT_EXTERNAL_TOOLS, enabledToolIds), [enabledToolIds]);
 	const [docCount, setDocCount] = (0, import_react.useState)(() => {
 		const stored = loadStoredJson("rat_desk_custom_docs_v1", []);
 		return Array.isArray(stored) ? stored.length : 0;
 	});
-	const [notes, setNotes] = (0, import_react.useState)(() => loadStoredJson(STORAGE_NOTES_KEY, []));
 	const [raceMode, setRaceMode] = (0, import_react.useState)(false);
 	const [raceLanes, setRaceLanes] = (0, import_react.useState)(["agy-claude", "ollama"]);
-	const [workspace, setWorkspace] = (0, import_react.useState)(() => loadWorkspaceSnapshot());
-	const [selectedTraceMessageId, setSelectedTraceMessageId] = (0, import_react.useState)(null);
-	const [composerText, setComposerText] = (0, import_react.useState)("");
-	const [attachments, setAttachments] = (0, import_react.useState)([]);
-	const [isBusy, setIsBusy] = (0, import_react.useState)(false);
-	const [isStreaming, setIsStreaming] = (0, import_react.useState)(false);
-	const abortControllerRef = (0, import_react.useRef)(null);
 	const composerRef = (0, import_react.useRef)(null);
 	const [serverHealth, setServerHealth] = (0, import_react.useState)(null);
 	const [loadingHealth, setLoadingHealth] = (0, import_react.useState)(false);
 	const ratCore = useRatCore(expanded);
-	const notify = (0, import_react.useCallback)((msg) => {
-		setToastMessage(msg);
-		if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-		toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2600);
-	}, []);
 	(0, import_react.useEffect)(() => {
 		document.documentElement.classList.toggle("dark", theme === "dark");
 		try {
@@ -19666,17 +20716,6 @@ function App() {
 			window.localStorage.setItem(STORAGE_POSTURE_KEY, JSON.stringify(posture));
 		} catch {}
 	}, [posture]);
-	(0, import_react.useEffect)(() => {
-		saveWorkspaceSnapshot(workspace);
-	}, [workspace]);
-	(0, import_react.useEffect)(() => {
-		try {
-			window.localStorage.setItem(STORAGE_NOTES_KEY, JSON.stringify(notes));
-		} catch {}
-	}, [notes]);
-	(0, import_react.useEffect)(() => {
-		saveEnabledToolIds(enabledToolIds);
-	}, [enabledToolIds]);
 	const fetchServerHealth = (0, import_react.useCallback)(async () => {
 		setLoadingHealth(true);
 		try {
@@ -19736,75 +20775,47 @@ function App() {
 		const assistants = activeConversation.messages.filter((m) => m.role === "assistant");
 		return assistants[assistants.length - 1] ?? null;
 	}, [activeConversation, selectedTraceMessageId]);
+	const activeThreadCount = (0, import_react.useMemo)(() => workspace.conversations.filter((c) => !c.archived && c.messages.length > 0).length, [workspace.conversations]);
+	const execution = useTurnExecution({
+		workspace,
+		setWorkspace,
+		activeProject,
+		activeConversation,
+		notes,
+		enabledToolIds,
+		syncState,
+		ratCore,
+		raceMode,
+		raceLanes,
+		serverModel: serverHealth?.model ?? "gemini-4-hydrogen",
+		setExpanded,
+		setDrawer,
+		handleCreateNote: persistence.handleCreateNote,
+		notify
+	});
 	const contextHealth = (0, import_react.useMemo)(() => computeWorkspaceContextHealth({
 		messages: activeConversation?.messages ?? [],
-		attachments,
+		attachments: execution.attachments,
 		hostSession: ratCore.vitals?.sessions?.[0] ?? null
 	}), [
 		activeConversation?.messages,
-		attachments,
+		execution.attachments,
 		ratCore.vitals
 	]);
-	const appendMessageToConversation = (0, import_react.useCallback)((conversationId, message, maybeDeriveTitleFrom) => {
-		setWorkspace((prev) => ({
-			...prev,
-			conversations: prev.conversations.map((c) => {
-				if (c.id !== conversationId) return c;
-				const nextTitle = maybeDeriveTitleFrom && (c.title === "New conversation" || c.messages.length === 0) ? deriveConversationTitle(maybeDeriveTitleFrom) : c.title;
-				return {
-					...c,
-					title: nextTitle,
-					updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
-					messages: [...c.messages, message]
-				};
-			})
-		}));
-	}, []);
-	const updateMessageInConversation = (0, import_react.useCallback)((conversationId, messageId, updater) => {
-		setWorkspace((prev) => ({
-			...prev,
-			conversations: prev.conversations.map((c) => {
-				if (c.id !== conversationId) return c;
-				return {
-					...c,
-					updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
-					messages: c.messages.map((m) => m.id === messageId ? updater(m) : m)
-				};
-			})
-		}));
-	}, []);
-	const handleCreateNote = (0, import_react.useCallback)((title, content, tags = []) => {
-		const now = (/* @__PURE__ */ new Date()).toISOString();
-		const note = {
-			id: makeId("note"),
-			title: title.trim() || "Untitled note",
-			content,
-			tags,
-			createdAt: now,
-			updatedAt: now
-		};
-		setNotes((prev) => [note, ...prev]);
-	}, []);
-	const handleUpdateNote = (0, import_react.useCallback)((id, title, content) => {
-		const now = (/* @__PURE__ */ new Date()).toISOString();
-		setNotes((prev) => prev.map((n) => n.id === id ? {
-			...n,
-			title,
-			content,
-			updatedAt: now
-		} : n));
-	}, []);
-	const handleDeleteNote = (0, import_react.useCallback)((id) => {
-		setNotes((prev) => prev.filter((n) => n.id !== id));
+	const handleToggleRaceLane = (0, import_react.useCallback)((lane) => {
+		setRaceLanes((prev) => {
+			if (prev.includes(lane)) return prev.length <= 2 ? prev : prev.filter((l) => l !== lane);
+			return [...prev, lane].slice(0, 4);
+		});
 	}, []);
 	const toolHostBridge = (0, import_react.useMemo)(() => ({
 		sendToThread: (prompt) => {
 			setExpanded(true);
-			setComposerText((prev) => prev.trim() ? `${prev}\n\n${prompt}` : prompt);
+			execution.setComposerText((prev) => prev.trim() ? `${prev}\n\n${prompt}` : prompt);
 			window.setTimeout(() => composerRef.current?.focus(), 60);
 		},
 		saveQuickNote: (title, content, tags) => {
-			handleCreateNote(title, content, tags ?? []);
+			persistence.handleCreateNote(title, content, tags ?? []);
 		},
 		openTool: (toolId, initialQuery) => {
 			setExpanded(true);
@@ -19817,554 +20828,10 @@ function App() {
 		closeTool: () => setDrawer({ kind: "none" }),
 		notify
 	}), [
-		handleCreateNote,
+		execution,
 		notify,
+		persistence,
 		setExpanded
-	]);
-	const handleAttachFiles = (0, import_react.useCallback)(async (fileList) => {
-		const files = Array.from(fileList);
-		if (files.length === 0) return;
-		for (const file of files) {
-			if (ALLOWED_IMAGE_MIME.has(file.type)) {
-				try {
-					const dataUrl = await readFileAsDataUrl(file);
-					const commaIdx = dataUrl.indexOf(",");
-					const base64Data = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : "";
-					setAttachments((prev) => [...prev, {
-						id: makeId("att"),
-						kind: "image",
-						name: file.name,
-						mimeType: file.type,
-						sizeBytes: file.size,
-						previewDataUrl: dataUrl,
-						base64Data
-					}]);
-				} catch {
-					notify(`Could not attach ${file.name}`);
-				}
-				continue;
-			}
-			if (file.name.toLowerCase().endsWith(".pdf")) {
-				if (enabledToolIds.includes("documents")) {
-					setExpanded(true);
-					setDrawer({
-						kind: "tool",
-						toolId: "documents"
-					});
-					notify("Opened Documents & PDF tool to index PDF.");
-				} else notify("Enable the Documents & PDF external tool to index PDFs.");
-				continue;
-			}
-			try {
-				const text = await file.text();
-				setAttachments((prev) => [...prev, {
-					id: makeId("att"),
-					kind: "document",
-					name: file.name,
-					mimeType: file.type || "text/plain",
-					sizeBytes: file.size,
-					textExcerpt: text.slice(0, 12e3)
-				}]);
-			} catch {
-				notify(`Could not read ${file.name}`);
-			}
-		}
-	}, [
-		enabledToolIds,
-		notify,
-		setExpanded
-	]);
-	const handleCheckUndoPatch = (0, import_react.useCallback)(async (messageId, patch) => {
-		if (!activeConversation) return;
-		const convId = activeConversation.id;
-		updateMessageInConversation(convId, messageId, (m) => ({
-			...m,
-			undoState: {
-				status: "checking",
-				message: "Dry-running git apply --reverse…"
-			}
-		}));
-		const res = await requestUndoPatch(patch, false);
-		updateMessageInConversation(convId, messageId, (m) => ({
-			...m,
-			undoState: {
-				status: res.ok ? "confirm" : "conflict",
-				message: res.message || "Dry-run complete."
-			}
-		}));
-	}, [activeConversation, updateMessageInConversation]);
-	const handleApplyUndoPatch = (0, import_react.useCallback)(async (messageId, patch) => {
-		if (!activeConversation) return;
-		const convId = activeConversation.id;
-		updateMessageInConversation(convId, messageId, (m) => ({
-			...m,
-			undoState: {
-				status: "checking",
-				message: "Reverting patch…"
-			}
-		}));
-		const res = await requestUndoPatch(patch, true);
-		updateMessageInConversation(convId, messageId, (m) => ({
-			...m,
-			undoState: {
-				status: res.ok ? "reverted" : "conflict",
-				message: res.message || "Patch revert finished."
-			}
-		}));
-		if (res.ok) notify("Patch reverted cleanly.");
-	}, [
-		activeConversation,
-		notify,
-		updateMessageInConversation
-	]);
-	const handleRunHandoff = (0, import_react.useCallback)(async () => {
-		if (!activeConversation) return;
-		setExpanded(true);
-		const convId = activeConversation.id;
-		const res = await ratCore.runHandoff();
-		const content = res.ok ? `### Context handoff complete\n\n- Tokens: **${res.tokens_before.toLocaleString()} → ${res.tokens_after.toLocaleString()}**\n- Engine: \`${res.used_ollama ? "local Ollama (0 cloud quota)" : "deterministic ledger"}\`\n\n${res.summary || ""}` : `Context handoff could not run: ${res.reason ?? "rat_core unavailable"}.`;
-		appendMessageToConversation(convId, {
-			id: makeId("msg"),
-			role: "assistant",
-			content,
-			createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-			execution: {
-				stage: res.ok ? "completed" : "failed",
-				routeKind: "agent",
-				agent: res.used_ollama ? "ollama" : "rat_core",
-				routeReason: "/handoff context compression",
-				escalated: false,
-				processStatus: res.ok ? "ok" : "error",
-				exitCode: res.ok ? 0 : 1,
-				verification: {
-					status: res.ok ? "verified" : "unverified",
-					label: res.ok ? "handoff complete" : "handoff failed"
-				},
-				steps: [{
-					id: "handoff",
-					label: "Compress session context",
-					status: res.ok ? "done" : "missed"
-				}]
-			}
-		});
-	}, [
-		activeConversation,
-		appendMessageToConversation,
-		ratCore,
-		setExpanded
-	]);
-	const handleRunTrim = (0, import_react.useCallback)(async () => {
-		if (!activeConversation) return;
-		setExpanded(true);
-		const convId = activeConversation.id;
-		const res = await ratCore.runTrim();
-		const content = res.ok ? res.saved > 0 ? `### Session trimmed (0 quota)\n\nDropped **${res.saved.toLocaleString()}** hidden sludge tokens (${res.tokens_before.toLocaleString()} → ${res.tokens_after.toLocaleString()}).` : `Session already clean — no removable tool sludge found (${res.tokens_after.toLocaleString()} tokens).` : `Could not trim session: ${res.reason ?? "rat_core unavailable"}.`;
-		appendMessageToConversation(convId, {
-			id: makeId("msg"),
-			role: "assistant",
-			content,
-			createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-			execution: {
-				stage: res.ok ? "completed" : "failed",
-				routeKind: "agent",
-				agent: "rat_core",
-				routeReason: "/trim in-place token diet",
-				escalated: false,
-				processStatus: res.ok ? "ok" : "error",
-				exitCode: res.ok ? 0 : 1,
-				verification: {
-					status: res.ok ? "verified" : "unverified",
-					label: res.ok ? "trimmed" : "trim failed"
-				},
-				steps: [{
-					id: "trim",
-					label: "Trim tool sludge in-place",
-					status: res.ok ? "done" : "missed"
-				}]
-			}
-		});
-	}, [
-		activeConversation,
-		appendMessageToConversation,
-		ratCore,
-		setExpanded
-	]);
-	const handleStopStreaming = (0, import_react.useCallback)(() => {
-		abortControllerRef.current?.abort();
-		abortControllerRef.current = null;
-		setIsStreaming(false);
-		setIsBusy(false);
-	}, []);
-	const handleToggleRaceLane = (0, import_react.useCallback)((lane) => {
-		setRaceLanes((prev) => {
-			if (prev.includes(lane)) return prev.length <= 2 ? prev : prev.filter((l) => l !== lane);
-			return [...prev, lane].slice(0, 4);
-		});
-	}, []);
-	const handleSendMessage = (0, import_react.useCallback)(async (overrideInput) => {
-		const rawInput = (overrideInput ?? composerText).trim();
-		const pendingAttachments = overrideInput ? [] : attachments;
-		if (!rawInput && pendingAttachments.length === 0) return;
-		if (!activeConversation || isBusy) return;
-		setExpanded(true);
-		const convId = activeConversation.id;
-		if (!overrideInput) {
-			setComposerText("");
-			setAttachments([]);
-		}
-		const modeMatch = rawInput.match(/^\/(build|plan|architect|ask)(?:\s+([\s\S]+))?$/i);
-		if (modeMatch) {
-			const nextMode = modeMatch[1].toLowerCase();
-			const remainder = (modeMatch[2] ?? "").trim();
-			if (RAT_CORE_MODES.includes(nextMode)) {
-				ratCore.setSessionMode(nextMode);
-				if (!remainder) {
-					notify(`Switched mode to ${nextMode}.`);
-					return;
-				}
-				handleSendMessage(remainder);
-				return;
-			}
-		}
-		if (/^\/handoff\b/i.test(rawInput)) {
-			handleRunHandoff();
-			return;
-		}
-		if (/^\/trim\b/i.test(rawInput)) {
-			handleRunTrim();
-			return;
-		}
-		if (/^\/vitals\b/i.test(rawInput)) {
-			setDrawer({
-				kind: "vitals",
-				tab: "vitals"
-			});
-			ratCore.refreshStatusAndVitals();
-			return;
-		}
-		if (/^\/(history|evolve)\b/i.test(rawInput)) {
-			const sub = /^\/evolve/i.test(rawInput) ? "evolve" : "history";
-			ratCore.setActiveSubView(sub);
-			setDrawer({
-				kind: "vitals",
-				tab: "agent"
-			});
-			return;
-		}
-		const toolMatch = matchExternalToolSlashCommand(rawInput, DEFAULT_EXTERNAL_TOOLS, enabledToolIds);
-		if (toolMatch) {
-			if (toolMatch.toolId === "notes" && toolMatch.command === "/note" && toolMatch.arg) {
-				handleCreateNote(deriveConversationTitle(toolMatch.arg), toolMatch.arg, ["Quick note"]);
-				notify("Saved note to Notes tool.");
-				setDrawer({
-					kind: "tool",
-					toolId: "notes"
-				});
-				return;
-			}
-			setDrawer({
-				kind: "tool",
-				toolId: toolMatch.toolId,
-				initialQuery: toolMatch.arg || void 0
-			});
-			return;
-		}
-		const userMsg = {
-			id: makeId("msg"),
-			role: "user",
-			content: rawInput || "Attached files",
-			createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-			attachments: pendingAttachments.length > 0 ? pendingAttachments : void 0
-		};
-		appendMessageToConversation(convId, userMsg, rawInput || pendingAttachments[0]?.name);
-		if (/^\/rat\b/i.test(rawInput)) {
-			setIsBusy(true);
-			try {
-				const cliResult = await executeSlashCommandWithBridge(rawInput, [], notes);
-				const exitCode = cliResult.exitCode ?? 0;
-				appendMessageToConversation(convId, {
-					id: makeId("msg"),
-					role: "assistant",
-					content: cliResult.summary || cliResult.title,
-					createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-					commandSpec: cliResult,
-					execution: {
-						stage: exitCode === 0 ? "completed" : "failed",
-						routeKind: "tools",
-						agent: cliResult.source === "python-cli" ? "rat-cli" : "local-cli",
-						routeReason: "Local CLI command bridge",
-						escalated: false,
-						processStatus: exitCode === 0 ? "ok" : exitCode === 3 ? "refused" : "error",
-						exitCode,
-						commands: [{
-							command: rawInput,
-							exitCode,
-							latencyMs: cliResult.latencyMs,
-							transport: cliResult.source
-						}],
-						verification: {
-							status: exitCode === 0 ? "verified" : "unverified",
-							label: exitCode === 0 ? "exit 0" : `exit ${exitCode}`
-						},
-						steps: [{
-							id: "cli",
-							label: rawInput,
-							status: exitCode === 0 ? "done" : "missed"
-						}]
-					}
-				});
-			} finally {
-				setIsBusy(false);
-			}
-			return;
-		}
-		const isSlashRace = /^\/race\b/i.test(rawInput);
-		const effectivePrompt = isSlashRace ? rawInput.replace(/^\/race\s*/i, "").trim() : rawInput;
-		const shouldRunRace = isSlashRace || raceMode;
-		const hasImages = pendingAttachments.some((a) => a.kind === "image");
-		if (shouldRunRace || !hasImages && ratCore.pinnedLane !== "auto") {
-			if (!effectivePrompt) {
-				notify("Add a prompt after /race.");
-				return;
-			}
-			setIsBusy(true);
-			setIsStreaming(true);
-			const controller = new AbortController();
-			abortControllerRef.current = controller;
-			try {
-				const runRes = await ratCore.runCoreTask({
-					prompt: effectivePrompt,
-					agent: shouldRunRace ? void 0 : ratCore.pinnedLane,
-					raceAgents: shouldRunRace ? raceLanes : void 0,
-					mode: ratCore.sessionMode,
-					model: ratCore.selectedModel !== "default" ? ratCore.selectedModel : void 0,
-					effort: ratCore.effort,
-					signal: controller.signal
-				});
-				const winner = runRes.winner;
-				const answer = winner?.response || runRes.case_report?.answer || runRes.reason || "No output returned from rat_core.";
-				const verdictStatus = winner?.verdict ?? (runRes.ok ? "low" : "unverified");
-				const trace = {
-					stage: runRes.ok ? "completed" : "failed",
-					routeKind: "agent",
-					agent: winner?.agent || ratCore.pinnedLane,
-					routeReason: shouldRunRace ? `Parallel worktree race (${raceLanes.join(" vs ")})` : `rat_core · ${ratCore.sessionMode} mode`,
-					escalated: false,
-					processStatus: runRes.ok ? "ok" : "error",
-					exitCode: winner?.exit_code ?? (runRes.ok ? 0 : 1),
-					tokens: winner?.tokens ?? runRes.case_report?.cost?.tokens,
-					seconds: winner?.seconds ?? runRes.case_report?.cost?.seconds,
-					taskId: winner?.task_id,
-					diff: winner?.diff,
-					verification: {
-						status: verdictStatus,
-						label: verdictStatus,
-						unsupportedClaims: winner?.unsupported_claims
-					},
-					steps: [{
-						id: "core-run",
-						label: shouldRunRace ? "Multi-agent worktree race" : `Execute in ${ratCore.sessionMode} mode`,
-						status: runRes.ok ? "done" : "missed"
-					}]
-				};
-				appendMessageToConversation(convId, {
-					id: makeId("msg"),
-					role: "assistant",
-					content: answer,
-					createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-					execution: trace,
-					coreRun: runRes.ok ? runRes : void 0,
-					error: runRes.ok ? void 0 : runRes.reason
-				});
-			} finally {
-				abortControllerRef.current = null;
-				setIsStreaming(false);
-				setIsBusy(false);
-			}
-			return;
-		}
-		const assistantId = makeId("msg");
-		const startedAt = Date.now();
-		const controller = new AbortController();
-		abortControllerRef.current = controller;
-		setIsBusy(true);
-		setIsStreaming(true);
-		appendMessageToConversation(convId, {
-			id: assistantId,
-			role: "assistant",
-			content: "",
-			createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-			streaming: true,
-			execution: {
-				stage: "executing",
-				routeKind: "chat",
-				agent: serverHealth?.model ?? "gemini-4-hydrogen",
-				routeReason: `${ratCore.sessionMode} mode · streaming`,
-				escalated: false,
-				processStatus: "running",
-				verification: {
-					status: "unverified",
-					label: "streaming"
-				},
-				steps: [{
-					id: "stream",
-					label: "Streaming response",
-					status: "running"
-				}]
-			}
-		});
-		const docAttachmentContext = pendingAttachments.filter((a) => a.kind === "document" && a.textExcerpt).map((a) => `File: ${a.name}\n${a.textExcerpt}`).join("\n\n---\n\n");
-		const historyMessages = [...(activeConversation.messages ?? []).slice(-10).map((m) => ({
-			role: m.role,
-			content: m.content
-		})), {
-			role: "user",
-			content: docAttachmentContext ? `${rawInput}\n\n[Attached context]\n${docAttachmentContext}` : rawInput
-		}];
-		const imagePayload = pendingAttachments.filter((a) => a.kind === "image" && a.base64Data).map((a) => ({
-			mimeType: a.mimeType,
-			data: a.base64Data
-		}));
-		try {
-			const resp = await fetch("/api/chat/stream", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					messages: historyMessages,
-					images: imagePayload,
-					mode: ratCore.sessionMode,
-					projectName: activeProject?.name
-				}),
-				signal: controller.signal
-			});
-			if (!resp.ok || !resp.body) {
-				const errPayload = await resp.json().catch(() => null);
-				const errMsg = errPayload && typeof errPayload.error === "string" && errPayload.error || `Stream request failed (${resp.status})`;
-				updateMessageInConversation(convId, assistantId, (m) => ({
-					...m,
-					content: errMsg,
-					error: errMsg,
-					streaming: false,
-					execution: m.execution ? {
-						...m.execution,
-						stage: "failed"
-					} : void 0
-				}));
-				return;
-			}
-			const reader = resp.body.getReader();
-			const decoder = new TextDecoder();
-			let buffer = "";
-			let accumulated = "";
-			let finalModel = serverHealth?.model ?? "gemini-4-hydrogen";
-			let finalTokens = null;
-			while (true) {
-				const { value, done } = await reader.read();
-				if (done) break;
-				buffer += decoder.decode(value, { stream: true });
-				const frames = buffer.split("\n\n");
-				buffer = frames.pop() ?? "";
-				for (const frame of frames) {
-					if (!frame.trim()) continue;
-					let eventName = "";
-					const dataLines = [];
-					for (const line of frame.split("\n")) if (line.startsWith("event:")) eventName = line.slice(6).trim();
-					else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
-					if (dataLines.length === 0) continue;
-					try {
-						const payload = JSON.parse(dataLines.join("\n"));
-						const kind = typeof payload.type === "string" && payload.type ? payload.type : eventName || "message";
-						if (typeof payload.model === "string" && payload.model) finalModel = payload.model;
-						if (kind === "delta") {
-							const chunk = typeof payload.text === "string" ? payload.text : typeof payload.delta === "string" ? payload.delta : "";
-							if (chunk) {
-								accumulated += chunk;
-								updateMessageInConversation(convId, assistantId, (m) => ({
-									...m,
-									content: accumulated
-								}));
-							}
-						} else if (kind === "done") {
-							if (typeof payload.tokens === "number" && Number.isFinite(payload.tokens)) finalTokens = payload.tokens;
-						} else if (kind === "error") {
-							const errMsg = typeof payload.message === "string" ? payload.message : typeof payload.error === "string" ? payload.error : "Stream error.";
-							updateMessageInConversation(convId, assistantId, (m) => ({
-								...m,
-								content: accumulated || errMsg,
-								error: errMsg,
-								streaming: false,
-								execution: m.execution ? {
-									...m.execution,
-									stage: "failed"
-								} : void 0
-							}));
-						}
-					} catch {}
-				}
-			}
-			const seconds = Number(((Date.now() - startedAt) / 1e3).toFixed(2));
-			updateMessageInConversation(convId, assistantId, (m) => ({
-				...m,
-				content: accumulated || m.content || "(no output)",
-				streaming: false,
-				execution: {
-					stage: m.error ? "failed" : "completed",
-					routeKind: "chat",
-					agent: finalModel,
-					routeReason: `${ratCore.sessionMode} mode`,
-					escalated: false,
-					processStatus: m.error ? "error" : "ok",
-					seconds,
-					tokens: finalTokens,
-					verification: {
-						status: m.error ? "unverified" : "low",
-						label: m.error ? "error" : "streamed"
-					},
-					steps: [{
-						id: "stream",
-						label: "Streamed reply",
-						status: m.error ? "missed" : "done"
-					}]
-				}
-			}));
-			ratCore.refreshPrepaidQuota();
-		} catch (err) {
-			const aborted = err instanceof DOMException && err.name === "AbortError";
-			const errMsg = aborted ? "Generation stopped." : err instanceof Error ? err.message : "Stream connection failed.";
-			updateMessageInConversation(convId, assistantId, (m) => ({
-				...m,
-				content: m.content || errMsg,
-				error: aborted ? void 0 : errMsg,
-				streaming: false,
-				execution: m.execution ? {
-					...m.execution,
-					stage: aborted ? "completed" : "failed"
-				} : void 0
-			}));
-		} finally {
-			abortControllerRef.current = null;
-			setIsStreaming(false);
-			setIsBusy(false);
-		}
-	}, [
-		activeConversation,
-		activeProject?.name,
-		appendMessageToConversation,
-		attachments,
-		composerText,
-		enabledToolIds,
-		handleCreateNote,
-		handleRunHandoff,
-		handleRunTrim,
-		isBusy,
-		notes,
-		notify,
-		raceLanes,
-		raceMode,
-		ratCore,
-		serverHealth?.model,
-		setExpanded,
-		updateMessageInConversation
 	]);
 	const handleExecutePaletteItem = (0, import_react.useCallback)((item) => {
 		const action = item.action;
@@ -20401,10 +20868,10 @@ function App() {
 				setRaceMode((v) => !v);
 				break;
 			case "run-handoff":
-				handleRunHandoff();
+				execution.handleRunHandoff();
 				break;
 			case "run-trim":
-				handleRunTrim();
+				execution.handleRunTrim();
 				break;
 			case "toggle-sheet":
 				setExpanded((v) => !v);
@@ -20428,47 +20895,57 @@ function App() {
 				if (action.drawer === "notebooks") setSidebarOpen((v) => !v);
 				else if (action.drawer === "inspector") setDrawer({ kind: "inspector" });
 				else if (action.drawer === "vitals") {
-					if (action.subTab === "history" || action.subTab === "evolve") {
-						ratCore.setActiveSubView(action.subTab);
+					if (action.subTab === "history") {
 						setDrawer({
-							kind: "vitals",
-							tab: "agent"
+							kind: "activity",
+							tab: "history"
 						});
-					} else setDrawer({
-						kind: "vitals",
-						tab: "vitals"
-					});
+						ratCore.refreshHistory();
+					} else if (action.subTab === "evolve") {
+						setDrawer({
+							kind: "activity",
+							tab: "evolve"
+						});
+						ratCore.refreshEvolve();
+					} else {
+						setDrawer({
+							kind: "activity",
+							tab: "health"
+						});
+						ratCore.refreshStatusAndVitals();
+					}
 				}
 		}
 	}, [
-		handleRunHandoff,
-		handleRunTrim,
+		execution,
 		notify,
 		ratCore,
 		setExpanded,
 		setSidebarOpen,
+		setWorkspace,
 		workspace.conversations
 	]);
-	const routeHint = (0, import_react.useMemo)(() => computeRouteHint(composerText, ratCore.sessionMode, raceMode, raceLanes.length, enabledToolIds), [
-		composerText,
+	const routeHint = (0, import_react.useMemo)(() => computeRouteHint(execution.composerText, ratCore.sessionMode, raceMode, raceLanes.length, enabledToolIds), [
 		enabledToolIds,
+		execution.composerText,
 		raceLanes.length,
 		raceMode,
 		ratCore.sessionMode
 	]);
 	const activeRuntime = resolveActiveRuntime(ratCore.status, ratCore.pinnedLane);
-	const companionRuntimeSummary = activeRuntime ? `${activeRuntime.name} · ${formatQuotaCompact(activeRuntime)}` : ratCore.pinnedLane === "auto" ? ratCore.status?.route?.agent || "auto" : ratCore.pinnedLane;
+	const companionRuntimeName = activeRuntime ? activeRuntime.name : ratCore.pinnedLane === "auto" ? ratCore.status?.route?.agent || "auto" : ratCore.pinnedLane;
+	const companionRuntimeQuota = activeRuntime ? formatQuotaCompact(activeRuntime) === "off" ? "offline" : formatQuotaCompact(activeRuntime) : null;
 	const activeToolDrawerMeta = drawer.kind === "tool" ? DEFAULT_EXTERNAL_TOOLS.find((t) => t.id === drawer.toolId) ?? null : null;
 	const sharedComposer = (variant) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageComposer, {
-		value: composerText,
-		onChange: setComposerText,
-		onSubmit: () => void handleSendMessage(),
-		onStopStreaming: handleStopStreaming,
-		isBusy,
-		isStreaming,
-		attachments,
-		onAttachFiles: (files) => void handleAttachFiles(files),
-		onRemoveAttachment: (id) => setAttachments((prev) => prev.filter((a) => a.id !== id)),
+		value: execution.composerText,
+		onChange: execution.setComposerText,
+		onSubmit: () => void execution.handleSendMessage(),
+		onStopStreaming: execution.handleStopStreaming,
+		isBusy: execution.isBusy,
+		isStreaming: execution.isStreaming,
+		attachments: execution.attachments,
+		onAttachFiles: (files) => void execution.handleAttachFiles(files),
+		onRemoveAttachment: (id) => execution.setAttachments((prev) => prev.filter((a) => a.id !== id)),
 		routeHint,
 		sessionMode: ratCore.sessionMode,
 		onChangeMode: ratCore.setSessionMode,
@@ -20502,84 +20979,112 @@ function App() {
 			!expanded ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "flex h-full w-full flex-col items-center justify-center px-4 py-6",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					"data-testid": "companion-card",
-					className: "rat-companion-card rat-surface-expand w-full max-w-[720px] p-5 sm:p-6",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mb-4 flex items-center justify-between gap-3 border-b border-[var(--hairline)] pb-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex min-w-0 items-center gap-2.5 whitespace-nowrap",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-display text-[16px] font-semibold tracking-tight text-[var(--ink)]",
-										children: "desk"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"aria-hidden": "true",
-										className: "text-[var(--border-ink)]",
-										children: "·"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "truncate font-mono-tabular text-[11.5px] text-[var(--muted)]",
-										children: companionRuntimeSummary
-									}),
-									ratCore.prepaidQuota && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"aria-hidden": "true",
-										className: "hidden text-[var(--border-ink)] sm:inline",
-										children: "·"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "hidden font-mono-tabular text-[11.5px] text-[var(--ok)] sm:inline",
-										children: [
-											"prepaid ",
-											formatTokenCompact(ratCore.prepaidQuota.usedTokens),
-											"/",
-											formatTokenCompact(ratCore.prepaidQuota.balanceTokens)
-										]
-									})] })
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex shrink-0 items-center gap-1",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									"data-testid": "theme-toggle",
-									onClick: () => setTheme((t) => t === "light" ? "dark" : "light"),
-									"aria-label": theme === "light" ? "Switch to dark theme" : "Switch to light theme",
-									className: "inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer",
-									children: theme === "light" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "h-3.5 w-3.5" })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									"data-testid": "dock-fold-toggle",
-									onClick: () => setExpanded(true),
-									className: "inline-flex h-7 items-center gap-1.5 rounded-lg border border-[var(--border-ink)] bg-[var(--bg-elevated)]/70 px-2.5 text-[12px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-elevated)] cursor-pointer whitespace-nowrap",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "h-3 w-3 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Expand" })]
+					onPointerMove: (e) => {
+						const rect = e.currentTarget.getBoundingClientRect();
+						const pad = 88;
+						const xPct = Math.max(14, Math.min(86, (e.clientX - rect.left + pad) / (rect.width + 176) * 100));
+						const yPct = Math.max(16, Math.min(84, (e.clientY - rect.top + pad) / (rect.height + 176) * 100));
+						e.currentTarget.style.setProperty("--ink-x", `${xPct.toFixed(1)}%`);
+						e.currentTarget.style.setProperty("--ink-y", `${yPct.toFixed(1)}%`);
+					},
+					onPointerLeave: (e) => {
+						e.currentTarget.style.setProperty("--ink-x", "50%");
+						e.currentTarget.style.setProperty("--ink-y", "50%");
+					},
+					className: "rat-companion-shell rat-surface-expand w-full max-w-[720px]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"aria-hidden": "true",
+						className: "rat-companion-bleed"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						"data-testid": "companion-card",
+						className: "rat-companion-card w-full p-5 sm:p-6",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mb-4 flex items-center justify-between gap-3 border-b border-dashed border-[var(--border-ink)]/65 pb-3.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex min-w-0 items-baseline gap-2 whitespace-nowrap",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-hand text-[24px] leading-none text-[var(--ink)]",
+											children: "rat desk"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"aria-hidden": "true",
+											className: "text-[var(--border-ink)]",
+											children: "·"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "truncate font-hand text-[15.5px] leading-none text-[var(--ink-secondary)]",
+											children: [companionRuntimeName, companionRuntimeQuota ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: /\d/.test(companionRuntimeQuota) ? " ml-1.5 font-mono-tabular text-[11px] text-[var(--muted)]" : " ml-1 text-[var(--muted)]",
+												children: companionRuntimeQuota === "offline" ? "(offline)" : `· ${companionRuntimeQuota}`
+											}) : null]
+										}),
+										ratCore.prepaidQuota && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											"aria-hidden": "true",
+											className: "hidden text-[var(--border-ink)] sm:inline",
+											children: "·"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "hidden items-baseline gap-1.5 sm:inline-flex",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-hand text-[15.5px] leading-none text-[var(--ok)]",
+												children: "prepaid"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono-tabular text-[11px] text-[var(--ok)]",
+												children: [
+													formatTokenCompact(ratCore.prepaidQuota.usedTokens),
+													"/",
+													formatTokenCompact(ratCore.prepaidQuota.balanceTokens)
+												]
+											})]
+										})] })
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex shrink-0 items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SunMoonToggle, {
+										theme,
+										onChange: setTheme
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										"data-testid": "dock-fold-toggle",
+										onClick: () => setExpanded(true),
+										className: "rat-sticker-btn h-8 px-3.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "h-3 w-3 text-[var(--accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "font-hand text-[15.5px] leading-none",
+											children: ["Expand", activeThreadCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "ml-1 font-mono-tabular text-[11px] text-[var(--muted)]",
+												children: ["· ", activeThreadCount]
+											}) : null]
+										})]
+									})]
 								})]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mb-3.5 space-y-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-								className: "font-display text-[20px] font-semibold tracking-tight text-[var(--ink)] sm:text-[22px]",
-								children: "What are we building or exploring?"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								className: "text-[12.5px] text-[var(--muted)]",
-								children: [
-									"Submit a prompt to expand into the full-height workbench, or press",
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
-										className: "font-mono-tabular text-[11.5px] text-[var(--ink-secondary)]",
-										children: "⌘K"
-									}),
-									" ",
-									"to jump to threads and external tools."
-								]
-							})]
-						}),
-						sharedComposer("companion")
-					]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mb-4 space-y-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+									className: "font-hand text-[29px] leading-[1.14] text-[var(--ink)] sm:text-[32px]",
+									children: "what should we build or verify next?"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-[13px] leading-relaxed text-[var(--muted)]",
+									children: [
+										"Submit a prompt to open the full-height workbench, or press",
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", {
+											className: "font-mono-tabular text-[11.5px] text-[var(--ink-secondary)]",
+											children: "⌘K"
+										}),
+										" ",
+										"to jump to threads and external tools."
+									]
+								})]
+							}),
+							sharedComposer("companion")
+						]
+					})]
 				})
 			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				"data-testid": "expanded-workbench",
-				className: "rat-surface-expand flex h-full w-full overflow-hidden bg-[var(--bg-canvas)]",
+				className: `${paperTearing ? "rat-workbench-unfold" : "rat-surface-expand"} flex h-full w-full overflow-hidden bg-[var(--bg-canvas)]`,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkspaceSidebar, {
 					open: sidebarOpen,
 					onCollapse: () => setSidebarOpen(false),
@@ -20599,10 +21104,9 @@ function App() {
 					onDeleteConversation: (conversationId) => setWorkspace((prev) => deleteConversation(prev, conversationId)),
 					recentRuns: ratCore.history?.entries ?? [],
 					onInspectRun: (taskId) => {
-						ratCore.setActiveSubView("history");
 						setDrawer({
-							kind: "vitals",
-							tab: "agent"
+							kind: "activity",
+							tab: "history"
 						});
 						ratCore.inspectRawLog(taskId);
 					},
@@ -20612,7 +21116,12 @@ function App() {
 						kind: "tool",
 						toolId
 					}),
-					onManageTools: () => setDrawer({ kind: "manage-tools" })
+					onManageTools: () => setDrawer({ kind: "manage-tools" }),
+					docCount,
+					noteCount: notes.length,
+					syncState,
+					onExportWorkspace: persistence.exportWorkspace,
+					onImportWorkspace: (file) => void persistence.importWorkspaceFromFile(file)
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex min-w-0 flex-1 flex-col overflow-hidden",
 					children: [
@@ -20633,27 +21142,27 @@ function App() {
 							runningTrim: ratCore.runningTrim,
 							refreshing: ratCore.loadingStatus || loadingHealth,
 							theme,
-							onToggleTheme: () => setTheme((t) => t === "light" ? "dark" : "light"),
+							onSetTheme: setTheme,
 							onOpenPalette: () => {
 								setPaletteScope("all");
 								setPaletteOpen(true);
 							},
 							onOpenVitals: () => {
 								setDrawer({
-									kind: "vitals",
-									tab: "vitals"
+									kind: "activity",
+									tab: "health"
 								});
 								ratCore.refreshStatusAndVitals();
 							},
 							onOpenAgentRun: () => {
-								ratCore.setActiveSubView("run");
 								setDrawer({
-									kind: "vitals",
-									tab: "agent"
+									kind: "activity",
+									tab: "history"
 								});
+								ratCore.refreshHistory();
 							},
-							onRunHandoff: () => void handleRunHandoff(),
-							onRunTrim: () => void handleRunTrim(),
+							onRunHandoff: () => void execution.handleRunHandoff(),
+							onRunTrim: () => void execution.handleRunTrim(),
 							onRefresh: () => {
 								ratCore.refreshStatusAndVitals();
 								ratCore.refreshHistory();
@@ -20663,7 +21172,7 @@ function App() {
 							onFoldToCompanion: () => setExpanded(false)
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-							className: "flex min-h-0 flex-1 flex-col overflow-hidden",
+							className: "rat-notebook-paper flex min-h-0 flex-1 flex-col overflow-hidden",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConversationView, {
 								projectName: activeProject?.name ?? "Local Workspace",
 								messages: activeConversation?.messages ?? [],
@@ -20675,7 +21184,7 @@ function App() {
 									setDrawer({ kind: "inspector" });
 								},
 								onSaveToNote: (title, content, tags) => {
-									handleCreateNote(title, content, tags);
+									persistence.handleCreateNote(title, content, tags);
 									notify("Saved to Notes tool.");
 								},
 								onOpenPage: () => {
@@ -20684,15 +21193,15 @@ function App() {
 										toolId: "documents"
 									});
 								},
-								onRunQuickPrompt: (prompt) => void handleSendMessage(prompt),
+								onRunQuickPrompt: (prompt) => void execution.handleSendMessage(prompt),
 								onOpenPalette: () => {
 									setPaletteScope("all");
 									setPaletteOpen(true);
 								},
 								onToggleRaceMode: () => setRaceMode((v) => !v),
 								onOpenVitals: () => setDrawer({
-									kind: "vitals",
-									tab: "vitals"
+									kind: "activity",
+									tab: "health"
 								}),
 								onOpenKnowledge: (tab) => {
 									const targetTool = tab ?? "documents";
@@ -20702,8 +21211,8 @@ function App() {
 									});
 									else setDrawer({ kind: "manage-tools" });
 								},
-								onCheckUndoPatch: (id, patch) => void handleCheckUndoPatch(id, patch),
-								onApplyUndoPatch: (id, patch) => void handleApplyUndoPatch(id, patch),
+								onCheckUndoPatch: (id, patch) => void execution.handleCheckUndoPatch(id, patch),
+								onApplyUndoPatch: (id, patch) => void execution.handleApplyUndoPatch(id, patch),
 								hasGeminiKey: Boolean(serverHealth?.hasGeminiKey),
 								docCount
 							})
@@ -20712,55 +21221,44 @@ function App() {
 					]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(QuietSlideDrawer, {
-				open: drawer.kind === "vitals",
-				title: "Vitals & Runs",
-				subtitle: "rat_core telemetry",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuietSlideDrawer, {
+				open: drawer.kind === "activity",
+				title: "Activity & Telemetry",
+				subtitle: "rat_core",
 				icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, { className: "h-4 w-4 text-[var(--accent)]" }),
 				testId: "vitals-drawer",
 				onClose: () => setDrawer({ kind: "none" }),
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex shrink-0 items-center gap-1 border-b border-[var(--hairline)] px-4 py-2 text-[12px]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => setDrawer({
-							kind: "vitals",
-							tab: "vitals"
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorBoundary, {
+					scopeLabel: "Activity Drawer",
+					compact: true,
+					onReset: () => setDrawer({ kind: "none" }),
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActivityDrawer, {
+						activeTab: drawer.kind === "activity" ? drawer.tab : "health",
+						onSelectTab: (tab) => setDrawer({
+							kind: "activity",
+							tab
 						}),
-						className: `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-colors cursor-pointer ${drawer.kind === "vitals" && drawer.tab === "vitals" ? "bg-[var(--accent-subtle)] text-[var(--ink)]" : "text-[var(--muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)]"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Activity, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Diagnostics & Quotas" })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => setDrawer({
-							kind: "vitals",
-							tab: "agent"
-						}),
-						className: `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-colors cursor-pointer ${drawer.kind === "vitals" && drawer.tab === "agent" ? "bg-[var(--accent-subtle)] text-[var(--ink)]" : "text-[var(--muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)]"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Swords, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Runs, Diffs & Evolve" })]
-					})]
-				}), drawer.kind === "vitals" && drawer.tab === "vitals" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DiagnosticsView, {
-					core: ratCore,
-					health: serverHealth,
-					loadingHealth,
-					onRefreshAll: () => {
-						ratCore.refreshStatusAndVitals();
-						fetchServerHealth();
-					},
-					onSaveToNote: (title, content, tags) => {
-						handleCreateNote(title, content, tags);
-						notify("Saved diagnostics note.");
-					}
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgentWorkbench, {
-					core: ratCore,
-					onSaveToNote: (title, content, tags) => {
-						handleCreateNote(title, content, tags);
-						notify("Saved run note.");
-					},
-					onOpenDiagnostics: () => setDrawer({
-						kind: "vitals",
-						tab: "vitals"
+						core: ratCore,
+						health: serverHealth,
+						loadingHealth,
+						onRefreshAll: () => {
+							ratCore.refreshStatusAndVitals();
+							ratCore.refreshHistory();
+							fetchServerHealth();
+						},
+						onSaveToNote: (title, content, tags) => {
+							persistence.handleCreateNote(title, content, tags);
+							notify("Saved to Notes tool.");
+						},
+						onLoadPromptIntoComposer: (prompt) => {
+							setExpanded(true);
+							setDrawer({ kind: "none" });
+							execution.setComposerText(prompt);
+							window.setTimeout(() => composerRef.current?.focus(), 60);
+							notify("Loaded task prompt into composer.");
+						}
 					})
-				})]
+				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuietSlideDrawer, {
 				open: drawer.kind === "tool",
@@ -20769,29 +21267,34 @@ function App() {
 				icon: drawer.kind === "tool" && drawer.toolId === "documents" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, { className: "h-4 w-4 text-[var(--accent)]" }) : drawer.kind === "tool" && drawer.toolId === "notes" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StickyNote, { className: "h-4 w-4 text-[var(--accent)]" }) : drawer.kind === "tool" && drawer.toolId === "translate" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Languages, { className: "h-4 w-4 text-[var(--accent)]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Puzzle, { className: "h-4 w-4 text-[var(--accent)]" }),
 				testId: "external-tool-drawer",
 				onClose: () => setDrawer({ kind: "none" }),
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Suspense, {
-					fallback: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-1 items-center justify-center gap-2 text-[12.5px] text-[var(--muted)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Loading external tool…" })]
-					}),
-					children: [
-						drawer.kind === "tool" && drawer.toolId === "documents" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DocumentsToolPanel, {
-							initialQuery: drawer.initialQuery,
-							host: toolHostBridge,
-							onDocCountChange: setDocCount
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorBoundary, {
+					scopeLabel: activeToolDrawerMeta?.name ?? "External Tool",
+					compact: true,
+					onReset: () => setDrawer({ kind: "none" }),
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Suspense, {
+						fallback: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-1 items-center justify-center gap-2 text-[12.5px] text-[var(--muted)]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Loading external tool…" })]
 						}),
-						drawer.kind === "tool" && drawer.toolId === "notes" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NotesToolPanel, {
-							notes,
-							onCreateNote: handleCreateNote,
-							onUpdateNote: handleUpdateNote,
-							onDeleteNote: handleDeleteNote,
-							host: toolHostBridge
-						}),
-						drawer.kind === "tool" && drawer.toolId === "translate" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TranslateToolPanel, {
-							initialText: drawer.initialQuery,
-							host: toolHostBridge
-						})
-					]
+						children: [
+							drawer.kind === "tool" && drawer.toolId === "documents" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DocumentsToolPanel, {
+								initialQuery: drawer.initialQuery,
+								host: toolHostBridge,
+								onDocCountChange: setDocCount
+							}),
+							drawer.kind === "tool" && drawer.toolId === "notes" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NotesToolPanel, {
+								notes,
+								onCreateNote: persistence.handleCreateNote,
+								onUpdateNote: persistence.handleUpdateNote,
+								onDeleteNote: persistence.handleDeleteNote,
+								host: toolHostBridge
+							}),
+							drawer.kind === "tool" && drawer.toolId === "translate" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TranslateToolPanel, {
+								initialText: drawer.initialQuery,
+								host: toolHostBridge
+							})
+						]
+					})
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuietSlideDrawer, {
@@ -20801,20 +21304,23 @@ function App() {
 				icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Puzzle, { className: "h-4 w-4 text-[var(--accent)]" }),
 				testId: "manage-tools-drawer",
 				onClose: () => setDrawer({ kind: "none" }),
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Suspense, {
-					fallback: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-1 items-center justify-center gap-2 text-[12.5px] text-[var(--muted)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Loading tool registry…" })]
-					}),
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolModulesManager, {
-						tools: DEFAULT_EXTERNAL_TOOLS,
-						enabledIds: enabledToolIds,
-						onToggleTool: (toolId) => {
-							setEnabledToolIds((prev) => toggleToolEnabled(prev, toolId));
-						},
-						onOpenTool: (toolId) => setDrawer({
-							kind: "tool",
-							toolId
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorBoundary, {
+					scopeLabel: "Tool Registry",
+					compact: true,
+					onReset: () => setDrawer({ kind: "none" }),
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Suspense, {
+						fallback: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-1 items-center justify-center gap-2 text-[12.5px] text-[var(--muted)]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Loading tool registry…" })]
+						}),
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolModulesManager, {
+							tools: DEFAULT_EXTERNAL_TOOLS,
+							enabledIds: enabledToolIds,
+							onToggleTool: persistence.handleToggleTool,
+							onOpenTool: (toolId) => setDrawer({
+								kind: "tool",
+								toolId
+							})
 						})
 					})
 				})
@@ -20854,10 +21360,20 @@ function App() {
 				"data-testid": "desk-toast",
 				className: "rat-paper-sheet rat-popover-in fixed bottom-5 right-5 z-50 rounded-lg px-3 py-1.5 text-[12px] text-[var(--ink)]",
 				children: toastMessage
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PaperTearTransition, {
+				active: paperTearing,
+				onComplete: () => setPaperTearing(false)
 			})
 		]
 	});
 }
+function App() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorBoundary, {
+		scopeLabel: "RAT Desk",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RatDeskApp, {})
+	});
+}
 // src/main.tsx
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}) }));
-export { require_react as C, createLucideIcon as S, ChevronRight as _, hybridSearchPages as a, BookmarkPlus as b, Trash as c, Puzzle as d, MessageSquare as f, Copy as g, FileText as h, foldVietnamese as i, StickyNote as l, Languages as m, MarkdownPreview as n, verifyAnswerAgainstEvidence as o, LoaderCircle as p, require_jsx_runtime as r, X as s, __vitePreload as t, Search as u, ChevronDown as v, BookOpen as x, Check as y };
+export { BookOpen as C, require_react as E, BookmarkPlus as S, createLucideIcon as T, Download as _, hybridSearchPages as a, ChevronDown as b, Upload as c, Search as d, Puzzle as f, FileText as g, Languages as h, foldVietnamese as i, Trash as l, LoaderCircle as m, MarkdownPreview as n, verifyAnswerAgainstEvidence as o, MessageSquare as p, require_jsx_runtime as r, X as s, __vitePreload as t, StickyNote as u, Copy as v, ArrowUpRight as w, Check as x, ChevronRight as y };

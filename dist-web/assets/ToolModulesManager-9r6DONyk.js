@@ -1,5 +1,4 @@
-import { t as ArrowUpRight } from "./arrow-up-right-BApzscTZ.js";
-import { d as Puzzle, l as StickyNote, m as Languages, r as require_jsx_runtime, x as BookOpen } from "./index-Oy67hPHa.js";
+import { C as BookOpen, f as Puzzle, h as Languages, r as require_jsx_runtime, u as StickyNote, w as ArrowUpRight } from "./index-B-GwuS6b.js";
 // src/tools/ToolModulesManager.tsx
 var import_jsx_runtime = require_jsx_runtime();
 function ToolIcon({ id }) {

@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   Minimize2,
-  Moon,
   PanelLeftOpen,
   Plus,
   RefreshCw,
   RotateCcw,
   Search,
-  Sun,
 } from 'lucide-react';
+import { SunMoonToggle } from './SunMoonToggle';
 import type { ContextHealthSnapshot } from '../engine/contextHealth';
 import {
   formatQuotaCompact,
@@ -48,7 +47,7 @@ interface QuietStatusBarProps {
   runningTrim?: boolean;
   refreshing: boolean;
   theme: 'light' | 'dark';
-  onToggleTheme: () => void;
+  onSetTheme: (next: 'light' | 'dark') => void;
   onOpenPalette: () => void;
   onOpenVitals: () => void;
   onOpenAgentRun: () => void;
@@ -89,7 +88,7 @@ export function QuietStatusBar({
   runningTrim = false,
   refreshing,
   theme,
-  onToggleTheme,
+  onSetTheme,
   onOpenPalette,
   onOpenVitals,
   onOpenAgentRun,
@@ -129,8 +128,13 @@ export function QuietStatusBar({
   }, [popoverOpen]);
 
   const activeRuntime = resolveActiveRuntime(status, pinnedLane);
-  const runtimeLabel = activeRuntime
-    ? `${activeRuntime.name} · ${formatQuotaCompact(activeRuntime)}`
+  const activeQuotaLabel = activeRuntime
+    ? formatQuotaCompact(activeRuntime) === 'off'
+      ? 'offline'
+      : formatQuotaCompact(activeRuntime)
+    : null;
+  const activeRuntimeName = activeRuntime
+    ? activeRuntime.name
     : pinnedLane === 'auto'
       ? status?.route?.agent || 'auto'
       : pinnedLane;
@@ -182,9 +186,9 @@ export function QuietStatusBar({
   return (
     <header
       data-testid="quiet-status-bar"
-      className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-[var(--hairline)] bg-[var(--bg-surface)] px-3.5 text-[12px] sm:px-4"
+      className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-dashed border-[var(--border-ink)]/65 bg-[var(--bg-surface)] px-3.5 text-[12px] sm:px-4"
     >
-      {/* Zone 1 (Left): Sidebar toggle + Breadcrumb */}
+      {/* Zone 1 (Left): Sidebar toggle + Hand-labeled Breadcrumb */}
       <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
         {!sidebarOpen && (
           <button
@@ -201,8 +205,8 @@ export function QuietStatusBar({
 
         {!sidebarOpen && (
           <>
-            <span className="font-display text-[14.5px] font-semibold tracking-tight text-[var(--ink)]">
-              desk
+            <span className="font-hand text-[21px] leading-none text-[var(--ink)]">
+              rat desk
             </span>
             <span aria-hidden="true" className="text-[var(--border-ink)]">
               /
@@ -210,8 +214,8 @@ export function QuietStatusBar({
           </>
         )}
         <span
-          className={`max-w-[220px] truncate text-[13px] ${
-            sidebarOpen ? 'font-medium text-[var(--ink)]' : 'text-[var(--ink-secondary)]'
+          className={`max-w-[220px] truncate font-hand text-[17.5px] leading-none ${
+            sidebarOpen ? 'text-[var(--ink)]' : 'text-[var(--ink-secondary)]'
           }`}
         >
           {projectName}
@@ -219,7 +223,7 @@ export function QuietStatusBar({
       </div>
 
       {/* Zone 2 (Center): Unified Runtime/Race Indicator + Backend Prepaid Quota Meter */}
-      <div className="flex min-w-0 items-center gap-2.5 font-mono-tabular">
+      <div className="flex min-w-0 items-center gap-2.5">
         {/* Agent / Active Race Status Pill with live dual-layer rat-race-beacon */}
         <div
           data-testid="status-agent-pill"
@@ -241,15 +245,22 @@ export function QuietStatusBar({
                   ? `${activeTask.phaseDetail} — click to inspect`
                   : `${isRaceActive ? 'Active multi-agent race' : 'Active run'} (${phaseLabel})`
               }
-              className="inline-flex items-center gap-1.5 text-[11.5px] text-[var(--ink)] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-[var(--ink)] cursor-pointer whitespace-nowrap"
             >
-              <span className="font-medium text-[var(--accent)]">
-                {isRaceActive ? `race ${activeTask.lanes.length}` : activeTask.lanes[0] || 'run'}
+              <span className="font-hand text-[15.5px] leading-none text-[var(--accent)]">
+                {isRaceActive ? (
+                  <>
+                    race{' '}
+                    <span className="font-mono-tabular text-[11.5px]">{activeTask.lanes.length}</span>
+                  </>
+                ) : (
+                  activeTask.lanes[0] || 'run'
+                )}
               </span>
               <span aria-hidden="true" className="text-[var(--border-ink)]">
                 ·
               </span>
-              <span className="max-w-[120px] truncate text-[11px] text-[var(--ink-secondary)]">
+              <span className="max-w-[130px] truncate font-hand text-[14.5px] leading-none text-[var(--ink-secondary)]">
                 {activeTask.phaseDetail || phaseLabel}
               </span>
 
@@ -286,7 +297,7 @@ export function QuietStatusBar({
                 </span>
               )}
 
-              <span className="shrink-0 text-[10.5px] text-[var(--muted)]">
+              <span className="shrink-0 font-mono-tabular text-[10.5px] text-[var(--muted)]">
                 {formatElapsedSeconds(activeTask.startedAt, nowMs)}
               </span>
             </button>
@@ -295,9 +306,25 @@ export function QuietStatusBar({
               type="button"
               onClick={onOpenVitals}
               title="Inspect runtime quotas & vitals"
-              className="text-[11.5px] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-baseline gap-1.5 text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)] cursor-pointer whitespace-nowrap"
             >
-              {runtimeLabel}
+              <span className="font-hand text-[15.5px] leading-none">{activeRuntimeName}</span>
+              {activeQuotaLabel && (
+                <>
+                  <span aria-hidden="true" className="text-[var(--border-ink)]">
+                    ·
+                  </span>
+                  <span
+                    className={
+                      /\d/.test(activeQuotaLabel)
+                        ? 'font-mono-tabular text-[11px] text-[var(--muted)]'
+                        : 'font-hand text-[14.5px] leading-none text-[var(--muted)]'
+                    }
+                  >
+                    {activeQuotaLabel}
+                  </span>
+                </>
+              )}
             </button>
           )}
 
@@ -344,9 +371,13 @@ export function QuietStatusBar({
             className="inline-flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-[var(--bg-elevated)] cursor-pointer whitespace-nowrap"
           >
             {loadingQuota && !prepaidQuota ? (
-              <span className="text-[11.5px] text-[var(--muted)]">syncing…</span>
+              <span className="font-hand text-[14.5px] leading-none text-[var(--muted)]">
+                syncing…
+              </span>
             ) : !prepaidQuota && quotaError ? (
-              <span className="text-[11.5px] text-[var(--muted)]">{quotaError}</span>
+              <span className="font-hand text-[14.5px] leading-none text-[var(--muted)]">
+                {quotaError}
+              </span>
             ) : (
               <>
                 <span
@@ -364,13 +395,13 @@ export function QuietStatusBar({
                   />
                 </span>
 
-                <span className={`text-[11.5px] font-medium ${quotaToneClass}`}>
+                <span className={`font-hand text-[15.5px] leading-none ${quotaToneClass}`}>
                   {quotaStatusWord}
                 </span>
 
                 <span
                   data-testid="prepaid-quota-readout"
-                  className="hidden text-[11.5px] text-[var(--ink-secondary)] sm:inline"
+                  className="hidden font-mono-tabular text-[11px] text-[var(--ink-secondary)] sm:inline"
                 >
                   {formatTokenShort(prepaidQuota?.usedTokens ?? 0)}/
                   {formatTokenShort(prepaidQuota?.balanceTokens ?? 250_000)}
@@ -387,7 +418,7 @@ export function QuietStatusBar({
               className="rat-paper-sheet rat-popover-in absolute left-1/2 top-full z-40 mt-2 w-[312px] -translate-x-1/2 space-y-2.5 rounded-xl p-3.5 font-sans text-[12px] text-[var(--ink)]"
             >
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[13.5px] font-semibold tracking-normal text-[var(--ink)]">
+                <span className="font-hand text-[18px] leading-none text-[var(--ink)]">
                   Prepaid Quota
                 </span>
                 <span className={`font-mono-tabular text-[11.5px] font-medium ${quotaToneClass}`}>
@@ -414,18 +445,22 @@ export function QuietStatusBar({
               </div>
 
               {prepaidQuota && (
-                <div className="space-y-1 border-t border-[var(--hairline)] pt-2 font-mono-tabular text-[11px]">
+                <div className="space-y-1 border-t border-dashed border-[var(--border-ink)]/60 pt-2 text-[11px]">
                   <div className="flex items-center justify-between text-[var(--ink-secondary)]">
-                    <span>Chat stream</span>
-                    <span>{formatTokenShort(prepaidQuota.breakdown.chat)}</span>
+                    <span className="font-hand text-[14.5px] leading-none">Chat stream</span>
+                    <span className="font-mono-tabular">
+                      {formatTokenShort(prepaidQuota.breakdown.chat)}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between text-[var(--ink-secondary)]">
-                    <span>Agent runs</span>
-                    <span>{formatTokenShort(prepaidQuota.breakdown.agent)}</span>
+                    <span className="font-hand text-[14.5px] leading-none">Agent runs</span>
+                    <span className="font-mono-tabular">
+                      {formatTokenShort(prepaidQuota.breakdown.agent)}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between text-[var(--ink-secondary)]">
-                    <span>External tools</span>
-                    <span>
+                    <span className="font-hand text-[14.5px] leading-none">External tools</span>
+                    <span className="font-mono-tabular">
                       {formatTokenShort(
                         prepaidQuota.breakdown.qa + prepaidQuota.breakdown.translate
                       )}
@@ -435,25 +470,25 @@ export function QuietStatusBar({
               )}
 
               {coreHealth && (
-                <div className="space-y-1 border-t border-[var(--hairline)] pt-2 font-mono-tabular text-[11px]">
+                <div className="space-y-1 border-t border-dashed border-[var(--border-ink)]/60 pt-2 text-[11px]">
                   <div className="flex items-center justify-between text-[var(--ink-secondary)]">
-                    <span>Chat health</span>
+                    <span className="font-hand text-[14.5px] leading-none">Chat health</span>
                     <span
-                      className={
+                      className={`font-mono-tabular font-medium ${
                         coreHealth.level === 'rot'
-                          ? 'font-medium text-[var(--danger)]'
+                          ? 'text-[var(--danger)]'
                           : coreHealth.level === 'drifting'
-                            ? 'font-medium text-[var(--warn)]'
-                            : 'font-medium text-[var(--ok)]'
-                      }
+                            ? 'text-[var(--warn)]'
+                            : 'text-[var(--ok)]'
+                      }`}
                     >
                       {coreHealth.score}% · {coreHealth.syndrome}
                     </span>
                   </div>
                   {coreHealth.burn_per_turn > 0 && (
                     <div className="flex items-center justify-between text-[var(--muted)]">
-                      <span>Burn / turn</span>
-                      <span>
+                      <span className="font-hand text-[14px] leading-none">Burn / turn</span>
+                      <span className="font-mono-tabular">
                         ~{formatTokenShort(coreHealth.burn_per_turn)}
                         {coreHealth.est_turns_left != null
                           ? ` · ~${coreHealth.est_turns_left}t left`
@@ -463,16 +498,20 @@ export function QuietStatusBar({
                   )}
                   {dietSavings && dietSavings.total_saved_tokens > 0 && (
                     <div className="flex items-center justify-between text-[var(--ok)]">
-                      <span>Token diet saved</span>
-                      <span>+{formatTokenShort(dietSavings.total_saved_tokens)}</span>
+                      <span className="font-hand text-[14px] leading-none">Token diet saved</span>
+                      <span className="font-mono-tabular">
+                        +{formatTokenShort(dietSavings.total_saved_tokens)}
+                      </span>
                     </div>
                   )}
                 </div>
               )}
 
-              <div className="space-y-2 border-t border-[var(--hairline)] pt-2">
+              <div className="space-y-2 border-t border-dashed border-[var(--border-ink)]/60 pt-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--muted)]">Balance cap</span>
+                  <span className="font-hand text-[14.5px] leading-none text-[var(--muted)]">
+                    Balance cap
+                  </span>
                   <div className="flex items-center gap-1">
                     {PRESET_BALANCES.map((preset) => {
                       const active = prepaidQuota?.balanceTokens === preset.value;
@@ -501,7 +540,7 @@ export function QuietStatusBar({
                     data-testid="prepaid-topup-btn"
                     disabled={loadingQuota}
                     onClick={() => void onMutatePrepaidQuota({ topUpTokens: 100_000 })}
-                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] px-2 py-1 font-mono-tabular text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--accent)] cursor-pointer disabled:opacity-45"
+                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border-ink)] bg-[var(--bg-elevated)] px-2 py-1 font-mono-tabular text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--accent)] cursor-pointer disabled:opacity-45"
                   >
                     <Plus className="h-3 w-3 text-[var(--accent)]" />
                     <span>100k</span>
@@ -512,7 +551,7 @@ export function QuietStatusBar({
                     data-testid="prepaid-reset-btn"
                     disabled={loadingQuota || (prepaidQuota?.usedTokens ?? 0) === 0}
                     onClick={() => void onMutatePrepaidQuota({ resetUsage: true })}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono-tabular text-[11px] text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-hand text-[14.5px] leading-none text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-40"
                   >
                     <RotateCcw className="h-3 w-3" />
                     <span>Reset cycle</span>
@@ -520,7 +559,7 @@ export function QuietStatusBar({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 border-t border-[var(--hairline)] pt-2 text-[11px] text-[var(--muted)]">
+              <div className="flex items-center justify-between gap-2 border-t border-dashed border-[var(--border-ink)]/60 pt-2 text-[11px] text-[var(--muted)]">
                 <span
                   title={prepaidQuota?.model ?? 'gemini-4-hydrogen'}
                   className="font-mono-tabular whitespace-nowrap"
@@ -535,7 +574,7 @@ export function QuietStatusBar({
                       setPopoverOpen(false);
                       onNewConversation();
                     }}
-                    className="rounded px-1.5 py-0.5 text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer"
+                    className="rounded px-1.5 py-0.5 font-hand text-[14.5px] leading-none text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer"
                   >
                     new
                   </button>
@@ -576,7 +615,7 @@ export function QuietStatusBar({
             type="button"
             data-testid="status-last-race"
             onClick={onOpenAgentRun}
-            className="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer lg:inline-flex whitespace-nowrap"
+            className="hidden items-center gap-1.5 rounded-full border border-[var(--border-ink)] bg-[var(--bg-elevated)] px-2.5 py-0.5 font-hand text-[14.5px] leading-none text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer lg:inline-flex whitespace-nowrap"
           >
             <span>
               race {lastRun.winner.agent} ({lastRun.winner.verdict})
@@ -585,17 +624,17 @@ export function QuietStatusBar({
         )}
       </div>
 
-      {/* Zone 3 (Right): ⌘K · Vitals/Runs · Refresh · Theme · Fold */}
-      <div className="flex shrink-0 items-center gap-1">
+      {/* Zone 3 (Right): ⌘K · Vitals/Runs · Refresh · Sun/Moon · Fold */}
+      <div className="flex shrink-0 items-center gap-1.5">
         <button
           type="button"
           data-testid="header-palette-trigger"
           onClick={onOpenPalette}
           title="Command palette (⌘K)"
-          className="hidden h-7 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-canvas)] px-2 font-mono-tabular text-[11px] text-[var(--muted)] transition-colors hover:border-[var(--border-ink)] hover:text-[var(--ink)] cursor-pointer sm:inline-flex whitespace-nowrap"
+          className="hidden h-7 items-center gap-1.5 rounded-full border border-[var(--border-ink)] bg-[var(--sticker)] px-2.5 text-[var(--ink-secondary)] transition-colors hover:border-[var(--line)] hover:text-[var(--ink)] cursor-pointer sm:inline-flex whitespace-nowrap"
         >
           <Search className="h-3 w-3" />
-          <span>⌘K</span>
+          <span className="font-mono-tabular text-[10.5px]">⌘K</span>
         </button>
 
         <button
@@ -604,7 +643,7 @@ export function QuietStatusBar({
           onClick={onOpenVitals}
           aria-label="Open Vitals, Run History and Evolve drawer"
           title="Vitals, runs & diffs"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer"
         >
           <Activity className="h-3.5 w-3.5" />
         </button>
@@ -616,23 +655,12 @@ export function QuietStatusBar({
           onClick={onRefresh}
           aria-label="Refresh status, quota, and vitals"
           title="Refresh status & quota"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] disabled:opacity-45 cursor-pointer"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] disabled:opacity-45 cursor-pointer"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
         </button>
 
-        <button
-          type="button"
-          data-testid="theme-toggle"
-          onClick={onToggleTheme}
-          aria-label={
-            theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'
-          }
-          title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer"
-        >
-          {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-        </button>
+        <SunMoonToggle theme={theme} onChange={onSetTheme} compact />
 
         <button
           type="button"
@@ -640,10 +668,10 @@ export function QuietStatusBar({
           onClick={onFoldToCompanion}
           aria-label="Fold to Companion Card"
           title="Fold back to centered Companion Card"
-          className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[11.5px] text-[var(--muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)] cursor-pointer whitespace-nowrap"
+          className="rat-sticker-btn h-7 px-3"
         >
-          <Minimize2 className="h-3.5 w-3.5" />
-          <span className="hidden md:inline">Fold</span>
+          <Minimize2 className="h-3 w-3 text-[var(--accent)]" />
+          <span className="hidden font-hand text-[15px] leading-none md:inline">Fold</span>
         </button>
       </div>
     </header>

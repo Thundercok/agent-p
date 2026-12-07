@@ -330,7 +330,7 @@ export function formatTokensCompact(tokens: number | null | undefined): string {
 }
 
 export function formatQuotaCompact(rt: RuntimeStatusItem | null | undefined): string {
-  if (!rt) return 'chưa nối core';
+  if (!rt) return 'core offline';
   if (!rt.available) return 'off';
   if (rt.quota_source === 'unlimited') return '∞ local';
   const tilde = rt.quota_source === 'estimated' ? '~' : '';
@@ -347,7 +347,7 @@ export function formatQuotaCompact(rt: RuntimeStatusItem | null | undefined): st
 
 export function formatVitalsCompact(vitals: RatCoreVitals | null): string {
   if (!vitals || !vitals.available || vitals.sessions.length === 0) {
-    return 'chưa có phiên';
+    return 'no session';
   }
   return vitals.sessions
     .map((s) => `${s.source === 'claude' ? 'C' : 'A'}:${Math.round(s.remaining_pct)}%`)
@@ -387,17 +387,17 @@ export function validateRaceLanes(
   for (const raw of lanes) {
     const clean = raw.trim().toLowerCase();
     if (!isValidRatCoreAgent(clean)) {
-      return { ok: false, error: `Lane "${raw}" không hợp lệ.` };
+      return { ok: false, error: `Invalid lane "${raw}".` };
     }
     if (!unique.includes(clean)) {
       unique.push(clean);
     }
   }
   if (unique.length < 2) {
-    return { ok: false, error: 'Cần chọn ít nhất 2 agent để chạy race.' };
+    return { ok: false, error: 'Select at least 2 agents to run a race.' };
   }
   if (unique.length > 4) {
-    return { ok: false, error: 'Tối đa 4 agent trong một lượt race.' };
+    return { ok: false, error: 'Maximum 4 agents per race.' };
   }
   return { ok: true, lanes: unique };
 }
@@ -474,7 +474,7 @@ export function normalizeRatCoreStatus(raw: unknown): RatCoreStatus {
   if (!raw || typeof raw !== 'object') {
     return {
       available: false,
-      reason: 'rat_core chưa phản hồi',
+      reason: 'rat_core did not respond',
       auto_triage: true,
       local_model: 'qwen3:4b-instruct',
       credits: null,
@@ -536,7 +536,7 @@ export function normalizeRatCoreVitals(raw: unknown): RatCoreVitals {
   if (!raw || typeof raw !== 'object') {
     return {
       available: false,
-      reason: 'vitals chưa khả dụng',
+      reason: 'vitals unavailable',
       sessions: [],
       claude_limits: null,
       overall: 'ok',
@@ -578,7 +578,7 @@ export function normalizeRatCoreVitals(raw: unknown): RatCoreVitals {
 
 export function normalizeRatCoreHistory(raw: unknown): RatCoreHistoryResponse {
   if (!raw || typeof raw !== 'object') {
-    return { available: false, entries: [], reason: 'history chưa khả dụng' };
+    return { available: false, entries: [], reason: 'history unavailable' };
   }
   const obj = raw as Record<string, unknown>;
   const rawEntries = Array.isArray(obj.entries) ? obj.entries : [];
@@ -608,7 +608,7 @@ export function normalizeRatCoreEvolve(raw: unknown): RatCoreEvolveReport {
   if (!raw || typeof raw !== 'object') {
     return {
       available: false,
-      reason: 'evolve chưa khả dụng',
+      reason: 'evolve unavailable',
       total_runs: 0,
       by_agent: [],
       corrected_count: 0,
@@ -646,7 +646,7 @@ export function normalizeRatCoreEvolve(raw: unknown): RatCoreEvolveReport {
 
 export function normalizeRatCoreRunResponse(raw: unknown): RatCoreRunResponse {
   if (!raw || typeof raw !== 'object') {
-    return { ok: false, available: false, mode: 'unavailable', reason: 'không nhận được phản hồi' };
+    return { ok: false, available: false, mode: 'unavailable', reason: 'no response received' };
   }
   const obj = raw as Record<string, unknown>;
   const normalizeCand = (c: Record<string, unknown>): RatCoreRaceCandidate => ({
