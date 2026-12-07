@@ -12,13 +12,20 @@ Items agreed but not yet scheduled. Newest first.
 
 ### Next shell overhaul: candidates
 - ~~**One style layer.**~~ Done: every color now comes from `rat_core/style.py` (role-named, honors `NO_COLOR`); `tests/test_style_layer.py` blocks raw codes.
-- **One routing path.** `shell.py` intercepts `/c`, `/archived`, `/p`, `/agent`, `/doctor`, `/pin` before `dispatch_command` to run the async pickers, while the registry holds sync twins of the same commands. Let a handler be async and drop the intercept list.
+- ~~**One routing path.**~~ Done: `@interactive` registers a line's async picker next to its plain handler; the shell calls `dispatch_command_async` for every line and for ^O/^P/^A. `/pin` hands back `CommandResult.ready_prompt`. `tests/test_one_routing_path.py` keeps picker calls out of `shell.py`.
 - ~~**`agy-orch` in the dock.**~~ Done: `CYCLE_AGENTS`, `RUNTIME_MODELS` and the adapter default models are built from one lane table, `rat_core/lanes.py`; `tests/test_lanes.py` checks config and adapters name only known lanes.
-- **Big modules left:** `engine.py` (982), `store.py` (760), `token_diet.py` (755).
+- ~~**Split `engine.py`.**~~ Done: 982 → 529 lines. Moved out: `intent.py` (routing on the prompt, local confidence), `outcomes.py` (result dataclasses, race scoring), `prompting.py` (missed turns, mode prefix, reply style), `probe.py` (runtime probe), `handoff.py` (trim and handoff). `smooth_bar`/`diff_stats` went to `ui/text.py`; the diff-file regex now lives once in `ledger.DIFF_FILE_RE`. `tests/test_engine_prompt_pinned.py` pins the exact prompts sent.
+- ~~**Split `store.py`.**~~ Done: 886 → 586 lines. Quota caches moved to `quota_store.py` (`QuotaCache`, mixed into `WorkspaceStore`); atomic writes to `jsonio.py`.
+- **Big modules left:** `token_diet.py` (756).
 
 ### ~~Verifier number check still finds the agent's own reply~~ (done)
 - Claims are now checked only against what the agent did not write (`verifier.evidence_log`); numbers may also come from the prompt. Replayed on 175 stored runs: 40 went from "verified" to "low".
 - Watch for noise after real use: numbers inside inline code (`\033`, `id 2038`), thresholds the agent read in an earlier turn of the same conversation, and percentages it worked out itself. Skipping numbers in backticks is the first thing to try if `/why` gets noisy.
+
+### Selected quota highlighted (new)
+- `lanes.quota_pool(agent, model)` says which limit a turn uses: `claude`, `agy-claude` or `agy-gemini` (Antigravity counts Claude and Gemini models apart, so the model decides; `agy-orch` uses Gemini).
+- Dock: the selected agent's quota is marked `▸` and bold (or `▸ name not synced`). ^A palette: a line under the list shows the quota of the entry under the cursor.
+- Fix: the engine charged agy-claude with a pinned Gemini model to the Claude quota; spend now goes to `quota_pool`.
 
 ### /env, /do and /f (new, watch after real use)
 - `/env` lists keys (values hidden), `/env set KEY` (hidden prompt; `KEY=VALUE` on the line is refused because it lands in prompt history), `/env rm KEY`, `/env edit`. The project's `.env` reaches agent CLIs (via `lifeline.popen`), the project check, `!cmd` and the subshell. Changing it adds `.env` to `.gitignore` and restarts that project's warm agents.
