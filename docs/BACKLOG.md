@@ -19,8 +19,8 @@ Items agreed but not yet scheduled. Newest first.
 ### Tune the quiet hint after real use
 - `ui/dock.py::_quiet_hint`: 30s threshold rising to 90s (15% of turn age), `· ^C?` after 3 min. Adjust if it cries wolf or stays silent on real stalls.
 
-### Web desk type errors (upstream, not from the merge)
-- `npx tsc --noEmit` fails on `origin/main` too: 17 errors in `ExtensionHost.tsx`, `PreviewWallpaperStage.tsx` (imports deleted `engine/companionState`), `CornerPeekCompanion.tsx`, `DebugLabDrawer.tsx`, `DeskComposer.tsx`. Nothing imports these files; front-end owner to delete or fix.
+### ~~Web desk type errors (upstream, not from the merge)~~ (resolved in Web Desk v1.0.0)
+- Dead legacy files removed and `tsc --noEmit` now passes with 0 errors in CI (`web` job).
 
 ## 2026-12-07
 
