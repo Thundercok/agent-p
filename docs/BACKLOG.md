@@ -2,6 +2,14 @@
 
 Items agreed but not yet scheduled. Newest first.
 
+## 2026-12-09
+
+### RAT reads other projects (read-only)
+- Goal: browse and read files in any project catalogued in `~/github/projects.json`.
+- Idea: `/projects` lists live projects; `/projects <id> [path]` lists or reads files.
+- Confine reads to the project dir; skip `.env` and secret-looking files.
+- Not started. Parked by owner; revisit when prioritised.
+
 ## 2026-12-08 (parked: harness direction)
 
 ### rat_core as an agent harness
