@@ -21,6 +21,14 @@ from agent_p_core.adapters import AgyAdapter, adapter_class, get_adapter
 from agent_p_core.adapters.base import Budget
 from agent_p_core.budget_guard import BudgetExceededError, evaluate_chat_budget
 from agent_p_core.config import WakeupConfig, load_config
+from agent_p_core.context_controller import (
+    ContextDecision,
+    ContextInputs,
+    build_working_set_seed,
+    decide_context,
+    idle_seconds_for_lane,
+    prompt_overlap_score,
+)
 from agent_p_core.health import ChatHealth, evaluate_chat_health
 from agent_p_core.hooks import run_hooks
 from agent_p_core.intent import assess_local_confidence, classify_intent
@@ -31,8 +39,21 @@ from agent_p_core import model_ladder
 from agent_p_core.ledger import extract_diff_events, extract_ollama_events, render_state_block
 from agent_p_core.outcomes import HandoffOutcome, RouteDecision, RuntimeStatus, TurnOutcome, denied_dicts, score_candidate
 from agent_p_core.log_compressor import estimate_tokens
-from agent_p_core.prompt_cache import clear_session_fingerprints, deduplicate_history_turns, load_project_instructions
-from agent_p_core.prompting import check_fix_prompt, edit_prompt_from_plan, build_contextual_prompt, frame_prompt, missed_turns_prompt
+from agent_p_core.prompt_cache import (
+    clear_session_fingerprints,
+    deduplicate_history_turns,
+    filter_unchanged_resumed_context,
+    load_project_instructions,
+    record_resumed_context,
+)
+from agent_p_core.prompting import (
+    DEFAULT_REPLY_STYLE,
+    build_contextual_prompt,
+    check_fix_prompt,
+    edit_prompt_from_plan,
+    frame_prompt,
+    missed_turns_prompt,
+)
 from agent_p_core.resource_policy import classify_task, policy_enabled, skips_in_default_pass
 from agent_p_core.rolling_summary import fold_turns
 from agent_p_core import subchat
@@ -359,6 +380,8 @@ class WakeupEngine:
                     token_source="actual" if res.tokens else "none",
                     est_tokens=estimate_tokens(prompt) + estimate_tokens(resp_text),
                     completed=res.exit_code == 0 and verdict.status != "rejected",
+                    context_action=str(meta.get("context_action", "")),
+                    context_saved_tokens=int(meta.get("context_saved_tokens", 0) or 0),
                 ),
             )
             billable = res.uncached_tokens if res.uncached_tokens is not None else res.tokens
@@ -570,26 +593,69 @@ class WakeupEngine:
         agent = decision.agent
         is_stateful = _lane_is_stateful(agent)
         conv_id = self.store.get_conversation_id(workdir, agent, state, chat_id=chat_id) if is_stateful else None
-        base_ctx = self.assess_chat_health(recent_turns, lane=agent).last_tokens
-        rotated_from = 0
-        limit = profile.rotate_tokens
-        if conv_id and not lean and agent in ("claude", "claude_code") and limit and base_ctx >= limit:
-            # Start a fresh CLI chat; the else-branch below rebuilds context from agent_p's own turns and summary.
-            self.store.clear_conversation_id(workdir, agent, state, chat_id=chat_id)
-            conv_id = None
-            rotated_from = base_ctx
-            base_ctx = 0
+        chat_health = self.assess_chat_health(recent_turns, lane=agent)
+        base_ctx = chat_health.last_tokens
         session_state = self.store.get_session_state(workdir, chat_id=chat_id)
-        state_block = render_state_block(session_state, workdir.name)
+        ledger_state_block = render_state_block(session_state, workdir.name)
         parent_id = subchat.parent_of(self.store, workdir, chat_id)
         if parent_id:
             # A subchat sees its parent's project notes, never the parent's conversation.
             parent_state = self.store.get_session_state(workdir, chat_id=parent_id)
             if not parent_state.is_empty():
                 parent_block = render_state_block(parent_state, workdir.name)
-                state_block = f"{parent_block}\n\n{state_block}" if not session_state.is_empty() else parent_block
+                ledger_state_block = f"{parent_block}\n\n{ledger_state_block}" if not session_state.is_empty() else parent_block
+        state_block = ledger_state_block
+        rotated_from = 0
+        ctx_decision: ContextDecision | None = None
+        if conv_id and not lean and is_stateful:
+            active_files = tuple(session_state.files[-5:])
+            _, earlier_preview = self.store.get_rolling_summary(workdir, chat_id=chat_id)
+            hist_est = min(
+                profile.history_chars // 4,
+                sum(estimate_tokens(t.prompt) + min(125, estimate_tokens(t.response)) for t in recent_turns),
+            )
+            ws_est = min(2000, 400 * len(active_files)) if active_files else 0
+            seed_est = max(500, estimate_tokens(ledger_state_block) + estimate_tokens(earlier_preview) + hist_est + ws_est)
+            ctx_decision = decide_context(
+                ContextInputs(
+                    lane=agent,
+                    mode=mode,
+                    task_tier=decision.task_tier or "routine",
+                    context_tokens=base_ctx,
+                    seed_tokens=seed_est,
+                    idle_seconds=idle_seconds_for_lane(all_turns, agent),
+                    health=chat_health,
+                    prompt_overlap=prompt_overlap_score(prompt, recent_turns),
+                    active_files=active_files,
+                    hard_cap=profile.rotate_tokens,
+                    cache_known=any(t.cache_read_tokens is not None for t in recent_turns[-2:]),
+                    has_working_set=bool(active_files),
+                )
+            )
+            if ctx_decision.action in ("cold_reset", "surgical_reset"):
+                # Start a fresh upstream thread; the else-branch below rebuilds context from compact summary + ledger.
+                self.store.clear_conversation_id(workdir, agent, state, chat_id=chat_id)
+                conv_id = None
+                rotated_from = base_ctx
+                base_ctx = 0
+                ws_digest = build_working_set_seed(workdir, active_files, prompt=prompt)
+                if ws_digest:
+                    state_block = f"{state_block.strip()}\n\n{ws_digest}" if state_block.strip() else ws_digest
         proj_instructions = "" if lean else load_project_instructions(workdir)
         dedup_history_saved = 0
+        resumed_thread = bool(conv_id and not eff_bypass and not lean)
+        resumed_saved = 0
+        eff_state_block = state_block
+        eff_proj_instructions = proj_instructions
+        if resumed_thread and conv_id:
+            eff_state_block, eff_proj_instructions, resumed_saved = filter_unchanged_resumed_context(
+                f"{chat_key}:{agent}:{conv_id}",
+                state_block=state_block,
+                project_instructions=proj_instructions,
+            )
+            style_txt = os.environ.get("WAKEUP_REPLY_STYLE", DEFAULT_REPLY_STYLE).strip()
+            if style_txt:
+                resumed_saved += estimate_tokens(f"[REPLY STYLE: {style_txt}]")
         if lean:
             # Check-fix retry: the prompt already carries the check output and diff; skip history and state.
             full_prompt = prompt
@@ -597,11 +663,11 @@ class WakeupEngine:
             synced_n = self.store.get_synced_turn_count(workdir, agent, state, chat_id=chat_id)
             missed_turns = all_turns[synced_n:]
             full_prompt = missed_turns_prompt(prompt, missed_turns)
-            if state_block.strip():
+            if eff_state_block.strip():
                 if missed_turns:
-                    full_prompt = f"{state_block.strip()}\n\n{full_prompt}"
+                    full_prompt = f"{eff_state_block.strip()}\n\n{full_prompt}"
                 else:
-                    full_prompt = f"{state_block.strip()}\n\nCurrent user request:\n{prompt}"
+                    full_prompt = f"{eff_state_block.strip()}\n\nCurrent user request:\n{prompt}"
         else:
             if not eff_bypass and recent_turns:
                 _, dedup_history_saved = deduplicate_history_turns(
@@ -641,7 +707,13 @@ class WakeupEngine:
                 radar_block = f"{radar_block.strip()}\n\n{gh_block}".strip()
 
         context_prompt = full_prompt
-        full_prompt = frame_prompt(full_prompt, mode, radar_block=radar_block, project_instructions=proj_instructions)
+        full_prompt = frame_prompt(
+            full_prompt,
+            mode,
+            radar_block=radar_block,
+            project_instructions=eff_proj_instructions,
+            include_reply_style=not resumed_thread,
+        )
         if ladder_plan is not None and role == "primary" and ladder_plan.rung < ladder_plan.ceiling:
             full_prompt = f"{full_prompt}\n\n{model_ladder.escalate_instruction()}"
         turn_breakdown = _prompt_breakdown(prompt, context_prompt, radar_block, full_prompt)
@@ -675,6 +747,12 @@ class WakeupEngine:
                 "route_reason": ladder_plan.reason if ladder_plan is not None else decision.reason,
                 "task_tier": decision.task_tier,
                 "quota_trust": trust,
+                "context_action": ctx_decision.action if ctx_decision is not None else "",
+                "context_saved_tokens": (
+                    max(0, ctx_decision.net_saving)
+                    if ctx_decision is not None and ctx_decision.action in ("cold_reset", "surgical_reset")
+                    else 0
+                ),
             },
         }
         if steer_queue is not None:
@@ -705,11 +783,25 @@ class WakeupEngine:
                 if cloud_dec is not None:
                     c_agent = cloud_dec.agent
                     c_conv = self.store.get_conversation_id(workdir, c_agent, state, chat_id=chat_id) if c_agent.startswith("agy") else None
+                    c_resumed = bool(c_conv and not eff_bypass)
+                    c_state, c_inst = state_block, proj_instructions
+                    if c_resumed and c_conv:
+                        c_state, c_inst, _ = filter_unchanged_resumed_context(
+                            f"{chat_key}:{c_agent}:{c_conv}",
+                            state_block=state_block,
+                            project_instructions=proj_instructions,
+                        )
                     if c_conv:
-                        c_base = f"{state_block.strip()}\n\nCurrent user request:\n{prompt}" if state_block.strip() else prompt
+                        c_base = f"{c_state.strip()}\n\nCurrent user request:\n{prompt}" if c_state.strip() else prompt
                     else:
                         c_base = build_contextual_prompt(prompt, recent_turns, state_block=state_block, bypass_diet=eff_bypass, max_chars=profile.history_chars)
-                    c_prompt = frame_prompt(c_base, mode, radar_block=radar_block, project_instructions=proj_instructions)
+                    c_prompt = frame_prompt(
+                        c_base,
+                        mode,
+                        radar_block=radar_block,
+                        project_instructions=c_inst,
+                        include_reply_style=not c_resumed,
+                    )
                     try:
                         cloud_outcome = self.execute_once(
                             agent=c_agent,
@@ -802,8 +894,42 @@ class WakeupEngine:
 
         if outcome.result.conversation_id and _lane_is_stateful(agent):  # agent may have escalated above
             self.store.set_conversation_id(workdir, agent, outcome.result.conversation_id, state, chat_id=chat_id)
+        eff_conv_id = outcome.result.conversation_id or conv_id
+        if not cancelled and not lean and eff_conv_id and _lane_is_stateful(agent):
+            record_resumed_context(
+                f"{chat_key}:{agent}:{eff_conv_id}",
+                state_block=ledger_state_block,
+                project_instructions=proj_instructions,
+            )
+        if (
+            not cancelled
+            and ctx_decision is not None
+            and ctx_decision.action in ("cold_reset", "surgical_reset")
+            and ctx_decision.net_saving > 0
+        ):
+            self.store.record_diet_event(
+                state,
+                category="handoff_saved_tokens",
+                strategy="context_reset",
+                label=ctx_decision.action,
+                original_tokens=ctx_decision.keep_cost,
+                compressed_tokens=ctx_decision.reset_cost,
+                saved_tokens=ctx_decision.net_saving,
+                preview_note=ctx_decision.reason,
+            )
         if not cancelled and is_stateful:
             self.store.set_synced_turn_count(workdir, agent, len(all_turns) + 1, state, chat_id=chat_id)
+        if not cancelled and resumed_saved > 0:
+            self.store.record_diet_event(
+                state,
+                category="dedup_saved_tokens",
+                strategy="resume_dedup",
+                label="resumed thread framing/state",
+                original_tokens=resumed_saved,
+                compressed_tokens=0,
+                saved_tokens=resumed_saved,
+                preview_note="omitted redundant reply style and unchanged instructions/state",
+            )
         if not cancelled and not eff_bypass and getattr(state, "lean_mode", True) and not conv_id and is_stateful:
             self.store.record_diet_savings(state, "lean_saved_tokens", 12_000)
         if not cancelled and radar_saved > 0:
@@ -893,6 +1019,13 @@ class WakeupEngine:
             escalated_from=escalated_from,
             ledger_added=len(diff_evs),
             rotated_from_tokens=rotated_from,
+            context_action=ctx_decision.action if ctx_decision is not None else "",
+            context_reason=ctx_decision.reason if ctx_decision is not None else "",
+            context_saved_tokens=(
+                max(0, ctx_decision.net_saving)
+                if ctx_decision is not None and ctx_decision.action in ("cold_reset", "surgical_reset")
+                else 0
+            ),
         )
 
     def _learn_from_turn(self, decision: RouteDecision, agent: str, escalated_from: str | None,

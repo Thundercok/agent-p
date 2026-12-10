@@ -112,9 +112,10 @@ def frame_prompt(
     *,
     radar_block: str = "",
     project_instructions: str = "",
+    include_reply_style: bool = True,
 ) -> str:
     """Frame prompt in cache-friendly order: invariant reply style + project instructions FIRST, volatile mode/radar near the tail."""
-    reply_style = os.environ.get("WAKEUP_REPLY_STYLE", DEFAULT_REPLY_STYLE).strip()
+    reply_style = os.environ.get("WAKEUP_REPLY_STYLE", DEFAULT_REPLY_STYLE).strip() if include_reply_style else ""
     mode_notice = _MODE_PREFIX.get(mode, "")
     tail_additions = [p for p in (mode_notice, radar_block.strip()) if p]
 

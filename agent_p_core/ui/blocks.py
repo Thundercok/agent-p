@@ -195,10 +195,11 @@ def format_turn_footer(out: TurnOutcome, width: int | None = None) -> str:
     if denials:
         hints.append("/allow")
     if out.rotated_from_tokens:
-        rows.append(
-            f"{C_WARN}↻{RESET} {C_TEXT}fresh agent chat: old one hit {out.rotated_from_tokens // 1000}k tokens"
-            f" (AGENT_P_ROTATE_TOKENS){RESET}"
-        )
+        why = out.context_reason or f"old one hit {out.rotated_from_tokens // 1000}k tokens (AGENT_P_ROTATE_TOKENS)"
+        rows.append(f"{C_WARN}↻{RESET} {C_TEXT}fresh agent chat: {why}{RESET}")
+    elif out.context_action == "isolate_subchat" and out.context_reason:
+        rows.append(f"{C_MUTED}↳ {out.context_reason}{RESET}")
+        hints.append("/sub")
     if "escalation" in out.epistemic_note and not out.escalated_from:
         rows.append(f"{C_WARN}! {out.epistemic_note}{RESET}")
 

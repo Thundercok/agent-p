@@ -51,6 +51,9 @@ class TurnOutcome:
     worktree_branch: str | None = None
     check: CheckResult | None = None  # the project check Agent-P ran after this turn, if any
     rotated_from_tokens: int = 0  # >0: the resumed chat had this many tokens, so this turn started a fresh one
+    context_action: str = ""  # context_controller action: keep | cold_reset | surgical_reset | isolate_subchat
+    context_reason: str = ""  # human-readable explanation of context_action
+    context_saved_tokens: int = 0  # estimated uncached-equivalent tokens saved by reset
     ladder_offer: LadderOffer | None = None  # model ladder: a question to put to the user before the next prompt
 
 
