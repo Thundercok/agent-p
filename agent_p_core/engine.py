@@ -22,6 +22,7 @@ from agent_p_core.adapters.base import Budget
 from agent_p_core.config import WakeupConfig, load_config
 from agent_p_core.health import ChatHealth, evaluate_chat_health
 from agent_p_core.intent import assess_local_confidence, classify_intent
+from agent_p_core.routing_log import append_routing
 from agent_p_core.lanes import canonical, quota_pool
 from agent_p_core.ledger import extract_diff_events, extract_ollama_events, render_state_block
 from agent_p_core.outcomes import HandoffOutcome, RouteDecision, RuntimeStatus, TurnOutcome, denied_dicts, score_candidate
@@ -64,6 +65,7 @@ def _prompt_breakdown(
 
 
 _FIX_DIFF_CAP = 6000  # chars of this turn's diff sent with a check-fix retry
+_LOOP_TOKEN_BUDGET = 400_000  # AGENT_P_LOOP_TOKEN_BUDGET: no escalation once the attempts so far spent this many tokens
 
 
 class WakeupEngine:
@@ -367,8 +369,45 @@ class WakeupEngine:
                 diff = out.result.diff.strip()
                 if diff:
                     fix += f"\n\nYour edits this turn:\n```diff\n{diff[:_FIX_DIFF_CAP]}\n```"
+                first = out
                 out = self._execute_chat_turn(fix, workdir, *args, lean=True, role="check_fix", **kwargs)
+                out = self._escalate_failed_check(prompt, first, out, workdir, args, kwargs)
             return out
+
+    def _escalation_lane(self, tried: str) -> str | None:
+        """The first healthy cloud lane that is not `tried`, in default_order. None when there is no other."""
+        for st in self.probe_runtimes():
+            if st.name in self.cfg.default_order and st.name not in (tried, "ollama") and st.available and st.healthy:
+                return st.name
+        return None
+
+    def _escalate_failed_check(self, prompt, first, second, workdir, args, kwargs):
+        """The retry failed the check too: one last attempt on a different lane, within the token budget.
+
+        Off with AGENT_P_ESCALATE_CHECK=0. The new lane gets the original request plus the failing check output
+        (it has not seen the chat), and the outcome of this attempt stands whether it passes or not.
+        """
+        cancel = kwargs.get("cancel_event")
+        if (
+            second.check is None or second.check.passed or second.worktree_path is not None
+            or (cancel is not None and cancel.is_set())
+            or os.environ.get("AGENT_P_ESCALATE_CHECK", "1") == "0"
+        ):
+            return second
+        spent = sum((o.result.tokens or 0) for o in (first, second))
+        if spent >= int(os.environ.get("AGENT_P_LOOP_TOKEN_BUDGET", _LOOP_TOKEN_BUDGET)):
+            return second
+        lane = self._escalation_lane(second.result.agent_name)
+        if lane is None:
+            return second
+        diff = second.result.diff.strip()
+        ask = (
+            f"{prompt}\n\nTwo earlier attempts by {second.result.agent_name} did not pass the project check.\n"
+            f"{check_fix_prompt(second.check, bypass_diet=bool(kwargs.get('bypass_diet', False)))}"
+        )
+        if diff:
+            ask += f"\n\nTheir edits so far:\n```diff\n{diff[:_FIX_DIFF_CAP]}\n```"
+        return self._execute_chat_turn(ask, workdir, *args, role="check_escalation", **{**kwargs, "pinned_agent": lane})
 
     def _execute_chat_turn(
         self,
@@ -548,6 +587,16 @@ class WakeupEngine:
                         ep_note = f"auto-escalated from local ({ep_note})"
                     elif cloud_outcome is not None:
                         ep_note = f"{ep_note}; escalation to {c_agent} failed (exit {cloud_outcome.result.exit_code})"
+
+        try:
+            append_routing(
+                self.cfg.routing_file, turn_id=turn_id, prompt=prompt, intent=classify_intent(prompt),
+                route_agent=decision.agent, route_reason=decision.reason, triaged_local=decision.triaged_local,
+                epistemic_label=ep_label, escalated=escalated_from is not None, final_agent=agent,
+                completed=outcome.result.exit_code == 0 and outcome.verdict.status != "rejected",
+            )
+        except OSError:
+            pass  # routing log is best-effort; never fail a turn over it
 
         # Task-scoped diff: only what this turn changed, so /undo never touches earlier edits.
         snapshot_after = snapshot_tree(workdir)
