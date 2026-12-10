@@ -12,6 +12,8 @@ Verifies:
 8. Headless integrity: no Qt application or GUI modules required.
 """
 import hashlib
+import threading
+import time
 from pathlib import Path
 import sys
 from unittest.mock import Mock
@@ -19,7 +21,7 @@ from unittest.mock import Mock
 import pytest
 
 from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AssistantRuntime
+from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
 from rat.engine.execution import ExecutionRequest
 from rat.engine.execution_service import AgentExecutionService
 from rat.kernel.contracts import ExecutionEvent
@@ -197,3 +199,84 @@ def test_requested_action_verification_fail_does_not_emit_completed(service_env)
     assert resp.answer_verification_status == "FAIL"
     assert events[-1].type == "turn_failed"
     assert not any(e.type == "turn_completed" for e in events)
+
+
+def _slow_answer(goal, trajectory):
+    time.sleep(0.2)
+    return ModelDecision("", final_answer="done")
+
+
+def _calc(expression, **kwargs):
+    return ExecutionRequest("q", requested_action={"name": "calculate", "args": {"expression": expression}}, **kwargs)
+
+
+def test_positive_deadline_is_enforced(service_env):
+    service, runtime, _ = service_env
+    runtime.model_callable, runtime.plan_tasks = _slow_answer, False
+    events = []
+    resp = service.execute(ExecutionRequest("xin chào", timeout_s=0.01), on_event=events.append)
+    assert resp.error == "deadline_exceeded" and not resp.answer
+    assert events[-1].type == "turn_failed"
+    assert service.execute(ExecutionRequest("xin chào", timeout_s=30)).error is None
+
+
+@pytest.mark.parametrize("limit", ["max_generated_tokens", "max_strategy_invocations", "max_underlying_requests"])
+def test_unsupported_limits_are_rejected(service_env, limit):
+    service, _, _ = service_env
+    assert service.execute(_calc("1+1", **{limit: 5})).error == "unsupported_execution_controls"
+
+
+def test_idempotency_spans_instances_and_rejects_conflicts(service_env):
+    service, runtime, _ = service_env
+    assert service.execute(_calc("1+1", idempotency_key="k", execution_id="a")).answer == "2"
+    other = AgentExecutionService(runtime)
+    events = []
+    replay = other.execute(_calc("1+1", idempotency_key="k", execution_id="b"), on_event=events.append)
+    assert (replay.answer, replay.execution_id) == ("2", "b")
+    assert events[-1].payload == {"idempotent_replay": True}
+    assert other.execute(_calc("5*5", idempotency_key="k")).error == "idempotency_conflict"
+
+
+def test_concurrent_identical_requests_run_once(service_env):
+    _, runtime, _ = service_env
+    calls = []
+
+    def answer(goal, trajectory):
+        calls.append(goal)
+        return _slow_answer(goal, trajectory)
+
+    runtime.model_callable, runtime.plan_tasks = answer, False
+    threads = [threading.Thread(target=AgentExecutionService(runtime).execute,
+                                args=(ExecutionRequest("xin chào", idempotency_key="c"),))
+               for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("callback", ["on_event", "on_progress", "on_step"])
+def test_failing_observer_does_not_interrupt(service_env, callback):
+    service, runtime, _ = service_env
+    runtime.model_callable, runtime.plan_tasks = _slow_answer, False
+
+    def boom(value):
+        raise RuntimeError("observer")
+
+    for request in (ExecutionRequest("xin chào"), _calc("1+1")):
+        assert service.execute(request, **{callback: boom}).error is None
+
+
+@pytest.mark.parametrize("lane,error", [("operation", "missing_requested_action"),
+                                        ("reasoning", "reasoning_engine_unavailable"),
+                                        ("document", "missing_selected_document")])
+def test_lane_never_falls_back_silently(service_env, lane, error):
+    service, _, _ = service_env
+    assert service.execute(ExecutionRequest("xin chào", lane=lane)).error == error
+
+
+def test_subplan_rejects_missing_arguments(service_env):
+    service, _, _ = service_env
+    with pytest.raises(ValueError, match="requires: selection, query"):
+        service.execute_subplan("pdf_search", {})
