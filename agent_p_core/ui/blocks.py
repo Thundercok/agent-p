@@ -23,6 +23,11 @@ from agent_p_core.ui.theme import (
 )
 from agent_p_core.style import BOLD, RESET
 
+def chat_tag(chat_id: str) -> str:
+    """Short, stable label for a chat, shown in the header and terminal title."""
+    return chat_id if len(chat_id) <= 10 else chat_id[:8]
+
+
 def format_header(engine: WakeupEngine, project_dir: Path, chat_id: str, cfg: SessionConfig) -> str:
     cwd = project_dir.resolve()
     cols = shutil.get_terminal_size((100, 24)).columns
@@ -42,7 +47,8 @@ def format_header(engine: WakeupEngine, project_dir: Path, chat_id: str, cfg: Se
     turns_part = f" {C_MUTED}· {len(turns)}t{RESET}" if turns else ""
 
     branch_s = f" {C_MUTED}⎇ {branch}{RESET}" if branch else ""
-    left = f"{C_BRIGHT}{BOLD}{cwd.name}{RESET}{branch_s} {C_MUTED}/{C_TEXT} {ctitle}{RESET}"
+    tag = chat_tag(chat_id)
+    left = f"{C_BRIGHT}{BOLD}{cwd.name}{RESET}{branch_s} {C_MUTED}/{C_TEXT} {ctitle}{RESET} {C_MUTED}[{tag}]{RESET}"
     right = f"{C_ACCENT}▸ {route_lbl}{RESET} {m_badge}{eff_part}{turns_part}"
     gap = max(2, target_w - _vis_len(left) - _vis_len(right))
     top = f"\n{left}{' ' * gap}{right}"
