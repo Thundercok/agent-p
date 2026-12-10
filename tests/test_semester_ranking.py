@@ -3,8 +3,8 @@ tests/test_semester_ranking.py — Unit tests for Semester & Slide-Aware Ranking
 """
 
 import unittest
-from rat.engine.context_parser import ContextParser
-from rat.engine.reranker import Reranker
+from agent_p.engine.context_parser import ContextParser
+from agent_p.engine.reranker import Reranker
 
 
 class TestSemesterRanking(unittest.TestCase):

@@ -3,9 +3,9 @@ from unittest.mock import patch
 
 import pytest
 
-from rat.config import config
-from rat.engine import slm
-from rat.engine.assistant_runtime import AssistantRuntime
+from agent_p.config import config
+from agent_p.engine import slm
+from agent_p.engine.assistant_runtime import AssistantRuntime
 
 
 @pytest.mark.parametrize("installed, explicit, chosen", [

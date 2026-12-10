@@ -16,15 +16,15 @@ import time
 import unittest
 from pathlib import Path
 
-from rat.config import config
-from rat.crawler.db import Database
-from rat.engine.corrective_retriever import CorrectiveRetriever, corrective_retriever
-from rat.engine.hybrid_search import SearchEngine
-from rat.engine.multi_way_rrf import FacetResult, MultiWayRRF, multi_way_rrf
-from rat.engine.qa_engine import qa_engine
-from rat.engine.query_decomposer import QueryDecomposer, RetrievalPlan, query_decomposer
-from rat.engine.reasoning_trace import ReasoningStep, ReasoningTrace
-from rat.engine.sufficiency_evaluator import SufficiencyEvaluator, SufficiencyReport, sufficiency_evaluator
+from agent_p.config import config
+from agent_p.crawler.db import Database
+from agent_p.engine.corrective_retriever import CorrectiveRetriever, corrective_retriever
+from agent_p.engine.hybrid_search import SearchEngine
+from agent_p.engine.multi_way_rrf import FacetResult, MultiWayRRF, multi_way_rrf
+from agent_p.engine.qa_engine import qa_engine
+from agent_p.engine.query_decomposer import QueryDecomposer, RetrievalPlan, query_decomposer
+from agent_p.engine.reasoning_trace import ReasoningStep, ReasoningTrace
+from agent_p.engine.sufficiency_evaluator import SufficiencyEvaluator, SufficiencyReport, sufficiency_evaluator
 
 
 class TestFRCoTArchitecture(unittest.TestCase):

@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import pytest
 
-from rat.crawler.db import Database
+from agent_p.crawler.db import Database
 
 
 def test_constructor_defers_filesystem_and_schema_creation(tmp_path):
@@ -49,21 +49,21 @@ def test_import_does_not_create_or_migrate_configured_database(tmp_path, existin
             connection.execute("CREATE TABLE sentinel (value TEXT)")
             connection.execute("INSERT INTO sentinel VALUES ('preserve')")
         before = hashlib.sha256(path.read_bytes()).hexdigest()
-    environment = dict(os.environ, HOME=str(home), RAT_DB_PATH=str(path), PYTHONDONTWRITEBYTECODE="1")
+    environment = dict(os.environ, HOME=str(home), AGENT_P_DB_PATH=str(path), PYTHONDONTWRITEBYTECODE="1")
     program = """
 import json
-from rat.config import config
-from rat.crawler.db import Database
-from rat.engine.vector_cache import vector_cache
-from rat.crawler.dedup import dedup_engine
-from rat.engine.hybrid_search import SearchEngine
+from agent_p.config import config
+from agent_p.crawler.db import Database
+from agent_p.engine.vector_cache import vector_cache
+from agent_p.crawler.dedup import dedup_engine
+from agent_p.engine.hybrid_search import SearchEngine
 Database(config.db_path)
 SearchEngine()
 print(json.dumps([config.db_path, vector_cache.db.db_path, dedup_engine.db.db_path]))
 """
     result = subprocess.run([sys.executable, "-c", program], cwd=Path(__file__).resolve().parents[1], env=environment, capture_output=True, text=True, check=True)
     assert json.loads(result.stdout) == [str(path)] * 3
-    assert not (home / ".rat").exists()
+    assert not (home / ".agent-p").exists()
     if existing:
         assert hashlib.sha256(path.read_bytes()).hexdigest() == before
     else:
@@ -73,14 +73,14 @@ print(json.dumps([config.db_path, vector_cache.db.db_path, dedup_engine.db.db_pa
 def test_config_save_creates_directory_only_on_explicit_save(tmp_path):
     home = tmp_path / "home"
     home.mkdir()
-    environment = dict(os.environ, HOME=str(home), RAT_DB_PATH=str(tmp_path / "selected.db"), PYTHONDONTWRITEBYTECODE="1")
-    environment.pop("RAT_STATE_DIR", None)
+    environment = dict(os.environ, HOME=str(home), AGENT_P_DB_PATH=str(tmp_path / "selected.db"), PYTHONDONTWRITEBYTECODE="1")
+    environment.pop("AGENT_P_STATE_DIR", None)
     program = """
 from pathlib import Path
-from rat.config import config
-assert not (Path.home() / '.rat').exists()
+from agent_p.config import config
+assert not (Path.home() / '.agent-p').exists()
 config.save()
-assert (Path.home() / '.rat/config.json').is_file()
+assert (Path.home() / '.agent-p/config.json').is_file()
 assert not Path(config.db_path).exists()
 """
     subprocess.run([sys.executable, "-c", program], cwd=Path(__file__).resolve().parents[1], env=environment, capture_output=True, text=True, check=True)

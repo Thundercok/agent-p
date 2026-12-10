@@ -5,8 +5,8 @@ from unittest.mock import patch
 
 import pytest
 
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AgentStep, AssistantRuntime, ModelDecision, observed_sources
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AgentStep, AssistantRuntime, ModelDecision, observed_sources
 
 
 @pytest.fixture
@@ -93,7 +93,7 @@ def test_duplicate_action_requests_model_finish_without_canned_plan(runtime):
 
 
 def test_learned_stop_retains_sources_and_uses_model_synthesis(runtime):
-    from rat.engine.controller import ControllerDecision, ControllerIntervention
+    from agent_p.engine.controller import ControllerDecision, ControllerIntervention
     class StopAfterSearch:
         def evaluate_step(self, state, action, args, goal):
             return ControllerDecision(ControllerIntervention.FORCE_STOP if state.doc_paths else ControllerIntervention.ALLOW, 'fixture')
@@ -112,7 +112,7 @@ def test_learned_stop_retains_sources_and_uses_model_synthesis(runtime):
 
 def test_live_failure_keeps_raw_completion_and_usage(runtime):
     runtime.use_live_model = True
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', return_value={
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', return_value={
         'message': {'role': 'assistant', 'tool_calls': [{'function': {'name': 'read_document', 'arguments': []}}]}, 'prompt_tokens': 50, 'completion_tokens': 7, 'done_reason': 'stop',
     }):
         result = runtime.run('Help')
@@ -140,7 +140,7 @@ def test_native_parallel_calls_return_all_observations_once(runtime):
         {'message': {'role': 'assistant', 'content': '', 'tool_calls': calls}, 'prompt_tokens': 100, 'completion_tokens': 30},
         {'message': {'role': 'assistant', 'content': 'Model-authored result.'}, 'prompt_tokens': 200, 'completion_tokens': 20},
     ]
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as chat:
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as chat:
         result = runtime.run('Use my data', member_id='student')
     assert result.answer == 'Model-authored result.'
     assert result.tool_call_count == 2 and result.total_tokens == 350
@@ -159,7 +159,7 @@ def test_duplicate_in_parallel_batch_skips_remaining_tools_and_asks_model_to_fin
         {'message': {'role': 'assistant', 'tool_calls': [repeated, native_call('search_documents', {'query': 'Networks'})]}},
         {'message': {'role': 'assistant', 'content': 'Calculation-only answer.'}},
     ]
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as chat:
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as chat:
         result = runtime.run('Help')
     assert result.tool_call_count == 1 and result.answer == 'Calculation-only answer.'
     assert chat.call_args.args[1] == []
@@ -174,7 +174,7 @@ def test_duplicate_in_parallel_batch_skips_remaining_tools_and_asks_model_to_fin
     {'tool_calls': [42]}, {'tool_calls': [{'function': None}]}])
 def test_malformed_native_messages_are_recorded_failures(runtime, message):
     runtime.use_live_model = True
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', return_value={'message': message}):
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', return_value={'message': message}):
         result = runtime.run('Help')
     assert result.error in ('invalid_model_output', 'empty_model_response') and not result.answer
 
@@ -194,7 +194,7 @@ def test_reserved_final_turn_uses_no_tools_and_exposes_budget(runtime):
         {'message': {'role': 'assistant', 'tool_calls': [native_call('search_documents', {'query': 'Networks'})]}},
         {'message': {'role': 'assistant', 'content': 'Only the search metadata is available.'}},
     ]
-    with patch('rat.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as chat:
+    with patch('agent_p.engine.slm.slm_engine.chat_with_meta', side_effect=replies) as chat:
         result = runtime.run('Prepare', max_steps=2)
     assert result.answer == 'Only the search metadata is available.'
     assert chat.call_args.args[1] == []

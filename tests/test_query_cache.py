@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rat.crawler.db import Database, QueryCache
+from agent_p.crawler.db import Database, QueryCache
 
 
 class TestQueryCache(unittest.TestCase):

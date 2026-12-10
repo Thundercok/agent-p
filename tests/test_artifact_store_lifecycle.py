@@ -1,9 +1,9 @@
 """Versioned artifact lifecycle regressions; all state and operations are local fixtures."""
 import pytest
 
-from rat.kernel.contracts import Artifact, ArtifactAction, ArtifactStore, InputRequest
-from rat.kernel.dispatcher import ActionDispatcher
-from rat.kernel.registry import CapabilityRegistry, OperationDefinition
+from agent_p.kernel.contracts import Artifact, ArtifactAction, ArtifactStore, InputRequest
+from agent_p.kernel.dispatcher import ActionDispatcher
+from agent_p.kernel.registry import CapabilityRegistry, OperationDefinition
 
 
 def artifact(artifact_id="a", revision=1, value="original", created_at=1):

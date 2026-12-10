@@ -44,7 +44,7 @@ What the thresholds did not cover, found while checking the DSA quiz:
 - **The extract fallback writes questions where every option is true.** Its distractors are other
   sentences from the same page, and the stem asks which one "phù hợp với tài liệu", so all four
   fit. The card says the questions were lifted from the page, but it does not say none can be
-  answered. This is the worst quiz RAT can show, and it is shown exactly when the model fails.
+  answered. This is the worst quiz Agent-P can show, and it is shown exactly when the model fails.
 - `key_supported_by_quote` dropped a one-word key ("n²" from the Big-O table); it now needs
   min(2, key words) shared. Re-measured on the 60 from runs 4-5: unchanged (5 dropped, 55 kept).
   A computed key ("recur(3,2)" -> "9") is still dropped, since the quote does not state it.
@@ -98,7 +98,7 @@ each, 20 in all; same definition of bad.
 
 Thresholds, unchanged from round 1:
 - GO: at most 2/20 bad, and every page yields 5 questions.
-- KILL: 6/20 bad or more. On KILL the fallback is removed: with no model, RAT says it cannot write
+- KILL: 6/20 bad or more. On KILL the fallback is removed: with no model, Agent-P says it cannot write
   questions now.
 - Otherwise: one more look, then decide between GO and removal.
 
@@ -120,7 +120,7 @@ into pieces, and one distractor that is true from outside the page (TOEIC Part 4
 questions to read first). Each rule fixes the pages it was written on. Page layouts have more
 kinds of furniture than rules written from four pages can name.
 
-As fixed before the round, RAT now has no quiz without a model. `generate_quiz_from_text` returns
+As fixed before the round, Agent-P now has no quiz without a model. `generate_quiz_from_text` returns
 no questions with `generator: "none"` and the reason, and the desk and the `generate_quiz`
 capability say why (`quiz_failure_message`: the model is not running, or it wrote nothing that
 holds up on this page). The cloze code lives in `cloze.py` here, so both rounds can be rebuilt.

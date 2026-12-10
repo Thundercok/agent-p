@@ -1,13 +1,13 @@
-"""Source copying, lineage and revision limits for the RAT-AI-02 table slice."""
+"""Source copying, lineage and revision limits for the Agent-P-AI-02 table slice."""
 import sys
 import subprocess
 
 import pytest
 
-from rat.kernel.capabilities import build_default_registry
-from rat.kernel.contracts import Artifact, ArtifactStore
-from rat.kernel.dispatcher import ActionDispatcher
-from rat.kernel.view_spec import StandardViewProvider, validate_view_spec
+from agent_p.kernel.capabilities import build_default_registry
+from agent_p.kernel.contracts import Artifact, ArtifactStore
+from agent_p.kernel.dispatcher import ActionDispatcher
+from agent_p.kernel.view_spec import StandardViewProvider, validate_view_spec
 
 
 @pytest.fixture
@@ -84,7 +84,7 @@ def test_excessive_text_and_non_finite_numbers_fail(env, value):
 
 def test_new_operations_do_not_load_qt_pdf_parser_or_docai_at_startup():
     result = subprocess.run([sys.executable, '-c',
-        'import sys; from rat.kernel.capabilities import build_default_registry; r = build_default_registry(); '
+        'import sys; from agent_p.kernel.capabilities import build_default_registry; r = build_default_registry(); '
         'assert r.get_operation("search_book_pages") and r.get_operation("compose_result_table"); '
         'assert not any(n.startswith(("PyQt6", "pypdf", "modules.docai")) for n in sys.modules)'],
         capture_output=True, text=True)

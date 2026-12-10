@@ -5,8 +5,8 @@
 ## Area
 
 - [ ] Web Desk (`src/`, `server/`, `server.ts`)
-- [ ] RAT Core (`rat_core/`)
-- [ ] Native macOS Desktop / CLI (`rat/`, `packaging/`, `tools/`)
+- [ ] Agent-P Core (`agent_p_core/`)
+- [ ] Native macOS Desktop / CLI (`agent_p/`, `packaging/`, `tools/`)
 - [ ] CI/CD & Documentation (`.github/`, `README.md`, `docs/`)
 
 ## Verification

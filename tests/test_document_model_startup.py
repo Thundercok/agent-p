@@ -7,11 +7,11 @@ import pytest
 
 @pytest.fixture
 def settings_env(tmp_path, monkeypatch):
-    module = importlib.import_module('rat.config')
-    path = tmp_path / 'rat' / 'config.json'
+    module = importlib.import_module('agent_p.config')
+    path = tmp_path / 'agent_p' / 'config.json'
     monkeypatch.setattr(module, 'CONFIG_FILE', path)
-    monkeypatch.delenv('RAT_DOCUMENT_MODEL_PATH', raising=False)
-    monkeypatch.delenv('RAT_DOCUMENT_MODEL_PRELOAD', raising=False)
+    monkeypatch.delenv('AGENT_P_DOCUMENT_MODEL_PATH', raising=False)
+    monkeypatch.delenv('AGENT_P_DOCUMENT_MODEL_PRELOAD', raising=False)
     monkeypatch.setenv('GEMINI_API_KEY', '')
     monkeypatch.setenv('OPENAI_API_KEY', '')
     return module, path
@@ -36,12 +36,12 @@ def test_native_launch_overrides_win_over_saved_settings(settings_env, monkeypat
     module, path = settings_env
     path.parent.mkdir()
     path.write_text(json.dumps(dict(document_model_path='/saved', document_model_preload=True)))
-    monkeypatch.setenv('RAT_DOCUMENT_MODEL_PATH', ' /explicit launch/model ')
-    monkeypatch.setenv('RAT_DOCUMENT_MODEL_PRELOAD', 'false')
+    monkeypatch.setenv('AGENT_P_DOCUMENT_MODEL_PATH', ' /explicit launch/model ')
+    monkeypatch.setenv('AGENT_P_DOCUMENT_MODEL_PRELOAD', 'false')
     settings = module.Config()
     assert settings.document_model_path == '/explicit launch/model'
     assert settings.document_model_preload is False
-    monkeypatch.setenv('RAT_DOCUMENT_MODEL_PATH', '')
+    monkeypatch.setenv('AGENT_P_DOCUMENT_MODEL_PATH', '')
     assert module.Config().document_model_path == ''
 
 
@@ -49,7 +49,7 @@ def test_native_launch_overrides_win_over_saved_settings(settings_env, monkeypat
                                           ('0', False), ('no', False), ('invalid', False)])
 def test_startup_preload_env_is_explicit(settings_env, monkeypatch, value, expected):
     module, _ = settings_env
-    monkeypatch.setenv('RAT_DOCUMENT_MODEL_PRELOAD', value)
+    monkeypatch.setenv('AGENT_P_DOCUMENT_MODEL_PRELOAD', value)
     assert module.Config().document_model_preload is expected
 
 

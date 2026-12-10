@@ -8,7 +8,7 @@ from unittest.mock import patch
 from PyQt6.QtCore import QCoreApplication, QTimer
 from PyQt6.QtGui import QGuiApplication
 
-from rat.os.single_instance import (
+from agent_p.os.single_instance import (
     SingleInstanceServer,
     try_activate_existing_instance,
     kill_stale_orphan_instances,

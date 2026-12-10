@@ -53,13 +53,13 @@ jobs:
           echo "Changed files:"
           echo "$CHANGED"
 
-          if echo "$CHANGED" | grep -qE '^(rat/|reasoning/|main\.py$|packaging/|pyproject\.toml$|tools/|pytest\.ini$|tests/conftest\.py$)'; then
+          if echo "$CHANGED" | grep -qE '^(agent_p/|reasoning/|main\.py$|packaging/|pyproject\.toml$|tools/|pytest\.ini$|tests/conftest\.py$)'; then
             echo "desktop=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           # Also run macOS desktop suite if any desktop-specific test changed
-          NON_CORE_TESTS=$(echo "$CHANGED" | grep -E '^tests/test_.*\.py$' | grep -vE '^tests/(test_rat_core|test_adapter_contract|test_agy_usage|test_ask|test_check_fix|test_child_io|test_command_registry|test_dock_meter|test_dock_steps|test_engine_prompt_pinned|test_envfile|test_find_file|test_lanes|test_lifeline|test_one_routing_path|test_open_file|test_permissions|test_project_check|test_quick_actions|test_quota_eta|test_quota_highlight|test_quota_sync|test_split_turn|test_style_layer|test_turn_card|test_turn_display|test_verifier_evidence|test_architecture_anti_overengineering)\.py$' || true)
+          NON_CORE_TESTS=$(echo "$CHANGED" | grep -E '^tests/test_.*\.py$' | grep -vE '^tests/(test_agent_p_core|test_adapter_contract|test_agy_usage|test_ask|test_check_fix|test_child_io|test_command_registry|test_dock_meter|test_dock_steps|test_engine_prompt_pinned|test_envfile|test_find_file|test_lanes|test_lifeline|test_one_routing_path|test_open_file|test_permissions|test_project_check|test_quick_actions|test_quota_eta|test_quota_highlight|test_quota_sync|test_split_turn|test_style_layer|test_turn_card|test_turn_display|test_verifier_evidence|test_architecture_anti_overengineering)\.py$' || true)
           if [ -n "$NON_CORE_TESTS" ]; then
             echo "desktop=true" >> "$GITHUB_OUTPUT"
           else
@@ -107,7 +107,7 @@ jobs:
       - name: Smoke-test production server & SPA bundle
         run: |
           test -f dist-web/index.html
-          NODE_ENV=production PORT=3000 HOST=127.0.0.1 node server.ts > /tmp/rat-server.log 2>&1 &
+          NODE_ENV=production PORT=3000 HOST=127.0.0.1 node server.ts > /tmp/agent-p-server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID 2>/dev/null || true; wait $SERVER_PID 2>/dev/null || true' EXIT
           for i in $(seq 1 20); do
@@ -118,18 +118,18 @@ jobs:
             fi
             sleep 0.5
           done
-          cat /tmp/rat-server.log
+          cat /tmp/agent-p-server.log
           exit 1
 
   python-core:
-    name: RAT Core Python Tests (Linux)
+    name: Agent-P Core Python Tests (Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      GIT_AUTHOR_NAME: "RAT CI"
-      GIT_AUTHOR_EMAIL: "ci@rat.local"
-      GIT_COMMITTER_NAME: "RAT CI"
-      GIT_COMMITTER_EMAIL: "ci@rat.local"
+      GIT_AUTHOR_NAME: "Agent-P CI"
+      GIT_AUTHOR_EMAIL: "ci@agent_p.local"
+      GIT_COMMITTER_NAME: "Agent-P CI"
+      GIT_COMMITTER_EMAIL: "ci@agent_p.local"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -150,7 +150,7 @@ jobs:
             jsonschema \
             httpx
 
-      - name: Run pure-Python rat_core & guardrail tests
+      - name: Run pure-Python agent_p_core & guardrail tests
         shell: bash
         run: |
           set -euo pipefail
@@ -171,9 +171,9 @@ jobs:
               monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}")
               return bindir
           EOF
-          PYTHONPATH="$CORE_STATE_DIR:." RAT_STATE_DIR="$CORE_STATE_DIR" \
+          PYTHONPATH="$CORE_STATE_DIR:." AGENT_P_STATE_DIR="$CORE_STATE_DIR" \
             .venv-core/bin/pytest --noconftest -p _core_ci_plugin -q \
-            tests/test_rat_core.py \
+            tests/test_agent_p_core.py \
             tests/test_adapter_contract.py \
             tests/test_agy_usage.py \
             tests/test_ask.py \
@@ -212,10 +212,10 @@ jobs:
       UV_PYTHON: "3.12"
       QT_QPA_PLATFORM: offscreen
       QT_QUICK_BACKEND: software
-      GIT_AUTHOR_NAME: "RAT CI"
-      GIT_AUTHOR_EMAIL: "ci@rat.local"
-      GIT_COMMITTER_NAME: "RAT CI"
-      GIT_COMMITTER_EMAIL: "ci@rat.local"
+      GIT_AUTHOR_NAME: "Agent-P CI"
+      GIT_AUTHOR_EMAIL: "ci@agent_p.local"
+      GIT_COMMITTER_NAME: "Agent-P CI"
+      GIT_COMMITTER_EMAIL: "ci@agent_p.local"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

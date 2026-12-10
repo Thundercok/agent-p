@@ -1,7 +1,7 @@
-# Kế hoạch overhaul giao diện RAT
+# Kế hoạch overhaul giao diện Agent-P
 
 **Cập nhật:** 14/11/2026
-**Phạm vi:** toàn bộ `rat/ui/`. Không đụng engine, crawler, kernel.
+**Phạm vi:** toàn bộ `agent_p/ui/`. Không đụng engine, crawler, kernel.
 
 ## 1. Mục tiêu
 
@@ -29,7 +29,7 @@ Overhaul xong khi ba điều sau đúng:
 ## 3. Hướng thiết kế
 
 **Đề xuất: giữ nhận diện "bàn giấy và Chuột", làm lại cấu trúc bên trong.** Linh vật và tờ giấy là
-thứ phân biệt RAT với các thanh lệnh khác. Điều kiện đi kèm: kế hoạch sản phẩm
+thứ phân biệt Agent-P với các thanh lệnh khác. Điều kiện đi kèm: kế hoạch sản phẩm
 (`docs/product_plan.md`) còn một mục chưa xong là kiểm tra giấy phép sprite linh vật; nếu không
 dùng được thì phải vẽ lại linh vật, không ảnh hưởng phần còn lại của kế hoạch.
 
@@ -93,7 +93,7 @@ ghi lại.
     hình chuyển sang dùng khi được thiết kế lại ở giai đoạn 3, để không xê dịch mọi bố cục cùng lúc.
   - Thời lượng chuyển động 3 bậc, tắt hết khi `reduceMotion`.
 - Gom component dùng chung thành tệp riêng: `IconButton`, `DeskProgress`, `Chip`, `Card`, `Badge`,
-  `Banner` và `EmptyState` (nay đã có tệp riêng trong `rat/ui/quick/`; cần kiểm tra bản nào còn
+  `Banner` và `EmptyState` (nay đã có tệp riêng trong `agent_p/ui/quick/`; cần kiểm tra bản nào còn
   chép tay). `ReasoningLab.qml` đã bị xóa ngày 15/11/2026 cùng cửa sổ lab nghiên cứu.
 - Thêm trang trưng bày component để chụp ảnh đối chiếu.
 
@@ -138,9 +138,9 @@ lịch) mà không cần giải thích giao diện.
 - Quyết định số phận cửa sổ thời khóa biểu (1.817 dòng): chuyển sang Qt Quick hay chỉ giữ thẻ lịch
   trong tờ kết quả.
 - Gộp MiniDesk vào vỏ chung dưới dạng chế độ thu gọn, hoặc giữ riêng nhưng dùng chung component.
-- Xóa 20 tệp QtWidgets và các lệnh `spotlight`, `widgets`, `omnibar` trong `rat/app/router.py`.
+- Xóa 20 tệp QtWidgets và các lệnh `spotlight`, `widgets`, `omnibar` trong `agent_p/app/router.py`.
 
-**Xong khi:** `tests/test_quick_only_runtime.py` đạt; không tệp nào trong `rat/` nhập
+**Xong khi:** `tests/test_quick_only_runtime.py` đạt; không tệp nào trong `agent_p/` nhập
 `PyQt6.QtWidgets`.
 
 ### Giai đoạn 5: hoàn thiện
@@ -162,7 +162,7 @@ Mỗi bước xong ghi một dòng: ngày, giai đoạn và bước, việc đã
 - 14/11/2026 · Giai đoạn 1 (hoàn tất) · Hệ thiết kế: mở rộng `DeskTheme.qml` token hóa toàn diện (màu, typography 6 bậc, bo góc 3 bậc, khoảng cách, chuyển động); xóa sạch 100% mã màu hex ngoài `DeskTheme.qml`; tách các component dùng chung (`IconButton.qml`, `DeskProgress.qml`, `PdfSnapshotCard.qml`, `Card.qml`, `Chip.qml`, `Badge.qml`, `Banner.qml`, `EmptyState.qml`); thêm `Gallery.qml` và nâng suite chụp lên 52 ảnh; chuẩn hóa cỡ chữ và bo góc; lệnh `compare` 52/52 khớp 100%, 0 cảnh báo mới; test kiểm thử giữ nguyên 29 hỏng, 52 đạt (0 hồi quy).
 - 14/11/2026 · Giai đoạn 2 (hoàn tất) · Tách màn hình và dọn bàn chính: Đưa `PDFDesk.qml` từ ~3.000 dòng xuống 557 dòng (đạt chỉ tiêu < 600 dòng); giữ nguyên toàn bộ 85 `objectName` và `id: desk`; trích xuất các subview thành component chuyên biệt (`AnswerView.qml`, `SearchResultsView.qml`, `PageReaderView.qml`, `Composer.qml`, `MascotArea.qml`, `PaperHeader.qml`, `SidePdfPane.qml`, `FoldedNote.qml`, `PreviewWorkbenchContents.qml`, `ResultPaper.qml`, `PreviewScenePicker.qml`, `DeskShortcuts.qml`); thống nhất ngăn xếp điều hướng và xử lý phím Esc (`handleEscape()`), thêm `quick_navigation_stack.py`; lệnh `compare` đạt 52/52 ảnh khớp tuyệt đối (0 of 52 images differ, 0 new QML warnings); test suite giảm từ 29 hỏng xuống 24 hỏng (5 test Esc chuyển sang pass: `test_page_goes_back_to_answer_then_folds_and_keeps_draft`, `test_page_goes_back_to_search_results`, `test_expanded_reading_desk_closes_instead_of_folding`, `test_escape_works_when_focus_is_not_on_the_composer`, `test_escape_at_rest_hides_a_resident_desk_and_keeps_the_draft`), 0 hồi quy.
 - 14/11/2026 · Giai đoạn 3 (hoàn tất) · Thiết kế lại luồng dùng: Hoàn thiện trọn vẹn 7 hạng mục then chốt (Ô lệnh dời build ra menu, thêm 3 gợi ý việc hay làm; Đầu tờ giấy có 1 nút quay lại, tiêu đề elide chuẩn không tràn biên tại 520/700/980; Bố cục kết quả thống nhất Câu trả lời → Bằng chứng → Hành động; Lỗi có nút xử lý trực tiếp; Tiến trình có dải bước và nút Dừng; Co giãn không bao giờ tràn cửa sổ; Hướng dẫn 3 bước khi mở lần đầu); xử lý triệt để vòng lặp polish ở DeskIcon; lệnh `compare` đạt 52/52 ảnh khớp chuẩn, 0 cảnh báo QML; test suite giảm từ 29 lỗi ban đầu xuống chỉ còn 5 lỗi (76 passed / 81 total, toàn bộ 24 lỗi giao diện thuộc phạm vi Giai đoạn 2 & 3 đã chuyển sang XANH: 15/15 test_quick_pdf, 16/16 test_quick_answer_presentation, 3/3 test_quick_index_status; 5 lỗi còn lại thuộc Giai đoạn 4 và 5 theo đúng phân công).
-- 14/11/2026 · Giai đoạn 4 (hoàn tất) · Một bộ giao diện: Dựng Cài đặt trên Qt Quick (`SettingsView.qml`, thẻ thư mục được theo dõi, thêm/bớt thư mục, kích hoạt đánh chỉ mục thủ công, bật/tắt giao diện tối và giảm chuyển động); kết nối phím tắt `Ctrl+,` / `Meta+,` và nút Cài đặt trên đầu tờ giấy; xóa sạch 20 tệp QtWidgets cũ trong `rat/ui/`; loại bỏ triệt để mọi phụ thuộc `PyQt6.QtWidgets` trong `rat/`; `tests/test_quick_only_runtime.py` đạt 2/2; toàn bộ test suite đạt 79/81 (0 lỗi hồi quy; 2 lỗi còn lại thuộc Giai đoạn 5); lệnh `compare` đạt 52/52 khớp chuẩn, 0 cảnh báo QML mới.
+- 14/11/2026 · Giai đoạn 4 (hoàn tất) · Một bộ giao diện: Dựng Cài đặt trên Qt Quick (`SettingsView.qml`, thẻ thư mục được theo dõi, thêm/bớt thư mục, kích hoạt đánh chỉ mục thủ công, bật/tắt giao diện tối và giảm chuyển động); kết nối phím tắt `Ctrl+,` / `Meta+,` và nút Cài đặt trên đầu tờ giấy; xóa sạch 20 tệp QtWidgets cũ trong `agent_p/ui/`; loại bỏ triệt để mọi phụ thuộc `PyQt6.QtWidgets` trong `agent_p/`; `tests/test_quick_only_runtime.py` đạt 2/2; toàn bộ test suite đạt 79/81 (0 lỗi hồi quy; 2 lỗi còn lại thuộc Giai đoạn 5); lệnh `compare` đạt 52/52 khớp chuẩn, 0 cảnh báo QML mới.
 - 14/11/2026 · Giai đoạn 5 (hoàn tất) · Hoàn thiện: Khôi phục micro-interactions táy máy (chọc Chuột theo chuỗi `pokeStreak` 1->2->3->1 tương ứng wobble, startle, shudder; kéo xấp giấy nảy `paperDragX`, `paperDragY` và ném tờ giấy `dismissPaperWithFlick`); bổ sung trợ năng Accessible.role/name/description cho `ArtifactCard.qml` và `SpeechSurface.qml`; tắt chuyển động triệt để với `desk.reduceMotion`; thêm nhóm test giao diện vào `.github/workflows/ci.yml`; cập nhật ảnh xem trước và kiến trúc Qt Quick cho `README.md`; toàn bộ test suite giao diện đạt **81/81 PASSED (100% XANH, 0 lỗi)**; lệnh `compare` 52/52 ảnh khớp chuẩn tuyệt đối, 0 cảnh báo QML mới.
 
 ## 6. Thứ tự và phụ thuộc

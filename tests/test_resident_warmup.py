@@ -7,8 +7,8 @@ import pytest
 
 @pytest.mark.parametrize('reason', ['disabled', 'empty', 'quitting', 'running'])
 def test_blocked_warmup_does_not_start_worker(monkeypatch, reason):
-    from rat.os import app as resident
-    from rat.config import config
+    from agent_p.os import app as resident
+    from agent_p.config import config
     from PyQt6 import QtCore
 
     monkeypatch.setattr(config, 'auto_watch', reason != 'disabled')
@@ -22,9 +22,9 @@ def test_blocked_warmup_does_not_start_worker(monkeypatch, reason):
 
 
 def test_permitted_warmup_starts_one_worker(monkeypatch):
-    from rat.os import app as resident
-    from rat.crawler import warmup
-    from rat.config import config
+    from agent_p.os import app as resident
+    from agent_p.crawler import warmup
+    from agent_p.config import config
     from PyQt6 import QtCore
 
     monkeypatch.setattr(config, 'auto_watch', True)
@@ -48,8 +48,8 @@ def _catchup_state(*, quitting=False, running=False):
 
 @pytest.mark.parametrize('reason', ['empty', 'quitting', 'running'])
 def test_blocked_catchup_index_does_not_start_worker(monkeypatch, reason):
-    from rat.os import app as resident
-    from rat.config import config
+    from agent_p.os import app as resident
+    from agent_p.config import config
     from PyQt6 import QtCore
 
     monkeypatch.setattr(config, 'indexed_directories', [] if reason == 'empty' else ['/synthetic/HK242'])
@@ -62,8 +62,8 @@ def test_blocked_catchup_index_does_not_start_worker(monkeypatch, reason):
 
 @pytest.mark.parametrize('announce', [True, False])
 def test_catchup_index_announces_only_when_asked(monkeypatch, announce):
-    from rat.os import app as resident
-    from rat.config import config
+    from agent_p.os import app as resident
+    from agent_p.config import config
     from PyQt6 import QtCore
 
     monkeypatch.setattr(config, 'indexed_directories', ['/synthetic/HK242'])
@@ -79,8 +79,8 @@ def test_catchup_index_announces_only_when_asked(monkeypatch, announce):
 
 
 def test_first_catchup_marks_first_run_done(monkeypatch):
-    from rat.os import app as resident
-    from rat.config import config
+    from agent_p.os import app as resident
+    from agent_p.config import config
     from PyQt6 import QtCore
 
     monkeypatch.setattr(config, 'indexed_directories', ['/synthetic/HK242'])
@@ -98,7 +98,7 @@ def test_first_catchup_marks_first_run_done(monkeypatch):
 
 
 def test_index_worker_cancel_reaches_indexer():
-    from rat.os import app as resident
+    from agent_p.os import app as resident
 
     worker = resident.InitialIndexWorker()
     worker.cancel()  # before run(): nothing to cancel, must not raise

@@ -1,4 +1,4 @@
-from rat.engine.translation_glossary import protect, restore
+from agent_p.engine.translation_glossary import protect, restore
 
 
 def test_terms_become_placeholders_and_render_back():

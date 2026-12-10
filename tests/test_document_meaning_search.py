@@ -4,9 +4,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from rat.crawler.db import Database
-from rat.engine.semantic_index import SemanticIndex
-from rat.kernel.capabilities.documents import create_documents_capability
+from agent_p.crawler.db import Database
+from agent_p.engine.semantic_index import SemanticIndex
+from agent_p.kernel.capabilities.documents import create_documents_capability
 
 ROOM = "Hợp đồng thuê phòng trọ. Tiền cọc là 3.000.000 đồng, trả lại khi hết hạn hợp đồng."
 RECIPE = "Công thức nấu phở bò: xương bò, quế, hồi, gừng nướng và nước mắm."
@@ -124,7 +124,7 @@ def test_limit_counts_meaning_and_keyword_results_together(world):
 
 
 def test_word_set_splits_snakecase_camelcase_and_digits():
-    from rat.engine.semantic_index import word_set
+    from agent_p.engine.semantic_index import word_set
     assert {"mau", "bai", "lam", "nhom"} <= word_set("MAU_BAI_LAM_NHOM")
     assert {"learning", "summary", "report"} <= word_set("LearningSummaryReport")
     assert {"09", "exam", "2"} <= word_set("09_Exam2")

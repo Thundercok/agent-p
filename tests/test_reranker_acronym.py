@@ -1,8 +1,8 @@
 """Which query words may earn the course-abbreviation bonus in the reranker."""
 import pytest
 
-from rat.engine.reranker import may_be_course_acronym
-from rat.engine.context_parser import remove_accents
+from agent_p.engine.reranker import may_be_course_acronym
+from agent_p.engine.context_parser import remove_accents
 
 
 def _check(word):

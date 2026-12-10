@@ -5,7 +5,7 @@ reference (``*_field`` paths into the payload, ``*_key`` names inside list
 items), never as copied values, so a layout can be ugly but numbers can't be
 made up. Literal text is allowed only in ``LITERAL_KEYS``.
 
-Not wired into rat/: this is an experiment. rat/kernel/view_spec.py is the
+Not wired into agent_p/: this is an experiment. agent_p/kernel/view_spec.py is the
 production contract and still copies values into blocks.
 """
 from __future__ import annotations

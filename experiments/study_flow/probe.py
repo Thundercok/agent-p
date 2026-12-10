@@ -13,12 +13,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-os.environ["RAT_NOTES_DIR"] = str(HERE / "out" / "notes")
+os.environ["AGENT_P_NOTES_DIR"] = str(HERE / "out" / "notes")
 
 from PyQt6.QtGui import QGuiApplication  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
 
-from rat.ui.quick_pdf_controller import QuickPDFController  # noqa: E402
+from agent_p.ui.quick_pdf_controller import QuickPDFController  # noqa: E402
 
 GITHUB = Path.home() / "Documents/Github"
 DOCS = {

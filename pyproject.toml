@@ -1,7 +1,7 @@
 [project]
-name = "deterministic-local-assistant"
+name = "agent-p"
 version = "0.1.0"
-description = "Local-first macOS desktop assistant for document search, contextual reasoning, and bounded execution."
+description = "Agent-P: local-first macOS personal assistant for document search, contextual reasoning, and bounded execution."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

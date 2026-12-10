@@ -6,7 +6,7 @@ try:
     from contradiction_auditor import (PROGRAM, V, atoms, audit_answer, audit_text, build_index, copy_footer, gate, infer_query_condition,
                                        normalize_map)
 except ImportError:
-    from rat.engine.contradiction_auditor import (PROGRAM, V, atoms, audit_answer, audit_text, build_index, copy_footer, gate, infer_query_condition,
+    from agent_p.engine.contradiction_auditor import (PROGRAM, V, atoms, audit_answer, audit_text, build_index, copy_footer, gate, infer_query_condition,
                                                  normalize_map)
 
 KB = build_index("""Điều 12. Thời gian học tập

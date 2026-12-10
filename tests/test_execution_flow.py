@@ -7,9 +7,9 @@ from PyQt6.QtCore import QThread
 from PyQt6.QtTest import QSignalSpy
 from PyQt6.QtGui import QGuiApplication
 
-from rat.engine.assistant_runtime import AgentResponse
-from rat.engine.execution import ExecutionRequest, execution_response
-from rat.ui.assistant_worker import AssistantWorker, create_execution_worker
+from agent_p.engine.assistant_runtime import AgentResponse
+from agent_p.engine.execution import ExecutionRequest, execution_response
+from agent_p.ui.assistant_worker import AssistantWorker, create_execution_worker
 
 
 @pytest.fixture(scope="module")
@@ -50,7 +50,7 @@ def test_assistant_request_keeps_identity_and_runs_off_gui(app):
 
 
 def test_document_selection_goes_to_document_qa(app, monkeypatch):
-    from rat.engine import selected_document_qa
+    from agent_p.engine import selected_document_qa
     target = runtime()
     answer = Mock(return_value=AgentResponse("document fixture", [], 0, 0, 0))
     monkeypatch.setattr(selected_document_qa, "answer_selected_document", answer)
@@ -85,7 +85,7 @@ def test_pre_cancelled_request_does_not_call_runtime(app):
 
 
 def test_direct_operation_reuses_artifact_worker(app):
-    from rat.kernel.contracts import DispatchResult
+    from agent_p.kernel.contracts import DispatchResult
     action = Mock(return_value=DispatchResult("success", result={"observed": True}))
     request = ExecutionRequest("explicit action", generation=6, lane="operation")
     worker = create_execution_worker(runtime(), request, operation=action)

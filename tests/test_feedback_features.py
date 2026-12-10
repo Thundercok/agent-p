@@ -1,10 +1,10 @@
 import time
 from unittest.mock import patch
 
-from rat.crawler.db import Database
-from rat.engine.context_parser import ContextParser
-from rat.engine.multi_way_rrf import FacetResult, MultiWayRRF
-from rat.engine.reranker import Reranker
+from agent_p.crawler.db import Database
+from agent_p.engine.context_parser import ContextParser
+from agent_p.engine.multi_way_rrf import FacetResult, MultiWayRRF
+from agent_p.engine.reranker import Reranker
 
 
 def test_bm25_survives_name_merge_fusion_and_rerank(tmp_path):
@@ -21,7 +21,7 @@ def test_bm25_survives_name_merge_fusion_and_rerank(tmp_path):
     dense = dict(candidates[0], similarity_score=0.8)
     fused = MultiWayRRF().fuse([FacetResult("lexical", candidates),
                               FacetResult("semantic", [dense], 1.2, True)])
-    with patch("rat.crawler.dedup.dedup_engine.get_document_version_info", return_value=None):
+    with patch("agent_p.crawler.dedup.dedup_engine.get_document_version_info", return_value=None):
         results = Reranker().rerank("alpha", ContextParser.parse_query("alpha"), fused)
     assert results[0].raw_scores["bm25"] == candidates[0]["bm25"]
     assert results[0].raw_scores["cosine"] == 0.8

@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from rat_core.config import WakeupConfig
-from rat_core.engine import WakeupEngine
-from rat_core.prompting import check_fix_prompt
-from rat_core.verifier import CheckResult
+from agent_p_core.config import WakeupConfig
+from agent_p_core.engine import WakeupEngine
+from agent_p_core.prompting import check_fix_prompt
+from agent_p_core.verifier import CheckResult
 
 FAIL = CheckResult("pytest -q", 1, 2.0, "E   assert 1 == 2\n1 failed")
 PASS = CheckResult("pytest -q", 0, 2.0, "1 passed")
@@ -60,7 +60,7 @@ def test_fix_retry_is_lean_and_carries_diff(tmp_path: Path) -> None:
 ])
 def test_no_retry(tmp_path, monkeypatch, first, kw, env) -> None:
     if env is not None:
-        monkeypatch.setenv("RAT_FIX_CHECK", env)
+        monkeypatch.setenv("AGENT_P_FIX_CHECK", env)
     if "cancel_event" in kw:
         kw["cancel_event"].set()
     eng, prompts = _engine(tmp_path, [first])

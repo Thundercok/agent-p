@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from rat.research import labels, papers, runs
-from rat.research.runs import Proc
+from agent_p.research import labels, papers, runs
+from agent_p.research.runs import Proc
 
 ROOT = Path(__file__).resolve().parents[1]
 TZ = timezone(timedelta(hours=7))
@@ -97,18 +97,18 @@ def test_paused_state_is_read_from_the_job_process():
     assert runs.job_tree([p for p in TABLE if p.pid != 102]) == []
 
 
-def test_rat_refuses_its_own_mlx_model_while_a_research_job_exists(tmp_path, monkeypatch):
+def test_agent_p_refuses_its_own_mlx_model_while_a_research_job_exists(tmp_path, monkeypatch):
     with pytest.raises(runs.ResearchJobRunning, match="research_mlx_job_running"):
         runs.ensure_no_research_mlx(TABLE)
     runs.ensure_no_research_mlx(TABLE[:2])
 
-    from rat.engine import mlx_document_session
+    from agent_p.engine import mlx_document_session
     model = tmp_path / "models--x" / "snapshots" / "abc"
     model.mkdir(parents=True)
     for name in ("config.json", "tokenizer.json", "model.safetensors"):
         (model / name).write_text("{}")
     monkeypatch.setattr(runs, "process_table", lambda: TABLE)
-    monkeypatch.delenv("RAT_ALLOW_MLX_WITH_RESEARCH", raising=False)
+    monkeypatch.delenv("AGENT_P_ALLOW_MLX_WITH_RESEARCH", raising=False)
     session = mlx_document_session.MLXDocumentSession(model)
     with pytest.raises(runs.ResearchJobRunning):
         session.load()
@@ -214,9 +214,9 @@ def test_answers_cite_the_pages_they_were_given(tmp_path):
 # ---- CLI views and CLI-to-UI ---------------------------------------------------------
 
 def test_label_desk_works_headless_through_view_commands(tmp_path, monkeypatch):
-    from rat.cli_views import run_view_command
-    monkeypatch.setenv("RAT_RESEARCH_REPO", str(research_repo(tmp_path)))
-    monkeypatch.setattr("rat.config.RAT_DIR", tmp_path / "state")
+    from agent_p.cli_views import run_view_command
+    monkeypatch.setenv("AGENT_P_RESEARCH_REPO", str(research_repo(tmp_path)))
+    monkeypatch.setattr("agent_p.config.AGENT_P_DIR", tmp_path / "state")
     listing = run_view_command(["label"])
     assert listing.blocks[1].data["rows"][0][:2] == ["demo_run", "mở"]
     spec = run_view_command(["label", "demo_run"])
@@ -229,9 +229,9 @@ def test_label_desk_works_headless_through_view_commands(tmp_path, monkeypatch):
 
 
 def test_json_envelope_and_exit_codes_for_agents(tmp_path, monkeypatch, capsys):
-    from rat import cli_views
-    monkeypatch.setenv("RAT_RESEARCH_REPO", str(research_repo(tmp_path, analysed=False)))
-    monkeypatch.setattr("rat.config.RAT_DIR", tmp_path / "state")
+    from agent_p import cli_views
+    monkeypatch.setenv("AGENT_P_RESEARCH_REPO", str(research_repo(tmp_path, analysed=False)))
+    monkeypatch.setattr("agent_p.config.AGENT_P_DIR", tmp_path / "state")
     assert cli_views.run_view_command(["label", "demo_run"]).blocks[0].data["badge"] == "lỗi"
     assert cli_views.run_view_command(["nope"]).artifact_id == "cli:error"
 
@@ -253,10 +253,10 @@ def test_json_envelope_and_exit_codes_for_agents(tmp_path, monkeypatch, capsys):
 
 
 def test_pause_needs_the_active_run_name(tmp_path, monkeypatch):
-    from rat import cli_views
+    from agent_p import cli_views
     repo = research_repo(tmp_path)
     write_log(repo / "audit" / "live_run", [("clean cf", 1)])
-    monkeypatch.setenv("RAT_RESEARCH_REPO", str(repo))
+    monkeypatch.setenv("AGENT_P_RESEARCH_REPO", str(repo))
     table = [Proc(10, 1, "S", "caffeinate -i ./run.sh"), Proc(11, 10, "R", "python -m structured_llm.evaluate")]
     monkeypatch.setattr(runs, "process_table", lambda: table)
     sent = []
@@ -308,9 +308,9 @@ def test_step_past_its_estimate_is_overdue_not_zero(tmp_path):
 
 
 def test_labels_export_and_report_give_raw_data(tmp_path, monkeypatch):
-    from rat import cli_views
-    monkeypatch.setenv("RAT_RESEARCH_REPO", str(research_repo(tmp_path)))
-    monkeypatch.setattr("rat.config.RAT_DIR", tmp_path / "state")
+    from agent_p import cli_views
+    monkeypatch.setenv("AGENT_P_RESEARCH_REPO", str(research_repo(tmp_path)))
+    monkeypatch.setattr("agent_p.config.AGENT_P_DIR", tmp_path / "state")
     row = cli_views.run_command(["label", "demo_run"])[1]["row"]
     assert "outcome" not in row and "id" not in row
     cli_views.run_command(["label", "demo_run", "--set", row["key"], "follows"])
@@ -323,7 +323,7 @@ def test_labels_export_and_report_give_raw_data(tmp_path, monkeypatch):
 
 
 def test_existing_registered_actions_run_headless():
-    from rat.cli_views import run_view_command
+    from agent_p.cli_views import run_view_command
     names = {row[1] for row in run_view_command(["tool", "list"]).blocks[1].data["rows"]}
     assert "calculate" in names
     spec = run_view_command(["tool", "run", "calculate", "--args", '{"expression": "45*3/2"}'])
@@ -331,15 +331,15 @@ def test_existing_registered_actions_run_headless():
 
 
 def test_main_entry_routes_view_commands(tmp_path):
-    env = {**os.environ, "RAT_RESEARCH_REPO": str(research_repo(tmp_path))}
+    env = {**os.environ, "AGENT_P_RESEARCH_REPO": str(research_repo(tmp_path))}
     proc = subprocess.run([sys.executable, "main.py", "runs", "list", "--json"], cwd=ROOT, env=env,
                           capture_output=True, text=True, timeout=60)
     assert proc.returncode == 0, proc.stderr
     envelope = json.loads(proc.stdout)
-    assert envelope["schema"] == "rat.cli/1" and envelope["view"]["title"] == "Các run"
+    assert envelope["schema"] == "agent_p.cli/1" and envelope["view"]["title"] == "Các run"
 
 
 def test_desk_command_text_is_parsed_into_argv():
-    from rat.ui.quick_pdf_controller import QuickPDFController
-    assert QuickPDFController.parse_cli_text('/rat papers ask "what is x"') == ["papers", "ask", "what is x"]
-    assert QuickPDFController.parse_cli_text('/rat "unclosed') == []
+    from agent_p.ui.quick_pdf_controller import QuickPDFController
+    assert QuickPDFController.parse_cli_text('/p papers ask "what is x"') == ["papers", "ask", "what is x"]
+    assert QuickPDFController.parse_cli_text('/p "unclosed') == []

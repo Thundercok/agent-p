@@ -1,4 +1,4 @@
-"""Unit tests for RAT image drop & clipboard ingress (Roadmap step 2.4)."""
+"""Unit tests for Agent-P image drop & clipboard ingress (Roadmap step 2.4)."""
 import os
 from pathlib import Path
 import time
@@ -13,19 +13,19 @@ from PyQt6.QtGui import QFont, QGuiApplication, QImage
 from PyQt6.QtQuick import QQuickItem, QQuickView
 from PyQt6.QtTest import QTest
 
-from rat.engine.assistant_runtime import AgentResponse, AssistantRuntime
-from rat.kernel.input_context import ImageInput
-from rat.ui.chat_session import ConversationHistory
-from rat.ui.image_input import (
+from agent_p.engine.assistant_runtime import AgentResponse, AssistantRuntime
+from agent_p.kernel.input_context import ImageInput
+from agent_p.ui.chat_session import ConversationHistory
+from agent_p.ui.image_input import (
     encode_image,
     image_from_bytes,
     image_from_mime,
     image_from_url,
     parse_pasted_mime_content,
 )
-from rat.ui.image_preview import ImagePreviewProvider
-from rat.ui.quick_pdf_controller import QuickPDFController
-import rat.ui.quick_pdf_controller as qpc_mod
+from agent_p.ui.image_preview import ImagePreviewProvider
+from agent_p.ui.quick_pdf_controller import QuickPDFController
+import agent_p.ui.quick_pdf_controller as qpc_mod
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -133,9 +133,9 @@ def test_main_desk_image_drop_attaches_ocr_context_and_quick_prompts(tmp_path, m
         view.setInitialProperties({
             "liveController": controller,
             "reduceMotion": True,
-            "mascotSource": QUrl.fromLocalFile(str(PROJECT / "rat/assets/rat_mascot_cutout.png")),
+            "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/rat_mascot_cutout.png")),
         })
-        view.setSource(QUrl.fromLocalFile(str(PROJECT / "rat/ui/quick/PDFDesk.qml")))
+        view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
         assert view.status() == QQuickView.Status.Ready, [e.toString() for e in view.errors()]
         root = view.rootObject()
         view.resize(700, 640)
@@ -164,8 +164,8 @@ def test_main_desk_image_drop_attaches_ocr_context_and_quick_prompts(tmp_path, m
 
 
 def test_main_desk_image_drop_with_draft_submits_immediately(tmp_path, monkeypatch, qapp):
-    from rat.config import config
-    from rat.engine.slm import slm_engine
+    from agent_p.config import config
+    from agent_p.engine.slm import slm_engine
 
     monkeypatch.setattr(config, "db_path", str(tmp_path / "db.sqlite"))
     monkeypatch.setattr(config, "document_model_path", "")

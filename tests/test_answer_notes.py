@@ -3,8 +3,8 @@ from datetime import datetime
 
 from PyQt6.QtGui import QGuiApplication
 
-from rat.engine.answer_notes import save_answer_note
-from rat.ui.quick_pdf_controller import QuickPDFController
+from agent_p.engine.answer_notes import save_answer_note
+from agent_p.ui.quick_pdf_controller import QuickPDFController
 
 SOURCE = [{"path": "/x/ly-thuyet.pdf", "page": 4, "excerpt": "Cổng XOR ra 1 khi hai đầu vào khác nhau."}]
 
@@ -21,7 +21,7 @@ def test_note_file_keeps_question_answer_and_cited_page(tmp_path):
 
 
 def _controller(tmp_path, monkeypatch):
-    monkeypatch.setenv("RAT_NOTES_DIR", str(tmp_path / "notes"))
+    monkeypatch.setenv("AGENT_P_NOTES_DIR", str(tmp_path / "notes"))
     QGuiApplication.instance() or QGuiApplication([])
     ctrl = QuickPDFController(auto_init_finder=False)
     ctrl.ready()

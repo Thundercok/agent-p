@@ -1,6 +1,6 @@
 """
 tests.test_portability_and_performance — SOTA Portability, Offline Zero-Ollama Reliability & Resource Profiling Tests.
-Validates that 'rat' operates with minimal RAM, sub-30ms latency, and 100% graceful degradation on any consumer machine.
+Validates that 'Agent-P' operates with minimal RAM, sub-30ms latency, and 100% graceful degradation on any consumer machine.
 """
 
 import json
@@ -14,21 +14,21 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
-from rat.config import config
-from rat.crawler.db import Database
-from rat.crawler.indexer import Indexer
-from rat.engine.context_parser import ContextParser
-from rat.engine.embedder import LocalEmbedder
-from rat.engine.hybrid_search import SearchEngine
-from rat.engine.qa_engine import DocumentQAEngine
-from rat.engine.slm import SLMEngine
+from agent_p.config import config
+from agent_p.crawler.db import Database
+from agent_p.crawler.indexer import Indexer
+from agent_p.engine.context_parser import ContextParser
+from agent_p.engine.embedder import LocalEmbedder
+from agent_p.engine.hybrid_search import SearchEngine
+from agent_p.engine.qa_engine import DocumentQAEngine
+from agent_p.engine.slm import SLMEngine
 
 
 class TestPortabilityAndPerformance(unittest.TestCase):
-    """Test suite ensuring rat is lightweight, resilient, and fully functional on weak/offline machines."""
+    """Test suite ensuring Agent-P is lightweight, resilient, and fully functional on weak/offline machines."""
 
     def setUp(self) -> None:
-        self.temp_dir = tempfile.mkdtemp(prefix="rat_portability_test_")
+        self.temp_dir = tempfile.mkdtemp(prefix="agent_p_portability_test_")
         self.db_path = os.path.join(self.temp_dir, "test_portable.db")
         self.db = Database(self.db_path)
 
@@ -288,8 +288,8 @@ class TestPortabilityAndPerformance(unittest.TestCase):
 
     def test_watcher_filters_unsupported_extensions(self) -> None:
         """Verify watcher handler ignores unsupported extensions and non-files."""
-        from rat.crawler.watcher import RatFileEventHandler
-        handler = RatFileEventHandler(Indexer(db=self.db))
+        from agent_p.crawler.watcher import AgentPFileEventHandler
+        handler = AgentPFileEventHandler(Indexer(db=self.db))
         try:
             self.assertFalse(handler._should_handle("some/file.tmp"))
             self.assertFalse(handler._should_handle("some/file.db-wal"))

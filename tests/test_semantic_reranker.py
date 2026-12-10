@@ -1,9 +1,9 @@
-"""Tests for offline semantic and fuzzy reranker in rat/engine/semantic_reranker.py."""
+"""Tests for offline semantic and fuzzy reranker in agent_p/engine/semantic_reranker.py."""
 import time
 from pathlib import Path
 import pytest
 
-from rat.engine.semantic_reranker import (
+from agent_p.engine.semantic_reranker import (
     SemanticFuzzyReranker,
     char_trigrams,
     fold_ascii,
@@ -61,9 +61,9 @@ def test_compute_fuzzy_score():
 
 
 def test_reranker_real_db_latency():
-    db_path = Path.home() / ".rat" / "rat_index.db"
+    db_path = Path.home() / ".agent-p" / "rat_index.db"
     if not db_path.exists():
-        pytest.skip("real ~/.rat/rat_index.db not found")
+        pytest.skip("real ~/.agent-p/rat_index.db not found")
 
     reranker = SemanticFuzzyReranker(str(db_path))
     

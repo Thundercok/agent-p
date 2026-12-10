@@ -2,7 +2,7 @@
 import time
 from pathlib import Path
 import pytest
-from rat.engine.semantic_index import SemanticIndex, file_identity
+from agent_p.engine.semantic_index import SemanticIndex, file_identity
 
 
 class DummyEmbedder:
@@ -75,7 +75,7 @@ def _wait_idle(index):
 
 
 def test_ocr_pass_reads_scanned_pdfs_once(tmp_path, monkeypatch):
-    import rat.engine.semantic_index as module
+    import agent_p.engine.semantic_index as module
     root = tmp_path / 'docs'; root.mkdir()
     (root / 'scan_0012.pdf').write_bytes(b'%PDF-1.4 scanned')
     calls = []
