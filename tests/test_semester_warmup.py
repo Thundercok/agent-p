@@ -7,18 +7,18 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from rat.crawler.warmup import SEMESTER_DIR_PATTERN, SemesterWarmupWorker
+from agent_p.crawler.warmup import SEMESTER_DIR_PATTERN, SemesterWarmupWorker
 
 
 class TestSemesterWarmup(unittest.TestCase):
 
     def setUp(self) -> None:
-        for target, value in [("rat.crawler.warmup.is_on_battery", False),
-                              ("rat.crawler.warmup.set_thread_qos_background", True)]:
+        for target, value in [("agent_p.crawler.warmup.is_on_battery", False),
+                              ("agent_p.crawler.warmup.set_thread_qos_background", True)]:
             mocked = patch(target, return_value=value)
             mocked.start()
             self.addCleanup(mocked.stop)
-        setting = patch("rat.config.config.auto_watch", True)
+        setting = patch("agent_p.config.config.auto_watch", True)
         setting.start()
         self.addCleanup(setting.stop)
 
@@ -60,7 +60,7 @@ class TestSemesterWarmup(unittest.TestCase):
 
             worker = self.make_worker()
 
-            with patch("rat.config.config.indexed_directories", [tmpdir]):
+            with patch("agent_p.config.config.indexed_directories", [tmpdir]):
                 finished_counts = []
                 worker.finished.connect(lambda count: finished_counts.append(count))
                 worker.run()
@@ -91,10 +91,10 @@ class TestSemesterWarmup(unittest.TestCase):
                         worker.stop()
                     finished = []
                     worker.finished.connect(finished.append)
-                    with patch("rat.config.config.auto_watch", reason != "disabled"), \
-                         patch("rat.config.config.indexed_directories", [] if reason == "empty" else [directory]), \
-                         patch("rat.crawler.warmup.is_on_battery", return_value=reason == "battery"), \
-                         patch("rat.crawler.warmup.os.walk") as walk:
+                    with patch("agent_p.config.config.auto_watch", reason != "disabled"), \
+                         patch("agent_p.config.config.indexed_directories", [] if reason == "empty" else [directory]), \
+                         patch("agent_p.crawler.warmup.is_on_battery", return_value=reason == "battery"), \
+                         patch("agent_p.crawler.warmup.os.walk") as walk:
                         worker.run()
                     walk.assert_not_called()
                     worker.indexer.index_single_file.assert_not_called()
@@ -110,8 +110,8 @@ class TestSemesterWarmup(unittest.TestCase):
                 self.assertEqual(worker.indexer.index_single_file.call_count, 1)
                 yield root, [], ["second.pdf"]
 
-            with patch("rat.config.config.indexed_directories", [directory]), \
-                 patch("rat.crawler.warmup.os.walk", side_effect=walk):
+            with patch("agent_p.config.config.indexed_directories", [directory]), \
+                 patch("agent_p.crawler.warmup.os.walk", side_effect=walk):
                 worker.run()
             self.assertEqual(worker.indexer.index_single_file.call_count, 2)
 
@@ -127,14 +127,14 @@ class TestSemesterWarmup(unittest.TestCase):
                         if reason == "stop":
                             worker.stop()
                         else:
-                            from rat.config import config
+                            from agent_p.config import config
                             config.auto_watch = False
                         return True
 
                     worker.indexer.index_single_file.side_effect = index
-                    with patch("rat.config.config.auto_watch", True), \
-                         patch("rat.config.config.indexed_directories", [directory]), \
-                         patch("rat.crawler.warmup.os.walk", return_value=iter([
+                    with patch("agent_p.config.config.auto_watch", True), \
+                         patch("agent_p.config.config.indexed_directories", [directory]), \
+                         patch("agent_p.crawler.warmup.os.walk", return_value=iter([
                              (str(Path(directory) / "HK242"), [], ["first.pdf", "second.pdf"])
                          ])):
                         worker.run()
@@ -150,7 +150,7 @@ class TestSemesterWarmup(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("synthetic UI-independent indexing fixture")
             worker = self.make_worker()
-            with patch("rat.config.config.indexed_directories", [directory]):
+            with patch("agent_p.config.config.indexed_directories", [directory]):
                 worker.run()
             self.assertEqual([c.args[0] for c in worker.indexer.index_single_file.call_args_list],
                              [str((root / "slides/lecture.pdf").resolve())])

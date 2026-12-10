@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report an unexpected issue in the Web Desk, rat_core, or native macOS app
+about: Report an unexpected issue in the Web Desk, agent_p_core, or native macOS app
 title: "[Bug]: "
 labels: bug
 ---
@@ -8,7 +8,7 @@ labels: bug
 ## Component
 
 - [ ] Web Desk (`v1.0.0`)
-- [ ] `rat_core` CLI / orchestrator
+- [ ] `agent_p_core` CLI / orchestrator
 - [ ] Native macOS app (`PyQt6` / `MLX`)
 - [ ] CI/CD or packaging
 

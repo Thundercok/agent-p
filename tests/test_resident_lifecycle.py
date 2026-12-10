@@ -10,7 +10,7 @@ import pytest
 from PyQt6.QtCore import QEvent, QObject, QThread
 from PyQt6.QtGui import QGuiApplication
 
-from rat.os.app import ResidentApplication
+from agent_p.os.app import ResidentApplication
 
 
 @pytest.fixture(scope="module")

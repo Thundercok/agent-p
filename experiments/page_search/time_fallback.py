@@ -10,11 +10,11 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from rat.crawler.extractors import extract_document_content  # noqa: E402
-from rat.engine import page_match  # noqa: E402
-from rat.engine.page_match import page_window, query_terms  # noqa: E402
-from rat.engine.selected_document_qa import MAX_READ_CHARS, MODEL  # noqa: E402
-from rat.engine.slm import SLMEngine  # noqa: E402
+from agent_p.crawler.extractors import extract_document_content  # noqa: E402
+from agent_p.engine import page_match  # noqa: E402
+from agent_p.engine.page_match import page_window, query_terms  # noqa: E402
+from agent_p.engine.selected_document_qa import MAX_READ_CHARS, MODEL  # noqa: E402
+from agent_p.engine.slm import SLMEngine  # noqa: E402
 
 
 def timed(content, question, fallback, client):

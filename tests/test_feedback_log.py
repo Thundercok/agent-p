@@ -1,7 +1,7 @@
 import sqlite3
 from types import SimpleNamespace
 
-from rat.engine.feedback_log import FeedbackLog
+from agent_p.engine.feedback_log import FeedbackLog
 
 
 def candidate(path="/test.pdf", **raw):

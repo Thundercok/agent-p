@@ -9,11 +9,11 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from rat.crawler.db import Database
-from rat.crawler.indexer import Indexer
-from rat.crawler.provenance import provenance_extractor
-from rat.crawler.watcher import RatFileEventHandler
-from rat.engine.vector_cache import VectorCache
+from agent_p.crawler.db import Database
+from agent_p.crawler.indexer import Indexer
+from agent_p.crawler.provenance import provenance_extractor
+from agent_p.crawler.watcher import AgentPFileEventHandler
+from agent_p.engine.vector_cache import VectorCache
 
 
 OLD_TEXT = "oldtopic original document content with enough text for semantic embeddings"
@@ -28,7 +28,7 @@ def vector(axis=0):
 
 @pytest.fixture
 def setup(tmp_path, monkeypatch):
-    module = importlib.import_module("rat.crawler.indexer")
+    module = importlib.import_module("agent_p.crawler.indexer")
     path = tmp_path / "document.txt"
     path.write_text(OLD_TEXT, encoding="utf-8")
     database = Database(str(tmp_path / "index.db"))
@@ -140,7 +140,7 @@ def test_chunk_insert_failure_rolls_back_metadata_fulltext_vectors_and_cache(set
 
 
 def test_custom_database_indexing_never_mutates_global_vector_cache(setup, monkeypatch):
-    module = importlib.import_module("rat.engine.vector_cache")
+    module = importlib.import_module("agent_p.engine.vector_cache")
     global_cache = SimpleNamespace(_is_loaded=True, append_vectors=Mock(), _records=[])
     monkeypatch.setattr(module, "vector_cache", global_cache)
     setup.cache.preload()
@@ -186,13 +186,13 @@ def test_unchanged_file_skips_extraction_and_embedding(setup):
 
 
 def test_move_and_delete_events_refresh_existing_cache(setup, monkeypatch):
-    module = importlib.import_module("rat.crawler.watcher")
+    module = importlib.import_module("agent_p.crawler.watcher")
     monkeypatch.setattr(module, "set_thread_qos_background", lambda: None)
     assert setup.indexer.index_single_file(str(setup.path), force=True)
     original = setup.cache.search(vector())[0]
     destination = setup.path.with_name("renamed.txt")
     setup.path.rename(destination)
-    handler = RatFileEventHandler(setup.indexer, autostart=False)
+    handler = AgentPFileEventHandler(setup.indexer, autostart=False)
     handler._poll_interval = 60
     handler.start()
     try:

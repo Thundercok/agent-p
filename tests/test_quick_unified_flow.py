@@ -25,11 +25,11 @@ from PyQt6.QtGui import QFont, QGuiApplication
 from PyQt6.QtQuick import QQuickItem, QQuickView
 from PyQt6.QtTest import QTest
 
-from rat.engine.assistant_runtime import AgentResponse, AssistantRuntime
-from rat.kernel.contracts import Artifact
-from rat.ui.chat_session import ConversationHistory
-from rat.ui.quick_pdf_controller import QuickPDFController
-from rat.ui.quick_app import bind_desk_window
+from agent_p.engine.assistant_runtime import AgentResponse, AssistantRuntime
+from agent_p.kernel.contracts import Artifact
+from agent_p.ui.chat_session import ConversationHistory
+from agent_p.ui.quick_pdf_controller import QuickPDFController
+from agent_p.ui.quick_app import bind_desk_window
 from tests.test_selected_pdf import write_pdf
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -96,11 +96,11 @@ def click_item(view, root, name):
 
 @pytest.fixture
 def quick_env(app, tmp_path, monkeypatch):
-    from rat.config import config
+    from agent_p.config import config
     monkeypatch.setattr(config, "db_path", str(tmp_path / "quick_fixture.db"))
     monkeypatch.setattr(config, "document_model_path", "")
     monkeypatch.setattr(config, "document_model_preload", False)
-    from rat.engine.slm import slm_engine
+    from agent_p.engine.slm import slm_engine
     monkeypatch.setattr(slm_engine, "is_service_running", lambda: pytest.fail("GUI probed model service"))
     monkeypatch.setattr(slm_engine, "list_installed_models", lambda: [])
 
@@ -124,9 +124,9 @@ def quick_env(app, tmp_path, monkeypatch):
     view.setInitialProperties({
         "liveController": controller,
         "reduceMotion": True,
-        "mascotSource": QUrl.fromLocalFile(str(PROJECT / "rat/assets/rat_mascot_cutout.png")),
+        "mascotSource": QUrl.fromLocalFile(str(PROJECT / "agent_p/assets/rat_mascot_cutout.png")),
     })
-    view.setSource(QUrl.fromLocalFile(str(PROJECT / "rat/ui/quick/PDFDesk.qml")))
+    view.setSource(QUrl.fromLocalFile(str(PROJECT / "agent_p/ui/quick/PDFDesk.qml")))
     assert view.status() == QQuickView.Status.Ready, [e.toString() for e in view.errors()]
 
     root = view.rootObject()

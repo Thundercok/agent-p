@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from rat.kernel.capabilities import build_core_registry
-from rat.kernel.capabilities.running_tasks import (
+from agent_p.kernel.capabilities import build_core_registry
+from agent_p.kernel.capabilities.running_tasks import (
     PS_COMMAND,
     create_running_tasks_capability,
     categorize,
@@ -111,7 +111,7 @@ def test_limit_validation_and_registry_integration():
 
 
 def test_classify_load_thresholds():
-    from rat.kernel.capabilities.running_tasks import TaskGroup, classify_load
+    from agent_p.kernel.capabilities.running_tasks import TaskGroup, classify_load
     hour = 3600
     assert classify_load(TaskGroup("a", cpu_percent=60)) == "heavy"
     assert classify_load(TaskGroup("a", cpu_percent=30, longest_elapsed_seconds=hour)) == "heavy"
@@ -121,17 +121,17 @@ def test_classify_load_thresholds():
 
 
 def test_runs_through_the_dispatcher_and_builds_a_view():
-    """The path the assistant and `rat tool run` use: contract validation, artifact, then view."""
-    from rat.kernel.contracts import ArtifactStore
-    from rat.kernel.dispatcher import ActionDispatcher
-    from rat.kernel.view_spec import StandardViewProvider
+    """The path the assistant and `p tool run` use: contract validation, artifact, then view."""
+    from agent_p.kernel.contracts import ArtifactStore
+    from agent_p.kernel.dispatcher import ActionDispatcher
+    from agent_p.kernel.view_spec import StandardViewProvider
     registry = build_core_registry(enable_web=False)
     result = ActionDispatcher(registry, ArtifactStore()).execute_operation(
         "list_running_tasks", {"limit": 3}, context={"process_runner": runner, "cwd_runner": lambda pids: ""})
     assert result.status == "success", result.error
     spec = StandardViewProvider(registry).provide_view(result.artifact)
     assert [b.type for b in spec.blocks][:2] == ["summary", "table"]
-    from rat.ui.quick_pdf_controller import _extract_artifact_card
+    from agent_p.ui.quick_pdf_controller import _extract_artifact_card
     class Response:  # the real controller reads response.artifacts
         artifacts = [result.artifact]
     card = _extract_artifact_card(Response())

@@ -6,11 +6,11 @@ import copy
 import json
 import pytest
 
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
-from rat.engine.verification import NoteVerifier, ExecutionEvidence, VerificationStatus
-from rat.kernel import ActionDispatcher, ArtifactStore, build_default_registry
-from rat.kernel.contracts import Artifact
-from rat.kernel.capabilities.smart_notes import (
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.engine.verification import NoteVerifier, ExecutionEvidence, VerificationStatus
+from agent_p.kernel import ActionDispatcher, ArtifactStore, build_default_registry
+from agent_p.kernel.contracts import Artifact
+from agent_p.kernel.capabilities.smart_notes import (
     create_smart_notes_capability,
     deterministic_note_synthesizer,
     observation_pack_formatter,
@@ -306,7 +306,7 @@ def test_expand_note_section_via_dispatcher():
 
 
 def test_note_available_actions():
-    from rat.kernel.capabilities.smart_notes import note_available_actions
+    from agent_p.kernel.capabilities.smart_notes import note_available_actions
 
     raw_note = "9 wands, bạn gái đau vai gáy. Cần đặt spa và mua nến thơm."
     res = deterministic_note_synthesizer(raw_note)
@@ -322,7 +322,7 @@ def test_note_available_actions():
 
 
 def test_document_read_observation_pack_direct():
-    from rat.kernel.capabilities.documents import document_read_observation_pack
+    from agent_p.kernel.capabilities.documents import document_read_observation_pack
 
     # Short content (< 400 chars) -> untouched
     short_res = {
@@ -363,11 +363,11 @@ def test_document_read_observation_pack_direct():
 
 
 def test_document_read_observation_pack_runtime_integration(tmp_path):
-    from rat.crawler.db import Database
-    from rat.kernel.capabilities.documents import create_documents_capability
+    from agent_p.crawler.db import Database
+    from agent_p.kernel.capabilities.documents import create_documents_capability
 
     # 1. Create a dummy db and index a long document
-    db_file = tmp_path / "test_rat.db"
+    db_file = tmp_path / "test_agent_p.db"
     db = Database(str(db_file))
     doc_file = tmp_path / "research_paper.txt"
     full_text = "BEGIN RESEARCH PAPER:\n" + ("Distributed Systems and Structured Reasoning Evidence. " * 50) + "\nEND RESEARCH PAPER."
@@ -527,7 +527,7 @@ def test_note_source_hash_and_requested_toggle_are_checked():
 
 
 def test_packed_verification_wrapper_preserves_checks_and_canonical_reference():
-    from rat.engine.assistant_runtime import model_observation
+    from agent_p.engine.assistant_runtime import model_observation
     store = ArtifactStore()
     dispatcher = ActionDispatcher(build_default_registry(), store)
     note = dispatcher.execute_operation("synthesize_smart_note", {"raw_content": "Cần kiểm tra cache."})

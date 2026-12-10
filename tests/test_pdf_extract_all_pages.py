@@ -6,8 +6,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PyQt6.QtCore import QPointF
 from PyQt6.QtGui import QGuiApplication, QPainter, QPdfWriter
 
-from rat.crawler.extractors import extract_document_content
-from rat.engine.page_match import best_page, query_terms, split_pages
+from agent_p.crawler.extractors import extract_document_content
+from agent_p.engine.page_match import best_page, query_terms, split_pages
 
 
 APP = None

@@ -9,7 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from rat.os import permissions
+from agent_p.os import permissions
 
 
 @pytest.fixture
@@ -58,8 +58,8 @@ def test_reset_stale_accessibility_entry(monkeypatch):
         return SimpleNamespace(returncode=0, stderr='')
     monkeypatch.setattr(permissions.sys, 'platform', 'darwin')
     monkeypatch.setattr(permissions.subprocess, 'run', fake_run)
-    assert permissions.reset_stale_accessibility_entry('vn.rat.mini') is True
-    assert calls == [['/usr/bin/tccutil', 'reset', 'Accessibility', 'vn.rat.mini']]
+    assert permissions.reset_stale_accessibility_entry('vn.agent-p.mini') is True
+    assert calls == [['/usr/bin/tccutil', 'reset', 'Accessibility', 'vn.agent-p.mini']]
 
 
 def test_open_accessibility_settings_resets_stale_when_untrusted(api, monkeypatch):
@@ -70,13 +70,13 @@ def test_open_accessibility_settings_resets_stale_when_untrusted(api, monkeypatc
     monkeypatch.setattr(permissions, 'is_accessibility_trusted', lambda: False)
     monkeypatch.setattr(permissions.subprocess, 'run', fake_run)
     assert permissions.open_accessibility_settings() is True
-    assert ['/usr/bin/tccutil', 'reset', 'Accessibility', 'vn.rat.mini'] in calls
+    assert ['/usr/bin/tccutil', 'reset', 'Accessibility', 'vn.agent-p.mini'] in calls
     assert ['open', 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility'] in calls
 
 
 @pytest.fixture
 def hotkeys(monkeypatch):
-    from rat.os import hotkey
+    from agent_p.os import hotkey
     manager = hotkey.GlobalHotkeyManager(backend='pynput')
     manager._start_permission_monitor = Mock()
     factory = Mock()
@@ -129,7 +129,7 @@ def test_revoked_permission_stops_previous_listener(hotkeys, monkeypatch):
 
 
 def test_new_monitor_does_not_reuse_stopped_event(monkeypatch):
-    from rat.os import hotkey
+    from agent_p.os import hotkey
     manager = hotkey.GlobalHotkeyManager(backend='pynput')
     old_event = manager._stop_monitor_event
     old_event.set()
@@ -156,16 +156,16 @@ def test_diagnostic_configuration_is_isolated_without_gui_or_models(tmp_path):
     root = Path(__file__).resolve().parents[1]
     code = '''
 import json, sys
-from rat.os.diagnostics import prepare_session
+from agent_p.os.diagnostics import prepare_session
 path = prepare_session(sys.argv[1])
-from rat.config import config, RAT_DIR, CONFIG_FILE
-from rat.os import crash_shield
+from agent_p.config import config, AGENT_P_DIR, CONFIG_FILE
+from agent_p.os import crash_shield
 assert not config.auto_watch and config.first_run_completed
 assert config.indexed_directories == [] and config.document_model_path == ''
 assert not config.document_model_preload and not config.memory_sentinel_enabled
 assert crash_shield.CRASH_LOG_DIR == path / 'logs'
 assert not any(x in sys.modules for x in ('PyQt6','mlx','mlx_lm','fastembed'))
-print(json.dumps({'state_dir': str(RAT_DIR), 'config': str(CONFIG_FILE)}))
+print(json.dumps({'state_dir': str(AGENT_P_DIR), 'config': str(CONFIG_FILE)}))
 '''
     result = subprocess.run([sys.executable, '-c', code, str(tmp_path)], cwd=root,
                             capture_output=True, text=True, timeout=15)
@@ -177,13 +177,13 @@ def test_diagnostic_help_loads_no_gui_or_configuration():
     root = Path(__file__).resolve().parents[1]
     code = '''
 import sys
-sys.argv = ['rat.main', '--diagnostics', '--help']
-from rat.main import main
+sys.argv = ['agent_p.main', '--diagnostics', '--help']
+from agent_p.main import main
 try:
     main()
 except SystemExit as exc:
     assert exc.code == 0
-assert not any(name in sys.modules for name in ('PyQt6', 'rat.config', 'mlx', 'fastembed'))
+assert not any(name in sys.modules for name in ('PyQt6', 'agent_p.config', 'mlx', 'fastembed'))
 '''
     result = subprocess.run([sys.executable, '-c', code], cwd=root, capture_output=True, text=True, timeout=10)
     assert result.returncode == 0, result.stderr

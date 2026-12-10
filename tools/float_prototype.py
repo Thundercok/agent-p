@@ -54,9 +54,9 @@ from WebKit import (
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from rat.os.hotkey_chords import CHORDS, DEFAULT_CHORD  # noqa: E402
+from agent_p.os.hotkey_chords import CHORDS, DEFAULT_CHORD  # noqa: E402
 
-HOTKEY_HELPER = ROOT / "rat/bin/rat-hotkey"
+HOTKEY_HELPER = ROOT / "agent_p/bin/agent-p-hotkey"
 # The page's localStorage belongs to this port, so changing it hides saved files and notes.
 PORT = 3987
 URL = f"http://127.0.0.1:{PORT}/"
@@ -184,7 +184,7 @@ class Shell(NSObject):
     def _build_menus(self):
         bar = NSMenu.alloc().init()
         for title, entries in (
-            ("RAT", [("Quit", "terminate:", "q")]),
+            ("Agent-P", [("Quit", "terminate:", "q")]),
             # WKWebView takes copy and paste shortcuts from the Edit menu.
             ("Edit", [("Undo", "undo:", "z"), ("Cut", "cut:", "x"), ("Copy", "copy:", "c"),
                       ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a")]),
@@ -272,7 +272,7 @@ def start_hotkey(on_press) -> subprocess.Popen | None:
             elif line.strip() == "SELECTION":
                 AppHelper.callAfter(on_press)
         if not ready:
-            print(f"Hotkey {label} is not available. Another app, such as the RAT desk, may use it.",
+            print(f"Hotkey {label} is not available. Another app, such as the Agent-P desk, may use it.",
                   file=sys.stderr, flush=True)
 
     threading.Thread(target=listen, daemon=True).start()
@@ -294,7 +294,7 @@ def start_server() -> subprocess.Popen:
     if not (ROOT / "node_modules").is_dir():
         sys.exit("Run `bun install --frozen-lockfile` first.")
     if server_ready():
-        sys.exit(f"Port {PORT} is already in use. Quit the other RAT window first.")
+        sys.exit(f"Port {PORT} is already in use. Quit the other Agent-P window first.")
     env = {**os.environ, "PORT": str(PORT), "HOST": "127.0.0.1", "NODE_ENV": "development"}
     server = subprocess.Popen(
         [bun, "x", "tsx", "server.ts"], cwd=ROOT, env=env, start_new_session=True

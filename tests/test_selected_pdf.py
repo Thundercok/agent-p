@@ -8,7 +8,7 @@ from pypdf import PdfWriter
 from pypdf.constants import PageLabelStyle
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from rat.engine.selected_pdf import (
+from agent_p.engine.selected_pdf import (
     SelectedPDFError, citation_text, read_selected_page, search_selected_pdf, select_pdf,
 )
 
@@ -129,6 +129,6 @@ def test_scanned_pdf_is_not_mislabeled_as_corrupt_or_as_digital_text(tmp_path):
 
 
 def test_import_does_not_load_qt_indexer_or_models():
-    code = "import sys; import rat.engine.selected_pdf; assert not any(x in sys.modules for x in ('PyQt6', 'rat.crawler.db', 'rat.engine.meta_reasoner', 'onnxruntime', 'numpy'))"
+    code = "import sys; import agent_p.engine.selected_pdf; assert not any(x in sys.modules for x in ('PyQt6', 'agent_p.crawler.db', 'agent_p.engine.meta_reasoner', 'onnxruntime', 'numpy'))"
     run = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
     assert run.returncode == 0, run.stderr

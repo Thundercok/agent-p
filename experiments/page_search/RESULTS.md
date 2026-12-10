@@ -1,20 +1,20 @@
 # Đo tìm đúng trang (hero job A)
 
-Hero job A hứa trả lời kèm số trang. Phép đo cũ (`tools/measure_search_quality.py`, `rat/ROADMAP.md` 2.7) chỉ chấm đúng file. Thí nghiệm này chấm đúng trang.
+Hero job A hứa trả lời kèm số trang. Phép đo cũ (`tools/measure_search_quality.py`, `agent_p/ROADMAP.md` 2.7) chỉ chấm đúng file. Thí nghiệm này chấm đúng trang.
 
 ## Bộ câu hỏi
 
-`questions_502044.json`: 20 câu trên slide môn 502044 (`~/Documents/Github/dump/schoolworks/to-chuc-may-tinh/`, 23 PDF). Viết ngày 19/11/2026. Đáp án (file, các trang chấp nhận) kiểm tra bằng cách đọc chữ trên chính trang đó (pypdf), **trước khi chạy câu nào trên RAT**.
+`questions_502044.json`: 20 câu trên slide môn 502044 (`~/Documents/Github/dump/schoolworks/to-chuc-may-tinh/`, 23 PDF). Viết ngày 19/11/2026. Đáp án (file, các trang chấp nhận) kiểm tra bằng cách đọc chữ trên chính trang đó (pypdf), **trước khi chạy câu nào trên Agent-P**.
 
 - `term` (10 câu): câu tiếng Việt chứa đúng thuật ngữ tiếng Anh trong slide.
 - `paraphrase` (10 câu): câu tiếng Việt không có từ nào của slide, như sinh viên hay hỏi.
-- Không dùng 4 câu V1/V2 của `docs/observation_script_hero_a.md` và không dùng khái niệm của chúng (pipeline hazard, locality, Amdahl, Gray code). Đó là bộ giữ riêng cho buổi quan sát; không chỉnh RAT theo chúng.
+- Không dùng 4 câu V1/V2 của `docs/observation_script_hero_a.md` và không dùng khái niệm của chúng (pipeline hazard, locality, Amdahl, Gray code). Đó là bộ giữ riêng cho buổi quan sát; không chỉnh Agent-P theo chúng.
 - Số trang là số trang PDF, tính từ 1.
 
 ## Hai tầng đo
 
 1. **Đúng file**: file đúng nằm trong 3 kết quả đầu của `SemanticIndex.search` (đường tìm theo nghĩa của desk). Cần mô hình embedding và chỉ mục, nên chỉ chạy khi máy cắm sạc.
-2. **Đúng trang khi đã có đúng file**: `page_match.best_page(extract_document_content(file), query_terms(câu))` trả về một trang nằm trong danh sách chấp nhận. Đây đúng là đường `expand_context` dùng khi được đưa câu hỏi (`rat/kernel/capabilities/documents.py`). Chạy bằng Python thuần, không cần mô hình.
+2. **Đúng trang khi đã có đúng file**: `page_match.best_page(extract_document_content(file), query_terms(câu))` trả về một trang nằm trong danh sách chấp nhận. Đây đúng là đường `expand_context` dùng khi được đưa câu hỏi (`agent_p/kernel/capabilities/documents.py`). Chạy bằng Python thuần, không cần mô hình.
 
 **Chỉ số quyết định** (đúng trang trong 3 kết quả đầu): đúng file ở tầng 1 **và** đúng trang ở tầng 2. Vì vế này luôn nhỏ hơn hoặc bằng tầng 2, nếu chỉ riêng tầng 2 đã dưới ngưỡng "sửa trước" thì kết luận được ngay, không cần tầng 1.
 
@@ -30,8 +30,8 @@ Hero job A hứa trả lời kèm số trang. Phép đo cũ (`tools/measure_sear
 
 Đọc code thấy hai giới hạn (THỰC TẾ, chưa đo tác động):
 
-- Trên macOS, `extract_document_content` đọc PDF bằng `read_pdf_native(max_pages=25)` (`rat/crawler/extractors.py:21`): chỉ 25 trang đầu. 7/20 đáp án nằm sau trang 25 (t06, t07, t09, p04, p07, p08, p09).
-- `SemanticIndex` chỉ nhúng 3 trang đầu mỗi PDF (`rat/engine/semantic_index.py:82`, `max_pages=3`). Không đáp án nào nằm trong 3 trang đầu; tầng 1 chỉ có thể đúng nhờ tên file hoặc trang mục lục.
+- Trên macOS, `extract_document_content` đọc PDF bằng `read_pdf_native(max_pages=25)` (`agent_p/crawler/extractors.py:21`): chỉ 25 trang đầu. 7/20 đáp án nằm sau trang 25 (t06, t07, t09, p04, p07, p08, p09).
+- `SemanticIndex` chỉ nhúng 3 trang đầu mỗi PDF (`agent_p/engine/semantic_index.py:82`, `max_pages=3`). Không đáp án nào nằm trong 3 trang đầu; tầng 1 chỉ có thể đúng nhờ tên file hoặc trang mục lục.
 
 Dự đoán (GIẢ THUYẾT):
 
@@ -117,12 +117,12 @@ Vẫn dưới ngưỡng "sửa trước" (7/20 < 10/20; `paraphrase` 0/10 < 4/10
 
 - **Giới hạn ký tự là bức tường tiếp theo** với giáo trình. Sách Epp dừng ở trang 42 và giáo trình Kinh tế chính trị dừng ở trang 69, cả hai đều chạm `MAX_CHARS_PER_DOC = 100_000`. Slide môn này không bị ảnh hưởng (dài nhất khoảng 33k ký tự).
 - **Bản sửa đến ngay ở đường hỏi tài liệu.** `expand_context` và `handle_read` đọc lại file mỗi lần, nên nhận bản sửa ngay.
-- **Chỉ mục từ khoá không tự cập nhật.** Indexer bỏ qua file có `modified_at` và kích thước không đổi (`rat/crawler/indexer.py:148`), nên PDF đã đánh chỉ mục vẫn giữ nội dung 25 trang cho đến khi đánh lại với `force`.
+- **Chỉ mục từ khoá không tự cập nhật.** Indexer bỏ qua file có `modified_at` và kích thước không đổi (`agent_p/crawler/indexer.py:148`), nên PDF đã đánh chỉ mục vẫn giữ nội dung 25 trang cho đến khi đánh lại với `force`.
 - **File scan có thể chậm hơn.** OCR trên luồng chính (`read_pdf_native`, chỉ khi gọi từ luồng chính) giờ có thể chạy quá 25 trang, chỉ dừng ở giới hạn ký tự. Chưa đo.
 
 ## Sửa 2: chọn trang theo nghĩa (ghi trước khi đo, 19/11/2026)
 
-Lúc ghi mục này, đã có một thay đổi **chưa commit, không phải của người viết mục này** trong `rat/engine/page_match.py`. Nó làm ba việc:
+Lúc ghi mục này, đã có một thay đổi **chưa commit, không phải của người viết mục này** trong `agent_p/engine/page_match.py`. Nó làm ba việc:
 
 1. Nếu khớp chữ yếu, nhúng từng trang bằng `paraphrase-multilingual-MiniLM-L12-v2` rồi chọn trang gần câu hỏi nhất (`semantic_fallback`). Trang 1 và trang mục lục bị trừ 0,15.
 2. Khi tổng IDF bằng nhau, ưu tiên trang có từ khoá ở tiêu đề, rồi đến trang sớm hơn.
@@ -154,7 +154,7 @@ Quy tắc: bộ này chạy **đúng một lần**, sau khi bộ chỉnh đã ch
 
 ### Kết quả Sửa 2 (19/11/2026)
 
-**Thứ tự sự việc.** Người sửa `page_match.py` đã chạy bản có phần theo nghĩa trên cả bộ chỉnh và bộ thẩm định. Kết quả nằm trong `out_fix2_pages_only.txt` và `out_fix2_holdout_pages_only.txt`, cả hai file đều ghi giờ sửa 14:19. Sau đó họ gỡ phần theo nghĩa. Lúc 16:48, `page_match.py` (sha256 `92e7b9f286c6…`) không còn `semantic_fallback` ở đâu trong `rat/`, `tools/`, `tests/`, và `documents.py` cùng tool đã quay về bản commit. Không có hash của bản có phần theo nghĩa, nên không chạy lại được đúng bản đó.
+**Thứ tự sự việc.** Người sửa `page_match.py` đã chạy bản có phần theo nghĩa trên cả bộ chỉnh và bộ thẩm định. Kết quả nằm trong `out_fix2_pages_only.txt` và `out_fix2_holdout_pages_only.txt`, cả hai file đều ghi giờ sửa 14:19. Sau đó họ gỡ phần theo nghĩa. Lúc 16:48, `page_match.py` (sha256 `92e7b9f286c6…`) không còn `semantic_fallback` ở đâu trong `agent_p/`, `tools/`, `tests/`, và `documents.py` cùng tool đã quay về bản commit. Không có hash của bản có phần theo nghĩa, nên không chạy lại được đúng bản đó.
 
 | | Sửa 1 | Theo nghĩa, bộ chỉnh | Theo nghĩa, **bộ thẩm định** | Chỉ khớp chữ (bản hiện tại), bộ chỉnh |
 |---|---|---|---|---|
@@ -182,11 +182,11 @@ Bản chỉ khớp chữ: `out_fix2_lexical_pages_only.txt`, 3,6 s cho cả 20 c
 **Quyết định theo ngưỡng: chưa GO cho buổi quan sát dựa trên phần chọn trang.** Hai hướng còn lại theo bảng Sửa 2:
 
 1. Để LLM đổi câu hỏi thành từ khoá tiếng Anh trước khi chọn trang (hướng KILL đã ghi).
-2. Chấp nhận RAT mở đúng file và đúng mục, rồi người dùng tự lật vài trang. Hướng này phải đo bằng thời gian ở buổi quan sát, không đo bằng "đúng trang".
+2. Chấp nhận Agent-P mở đúng file và đúng mục, rồi người dùng tự lật vài trang. Hướng này phải đo bằng thời gian ở buổi quan sát, không đo bằng "đúng trang".
 
 ## Sửa 3: model viết từ khoá tiếng Anh trước khi chọn trang (ghi trước khi đo, 19/11/2026)
 
-**Bối cảnh.** Đường hỏi của hero job A (`answer_selected_document`, `rat/engine/selected_document_qa.py`) chọn trang bằng `query_terms(goal)`, tức là lấy từ ngay trong câu hỏi, rồi gọi model **một lần** để trả lời. Câu `paraphrase` tiếng Việt không có từ nào trùng với slide tiếng Anh, nên khớp chữ được 0/10.
+**Bối cảnh.** Đường hỏi của hero job A (`answer_selected_document`, `agent_p/engine/selected_document_qa.py`) chọn trang bằng `query_terms(goal)`, tức là lấy từ ngay trong câu hỏi, rồi gọi model **một lần** để trả lời. Câu `paraphrase` tiếng Việt không có từ nào trùng với slide tiếng Anh, nên khớp chữ được 0/10.
 
 **Thay đổi.** Trước khi chọn trang, gọi model cục bộ (`qwen3:4b-instruct` qua Ollama, `thinking=False`, temperature 0,1) **thêm một lần nữa** để viết vài từ khoá tiếng Anh như trên slide. Ghép các từ đó với từ của câu hỏi rồi chọn trang bằng `page_match.best_page` như cũ. Nếu model lỗi, dùng câu hỏi như cũ. `page_match.py` giữ nguyên.
 
@@ -252,8 +252,8 @@ Thời gian tính theo trung vị của các lần gọi model, chỉ ở nhữn
 ### Kết quả Sửa 3, lần 2 và Bộ thẩm định `questions_502044_holdout2_sua3.json`
 
 Mã chốt trước khi chạy:
-- `rat/engine/page_match.py`: sha256 `088dfc714d9530809cc17ff4674352cde59d379bc2972dfea0edd97d18bda772`
-- `rat/engine/page_keywords.py`: sha256 `fa2b01c645634f3870881f75ed74ee941e623833ba73df1f24cb17bb66e85482`
+- `agent_p/engine/page_match.py`: sha256 `088dfc714d9530809cc17ff4674352cde59d379bc2972dfea0edd97d18bda772`
+- `agent_p/engine/page_keywords.py`: sha256 `fa2b01c645634f3870881f75ed74ee941e623833ba73df1f24cb17bb66e85482`
 
 Kết quả chạy trên bộ chỉnh (`out_fix3_tuning_settled.txt`) và chạy một lần trên bộ thẩm định `questions_502044_holdout2_sua3.json` (`out_fix3_holdout2_sua3_pages_only.txt`; kèm thêm kết quả trên bộ phụ `holdout2` ở `out_fix3_holdout2_pages_only.txt`):
 
@@ -377,13 +377,13 @@ Ngưỡng:
 
 | Kết quả | Quyết định |
 |---|---|
-| Cả 3 câu có câu trả lời tiếng Việt, không lỗi, mỗi câu không quá 20 s. Với p05, RAT nói rõ là không thấy, hoặc dẫn đúng trang 9-10. | GO cho buổi quan sát |
+| Cả 3 câu có câu trả lời tiếng Việt, không lỗi, mỗi câu không quá 20 s. Với p05, Agent-P nói rõ là không thấy, hoặc dẫn đúng trang 9-10. | GO cho buổi quan sát |
 | Có câu lỗi, câu trả lời rỗng, mất trên 40 s, hoặc p05 khẳng định một trang sai như thể đúng | Sửa trước khi mời người |
 | Ở giữa | Ghi lại, sửa nếu rẻ |
 
 ### Kết quả chạy thử (`out_dry_run_ask.txt`)
 
-| Câu | Trang RAT dẫn | Lần 1 | Lần 2 | Lần gọi model trả lời (lần 2) |
+| Câu | Trang Agent-P dẫn | Lần 1 | Lần 2 | Lần gọi model trả lời (lần 2) |
 |---|---|---|---|---|
 | t04 | 11 ✓ | 34,2 s | 21,9 s | 18,4 s, 875 token vào, 73 ra |
 | p04 | 85 ✓ | 36,9 s | 10,5 s | 7,3 s |
@@ -394,7 +394,7 @@ Ngưỡng:
 Bốn điều nhận ra:
 
 1. **Gần như toàn bộ thời gian là lần gọi model để trả lời.** Gọi model để dịch từ khoá chỉ mất khoảng 2 s. Câu đầu của mỗi lần chạy chậm nhất. Lần 1 chậm hơn lần 2 khoảng 3 lần, dù cùng code và cùng câu. GIẢ THUYẾT: Ollama nạp lại model (cold start), hoặc máy đang chịu tải khác.
-2. **p05 đúng nhờ vị trí của đáp án, không nhờ cách chọn trang.** Model dịch ra "cache coherence, cache line" nên không ra trang nào. `expand_document_context` quay về đầu file (trang 1-11), và đáp án tình cờ nằm ở trang 9-10. Nếu đáp án ở cuối file, RAT sẽ không thấy. Ngưỡng được đặt theo chữ trên câu trả lời, nên câu này vẫn tính là đạt.
+2. **p05 đúng nhờ vị trí của đáp án, không nhờ cách chọn trang.** Model dịch ra "cache coherence, cache line" nên không ra trang nào. `expand_document_context` quay về đầu file (trang 1-11), và đáp án tình cờ nằm ở trang 9-10. Nếu đáp án ở cuối file, Agent-P sẽ không thấy. Ngưỡng được đặt theo chữ trên câu trả lời, nên câu này vẫn tính là đạt.
 3. **p04 chỉ nhắc lại câu hỏi** ("…được nói ở trang 85"), không giải thích gì. Trang đúng, nhưng câu trả lời không có giá trị. Ngưỡng không đo chất lượng câu trả lời; buổi quan sát sẽ đo.
 4. **t04 nhắc tới "trang 13 đến 14".** Hai trang này nằm trong đoạn đã đọc (trang 11-18), nhưng chưa kiểm xem nội dung có đúng không.
 
@@ -419,7 +419,7 @@ Kết luận:
 
 ## Đo lại lần chạy thử trên máy rảnh (ghi trước khi chạy, 20/11/2026)
 
-Code: sau `855ceb5`. Với file có trang, khi không tìm ra trang thì RAT nói không tìm thấy, không gọi model. Cùng 3 câu, cùng ngưỡng như mục "Chạy thử cả đường hỏi", không đổi ngưỡng sau khi có số liệu.
+Code: sau `855ceb5`. Với file có trang, khi không tìm ra trang thì Agent-P nói không tìm thấy, không gọi model. Cùng 3 câu, cùng ngưỡng như mục "Chạy thử cả đường hỏi", không đổi ngưỡng sau khi có số liệu.
 
 - **Máy rảnh nghĩa là:** không còn job huấn luyện nào (`mlx_lm`, `structured_llm`, `run.sh`). Ghi lại swap và RAM trống ngay trước khi chạy.
 - **Chạy 2 lần liên tiếp.** "Mỗi câu không quá 20 s" áp dụng cho **mọi câu ở cả hai lần**, kể cả câu đầu của lần 1 (lúc model có thể chưa được nạp). Người dùng ở buổi quan sát cũng gặp câu đầu như vậy.
@@ -429,7 +429,7 @@ Code: sau `855ceb5`. Với file có trang, khi không tìm ra trang thì RAT nó
 
 Trước khi chạy: không còn job huấn luyện, RAM trống 63%, swap vẫn dùng 7,2/8 GB (phần còn lại từ job huấn luyện; macOS không thu swap về ngay). Code `d4cb588`.
 
-| Câu | Trang RAT dẫn | Lần 1 | Lần 2 |
+| Câu | Trang Agent-P dẫn | Lần 1 | Lần 2 |
 |---|---|---|---|
 | t04 | 11 ✓ | 18,8 s | **37,2 s** |
 | p04 | 85 ✓ | **34,8 s** | **50,9 s** |
@@ -447,15 +447,15 @@ Bước tiếp, trước khi mời người: đo tốc độ của chính Ollama
 
 ### Lần đo lại lúc 03:45 bị nhiễm: hai client gọi Ollama xen kẽ (ghi 20/11/2026 03:55)
 
-Từ 03:46 đến 03:48, `~/.ollama/logs/server.log` ghi 16 lần `POST /api/chat`. `dry_run_ask.py` (2 lần chạy) chỉ gửi 8 lần. 8 lần còn lại đến từ một script đo khác chạy cùng lúc (`cold_warm.py`, nằm ngoài repo). Script đó không đặt `num_ctx`, nên Ollama dùng mặc định `-c 4096`, còn RAT luôn gửi `num_ctx: 8192` (`rat/engine/slm.py`, `chat_with_meta`).
+Từ 03:46 đến 03:48, `~/.ollama/logs/server.log` ghi 16 lần `POST /api/chat`. `dry_run_ask.py` (2 lần chạy) chỉ gửi 8 lần. 8 lần còn lại đến từ một script đo khác chạy cùng lúc (`cold_warm.py`, nằm ngoài repo). Script đó không đặt `num_ctx`, nên Ollama dùng mặc định `-c 4096`, còn Agent-P luôn gửi `num_ctx: 8192` (`agent_p/engine/slm.py`, `chat_with_meta`).
 
 Mỗi khi `num_ctx` đổi, Ollama tắt llama-server rồi khởi động lại. Trong 12 lần khởi động gần nhất, có 6 lần `-c 4096` và 6 lần `-c 8192`, xen kẽ nhau. Ở các lần gọi "đã nạp" của script kia, `load_duration` lên tới 13-17 s. Vì vậy t04 37,2 s và p04 50,9 s ở `out_dry_run_ask_idle.txt` gồm cả thời gian nạp lại model do client kia gây ra. Kết luận "SỬA TRƯỚC KHI MỜI NGƯỜI" dựa trên lần đo này không dùng được. Ngưỡng giữ nguyên. Chỉ lần đo là phải làm lại.
 
 ### Đo lại lần nữa, không có client nào khác (`out_dry_run_ask_clean.txt`, 20/11/2026 03:53)
 
-Cùng code (`6479e5c`), cùng 3 câu, cùng ngưỡng, 2 lần chạy liên tiếp. Trước lần 1, model đã được gỡ (`keep_alive: 0`), nên lần 1 bắt đầu từ lúc model chưa nạp. Trước khi chạy: không có job huấn luyện, RAM trống 33%, swap 7,4/8 GB (phần còn lại từ job cũ). Một app Windows chạy qua lớp giả lập vẫn dùng khoảng 100-130% CPU. Log Ollama trong lúc chạy: đúng 8 lần `/api/chat` (khớp số lần RAT gọi), 1 lần khởi động llama-server (lần nạp đầu).
+Cùng code (`6479e5c`), cùng 3 câu, cùng ngưỡng, 2 lần chạy liên tiếp. Trước lần 1, model đã được gỡ (`keep_alive: 0`), nên lần 1 bắt đầu từ lúc model chưa nạp. Trước khi chạy: không có job huấn luyện, RAM trống 33%, swap 7,4/8 GB (phần còn lại từ job cũ). Một app Windows chạy qua lớp giả lập vẫn dùng khoảng 100-130% CPU. Log Ollama trong lúc chạy: đúng 8 lần `/api/chat` (khớp số lần Agent-P gọi), 1 lần khởi động llama-server (lần nạp đầu).
 
-| Câu | Trang RAT dẫn | Lần 1 | Lần 2 |
+| Câu | Trang Agent-P dẫn | Lần 1 | Lần 2 |
 |---|---|---|---|
 | t04 | 11 ✓ | 15,3 s | 7,7 s |
 | p04 | 85 ✓ | 14,6 s | 4,2 s |
@@ -469,7 +469,7 @@ Cùng code (`6479e5c`), cùng 3 câu, cùng ngưỡng, 2 lần chạy liên ti�
 3. **`slm_fallback`** (`out_time_fallback_clean.txt`): trên 20 câu, thời gian chờ thêm trung vị 0,34 s, p90 0,96 s, tối đa 1,30 s. Số đo cũ (0,78 / 3,23 s, đo lúc máy thiếu RAM) đã cho GO; lần này tốt hơn, nên GO vẫn giữ.
 4. **p04 vẫn chỉ nhắc lại câu hỏi** ("... được nói ở trang 85."). Trang đúng, nhưng chưa giải thích gì. Đây là vấn đề chất lượng câu trả lời, không phải thời gian. Ngưỡng không bắt lỗi này.
 
-Rủi ro còn lại, chưa đo: trong RAT, `generate_with_meta` và `generate_stream` (`slm.py`) không đặt `num_ctx`, còn `chat_with_meta` đặt 8192. Một đường trong app gọi cả hai kiểu (ví dụ `qa_engine`, `hyde`, `meta_reasoner` dùng `generate`) sẽ khiến model phải nạp lại mỗi lần đổi kiểu gọi. Đường hỏi tài liệu đã chọn chỉ dùng `chat_with_meta`, nên không bị.
+Rủi ro còn lại, chưa đo: trong Agent-P, `generate_with_meta` và `generate_stream` (`slm.py`) không đặt `num_ctx`, còn `chat_with_meta` đặt 8192. Một đường trong app gọi cả hai kiểu (ví dụ `qa_engine`, `hyde`, `meta_reasoner` dùng `generate`) sẽ khiến model phải nạp lại mỗi lần đổi kiểu gọi. Đường hỏi tài liệu đã chọn chỉ dùng `chat_with_meta`, nên không bị.
 
 ### Tách thời gian từng bước (`time_ask_stages.py`, `out_time_ask_stages.txt`, 20/11/2026 04:05)
 
@@ -508,7 +508,7 @@ Mục trên giải thích rằng lần đo lại chậm do trạng thái máy, v
 
 Cách này cũng giải thích được vì sao p05 mất 13-20 s dù không gọi model trả lời: lần gọi dịch từ khoá của p05 cũng dùng `chat_with_meta` (8192). Nếu ngay trước đó script kia vừa gọi với 4096, Ollama phải nạp lại model. Hai nguyên nhân có thể cùng xảy ra. Nhưng chỉ riêng việc nạp lại model đã đủ giải thích phần thời gian thừa.
 
-Sửa trong code (cùng ngày): `slm.py` có hằng `NUM_CTX = 8192`. `chat_with_meta`, `generate_with_meta`, `generate_stream` và `LLMClient.query_ollama` đều gửi giá trị này. Test `test_every_ollama_request_sends_the_same_context_size` giữ điều đó. Sửa này không đổi đường hỏi tài liệu đã chọn, vì đường đó vốn chỉ dùng 8192. Nó chặn trường hợp hai phần của RAT tự làm Ollama nạp lại model khi gọi xen nhau. Script đo nằm ngoài RAT vẫn cần đặt `num_ctx: 8192`, nếu không sẽ gây lại đúng lỗi này.
+Sửa trong code (cùng ngày): `slm.py` có hằng `NUM_CTX = 8192`. `chat_with_meta`, `generate_with_meta`, `generate_stream` và `LLMClient.query_ollama` đều gửi giá trị này. Test `test_every_ollama_request_sends_the_same_context_size` giữ điều đó. Sửa này không đổi đường hỏi tài liệu đã chọn, vì đường đó vốn chỉ dùng 8192. Nó chặn trường hợp hai phần của Agent-P tự làm Ollama nạp lại model khi gọi xen nhau. Script đo nằm ngoài Agent-P vẫn cần đặt `num_ctx: 8192`, nếu không sẽ gây lại đúng lỗi này.
 
 ## Lần chạy cổng trước buổi quan sát #1 (ghi trước khi chạy, 20/11/2026 09:12)
 
@@ -530,7 +530,7 @@ Nếu một trong hai điều trên sai thì lần chạy bị nhiễm và khôn
 
 Lần chạy được tính. Log ghi đúng 9 lần `/api/chat`. llama-server chỉ khởi động 1 lần, ở lần gọi khởi động (mất 3,5 s), sau đó không khởi động lại lần nào. Lúc chạy: RAM trống 77%, swap 4,4/6 GB, không có job huấn luyện, app Windows đã tắt.
 
-| Câu | Trang RAT dẫn | Lần 1 | Lần 2 |
+| Câu | Trang Agent-P dẫn | Lần 1 | Lần 2 |
 |---|---|---|---|
 | t04 | 11 ✓ | 8,6 s | 4,4 s |
 | p04 | 85 ✓ | 9,7 s | 2,5 s |

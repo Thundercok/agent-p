@@ -1,6 +1,6 @@
-# RAT UI overhaul: brief for the agent doing the work
+# Agent-P UI overhaul: brief for the agent doing the work
 
-You are overhauling the user interface of RAT, a local-first macOS assistant written in Python
+You are overhauling the user interface of Agent-P, a local-first macOS assistant written in Python
 with PyQt6 and Qt Quick (QML). The plan is in `docs/ui_overhaul_plan.md` (Vietnamese). This file
 tells you how to carry it out safely. Read both files fully before you change anything.
 
@@ -15,7 +15,7 @@ between phases.
 
 ## Decisions already made
 
-- Keep the "paper desk and Chuột (the rat mascot)" identity. Do not redesign the mascot or the
+- Keep the "paper desk and Chuột (the Agent-P mascot)" identity. Do not redesign the mascot or the
   base colours. Rework the structure inside.
 - The interface language is Vietnamese. Write new interface text in plain Vietnamese.
 - Two decisions are still open (plan section 8: the timetable window, and MiniDesk). They only
@@ -23,12 +23,12 @@ between phases.
 
 ## Rules
 
-1. **Where you may edit.** `rat/ui/`, `tools/ui_shots.py` and new `tools/ui_*.py` files, and
-   section 9 of `docs/ui_overhaul_plan.md`. Phase 4 also allows `rat/app/router.py`. Phase 5 also
+1. **Where you may edit.** `agent_p/ui/`, `tools/ui_shots.py` and new `tools/ui_*.py` files, and
+   section 9 of `docs/ui_overhaul_plan.md`. Phase 4 also allows `agent_p/app/router.py`. Phase 5 also
    allows `.github/workflows/ci.yml`, `README.md` and `docs/images/`. Nothing else. If a step
    seems to need a change anywhere else, stop and ask.
-2. **The owner has unfinished work in this checkout.** `rat/config.py`, `rat/crawler/indexer.py`,
-   `rat/engine/hyde.py`, `rat/engine/reranker.py`, `rat/os/app.py`, `tests/test_resident_warmup.py`
+2. **The owner has unfinished work in this checkout.** `agent_p/config.py`, `agent_p/crawler/indexer.py`,
+   `agent_p/engine/hyde.py`, `agent_p/engine/reranker.py`, `agent_p/os/app.py`, `tests/test_resident_warmup.py`
    and some untracked files are theirs. Never edit, revert or delete them.
 3. **Git is read-only for you.** You may run `git status`, `git diff`, `git log` and `git show`.
    Do not commit, stash, reset, restore, checkout, switch branches, or push. Roll back with the
@@ -41,7 +41,7 @@ between phases.
    test looks for must exist as soon as the desk has loaded, so do not put a view behind a
    `Loader` with `active: false` or a `StackView` unless the tests still find it. The safe default
    is to keep every view created and switch it with `visible:`, exactly as today.
-6. **Forbidden file names.** Never create `rat/ui/quick/LookSurface.qml`, `SpeechBubble.qml`,
+6. **Forbidden file names.** Never create `agent_p/ui/quick/LookSurface.qml`, `SpeechBubble.qml`,
    `CompanionStatus.qml` or `PaperDesk.qml`. Never leave `*.bak` or `*.pre-task*` files in the
    repository root. `tests/test_architecture_anti_overengineering.py` enforces this.
 7. **One kind of change per step.** A refactor step must not change any pixel. A design step must
@@ -56,15 +56,15 @@ between phases.
 Run these from the repository root. They record the accepted state you compare against.
 
 ```bash
-mkdir -p /tmp/rat_ui_overhaul && rm -rf /tmp/rat_ui_overhaul/shots_base /tmp/rat_ui_overhaul/backup_start && mkdir /tmp/rat_ui_overhaul/backup_start && cp -R rat/ui /tmp/rat_ui_overhaul/backup_start/ui && cp tools/ui_*.py /tmp/rat_ui_overhaul/backup_start/ && cp docs/ui_overhaul_plan.md /tmp/rat_ui_overhaul/backup_start/
+mkdir -p /tmp/agent_p_ui_overhaul && rm -rf /tmp/agent_p_ui_overhaul/shots_base /tmp/agent_p_ui_overhaul/backup_start && mkdir /tmp/agent_p_ui_overhaul/backup_start && cp -R agent_p/ui /tmp/agent_p_ui_overhaul/backup_start/ui && cp tools/ui_*.py /tmp/agent_p_ui_overhaul/backup_start/ && cp docs/ui_overhaul_plan.md /tmp/agent_p_ui_overhaul/backup_start/
 ```
 
 ```bash
-.venv/bin/python tools/ui_shots.py shoot /tmp/rat_ui_overhaul/shots_base
+.venv/bin/python tools/ui_shots.py shoot /tmp/agent_p_ui_overhaul/shots_base
 ```
 
 ```bash
-QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software .venv/bin/python -m pytest tests/test_quick_*.py tests/test_paper_and_mascot_interactions.py tests/test_reading_session.py tests/test_app_router.py tests/test_architecture_anti_overengineering.py -q -p no:cacheprovider 2>&1 | grep -E '^(FAILED|ERROR) ' | sed 's/ - .*//' | sort -u > /tmp/rat_ui_overhaul/fail_before.txt; wc -l < /tmp/rat_ui_overhaul/fail_before.txt
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software .venv/bin/python -m pytest tests/test_quick_*.py tests/test_paper_and_mascot_interactions.py tests/test_reading_session.py tests/test_app_router.py tests/test_architecture_anti_overengineering.py -q -p no:cacheprovider 2>&1 | grep -E '^(FAILED|ERROR) ' | sed 's/ - .*//' | sort -u > /tmp/agent_p_ui_overhaul/fail_before.txt; wc -l < /tmp/agent_p_ui_overhaul/fail_before.txt
 ```
 
 What to expect:
@@ -81,11 +81,11 @@ What to expect:
 ## The check, after every step
 
 ```bash
-rm -rf /tmp/rat_ui_overhaul/shots_now && .venv/bin/python tools/ui_shots.py shoot /tmp/rat_ui_overhaul/shots_now && .venv/bin/python tools/ui_shots.py compare /tmp/rat_ui_overhaul/shots_base /tmp/rat_ui_overhaul/shots_now
+rm -rf /tmp/agent_p_ui_overhaul/shots_now && .venv/bin/python tools/ui_shots.py shoot /tmp/agent_p_ui_overhaul/shots_now && .venv/bin/python tools/ui_shots.py compare /tmp/agent_p_ui_overhaul/shots_base /tmp/agent_p_ui_overhaul/shots_now
 ```
 
 ```bash
-QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software .venv/bin/python -m pytest tests/test_quick_*.py tests/test_paper_and_mascot_interactions.py tests/test_reading_session.py tests/test_app_router.py tests/test_architecture_anti_overengineering.py -q -p no:cacheprovider 2>&1 | grep -E '^(FAILED|ERROR) ' | sed 's/ - .*//' | sort -u > /tmp/rat_ui_overhaul/fail_after.txt; comm -13 /tmp/rat_ui_overhaul/fail_before.txt /tmp/rat_ui_overhaul/fail_after.txt
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software .venv/bin/python -m pytest tests/test_quick_*.py tests/test_paper_and_mascot_interactions.py tests/test_reading_session.py tests/test_app_router.py tests/test_architecture_anti_overengineering.py -q -p no:cacheprovider 2>&1 | grep -E '^(FAILED|ERROR) ' | sed 's/ - .*//' | sort -u > /tmp/agent_p_ui_overhaul/fail_after.txt; comm -13 /tmp/agent_p_ui_overhaul/fail_before.txt /tmp/agent_p_ui_overhaul/fail_after.txt
 ```
 
 A step passes when all of these hold:
@@ -99,16 +99,16 @@ A step passes when all of these hold:
 
 When a step passes:
 
-1. Back up the same three things as at setup, into `/tmp/rat_ui_overhaul/after_<phase>_<step>`
-   (for example `after_2_3`): `mkdir <folder> && cp -R rat/ui <folder>/ui && cp tools/ui_*.py
-   docs/ui_overhaul_plan.md <folder>/`. In phase 4 also copy `rat/app/router.py`.
+1. Back up the same three things as at setup, into `/tmp/agent_p_ui_overhaul/after_<phase>_<step>`
+   (for example `after_2_3`): `mkdir <folder> && cp -R agent_p/ui <folder>/ui && cp tools/ui_*.py
+   docs/ui_overhaul_plan.md <folder>/`. In phase 4 also copy `agent_p/app/router.py`.
 2. If it was a design step, the new look is now the accepted one: copy `shots_now` over
    `shots_base`.
 3. Add one line to section 9 of the plan: date, phase and step, what you did, the check result.
 
 When a step fails: read the error, fix it, and run the check again. If it fails a second time,
 restore the last backup, stop, and report what failed with the exact output. To restore from
-`<folder>`: `rm -rf rat/ui && cp -R <folder>/ui rat/ui`, then delete any `tools/ui_*.py` that
+`<folder>`: `rm -rf agent_p/ui && cp -R <folder>/ui agent_p/ui`, then delete any `tools/ui_*.py` that
 is not in `<folder>` and copy back the ones that are (`cp <folder>/ui_*.py tools/`), and copy back
 `router.py` if the folder has it. Leave `docs/ui_overhaul_plan.md` as it is, so section 9 keeps
 your notes.
@@ -128,7 +128,7 @@ Tests that were in `fail_before.txt` and now pass are progress. List them in you
   declared inside `PDFDesk.qml`, and `Chip`, `Card` and `Metric` inside `ReasoningLab.qml`. An
   inline component is invisible to other files. Move it to its own file before moving anything
   that uses it.
-- **Palette.** Colours live in `rat/ui/quick/DeskTheme.qml`. Each desk creates one
+- **Palette.** Colours live in `agent_p/ui/quick/DeskTheme.qml`. Each desk creates one
   (`property DeskTheme deskTheme`) and re-exports the colours as `desk.ink`, `desk.accent`, and so
   on. In `ReasoningLab.qml`, `backingColor` is the window behind the cards and has its own dark
   value on purpose; in `PDFDesk.qml` the same name is the sheet behind the paper.
@@ -149,7 +149,7 @@ Tests that were in `fail_before.txt` and now pass are progress. List them in you
   `tools/ui_shots.py` only renders the seven preview scenes, which need no controller. Until
   phase 0 adds the live views, the pixel check does not cover them. This is why phase 0 comes
   first.
-- **File references.** `PDFDesk.qml` is named in `rat/ui/quick_app.py`, `tools/ui_shots.py` and
+- **File references.** `PDFDesk.qml` is named in `agent_p/ui/quick_app.py`, `tools/ui_shots.py` and
   four test files. Renaming it needs the owner's approval for the test edits (rule 4).
 
 ## Phase 0: safety net
@@ -171,7 +171,7 @@ Goal: the check covers every screen.
    hour of effort, leave it out and say so.
 
 Done when: `shoot` covers the eight live states and two identical runs compare as identical.
-This phase changes no file under `rat/ui/`, so the test check must print nothing new.
+This phase changes no file under `agent_p/ui/`, so the test check must print nothing new.
 
 ## Phase 1: design system
 
@@ -180,7 +180,7 @@ own files.
 
 Do these as separate steps, in this order:
 
-1. **Colour literals (refactor step).** Every `"#rrggbb"` literal in `rat/ui/quick/*.qml` outside
+1. **Colour literals (refactor step).** Every `"#rrggbb"` literal in `agent_p/ui/quick/*.qml` outside
    `DeskTheme.qml` becomes a token. If the exact value already exists as a token, use it. If not,
    add a token to `DeskTheme.qml` named for its role (for example `codeSurface`, `shadow`) with
    exactly that value, including a dark value if the literal sat in a `darkMode ? … : …`
@@ -202,7 +202,7 @@ Do these as separate steps, in this order:
    `DeskProgress` and `PdfSnapshotCard` out of `PDFDesk.qml`; move `Chip` and `Card` out of
    `ReasoningLab.qml`; turn the five hand-written tag rectangles in `ArtifactCard.qml` into one
    `Badge.qml`. Pixels must not change.
-6. **Gallery.** Add `rat/ui/quick/Gallery.qml` showing every shared component in its states, and
+6. **Gallery.** Add `agent_p/ui/quick/Gallery.qml` showing every shared component in its states, and
    add it to `shoot` in light and dark. Its root needs `id: desk`, `darkMode`, `reduceMotion`, a
    `DeskTheme` and the same re-exported colour names as `PDFDesk.qml`, because the components
    read `desk.*`.
@@ -210,8 +210,8 @@ Do these as separate steps, in this order:
 Do not change spacing values in this phase. Spacing moves to the tokens screen by screen in
 phase 3.
 
-Done when: `grep -nE '"#[0-9a-fA-F]{6,8}"' rat/ui/quick/*.qml` prints lines only from
-`DeskTheme.qml`; every `pixelSize:` and `radius:` in `rat/ui/quick/` is a token or one of the
+Done when: `grep -nE '"#[0-9a-fA-F]{6,8}"' agent_p/ui/quick/*.qml` prints lines only from
+`DeskTheme.qml`; every `pixelSize:` and `radius:` in `agent_p/ui/quick/` is a token or one of the
 stated exceptions.
 
 ## Phase 2: split the shell and fix navigation
@@ -221,7 +221,7 @@ everywhere.
 
 1. **Move one view per step (refactor steps).** Order, smallest first: busy and error, apps,
    finder, reading, search hits, page, answer. For each: cut the subtree out of `resultPaper`
-   into `rat/ui/quick/<Name>View.qml`, create it at the same place with the same `objectName`s
+   into `agent_p/ui/quick/<Name>View.qml`, create it at the same place with the same `objectName`s
    and the same `visible:` condition. Pixels must not change and no test may newly fail.
 2. **Move the composer and the paper header** into their own files the same way.
 3. **Navigation (design and behaviour step).** There are five back buttons (`backToAnswer`,
@@ -230,7 +230,7 @@ everywhere.
    every screen. Give the controller one navigation stack and make all five buttons and Esc use
    it. Keep the five object names, since tests use them. The six tests in
    `tests/test_quick_escape.py` should pass afterwards.
-4. **Split `rat/ui/quick_pdf_controller.py`** (2,222 lines) along the same screen boundaries, only
+4. **Split `agent_p/ui/quick_pdf_controller.py`** (2,222 lines) along the same screen boundaries, only
    if steps 1 to 3 are finished and passing. Behaviour must not change.
 5. Do not rename `PDFDesk.qml` in this phase. Propose a new name in your report.
 
@@ -261,7 +261,7 @@ Use the spacing tokens on every screen you touch.
    stop button. See `test_answer_copy_and_source_page_journey` for `processDetailsOpen`.
 6. **Widths.** The paper is never wider than the window. Check 520, 700 and 980.
 7. **First run.** Three short steps on the desk itself: the shortcut, choosing a folder, trying
-   one request. Read `rat/ui/onboarding_dialog.py` for the existing content.
+   one request. Read `agent_p/ui/onboarding_dialog.py` for the existing content.
 
 Done when: each item has before and after pairs you have looked at, and the tests the plan
 assigns to phase 3 pass or you have reported exactly why one does not.
@@ -270,14 +270,14 @@ assigns to phase 3 pass or you have reported exactly why one does not.
 
 Stop first if plan section 8 still shows the timetable window or MiniDesk as undecided.
 
-1. Build Settings in Qt Quick for the main desk. `rat/ui/settings_dialog.py` lists the settings;
+1. Build Settings in Qt Quick for the main desk. `agent_p/ui/settings_dialog.py` lists the settings;
    `MiniDesk.qml` already has a preferences surface to borrow from.
 2. Carry out the owner's two decisions.
-3. List every file under `rat/` that imports `PyQt6.QtWidgets` (20 files, about 13,000 lines on
+3. List every file under `agent_p/` that imports `PyQt6.QtWidgets` (20 files, about 13,000 lines on
    14/11/2026), every place that imports those files, and every test that imports them. Put the
    three lists in your report and **stop for approval before deleting anything**.
 4. After approval: delete the files, remove the `spotlight`, `widgets` and `omnibar` modes from
-   `rat/app/router.py`, and remove the approved tests.
+   `agent_p/app/router.py`, and remove the approved tests.
 
 Done when: `tests/test_quick_only_runtime.py` passes.
 

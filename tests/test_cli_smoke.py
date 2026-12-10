@@ -39,7 +39,7 @@ def test_smoke_cli_init_shell():
     cmd = [sys.executable, "main.py", "init-shell"]
     proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=10)
     assert proc.returncode == 0
-    assert "rat()" in proc.stdout
+    assert "p()" in proc.stdout
 
 
 def test_smoke_cli_quick_math():

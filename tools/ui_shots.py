@@ -5,7 +5,7 @@ A refactor must leave every image identical; a design change must come with the 
     python tools/ui_shots.py shoot OUT_DIR [--tree DIR]
     python tools/ui_shots.py compare BEFORE_DIR AFTER_DIR [--pairs DIR]
 
-`--tree` renders another checkout's `rat/ui/quick` (for a "before" set); it defaults to this one.
+`--tree` renders another checkout's `agent_p/ui/quick` (for a "before" set); it defaults to this one.
 `shoot` also records every QML warning (without line numbers) in OUT_DIR/warnings.txt.
 `compare` exits 1 when any image differs or is missing, or a QML warning is new, and writes
 before|after pairs for the images that differ.
@@ -71,14 +71,14 @@ def _all_targets() -> list[dict]:
 
 
 def render_one(tree: Path, out: Path, spec: dict) -> int:
-    from rat.ui.icon_provider import RatIconProvider
+    from agent_p.ui.icon_provider import AgentPIconProvider
     from tools.ui_shot_fixtures import MiniStub, build_live_controller
 
     messages: list[str] = []
     qInstallMessageHandler(lambda mode, context, message: messages.append(message))
     app = QGuiApplication.instance() or QGuiApplication([sys.argv[0]])
     app.setFont(QFont("Helvetica Neue", 13))
-    mascot = QUrl.fromLocalFile(str(tree / "rat/assets/rat_mascot_cutout.png"))
+    mascot = QUrl.fromLocalFile(str(tree / "agent_p/assets/rat_mascot_cutout.png"))
 
     qml = spec["qml"]
     dark = spec["dark"]
@@ -116,11 +116,11 @@ def render_one(tree: Path, out: Path, spec: dict) -> int:
 
         view = QQuickView()
         view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
-        provider = RatIconProvider()
+        provider = AgentPIconProvider()
         view.engine().addImageProvider("icon", provider)
         view.setInitialProperties(props)
         del messages[:]
-        view.setSource(QUrl.fromLocalFile(str(tree / "rat/ui/quick" / qml)))
+        view.setSource(QUrl.fromLocalFile(str(tree / "agent_p/ui/quick" / qml)))
         if view.status() != QQuickView.Status.Ready:
             err = "; ".join(e.toString() for e in view.errors())
             print(f"ERROR {name}: {err}", file=sys.stderr)

@@ -1,11 +1,11 @@
-# RAT Vision
+# Agent-P Vision
 
 ## Current product
 
-RAT is a local-first workbench for people who move between coding, documents, research, and everyday computer tasks. It has three related surfaces in one repository:
+Agent-P is a local-first workbench for people who move between coding, documents, research, and everyday computer tasks. It has three related surfaces in one repository:
 
-- **RAT Desk Web** — a browser-based workbench for conversations, project work, document search, notes, translation, quizzes, and orchestration.
-- **rat_core** — the Python terminal workspace and orchestration layer: provider adapters, isolated worktrees, multi-agent runs, verification, quota telemetry, chat vitals, and handoff.
+- **Agent-P Desk Web** — a browser-based workbench for conversations, project work, document search, notes, translation, quizzes, and orchestration.
+- **agent_p_core** — the Python terminal workspace and orchestration layer: provider adapters, isolated worktrees, multi-agent runs, verification, quota telemetry, chat vitals, and handoff.
 - **Native macOS app** — the established desktop surface for local search, document workflows, local-model assistance, translation, and system integration.
 
 These surfaces share capabilities, but they are not interchangeable. Their dependencies, execution boundaries, and supported platforms are documented separately in the root README and the relevant package documentation.
@@ -14,13 +14,13 @@ These surfaces share capabilities, but they are not interchangeable. Their depen
 
 Reduce the number of steps between a user's intention and a completed, inspectable action.
 
-RAT should not become another chat window that merely describes what could be done. It should help users find the right local context, invoke the right tool, and show enough evidence for the user to understand what happened.
+Agent-P should not become another chat window that merely describes what could be done. It should help users find the right local context, invoke the right tool, and show enough evidence for the user to understand what happened.
 
 The product is local-first, not local-only. Local processing is the default where practical; cloud providers and network tools remain explicit, configurable lanes.
 
 ## Trust model
 
-RAT does not treat an agent's completion message as proof.
+Agent-P does not treat an agent's completion message as proof.
 
 - Coding tasks should run in isolated Git worktrees rather than directly in the user's active checkout.
 - Verification should inspect actual diffs, test output, command results, and artifacts.
@@ -40,8 +40,8 @@ The larger agent-harness direction is intentionally parked as a separate researc
 
 | Area | Responsibility | Change policy |
 |---|---|---|
-| `rat_core/` | Terminal workspace, provider adapters, worktrees, verification, quota/vitals, handoff | Keep modular; test behavior and guardrails |
-| `rat/` | Native macOS application and its document/search workflows | Preserve desktop behavior and platform-specific contracts |
+| `agent_p_core/` | Terminal workspace, provider adapters, worktrees, verification, quota/vitals, handoff | Keep modular; test behavior and guardrails |
+| `agent_p/` | Native macOS application and its document/search workflows | Preserve desktop behavior and platform-specific contracts |
 | Web Desk | Browser UI, local workspace persistence, API bridge, modular tools | Keep server/browser boundaries explicit; never expose secrets to the browser |
 | Research integrations | Experimental evaluators and optional plugins | Keep optional; do not make the core depend on a research prototype |
 

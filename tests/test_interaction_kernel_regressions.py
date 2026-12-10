@@ -6,10 +6,10 @@ from unittest.mock import patch
 import pytest
 pytest.skip("Astrology capability removed from core distribution", allow_module_level=True)
 
-from rat.crawler.db import Database
-from rat.engine.assistant_runtime import AssistantRuntime, ModelDecision
-from rat.kernel import Artifact, ArtifactAction, ArtifactStore, ActionDispatcher, CapabilityRegistry, OperationDefinition
-from rat.kernel.view_spec import StandardViewProvider, ViewBlock, ViewSpec, validate_view_spec
+from agent_p.crawler.db import Database
+from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
+from agent_p.kernel import Artifact, ArtifactAction, ArtifactStore, ActionDispatcher, CapabilityRegistry, OperationDefinition
+from agent_p.kernel.view_spec import StandardViewProvider, ViewBlock, ViewSpec, validate_view_spec
 
 
 @pytest.fixture
@@ -190,7 +190,7 @@ def test_repeated_birth_hour_requests_a_fold_and_resumes(runtime):
 
 
 def test_failed_geocoding_offers_manual_values_without_guessing(runtime):
-    with patch('rat.astrology.places.search_places', return_value=()):
+    with patch('agent_p.astrology.places.search_places', return_value=()):
         result = runtime.dispatcher.execute_operation('create_natal_chart',
             {'date': BIRTH['date'], 'time': BIRTH['time'], 'place': 'Lieu chưa tra được'})
     assert result.status == 'needs_input'
