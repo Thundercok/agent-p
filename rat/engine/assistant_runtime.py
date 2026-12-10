@@ -801,8 +801,18 @@ class AssistantRuntime:
                         trajectory,
                         **retry_context,
                     )
-                    if retry_decision.final_answer and not is_mainly_cjk(retry_decision.final_answer):
-                        final_ans = retry_decision.final_answer
+                    retry_ans, retry_checks = retry_decision.final_answer, []
+                    if retry_ans and not is_mainly_cjk(retry_ans):
+                        # The rewrite is a new answer: it earns its own verification.
+                        retry_checks = verification.check_answer(retry_ans)
+                        for rep in retry_checks:
+                            journal.record_verification(rep, candidate_answer=retry_ans)
+                    else:
+                        retry_ans = None
+                    if retry_ans and verification_action(retry_checks, can_continue=False,
+                                                         repairs=0, repair_limit=0) == "ACCEPT":
+                        final_ans, final_checks = retry_ans, retry_checks
+                        step.verification = retry_checks
                     elif not english:
                         step.thought = "Mô hình không trả lời bằng tiếng Việt như yêu cầu sau khi thử lại."
                         step.error = "language_mismatch"

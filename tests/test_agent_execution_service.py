@@ -280,3 +280,27 @@ def test_subplan_rejects_missing_arguments(service_env):
     service, _, _ = service_env
     with pytest.raises(ValueError, match="requires: selection, query"):
         service.execute_subplan("pdf_search", {})
+
+
+def test_failed_verification_never_completes(service_env):
+    service, runtime, _ = service_env
+    runtime.model_callable = lambda g, t: ModelDecision("", final_answer="15 + 27 = 99")
+    runtime.plan_tasks = False
+    events = []
+    resp = service.execute(ExecutionRequest("Tính 15 + 27"), on_event=events.append)
+    assert resp.error == "verification_failed" and not resp.answer
+    assert events[-1].type == "turn_failed"
+
+
+def test_language_retry_answer_is_verified(service_env, monkeypatch):
+    from rat.engine.verification import VerificationSession
+    service, runtime, _ = service_env
+    english = "The total of this is forty two for you"
+    answers = iter([english, "Kết quả là 99"])
+    runtime.model_callable = lambda g, t: ModelDecision("", final_answer=next(answers))
+    runtime.plan_tasks = False
+    monkeypatch.setattr(VerificationSession, "check_answer", lambda self, answer: [
+        {"status": "FAIL" if "99" in answer else "PASS", "retryable": False,
+         "reason": "stub", "checker": "stub", "scope": "stub"}])
+    resp = service.execute(ExecutionRequest("Tính giúp tôi tổng này"))
+    assert resp.answer == english and resp.answer_verification_status == "PASS"
