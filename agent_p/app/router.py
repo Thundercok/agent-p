@@ -79,6 +79,9 @@ def route_request(args: Sequence[str] | None = None) -> None:
         elif cmd in ("runs", "papers", "label", "labels", "tool"):
             from agent_p.cli_views import main as view_main
             raise SystemExit(view_main(list(args)))
+        elif cmd == "job":
+            from agent_p_core.jobs import main as job_main
+            raise SystemExit(job_main(list(args[1:])))
         elif cmd == "mcp":
             from agent_p.mcp_server import main as mcp_main
             raise SystemExit(mcp_main(list(args[1:])))
