@@ -1479,7 +1479,9 @@ def test_ui_translucent_toolbar_markdown_ledger_strip_and_git_branch(tmp_path: P
 
     bar = _format_toolbar(eng, "agy-claude", "default", project_dir=repo)
     assert "⎇ main" in bar
-    assert "♥" in bar and "━" in bar
+    assert "not synced" in bar
+    assert "/quota sync" in bar
+    assert "─" in bar
     assert "\033[2m" not in bar
 
 
