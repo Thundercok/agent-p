@@ -158,6 +158,22 @@ HELPER_AGENTS: dict[str, dict] = {
 }
 
 
+# Helper descriptions alone did not get the pinned model to delegate: it read everything itself.
+SCOUT_RULE = (
+    "Looking up code: when answering needs searching or reading 3 or more files, send that to the `scout` agent "
+    "first, then read only the lines it points to. A single grep or one known file: do it yourself."
+)
+
+
+def _add_system_prompt(cmd: list[str], text: str) -> None:
+    """Add `text` to the appended system prompt; the CLI keeps only one `--append-system-prompt`."""
+    if "--append-system-prompt" in cmd:
+        i = cmd.index("--append-system-prompt") + 1
+        cmd[i] = f"{cmd[i]}\n\n{text}"
+    else:
+        cmd.extend(["--append-system-prompt", text])
+
+
 def _helper_args(model: str | None) -> list[str]:
     """`--agents` with the cheap helpers. AGENT_P_CLAUDE_HELPERS=0 turns them off; a Haiku main model needs none."""
     if os.environ.get("AGENT_P_CLAUDE_HELPERS") == "0":
@@ -243,7 +259,10 @@ class ClaudeCodeAdapter(AgentAdapter):
             cmd.extend(["--model", self.model])
         if self.effort:
             cmd.extend(["--effort", self.effort])
-        cmd.extend(_helper_args(self.model))
+        helpers = _helper_args(self.model)
+        cmd.extend(helpers)
+        if helpers and os.environ.get("AGENT_P_SCOUT_RULE") != "0":
+            _add_system_prompt(cmd, SCOUT_RULE)
         cmd.append(task)
 
         t0 = time.perf_counter()
