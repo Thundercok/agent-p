@@ -36,6 +36,14 @@ p                          # opens the desk
 - `tools/install_p.sh` refuses to overwrite a `p` that is not its own launcher.
 - Add `~/.local/bin` to `PATH` if the script says it is missing.
 
+### Long commands: `p job`
+
+- `p job run -- <command>` runs it detached; `p job list` and `p job cancel <id>` manage it.
+- Claude build turns are told to use it instead of waiting inside the turn.
+- When it exits, the exit code and output tail are sent back to the chat that started it.
+- Jobs keep running if Agent-P is closed; results arrive the next time it is open.
+- Stopping a turn with `^C` does not stop its jobs.
+
 ### Upgrading from RAT
 
 - On first start, `~/.rat` moves to `~/.agent-p`, and `~/.local/state/rat` moves to `~/.local/state/agent-p`.
