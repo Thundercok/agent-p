@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import queue
 import threading
-from functools import partial
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -12,6 +11,8 @@ from typing import Literal, Union
 from agent_p_core.outcomes import TurnOutcome
 
 from agent_p_core.engine import WakeupEngine
+from agent_p_core.application import AgentPApplication
+from agent_p_core.execution_contracts import ExecutionRequest
 
 from agent_p_core.intent import expand_file_attachments
 from agent_p_core.session import QueuedMessage, SessionConfig, SessionManager, session_key
@@ -208,6 +209,7 @@ class ExecutionManager:
 
     def __init__(self, engine: WakeupEngine, sessions: SessionManager) -> None:
         self.engine = engine
+        self.application = AgentPApplication(engine)
         self.sessions = sessions
         self.event_queue: queue.Queue[RuntimeEvent] = queue.Queue()
         self._lock = threading.RLock()
@@ -459,26 +461,32 @@ class ExecutionManager:
                             run.steps.append(StepRecord(step_id, verb, h_sum, r_det, status, el))
 
             try:
-                turn_fn = self.engine.execute_chat_turn
-                if split:
-                    turn_fn = partial(self.engine.execute_split, planner=split[0], editor=split[1])
-                outcome = turn_fn(
-                    expanded_prompt,
-                    project_dir,
-                    chat_id,
-                    self.sessions.state,
-                    pinned_agent=cfg.agent,
-                    model=cfg.model,
-                    effort=cfg.effort,
-                    mode=cfg.mode,
-                    on_delta=_on_delta,
-                    on_progress=_on_progress,
-                    on_tool=_on_tool,
-                    on_step=_on_step,
-                    use_worktree=use_worktree,
-                    cancel_event=cancel_ev,
-                    bypass_diet=bypass_diet,
+                def _on_application_event(event) -> None:
+                    data = event.data
+                    if event.type == "delta":
+                        _on_delta(str(data.get("text") or ""))
+                    elif event.type == "progress":
+                        _on_progress(int(data.get("tokens") or 0), bool(data.get("exact")), int(data.get("step") or 0))
+                    elif event.type == "tool":
+                        _on_tool(int(data.get("step") or 0), str(data.get("verb") or ""),
+                                 str(data.get("detail") or ""), int(data.get("tokens") or 0),
+                                 bool(data.get("exact")), float(data.get("elapsed") or 0))
+                    elif event.type == "step":
+                        _on_step(int(data.get("step_id") or 0), str(data.get("verb") or ""),
+                                 str(data.get("summary") or ""), str(data.get("detail") or ""),
+                                 str(data.get("status") or ""), int(data.get("tokens") or 0),
+                                 bool(data.get("exact")), float(data.get("elapsed") or 0))
+                response = self.application.execute(
+                    ExecutionRequest(
+                        operation="chat_turn", prompt=expanded_prompt, workdir=project_dir,
+                        chat_id=chat_id, state=self.sessions.state, pinned_agent=cfg.agent,
+                        model=cfg.model, effort=cfg.effort, mode=cfg.mode,
+                        bypass_diet=bypass_diet, use_worktree=use_worktree,
+                        cancel_event=cancel_ev, split=split,
+                    ),
+                    on_event=_on_application_event,
                 )
+                outcome = response.native_result
                 if outcome.worktree_path is not None and outcome.result.diff.strip():
                     self.sessions.set_last_worktree(
                         project_dir, chat_id, outcome.worktree_path, outcome.worktree_branch or "", outcome.result.diff
@@ -583,7 +591,10 @@ class ExecutionManager:
             winner: TurnOutcome | None = None
             err_msg: str | None = None
             try:
-                _outcomes, winner = self.engine.execute_race(agents, prompt, proj)
+                response = self.application.execute(
+                    ExecutionRequest(operation="race", prompt=prompt, workdir=proj, race_agents=tuple(agents))
+                )
+                _outcomes, winner = response.native_result
             except Exception as exc:
                 err_msg = str(exc)
             finally:

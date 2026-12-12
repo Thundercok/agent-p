@@ -125,14 +125,19 @@ export function registerAgentPCoreExecutionRoutes(
       125000
     );
 
-    const parsedData = result.ok
-      ? (result.data as { ok?: boolean; reason?: string; [key: string]: unknown })
+    const rawData = result.ok
+      ? (result.data as { schema?: string; ok?: boolean; operation?: string; payload?: Record<string, unknown>; error?: string; reason?: string; [key: string]: unknown })
       : null;
+    const executionEnvelope = rawData?.schema === 'agent_p.execution/1' ? rawData : null;
+    const parsedData = executionEnvelope
+      ? (executionEnvelope.payload as { ok?: boolean; reason?: string; [key: string]: unknown })
+      : rawData;
+    const executionOk = executionEnvelope ? executionEnvelope.ok : parsedData?.ok;
 
     const shouldUseServerGemini =
       Boolean(getGeminiApiKey()) &&
       raceAgents.length < 2 &&
-      (!result.ok || !parsedData?.ok) &&
+      (!result.ok || !executionOk) &&
       (pinnedAgent === null || pinnedAgent === 'gemini');
 
     if (shouldUseServerGemini) {
@@ -144,7 +149,11 @@ export function registerAgentPCoreExecutionRoutes(
       res.json({ ok: false, available: false, mode: 'unavailable', reason: result.reason });
       return;
     }
-    res.json(result.data);
+    if (!executionOk) {
+      res.json({ ok: false, available: true, mode: 'unavailable', reason: executionEnvelope?.error ?? parsedData?.reason ?? 'Execution failed.' });
+      return;
+    }
+    res.json(parsedData);
   });
 
   // 1b. Live SSE streaming execution with real agent_p_core runtime feedback events
@@ -196,21 +205,29 @@ export function registerAgentPCoreExecutionRoutes(
       script,
       { prompt, agent: pinnedAgent, raceAgents, model, effort, mode, bypassDiet, workdir: ROOT_DIR },
       (evt) => {
-        writeSse('progress', evt);
+        const data = evt && typeof evt.data === 'object' && evt.data !== null
+          ? evt.data
+          : evt;
+        writeSse('progress', data);
       },
       125000,
       controller.signal
     );
 
-    const parsedData = result.ok
-      ? (result.data as { ok?: boolean; reason?: string; [key: string]: unknown })
+    const rawData = result.ok
+      ? (result.data as { schema?: string; ok?: boolean; operation?: string; payload?: Record<string, unknown>; error?: string; reason?: string; [key: string]: unknown })
       : null;
+    const executionEnvelope = rawData?.schema === 'agent_p.execution/1' ? rawData : null;
+    const parsedData = executionEnvelope
+      ? (executionEnvelope.payload as { ok?: boolean; reason?: string; [key: string]: unknown })
+      : rawData;
+    const executionOk = executionEnvelope ? executionEnvelope.ok : parsedData?.ok;
 
     const shouldUseServerGemini =
       !controller.signal.aborted &&
       Boolean(getGeminiApiKey()) &&
       raceAgents.length < 2 &&
-      (!result.ok || !parsedData?.ok) &&
+      (!result.ok || !executionOk) &&
       (pinnedAgent === null || pinnedAgent === 'gemini');
 
     if (shouldUseServerGemini) {
@@ -236,18 +253,18 @@ export function registerAgentPCoreExecutionRoutes(
       return;
     }
 
-    if (!result.ok) {
+    if (!result.ok || !executionOk) {
       writeSse('result', {
         ok: false,
         available: false,
         mode: 'unavailable',
-        reason: result.reason,
+        reason: result.ok ? (executionEnvelope?.error ?? parsedData?.reason ?? 'Execution failed.') : result.reason,
       });
       res.end();
       return;
     }
 
-    writeSse('result', result.data);
+    writeSse('result', parsedData);
     res.end();
   });
 
