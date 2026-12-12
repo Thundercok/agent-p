@@ -21,6 +21,7 @@ class ExecutionRequest:
     effort: str | None = None
     mode: str = "build"
     bypass_diet: bool = False
+    bypass_budget: bool = False
     use_worktree: bool = False
     cancel_event: Any = None
     steer_queue: Any = None

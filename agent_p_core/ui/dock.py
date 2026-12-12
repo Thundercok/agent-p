@@ -178,6 +178,37 @@ def _quota_alert(engine, pool: str | None) -> str:
     return ""
 
 
+def _watch_alert(engine: WakeupEngine, cwd: Path) -> str:
+    """Alert when `/watch` sentinel failed on latest run."""
+    from agent_p_core.watcher import load_watch_status
+
+    st = load_watch_status(engine.store, cwd)
+    if st is None or not st.enabled:
+        return ""
+    if st.state == "failed":
+        det = f": {st.last_line[:36]}" if st.last_line else ""
+        return f"{C_DANGER}✕ watch failed{det}{RESET} {C_MUTED}(/watch last){RESET}"
+    if st.state == "running":
+        return f"{C_ACCENT}◌ watch: {st.cmd[:24]}{RESET}"
+    return ""
+
+
+def _budget_alert(engine: WakeupEngine, cwd: Path, chat_id: str, lane: str | None, model: str | None) -> str:
+    """Alert at >=80% warn or >=100% exceeded of per-chat token budget."""
+    from agent_p_core.budget_guard import evaluate_chat_budget
+
+    ev = evaluate_chat_budget(engine.store, cwd, chat_id, lane=lane, model=model)
+    if ev.cap_tokens is None:
+        return ""
+    cap_k = _k(ev.cap_tokens)
+    spent_k = _k(ev.spent_tokens)
+    if ev.level == "exceeded":
+        return f"{C_DANGER}✕ budget {ev.pct_used:.0f}% ({spent_k}/{cap_k}){RESET} {C_MUTED}(/budget){RESET}"
+    if ev.level == "warn":
+        return f"{C_WARN}⚠ budget {ev.pct_used:.0f}% ({spent_k}/{cap_k}){RESET} {C_MUTED}(/budget){RESET}"
+    return ""
+
+
 COMPACT_COLS = 120  # below this width the dock drops the context bar (text stays)
 
 
@@ -274,7 +305,9 @@ def _format_toolbar(
 
     sess_row = _dock_sessions_row(wc, uc, qc, bool(getattr(getattr(sessions, "state", None), "turbo", False)))  # working, unread, queued: notifications, so they get the alerts line
     route_row = _dock_route_row(eff_agent, model, mode, effort, reason, pinned=bool(pinned_agent))
-    alerts = [a for a in (_dock_notices(health), quota_alert, last_alert) if a]
+    watch_alert = _watch_alert(engine, cwd)
+    budget_alert = _budget_alert(engine, cwd, chat_id, eff_agent, model)
+    alerts = [a for a in (_dock_notices(health), watch_alert, budget_alert, quota_alert, last_alert) if a]
     rows: list[str] = []
     if sess_row:  # working / unread / queued sit at the top of the dock, above the status line
         rows.append(_fit(" " + sess_row, cols - 1))

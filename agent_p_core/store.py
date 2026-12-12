@@ -73,6 +73,8 @@ class SessionTurn:
     breakdown: dict[str, int] | None = None
     # Project check outcome for this turn: True/False when a check ran, None when it did not.
     check_passed: bool | None = None
+    # Path to the turn's raw execution JSON log for `/replay`.
+    raw_path: str = ""
 
     @classmethod
     def make(
@@ -89,6 +91,7 @@ class SessionTurn:
         denied: list[dict] | None = None,
         breakdown: dict[str, int] | None = None,
         check_passed: bool | None = None,
+        raw_path: str = "",
     ) -> "SessionTurn":
         return cls(
             timestamp=datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -104,6 +107,7 @@ class SessionTurn:
             denied=list(denied or []),
             breakdown=dict(breakdown) if breakdown else None,
             check_passed=check_passed,
+            raw_path=raw_path,
         )
 
 
@@ -547,6 +551,7 @@ class WorkspaceStore(QuotaCache):
                             else None
                         ),
                         check_passed=d.get("check_passed") if isinstance(d.get("check_passed"), bool) else None,
+                        raw_path=str(d.get("raw_path") or ""),
                     )
                 )
             except Exception:
