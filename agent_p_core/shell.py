@@ -125,8 +125,32 @@ def _choose_startup_workspace(engine: WakeupEngine, sessions: SessionManager, in
 
 
 async def _assist_and_submit_async(ctx: CommandContext, prompt_text: str) -> None:
-    """Human-assist pre-flight: local intercept, context-bloat handoff gate, and surgical scope pinning."""
+    """Human-assist pre-flight: mid-turn steer vs queue, local intercept, context-bloat handoff gate."""
     skey = session_key(ctx.cwd, ctx.chat_id)
+    if ctx.runtime.is_running(skey):
+        live = ctx.runtime.has_live_steer(skey)
+        title = "agent is working — live steer or queue?" if live else "agent is working — stop & steer, or queue?"
+        steer_lbl = (
+            "Steer live (inject message into current run)"
+            if live
+            else "Stop & steer (cancel active run and resume this chat)"
+        )
+        pick_sq, _ = await inline_select_async(
+            title,
+            [
+                ("steer", steer_lbl),
+                ("queue", "Queue follow-up behind this turn"),
+            ],
+        )
+        if pick_sq is None:
+            ctx.sessions.set_draft(ctx.cwd, ctx.chat_id, prompt_text)
+            return
+        if pick_sq == "steer":
+            _submit_steer(ctx, prompt_text, echo_user=True)
+            return
+        _submit_prompt(ctx, prompt_text, echo_user=True)
+        return
+
     if (
         ctx.sessions.state.assist_mode
         and os.environ.get("WAKEUP_NO_ASSIST") != "1"
@@ -198,6 +222,26 @@ async def _assist_and_submit_async(ctx: CommandContext, prompt_text: str) -> Non
     _submit_prompt(ctx, prompt_text, echo_user=True)
 
 
+def _submit_steer(
+    ctx: CommandContext,
+    prompt_text: str,
+    *,
+    echo_user: bool = False,
+    bypass_diet: bool = False,
+) -> None:
+    cfg = ctx.sessions.get_config(ctx.cwd, ctx.chat_id)
+    if echo_user:
+        vis_p = collapse(prompt_text.split("\n[PINNED SCOPE:", 1)[0]).strip()
+        m_b = f"{_mode_badge(cfg.mode)} " if cfg.mode != "build" else ""
+        print(f"\n{m_b}{C_ACCENT}{BOLD}↪{RESET} {C_BRIGHT}{BOLD}{vis_p}{RESET}")
+    outcome = ctx.runtime.steer(ctx.cwd, ctx.chat_id, prompt_text, config=cfg, bypass_diet=bypass_diet)
+    if outcome == "steered_live":
+        print(f"  {C_ACCENT}↪ steered live into active run{RESET}")
+    elif outcome == "stop_and_steer":
+        print(f"  {C_WARN}↪ stopped active run & steering same chat{RESET}")
+    _invalidate_toolbar_cache()
+
+
 def _submit_prompt(
     ctx: CommandContext,
     prompt_text: str,
@@ -236,7 +280,7 @@ def _submit_prompt(
     if status == "queued" and qmsg is not None:
         qn = len(ctx.sessions.list_queue(ctx.cwd, ctx.chat_id))
         prev = collapse(qmsg.prompt).splitlines()[0][:56]
-        print(f"  {C_WARN}⋯ queued #{qn}:{RESET} {prev}  {C_MUTED}(/queue rm {qn} to cancel){RESET}")
+        print(f"  {C_WARN}⋯ queued #{qn}:{RESET} {prev}  {C_MUTED}(/queue rm {qn} · /queue steer <txt> · /steer){RESET}")
     _invalidate_toolbar_cache()
 
 

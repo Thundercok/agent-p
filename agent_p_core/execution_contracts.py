@@ -23,6 +23,7 @@ class ExecutionRequest:
     bypass_diet: bool = False
     use_worktree: bool = False
     cancel_event: Any = None
+    steer_queue: Any = None
     split: tuple[str, str] | None = None
     expand_attachments: bool = False
 

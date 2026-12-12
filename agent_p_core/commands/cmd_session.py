@@ -77,13 +77,13 @@ def _cmd_inbox(line: str, ctx: CommandContext) -> CommandResult | None:
 
 
 @command("/p", "/project")
-def _cmd_p(line: str, ctx: CommandContext) -> CommandResult | None:
+def _cmd_p_pick(line: str, ctx: CommandContext) -> CommandResult | None:
     pick_project(ctx)
     return CommandResult()
 
 
 @command(args=("/p", "/project"))
-def _cmd_p(line: str, ctx: CommandContext) -> CommandResult | None:
+def _cmd_p_args(line: str, ctx: CommandContext) -> CommandResult | None:
     store = ctx.engine.store
     arg = line.split(maxsplit=1)[1].strip()
     if arg == "add" or arg.startswith("add "):
@@ -160,9 +160,56 @@ def _cmd_last(line: str, ctx: CommandContext) -> CommandResult | None:
     return CommandResult()
 
 
-@command("/c", "/chats", "/switch")
+@command("/c", "/chats", "/switch", args=("/chats", "/c", "/switch"))
 def _cmd_c(line: str, ctx: CommandContext) -> CommandResult | None:
-    pick_and_switch_session(ctx)
+    parts = line.split(maxsplit=2)
+    if len(parts) < 2:
+        pick_and_switch_session(ctx)
+        return CommandResult()
+
+    sub = parts[1].strip().lower()
+    rest = parts[2].strip() if len(parts) > 2 else ""
+    arg = line.split(maxsplit=1)[1].strip()
+    store = ctx.engine.store
+
+    if sub in ("archived", "arch"):
+        return _cmd_archived("/archived", ctx)
+    if sub == "unarchive" or sub == "restore":
+        return _cmd_unarchive("/unarchive", ctx)
+    if sub == "archive":
+        return _cmd_archive("/archive", ctx)
+    if sub == "recall":
+        return _cmd_recall(f"/recall {rest}".strip(), ctx)
+    if sub == "new":
+        return _cmd_new(f"/new {rest}".strip(), ctx)
+    if sub in ("list", "ls"):
+        chats = store.list_chats(ctx.cwd)
+        if not chats:
+            print(f"{C_MUTED}  no chats in {ctx.cwd.name}{RESET}")
+        else:
+            for c in chats:
+                mark = f"{C_ACCENT}▸{RESET}" if c.chat_id == ctx.chat_id else " "
+                print(f"  {mark} {c.title[:38]:<38}  {C_MUTED}{c.turns}t · {c.chat_id}{RESET}")
+        return CommandResult()
+
+    # Fuzzy-match active chats in the current project by title or chat_id
+    from agent_p_core.picker import fuzzy_match_score
+
+    best_chat = None
+    best_score = -10**9
+    for c in store.list_chats(ctx.cwd):
+        sc = fuzzy_match_score(arg, f"{c.title} {c.chat_id}")
+        if sc is not None and sc > best_score:
+            best_score = sc
+            best_chat = c
+    if best_chat is None:
+        print(f"{C_WARN}  no chat matching `{arg}` (try `/chats list`, `/chats archived`, or `/chats new`){RESET}")
+        return CommandResult()
+    ctx.chat_id = best_chat.chat_id
+    store.set_active_chat(ctx.cwd, ctx.chat_id, ctx.sessions.state)
+    _invalidate_toolbar_cache()
+    print(f"{C_ACCENT}  ▸ switched to {best_chat.title}{RESET}")
+    ctx.view.enter_session(ctx.cwd, ctx.chat_id, print)
     return CommandResult()
 
 
@@ -227,6 +274,29 @@ def _cmd_unarchive(line: str, ctx: CommandContext) -> CommandResult | None:
     return CommandResult()
 
 
+@command("/steer", args=("/steer",))
+def _cmd_steer(line: str, ctx: CommandContext) -> CommandResult | None:
+    prompt_text = line[6:].strip()
+    if not prompt_text:
+        skey = session_key(ctx.cwd, ctx.chat_id)
+        if ctx.runtime.is_running(skey):
+            mode_note = "live stream-json" if ctx.runtime.has_live_steer(skey) else "stop active run & resume"
+            print(f"{C_MUTED}  usage: /steer <instruction>  ({mode_note}){RESET}")
+        else:
+            print(f"{C_MUTED}  usage: /steer <instruction>  (stops active run and steers same chat){RESET}")
+        return CommandResult()
+    cfg = ctx.sessions.get_config(ctx.cwd, ctx.chat_id)
+    outcome = ctx.runtime.steer(ctx.cwd, ctx.chat_id, prompt_text, config=cfg)
+    _invalidate_toolbar_cache()
+    if outcome == "steered_live":
+        print(f"{C_ACCENT}  ↪ steered live into active run{RESET}")
+    elif outcome == "stop_and_steer":
+        print(f"{C_WARN}  ↪ stopped active run & steering same chat{RESET}")
+    else:
+        print(f"{C_ACCENT}  ▸ started in this chat{RESET}")
+    return CommandResult()
+
+
 @command("/queue", "/qu", args=("/queue", "/qu"))
 def _cmd_queue(line: str, ctx: CommandContext) -> CommandResult | None:
     parts = line.split(maxsplit=2)
@@ -241,6 +311,14 @@ def _cmd_queue(line: str, ctx: CommandContext) -> CommandResult | None:
             for idx_q, item in enumerate(q, 1):
                 prev = collapse(item.prompt).splitlines()[0][:64]
                 print(f"  {C_WARN}[{idx_q}]{RESET} {prev} {C_MUTED}({item.mode}){RESET}")
+    elif sub == "add" and len(parts) > 2 and parts[2].strip():
+        cfg = ctx.sessions.get_config(ctx.cwd, ctx.chat_id)
+        qmsg = ctx.sessions.enqueue(ctx.cwd, ctx.chat_id, parts[2].strip(), config=cfg)
+        qn = len(ctx.sessions.list_queue(ctx.cwd, ctx.chat_id))
+        _invalidate_toolbar_cache()
+        print(f"  {C_WARN}⋯ queued #{qn}:{RESET} {collapse(qmsg.prompt).splitlines()[0][:56]}")
+    elif sub == "steer" and len(parts) > 2 and parts[2].strip():
+        return _cmd_steer(f"/steer {parts[2].strip()}", ctx)
     elif sub == "run":
         if ctx.runtime.drain_next_queued(ctx.cwd, ctx.chat_id):
             print(f"{C_ACCENT}  ▸ started next queued message{RESET}")
@@ -258,7 +336,7 @@ def _cmd_queue(line: str, ctx: CommandContext) -> CommandResult | None:
         else:
             print(f"{C_WARN}  invalid index {parts[2]} (1..{len(q)}){RESET}")
     else:
-        print(f"{C_MUTED}  usage: /queue | /queue run | /queue rm <N> | /queue clear{RESET}")
+        print(f"{C_MUTED}  usage: /queue | add <text> | steer <text> | run | rm <N> | clear{RESET}")
     return CommandResult()
 
 
@@ -305,6 +383,68 @@ def _cmd_sub(line: str, ctx: CommandContext) -> CommandResult | None:
     _invalidate_toolbar_cache()
     print(f"{C_ACCENT}  ↳ subchat {sub_id} started on {agent or 'auto'} · result lands here · ^O to watch{RESET}")
     return CommandResult()
+
+
+@command("/brainstorm", args=("/brainstorm",))
+def _cmd_brainstorm(line: str, ctx: CommandContext) -> CommandResult | None:
+    """Start a lightweight isolated ideation subchat in architect mode (`/brainstorm [topic | back | promote]`)."""
+    from dataclasses import replace
+
+    from agent_p_core import subchat
+
+    arg = line[11:].strip()
+    low = arg.lower()
+    store = ctx.engine.store
+
+    if low == "back":
+        origin = subchat.origin_parent(store, ctx.cwd, ctx.chat_id)
+        if not origin or not subchat.is_brainstorm(store, ctx.cwd, ctx.chat_id):
+            print(f"{C_MUTED}  not inside a /brainstorm chat{RESET}")
+            return CommandResult()
+        ctx.chat_id = origin
+        store.set_active_chat(ctx.cwd, origin, ctx.sessions.state)
+        _invalidate_toolbar_cache()
+        print(f"{C_ACCENT}  ← returned to parent chat {store.get_chat_title(ctx.cwd, origin)}{RESET}")
+        ctx.view.enter_session(ctx.cwd, ctx.chat_id, print)
+        return CommandResult()
+
+    if low == "promote" or low.startswith("promote "):
+        origin = subchat.origin_parent(store, ctx.cwd, ctx.chat_id)
+        if not origin or not subchat.is_brainstorm(store, ctx.cwd, ctx.chat_id):
+            print(f"{C_MUTED}  run `/brainstorm promote` from inside a brainstorm chat{RESET}")
+            return CommandResult()
+        note = arg[7:].strip()
+        if not note:
+            turns = store.load_turns(ctx.cwd, chat_id=ctx.chat_id)
+            note = next((t.response.strip() for t in reversed(turns) if t.response.strip()), "")
+        if not note:
+            print(f"{C_WARN}  nothing to promote yet (send a brainstorm message or pass `/brainstorm promote <note>`){RESET}")
+            return CommandResult()
+        parent_turns = len(store.load_turns(ctx.cwd, chat_id=origin))
+        store.append_ledger_events(
+            ctx.cwd,
+            [StateEvent(parent_turns, "decision", f"brainstorm:{ctx.chat_id}", note[:220], "user")],
+            chat_id=origin,
+        )
+        ctx.chat_id = origin
+        store.set_active_chat(ctx.cwd, origin, ctx.sessions.state)
+        _invalidate_toolbar_cache()
+        print(f"{C_OK}  ✓ promoted brainstorm idea into parent chat ledger{RESET}")
+        ctx.view.enter_session(ctx.cwd, ctx.chat_id, print)
+        return CommandResult()
+
+    origin = subchat.origin_parent(store, ctx.cwd, ctx.chat_id) or ctx.chat_id
+    store.ensure_chat(ctx.cwd, origin)
+    bid = subchat.create_brainstorm_chat(store, ctx.cwd, origin, arg or "ideation")
+    pcfg = ctx.sessions.get_config(ctx.cwd, origin)
+    cfg = replace(pcfg, mode="architect")
+    ctx.sessions.set_config(ctx.cwd, bid, cfg)
+    ctx.chat_id = bid
+    store.set_active_chat(ctx.cwd, bid, ctx.sessions.state)
+    _invalidate_toolbar_cache()
+    print(f"{C_ACCENT}  ✦ isolated brainstorm `{bid}` [architect] · `/brainstorm back` or `promote` when done{RESET}")
+    ctx.view.enter_session(ctx.cwd, ctx.chat_id, print, show_recap=False)
+    return CommandResult(inline_prompt=arg or None)
 
 
 @command("/handoff", "/compact")

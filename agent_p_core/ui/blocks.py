@@ -14,6 +14,7 @@ from agent_p_core.ui.theme import (
     C_ACCENT,
     C_BRIGHT,
     C_DANGER,
+    C_FAINT,
     C_MUTED,
     C_OK,
     C_RULE,
@@ -60,35 +61,41 @@ _RANGE_RE = re.compile(r"(:\d+(?:-\d+)?)$")
 
 
 def _tool_head(verb: str, detail: str) -> tuple[str, str]:
-    """Icon + verb and detail, colored by how much the step can change: edits > runs > reads.
-    A run shows only `$ command`; a path keeps full text color with its `:lines` dimmed."""
+    """Greyed-out tool activity line (`│ ...`) so live tool calls clearly separate from main answer text."""
     if verb == "run":
-        return f"{C_ACCENT}${RESET}", (f" {C_TEXT}{detail}{RESET}" if detail else "")
+        return f"{C_MUTED}${RESET}", (f" {C_FAINT}{detail}{RESET}" if detail else "")
     if verb in ("edit", "write"):
-        return f"{C_WARN}✎ {verb}{RESET}", (f" {C_TEXT}{detail}{RESET}" if detail else "")
+        return f"{C_MUTED}✎ {verb}{RESET}", (f" {C_FAINT}{detail}{RESET}" if detail else "")
     if verb == "search":
-        return f"{C_MUTED}⌕ search{RESET}", (f" {C_MUTED}{detail}{RESET}" if detail else "")
+        return f"{C_MUTED}⌕ search{RESET}", (f" {C_FAINT}{detail}{RESET}" if detail else "")
     if not detail:
         return f"{C_MUTED}· {verb}{RESET}", ""
     m = _RANGE_RE.search(detail)
     path, rng = (detail[: m.start()], m.group(1)) if m and " " not in detail else (detail, "")
-    return f"{C_MUTED}· {verb}{RESET}", f" {C_TEXT}{path}{RESET}" + (f"{C_MUTED}{rng}{RESET}" if rng else "")
+    return f"{C_MUTED}· {verb}{RESET}", f" {C_FAINT}{path}{RESET}" + (f"{C_MUTED}{rng}{RESET}" if rng else "")
 
 
 _GUTTER = f"  {C_RULE}│{RESET} "
 
 
 def format_live_tool_line(ev: ToolEvent, width: int) -> str:
-    """One scrollback line per tool call as it happens, behind a thin gutter; cut to the window width."""
+    """One greyed-out scrollback line per tool call as it happens, including +ins -dels when edited."""
     detail = " ".join(ev.detail.split())
+    stat_parts = []
+    if getattr(ev, "ins", 0) > 0:
+        stat_parts.append(f"+{ev.ins}")
+    if getattr(ev, "dels", 0) > 0:
+        stat_parts.append(f"-{ev.dels}")
+    stat_suffix = f" {C_MUTED}{' '.join(stat_parts)}{RESET}" if stat_parts else ""
     head, det = _tool_head(ev.verb, detail)
-    line = f"{_GUTTER}{head}{det}"
+    line = f"{_GUTTER}{head}{det}{stat_suffix}"
     room = max(20, width - 1)
     if _vis_len(line) <= room:
         return line
-    keep = max(8, room - _vis_len(f"{_GUTTER}{head}") - 1)
+    stat_w = _vis_len(stat_suffix)
+    keep = max(8, room - _vis_len(f"{_GUTTER}{head}") - stat_w - 1)
     head, det = _tool_head(ev.verb, detail[: keep - 1] + "…")
-    return f"{_GUTTER}{head}{det}"
+    return f"{_GUTTER}{head}{det}{stat_suffix}"
 
 
 _CARD_MAX_FILES = 6
@@ -156,9 +163,9 @@ def format_turn_footer(out: TurnOutcome, width: int | None = None) -> str:
             rows.append(f"  {C_ACCENT}{n}{RESET} {C_TEXT}{_fit_plain(path, name_w):<{name_w}}{RESET}  {counts}")
         if len(files) > _CARD_MAX_FILES:
             rows.append(f"  {C_MUTED}+{len(files) - _CARD_MAX_FILES} more (/diff){RESET}")
-        hints += ["/open N" if len(files) > 1 else "/open", "/diff", "/undo"]
+        hints += ["/open N (/o)" if len(files) > 1 else "/open (/o)", "/diff (/d)", "/undo (/u)"]
         if out.worktree_path is not None:
-            hints.append("/apply")
+            hints.append("/apply (/ap)")
 
     chk = out.verdict.check
     if chk is not None:

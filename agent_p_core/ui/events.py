@@ -22,7 +22,7 @@ from agent_p_core.session import SessionManager, session_key
 from agent_p_core.ui.blocks import format_header, format_live_tool_line, format_turn_footer
 from agent_p_core.ui.dock import _invalidate_toolbar_cache, live_steps_enabled
 from agent_p_core.ui.text import _diff_changed_files, _is_narration, render_markdown_ansi, render_reply_ansi, strip_internal_tags, diff_stats
-from agent_p_core.ui.theme import C_MUTED, C_OK, C_RULE, C_TEXT, C_WARN, _format_duration
+from agent_p_core.ui.theme import C_FAINT, C_MUTED, C_OK, C_RULE, C_TEXT, C_WARN, _format_duration
 from agent_p_core.style import C_ERROR, RESET
 
 class ShellEventView:
@@ -152,7 +152,7 @@ class ShellEventView:
             cap = " ".join(re.sub(r"[`*_]", "", narration).split())
             room = max(20, cols - 8)
             cap = cap if len(cap) <= room else cap[: room - 1] + "…"
-            lines.append(f"  {C_RULE}│{RESET} {C_MUTED}⋯ {cap}{RESET}")
+            lines.append(f"  {C_RULE}│{RESET} {C_FAINT}⋯ {cap}{RESET}")
         lines.append(format_live_tool_line(ev, cols))
         text = "\n".join(lines)
         if skey not in self.live_run_open:
@@ -163,10 +163,12 @@ class ShellEventView:
             write_fn(text)
 
     def _emit_block(self, skey: str, markdown_text: str, is_active: bool, write_fn: Callable[[str], None]) -> None:
+        was_live = skey in self.live_run_open
         self.live_run_open.discard(skey)
         rendered = render_markdown_ansi(markdown_text)
         if rendered:
-            block = f"\n{rendered}"
+            prefix = f"  {C_RULE}╰─{RESET}\n" if was_live else ""
+            block = f"{prefix}\n{rendered}"
             self._record(skey, block)
             if is_active:
                 write_fn(block)

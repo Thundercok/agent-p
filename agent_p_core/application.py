@@ -104,14 +104,18 @@ class AgentPApplication:
             self._emit(on_event, "delta", text=text)
         def progress(tokens: int, exact: bool, step: int) -> None:
             self._emit(on_event, "progress", tokens=tokens, exact=exact, step=step)
-        def tool(step: int, verb: str, detail: str, tokens: int, exact: bool, elapsed: float) -> None:
+        def tool(step: int, verb: str, detail: str, tokens: int, exact: bool, elapsed: float,
+                 ins: int = 0, dels: int = 0) -> None:
             self._emit(on_event, "tool", step=step, verb=verb, detail=detail,
-                       tokens=tokens, exact=exact, elapsed=elapsed)
+                       tokens=tokens, exact=exact, elapsed=elapsed, ins=ins, dels=dels)
         def step(step_id: int, verb: str, summary: str, detail: str, status: str,
                  tokens: int, exact: bool, elapsed: float) -> None:
             self._emit(on_event, "step", step_id=step_id, verb=verb, summary=summary,
                        detail=detail, status=status, tokens=tokens, exact=exact, elapsed=elapsed)
         turn_fn = self.engine.execute_chat_turn
+        extra_kw: dict[str, Any] = {}
+        if request.steer_queue is not None:
+            extra_kw["steer_queue"] = request.steer_queue
         if request.split:
             from functools import partial
             turn_fn = partial(self.engine.execute_split, planner=request.split[0], editor=request.split[1])
@@ -120,7 +124,7 @@ class AgentPApplication:
             pinned_agent=request.pinned_agent, model=request.model, effort=request.effort,
             mode=request.mode, on_delta=delta, on_progress=progress, on_tool=tool,
             on_step=step, use_worktree=request.use_worktree, bypass_diet=request.bypass_diet,
-            cancel_event=request.cancel_event,
+            cancel_event=request.cancel_event, **extra_kw,
         )
         return ExecutionResponse("chat_turn", True, {"outcome": serialize_outcome(outcome),
                                   "chat_id": request.chat_id}, native_result=outcome)
