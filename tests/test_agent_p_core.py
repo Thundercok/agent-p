@@ -1011,7 +1011,7 @@ def test_execution_manager_concurrent_queue_cancel_and_view_replay(tmp_path: Pat
 
     out_p1: list[str] = []
     view.drain_events(session_key(p1, "c1"), out_p1.append)
-    assert any("proj2" in ln and "ready" in ln for ln in out_p1)
+    assert any("proj2" in ln and "ready" in ln for ln in out_p1), f"events={out_p1!r}; last_errors={rt._last_errors!r}"
     assert sm.is_unread(p2, "c2") is True
 
     # Switching to p2 replays the unread reply and clears unread
