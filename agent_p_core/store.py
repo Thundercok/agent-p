@@ -40,6 +40,7 @@ class WakeupState:
     active_chats: dict[str, str] | None = None
     conversation_ids: dict[str, str] | None = None
     model_efforts: dict[str, str] | None = None
+    pending_worktrees: dict[str, dict[str, str]] | None = None
 
 
 @dataclass(frozen=True)
@@ -155,6 +156,11 @@ class WorkspaceStore(QuotaCache):
                 active_chats={str(k): str(v) for k, v in ac.items()} if isinstance(ac, dict) else {},
                 conversation_ids={str(k): str(v) for k, v in cids.items()} if isinstance(cids, dict) else {},
                 model_efforts={str(k): str(v) for k, v in me.items()} if isinstance(me, dict) else {},
+                pending_worktrees={
+                    str(k): {str(rk): str(rv) for rk, rv in value.items()}
+                    for k, value in data.get("pending_worktrees", {}).items()
+                    if isinstance(value, dict)
+                } if isinstance(data.get("pending_worktrees"), dict) else {},
             )
         except Exception:
             return WakeupState(recent_projects=[], active_chats={}, conversation_ids={}, model_efforts={})
@@ -206,6 +212,7 @@ class WorkspaceStore(QuotaCache):
                     "active_chats": state.active_chats or {},
                     "conversation_ids": state.conversation_ids or {},
                     "model_efforts": state.model_efforts or {},
+                    "pending_worktrees": state.pending_worktrees or {},
                 },
             )
 
