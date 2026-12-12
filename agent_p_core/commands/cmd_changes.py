@@ -335,6 +335,11 @@ def _cmd_apply(line: str, ctx: CommandContext) -> CommandResult | None:
         print(f"{C_MUTED}  no pending worktree diff to apply for this session{RESET}")
         return CommandResult()
     wt_path, wt_branch, wt_diff = wt_info
+    wt_status = ctx.sessions.last_worktree_status(ctx.cwd, ctx.chat_id)
+    if wt_status == "missing":
+        print(f"{C_ERROR}  ! worktree directory is missing; the saved patch is still available below{RESET}")
+    elif wt_status == "invalid":
+        print(f"{C_ERROR}  ! worktree path is invalid; the saved patch is still available below{RESET}")
     nf, ins, dels = diff_stats(wt_diff)
     print(f"  {C_ACCENT}worktree {wt_branch}:{RESET} {nf} file(s) {C_OK}+{ins}{RESET} {C_ERROR}-{dels}{RESET}")
     _print_color_diff(wt_diff[:4000])

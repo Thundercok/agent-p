@@ -60,18 +60,54 @@ class SessionManager:
         self._lock = threading.RLock()
         self._drafts: dict[str, str] = {}
         self._last_worktrees: dict[str, tuple[Path, str, str]] = {}
+        for key, record in (self.state.pending_worktrees or {}).items():
+            if not isinstance(record, dict):
+                continue
+            project = record.get("project_dir")
+            path = record.get("path")
+            branch = record.get("branch")
+            diff = record.get("diff")
+            if all(isinstance(value, str) for value in (project, path, branch, diff)):
+                self._last_worktrees[key] = (Path(path), branch, diff)
 
     def set_last_worktree(self, project_dir: Path, chat_id: str, wt_path: Path, branch: str, diff: str) -> None:
         with self._lock:
-            self._last_worktrees[session_key(project_dir, chat_id)] = (wt_path, branch, diff)
+            key = session_key(project_dir, chat_id)
+            self._last_worktrees[key] = (wt_path, branch, diff)
+            pending = dict(self.state.pending_worktrees or {})
+            pending[key] = {
+                "project_dir": str(project_dir.resolve()),
+                "path": str(wt_path),
+                "branch": branch,
+                "diff": diff,
+            }
+            self.state.pending_worktrees = pending
+            self.store.save_state(self.state)
 
     def get_last_worktree(self, project_dir: Path, chat_id: str) -> tuple[Path, str, str] | None:
         with self._lock:
             return self._last_worktrees.get(session_key(project_dir, chat_id))
 
+    def last_worktree_status(self, project_dir: Path, chat_id: str) -> str:
+        """Return available, missing, or invalid without modifying or deleting the worktree."""
+        pending = self.get_last_worktree(project_dir, chat_id)
+        if pending is None:
+            return "none"
+        path = pending[0]
+        if not path.exists():
+            return "missing"
+        if not path.is_dir() or not (path / ".git").is_file():
+            return "invalid"
+        return "available"
+
     def clear_last_worktree(self, project_dir: Path, chat_id: str) -> None:
         with self._lock:
-            self._last_worktrees.pop(session_key(project_dir, chat_id), None)
+            key = session_key(project_dir, chat_id)
+            self._last_worktrees.pop(key, None)
+            pending = dict(self.state.pending_worktrees or {})
+            pending.pop(key, None)
+            self.state.pending_worktrees = pending
+            self.store.save_state(self.state)
 
     def get_config(self, project_dir: Path, chat_id: str) -> SessionConfig:
         with self._lock:
