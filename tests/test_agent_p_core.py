@@ -1654,4 +1654,24 @@ def test_missing_pending_worktree_keeps_saved_diff_after_restart(tmp_path: Path)
     restored = restarted.get_last_worktree(project, "chat-1")
 
     assert restored == (missing_worktree, "agent-p-removed", "recoverable diff")
+    assert restarted.last_worktree_status(project, "chat-1") == "missing"
     assert not missing_worktree.exists()
+
+
+
+def test_pending_worktree_status_marks_non_git_directory_invalid_without_deleting(tmp_path: Path) -> None:
+    from agent_p_core.config import WakeupConfig
+    from agent_p_core.session import SessionManager
+    from agent_p_core.store import WorkspaceStore
+
+    project = tmp_path / "project"
+    project.mkdir()
+    invalid_worktree = tmp_path / "worktrees" / "not-a-worktree"
+    invalid_worktree.mkdir(parents=True)
+    store = WorkspaceStore(WakeupConfig(state_dir=tmp_path / "state"))
+    manager = SessionManager(store, store.load_state())
+    manager.set_last_worktree(project, "chat-1", invalid_worktree, "agent-p-invalid", "saved diff")
+
+    assert manager.last_worktree_status(project, "chat-1") == "invalid"
+    assert invalid_worktree.is_dir()
+    assert manager.get_last_worktree(project, "chat-1") is not None
