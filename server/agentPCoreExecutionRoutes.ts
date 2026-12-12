@@ -11,6 +11,11 @@ import {
   type PythonRunnerConfig,
   type createAgentPCoreExecutors,
 } from './agentPCoreExecutors.ts';
+import {
+  buildStubCoreRunResult,
+  isStubModeEnabled,
+  streamStubCoreRun,
+} from './stubMode.ts';
 
 const execFileAsync = promisify(execFile);
 
@@ -106,6 +111,12 @@ export function registerAgentPCoreExecutionRoutes(
     }
 
     const { prompt, pinnedAgent, raceAgents, model, effort, mode, bypassDiet } = parsed;
+
+    if (isStubModeEnabled()) {
+      res.json(buildStubCoreRunResult({ prompt, pinnedAgent, raceAgents, mode }));
+      return;
+    }
+
     const script = buildAgentPCoreRunScript(false);
 
     const result = await runAgentPCorePython(
@@ -156,13 +167,29 @@ export function registerAgentPCoreExecutionRoutes(
     };
 
     const controller = new AbortController();
-    req.on('close', () => {
+    res.on('close', () => {
       if (!res.writableEnded) {
         controller.abort();
       }
     });
 
     const { prompt, pinnedAgent, raceAgents, model, effort, mode, bypassDiet } = parsed;
+
+    if (isStubModeEnabled()) {
+      await streamStubCoreRun({
+        prompt,
+        pinnedAgent,
+        raceAgents,
+        mode,
+        writeSse,
+        signal: controller.signal,
+      });
+      if (!res.writableEnded) {
+        res.end();
+      }
+      return;
+    }
+
     const script = buildAgentPCoreRunScript(true);
 
     const result = await runAgentPCorePythonStream(

@@ -97,11 +97,11 @@ def missed_turns_prompt(user_prompt: str, missed: list[SessionTurn]) -> str:
     return "[MISSED TURNS FROM OTHER AGENTS]\n" + "\n\n".join(blocks) + f"\n[/MISSED TURNS]\n\nCurrent user request:\n{user_prompt}"
 
 
-def frame_prompt(prompt: str, mode: str, *, radar_block: str = "", job_hint: str = "") -> str:
+def frame_prompt(prompt: str, mode: str, *, radar_block: str = "") -> str:
     """Frame prompt in cache-friendly order: invariant reply style FIRST, volatile mode/radar near the tail."""
     reply_style = os.environ.get("WAKEUP_REPLY_STYLE", DEFAULT_REPLY_STYLE).strip()
     mode_notice = _MODE_PREFIX.get(mode, "")
-    tail_additions = [p for p in (mode_notice, radar_block.strip(), job_hint) if p]
+    tail_additions = [p for p in (mode_notice, radar_block.strip()) if p]
 
     body = prompt
     if tail_additions:

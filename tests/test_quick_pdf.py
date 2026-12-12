@@ -14,7 +14,6 @@ from PyQt6.QtGui import QFont, QGuiApplication
 from PyQt6.QtQuick import QQuickItem, QQuickView
 from PyQt6.QtTest import QTest
 
-from agent_p.engine.page_finder_link import page_finder
 from agent_p.ui.quick_pdf_controller import QuickPDFController
 from agent_p.ui.quick_app import bind_desk_window
 from tests.test_selected_pdf import write_pdf
@@ -88,7 +87,6 @@ def controller(app):
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
-@pytest.mark.skipif(page_finder is None, reason="page-finder repo not present")
 def test_real_qml_search_read_copy_back_error_and_draft(app, controller, tmp_path):
     path = write_pdf(tmp_path / "Tài liệu #1.pdf", [""] + ["Intro"] * 28 + ["Binary search uses log n comparisons. Binary search is fast."])
     copied = []
@@ -631,7 +629,6 @@ def test_source_metadata_title_and_composer_footer_presentation(app, controller,
         view.close()
 
 
-@pytest.mark.skipif(page_finder is None, reason="page-finder repo not present")
 def test_search_hit_opens_matched_excerpt_mode_suite(app, controller, tmp_path):
     """Test Build 2026.10.24.12: Search hit opens matched excerpt view, highlights keyword, copies snippet, and toggles visual page."""
     path = write_pdf(tmp_path / "MatchDoc.pdf", [
