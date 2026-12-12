@@ -8,6 +8,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from agent_p_core.bootstrap import initialize as initialize_core
 from agent_p_core.config import load_config
 from agent_p_core.engine import WakeupEngine
 from agent_p_core.execution_contracts import ExecutionEvent, ExecutionRequest, ExecutionResponse, EventHandler
@@ -165,6 +166,7 @@ class AgentPApplication:
 
 def main() -> int:
     """Process adapter for the existing Express bridge; stdout is a versioned event stream plus final JSON."""
+    initialize_core()
     try:
         payload = json.loads(sys.stdin.read() or "{}")
         race_agents = tuple(payload.get("raceAgents") or ())
