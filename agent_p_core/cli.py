@@ -6,6 +6,7 @@ import os
 import sys
 from pathlib import Path
 
+from agent_p_core.bootstrap import initialize as initialize_core
 from agent_p_core.adapters.base import Budget
 from agent_p_core.config import load_config
 from agent_p_core.engine import WakeupEngine
@@ -157,6 +158,7 @@ def cmd_run(engine: WakeupEngine, args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    initialize_core()
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     if raw_argv[:1] == ["job"]:
         from agent_p_core import jobs
