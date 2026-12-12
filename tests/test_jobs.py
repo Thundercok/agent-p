@@ -1,3 +1,4 @@
+import json
 import os
 import time
 
@@ -76,7 +77,7 @@ def test_dead_supervisor_is_reported_as_lost_once(tmp_path, monkeypatch):
     jobs_dir.mkdir()
     path = jobs_dir / "deadbeef.json"
     path.write_text(
-        __import__("json").dumps(
+        json.dumps(
             _job_record("deadbeef", status="running", pid=987654321, exit_code=None, finished=None)
         ),
         encoding="utf-8",
