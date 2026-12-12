@@ -4,6 +4,7 @@ import { formatApiError, getAiClient, getGeminiApiKey } from './gemini.ts';
 import { recordPrepaidUsage } from './localStore.ts';
 import { isWebDietPaused, recordWebDietSavings } from './dietStore.ts';
 import { optimizeChatTurnForCacheAndDiet } from '../src/engine/tokenDiet.ts';
+import { isStubModeEnabled, streamStubChatResponse } from './stubMode.ts';
 import type { AiRoutesDeps } from './aiRoutes.ts';
 
 export function registerChatStreamRoute(app: Express, deps: AiRoutesDeps): void {
@@ -50,6 +51,61 @@ export function registerChatStreamRoute(app: Express, deps: AiRoutesDeps): void 
     }
 
     const effBypass = Boolean(body.bypassDiet) || isWebDietPaused();
+
+    if (isStubModeEnabled()) {
+      let disconnected = false;
+      res.on('close', () => {
+        if (!res.writableEnded) {
+          disconnected = true;
+        }
+      });
+      const latestUserMsg = cleanedMessages[cleanedMessages.length - 1]?.content || '';
+      const rawMode = typeof body.mode === 'string' ? body.mode.trim().toLowerCase() : 'build';
+      const projectName =
+        body.projectContext?.projectName?.trim() || body.projectName?.trim() || 'Local Workspace';
+      const normalizedAttachments = Array.isArray(body.attachments)
+        ? body.attachments.slice(0, 6)
+        : [
+            ...(Array.isArray(body.images) ? body.images : []),
+            ...(Array.isArray(body.textExcerpts)
+              ? body.textExcerpts.map((e) => ({ name: e.name, textExcerpt: e.excerpt }))
+              : []),
+          ].slice(0, 6);
+      const attachmentNames = normalizedAttachments
+        .map((a) => (typeof a.name === 'string' ? a.name.trim() : ''))
+        .filter(Boolean);
+      const rawDocNames = body.projectContext?.docNames ?? body.docNames;
+      const docSummary =
+        Array.isArray(rawDocNames) && rawDocNames.length > 0
+          ? rawDocNames.slice(0, 8).join(', ')
+          : 'none';
+      const dietRes = optimizeChatTurnForCacheAndDiet({
+        messages: cleanedMessages,
+        attachments: normalizedAttachments,
+        projectName,
+        mode: rawMode,
+        docSummary,
+        bypassDiet: effBypass,
+      });
+
+      await streamStubChatResponse({
+        res,
+        prompt: latestUserMsg,
+        mode: rawMode,
+        projectName,
+        attachmentNames,
+        bypassDiet: effBypass,
+        dietSummary: {
+          savedTokens: dietRes.totalSavedTokens,
+          dedupSavedTokens: dietRes.dedupSavedTokens,
+          sliceSavedTokens: dietRes.sliceSavedTokens,
+          logSavedTokens: dietRes.logSavedTokens,
+          events: dietRes.events,
+        },
+        isDisconnected: () => disconnected,
+      });
+      return;
+    }
 
     const activeLaneHint =
       typeof body.projectContext?.activeLane === 'string' &&

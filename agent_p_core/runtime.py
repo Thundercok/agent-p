@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Union
 
-from agent_p_core import jobs
 from agent_p_core.outcomes import TurnOutcome
 
 from agent_p_core.engine import WakeupEngine
@@ -326,18 +325,6 @@ class ExecutionManager:
         )
         return "started", None, attached
 
-    def deliver_finished_jobs(self) -> int:
-        """Send each finished `p job` back to its chat: at once when the chat is idle, else behind the running turn."""
-        sent = 0
-        for record in jobs.claim_finished(self.engine.cfg.state_dir / "jobs"):
-            proj = Path(record["project"])
-            if not proj.is_dir():
-                continue
-            self.sessions.enqueue(proj.resolve(), record["chat_id"], jobs.result_message(record))
-            self.drain_next_queued(proj, record["chat_id"])
-            sent += 1
-        return sent
-
     def drain_next_queued(self, project_dir: Path, chat_id: str) -> bool:
         proj = project_dir.resolve()
         skey = session_key(proj, chat_id)
@@ -475,24 +462,23 @@ class ExecutionManager:
                 turn_fn = self.engine.execute_chat_turn
                 if split:
                     turn_fn = partial(self.engine.execute_split, planner=split[0], editor=split[1])
-                with jobs.for_chat(self.engine.cfg.state_dir, project_dir, chat_id):
-                    outcome = turn_fn(
-                        expanded_prompt,
-                        project_dir,
-                        chat_id,
-                        self.sessions.state,
-                        pinned_agent=cfg.agent,
-                        model=cfg.model,
-                        effort=cfg.effort,
-                        mode=cfg.mode,
-                        on_delta=_on_delta,
-                        on_progress=_on_progress,
-                        on_tool=_on_tool,
-                        on_step=_on_step,
-                        use_worktree=use_worktree,
-                        cancel_event=cancel_ev,
-                        bypass_diet=bypass_diet,
-                    )
+                outcome = turn_fn(
+                    expanded_prompt,
+                    project_dir,
+                    chat_id,
+                    self.sessions.state,
+                    pinned_agent=cfg.agent,
+                    model=cfg.model,
+                    effort=cfg.effort,
+                    mode=cfg.mode,
+                    on_delta=_on_delta,
+                    on_progress=_on_progress,
+                    on_tool=_on_tool,
+                    on_step=_on_step,
+                    use_worktree=use_worktree,
+                    cancel_event=cancel_ev,
+                    bypass_diet=bypass_diet,
+                )
                 if outcome.worktree_path is not None and outcome.result.diff.strip():
                     self.sessions.set_last_worktree(
                         project_dir, chat_id, outcome.worktree_path, outcome.worktree_branch or "", outcome.result.diff

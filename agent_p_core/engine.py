@@ -28,7 +28,6 @@ from agent_p_core.ledger import extract_diff_events, extract_ollama_events, rend
 from agent_p_core.outcomes import HandoffOutcome, RouteDecision, RuntimeStatus, TurnOutcome, denied_dicts, score_candidate
 from agent_p_core.log_compressor import estimate_tokens
 from agent_p_core.prompt_cache import clear_session_fingerprints, deduplicate_history_turns
-from agent_p_core import jobs
 from agent_p_core.prompting import check_fix_prompt, edit_prompt_from_plan, build_contextual_prompt, frame_prompt, missed_turns_prompt
 from agent_p_core.resource_policy import classify_task, policy_enabled, skips_in_default_pass
 from agent_p_core.rolling_summary import fold_turns
@@ -501,9 +500,7 @@ class WakeupEngine:
             radar_labels = [f"{h.rel_path}#{h.symbol}" if h.symbol else h.rel_path for h in r_hits[:2]]
 
         context_prompt = full_prompt
-        # Claude lanes only: they spawn per turn, so the job variables always name this chat (warm lanes may not).
-        job_hint = jobs.prompt_hint() if agent in ("claude", "claude_code") and mode == "build" and not use_worktree else ""
-        full_prompt = frame_prompt(full_prompt, mode, radar_block=radar_block, job_hint=job_hint)
+        full_prompt = frame_prompt(full_prompt, mode, radar_block=radar_block)
         turn_breakdown = _prompt_breakdown(prompt, context_prompt, radar_block, full_prompt)
 
         eff_conv_arg = conv_id if conv_id else ("__NEW__" if agent in ("claude", "claude_code") else None)

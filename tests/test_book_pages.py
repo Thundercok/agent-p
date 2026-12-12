@@ -5,15 +5,11 @@ from pypdf.constants import PageLabelStyle
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from agent_p.crawler.db import Database
-from agent_p.engine.page_finder_link import page_finder
 from agent_p.engine.assistant_runtime import AssistantRuntime, ModelDecision
 from agent_p.kernel.capabilities import build_default_registry
 from agent_p.kernel.contracts import ArtifactStore
 from agent_p.kernel.dispatcher import ActionDispatcher
 from agent_p.kernel.view_spec import StandardViewProvider, validate_view_spec
-
-
-pytestmark = pytest.mark.skipif(page_finder is None, reason="page-finder repo not present")
 
 
 def write_pdf(path, texts, password=None):

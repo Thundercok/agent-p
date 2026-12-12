@@ -53,11 +53,6 @@ def popen(args, **kw) -> subprocess.Popen:
         project_env = current_env()
         if project_env is not None:
             kw["env"] = project_env
-    from agent_p_core.jobs import env_vars
-
-    job_env = env_vars()
-    if job_env:
-        kw["env"] = {**(kw.get("env") or os.environ), **job_env}
     child = subprocess.Popen(args, **kw)
     token = start_token(child.pid)
     if not token:
