@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import { createApp } from '../server.ts';
 import { resolveContainedPath } from './env.ts';
-import { parseAgentPCoreRunBody, sanitizeArgv } from './agentPCoreExecutors.ts';
+import { buildAgentPCoreRunScript, parseAgentPCoreRunBody, sanitizeArgv } from './agentPCoreExecutors.ts';
 
 test('sanitizeArgv enforces CLI allowlist, length bounds, and ask-file containment', () => {
   const valid = sanitizeArgv(['status', '--json']);
@@ -309,4 +309,13 @@ test('Stubs Mode serves chat SSE, single/race runs, Q&A, translation, and status
   const trBody = (await trRes.json()) as { source: string; translatedText: string };
   assert.equal(trBody.source, 'stub');
   assert.match(trBody.translatedText, /Local workspace test/);
+});
+
+test('Web Desk execution bridge delegates to the shared application entry point', () => {
+  const jsonScript = buildAgentPCoreRunScript(false);
+  const streamScript = buildAgentPCoreRunScript(true);
+  assert.match(jsonScript, /from agent_p_core\.application import main/);
+  assert.match(streamScript, /AGENT_P_EMIT_EVENTS/);
+  assert.doesNotMatch(jsonScript, /WakeupEngine|execute_once|ThreadPoolExecutor/);
+  assert.doesNotMatch(streamScript, /WakeupEngine|execute_once|ThreadPoolExecutor/);
 });

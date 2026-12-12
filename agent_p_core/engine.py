@@ -747,14 +747,47 @@ class WakeupEngine:
         prompt: str,
         workdir: Path,
         budget: Budget | None = None,
+        *,
+        on_event=None,
+        model: str | None = None,
+        effort: str | None = None,
+        mode: str = "build",
     ) -> tuple[list[TurnOutcome], TurnOutcome]:
+        completed = 0
+        lock = threading.Lock()
+        total = len(agents)
+        if on_event:
+            on_event({"phase": "worktree", "detail": f"preparing {total} isolated worktrees", "completedLanes": 0, "totalLanes": total})
+
+        def run_lane(agent: str) -> TurnOutcome:
+            nonlocal completed
+            started = __import__("time").monotonic()
+            if on_event:
+                on_event({"phase": "running", "lane": agent, "laneStatus": "running", "detail": f"{agent}: executing in worktree", "completedLanes": completed, "totalLanes": total})
+            def progress(tokens, exact, step):
+                if on_event:
+                    on_event({"phase": "running", "lane": agent, "laneStatus": "running", "detail": f"{agent}: {tokens} tokens", "completedLanes": completed, "totalLanes": total})
+            def tool(step, verb, detail, tokens, exact, elapsed):
+                if on_event:
+                    on_event({"phase": "running", "lane": agent, "laneStatus": "running", "detail": f"{agent}: {verb} {detail}".strip(), "completedLanes": completed, "totalLanes": total})
+            def step(step_id, verb, summary, detail, status, tokens, exact, elapsed):
+                if on_event:
+                    clean = (summary or detail or verb).strip().splitlines()[0][:64]
+                    on_event({"phase": "running", "lane": agent, "laneStatus": "running", "detail": f"{agent}: {clean}", "completedLanes": completed, "totalLanes": total})
+            outcome = self.execute_once(agent, prompt, workdir, budget, model, True, False, None, False,
+                                        effort=effort, mode=mode, on_progress=progress, on_tool=tool, on_step=step)
+            with lock:
+                completed += 1
+                done = completed
+            if on_event:
+                on_event({"phase": "verifying" if done >= total else "running", "lane": agent, "laneStatus": "done" if outcome.result.exit_code == 0 else "error", "verdict": outcome.verdict.status, "seconds": round(__import__("time").monotonic() - started, 2), "detail": f"{agent}: {outcome.verdict.status}", "completedLanes": done, "totalLanes": total})
+            return outcome
+
         with ThreadPoolExecutor(max_workers=len(agents)) as pool:
-            futs = [
-                pool.submit(self.execute_once, ag, prompt, workdir, budget, None, True, False, None, False)
-                for ag in agents
-            ]
-            outcomes = [f.result() for f in futs]
+            outcomes = [f.result() for f in [pool.submit(run_lane, agent) for agent in agents]]
         winner = max(outcomes, key=score_candidate)
+        if on_event:
+            on_event({"phase": "verifying", "detail": "scoring verified candidates", "completedLanes": total, "totalLanes": total})
         for o in outcomes:
             if o is not winner and o.worktree_path is not None and o.worktree_branch is not None:
                 cleanup_worktree(TaskWorktree(workdir, o.worktree_path, o.worktree_branch))
