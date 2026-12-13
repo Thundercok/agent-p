@@ -35,7 +35,7 @@ def _safe_history(path: str):
 
 @dataclass
 class PromptAction:
-    kind: Literal["submit", "switch", "last", "project", "agent", "pin", "ref", "new", "archive", "clear", "eof"]
+    kind: Literal["submit", "switch", "last", "clear", "eof"]
     text: str = ""
 
 
@@ -66,7 +66,7 @@ class TerminalPrompter:
         self._active_chat_id = "default"
 
         def _save_draft_and_exit(
-            ev, kind: Literal["switch", "last", "project", "agent", "ref", "new", "archive", "clear"]
+            ev, kind: Literal["switch", "last", "clear"]
         ) -> None:
             self.sessions.set_draft(self._active_project, self._active_chat_id, ev.current_buffer.text)
             ev.app.exit(result=PromptAction(kind=kind))
@@ -94,15 +94,6 @@ class TerminalPrompter:
             else:
                 ev.current_buffer.reset()
 
-        def _toggle_steps_key(ev) -> None:
-            dock._STEPS_EXPANDED = not dock._STEPS_EXPANDED
-            ev.app.invalidate()
-
-        def _pin_draft_and_exit(ev) -> None:
-            txt = ev.current_buffer.text
-            self.sessions.set_draft(self._active_project, self._active_chat_id, txt)
-            ev.app.exit(result=PromptAction(kind="pin", text=txt))
-
         def _pending_ask():
             return self.view.pending_ask.get(session_key(self._active_project, self._active_chat_id))
 
@@ -126,19 +117,15 @@ class TerminalPrompter:
         for _n in range(1, 10):
             _bind_ask_key(_n)
         kb.add("c-c")(_handle_ctrl_c)
-        kb.add("c-e")(_toggle_steps_key)
         kb.add("s-tab")(_toggle_mode_key)
         kb.add("c-o")(lambda ev: _save_draft_and_exit(ev, "switch"))
         kb.add("c-^")(lambda ev: _save_draft_and_exit(ev, "last"))  # vim's alternate-file key (Ctrl-6)
-        kb.add("c-p")(lambda ev: _save_draft_and_exit(ev, "project"))
-        kb.add("c-a")(lambda ev: _save_draft_and_exit(ev, "agent"))
-        kb.add("c-g")(_pin_draft_and_exit)
-        kb.add("c-f")(lambda ev: _save_draft_and_exit(ev, "ref"))
-        kb.add("c-n")(lambda ev: _save_draft_and_exit(ev, "new"))
-        kb.add("c-x")(lambda ev: _save_draft_and_exit(ev, "archive"))
         kb.add("c-l")(lambda ev: _save_draft_and_exit(ev, "clear"))
         kb.add("escape", "enter")(lambda ev: ev.current_buffer.insert_text("\n"))
         kb.add("c-j")(lambda ev: ev.current_buffer.insert_text("\n"))
+        # ^A ^E ^P ^N ^F ^G ^X keep their readline meaning. ^X^E opens the prompt in $VISUAL/$EDITOR and puts the
+        # edited text back without sending it, so a prompt that starts an agent turn is always read once more.
+        kb.add("c-x", "c-e")(lambda ev: ev.current_buffer.open_in_editor())
 
         engine.cfg.state_dir.mkdir(parents=True, exist_ok=True)
         self.session = PromptSession(
@@ -221,7 +208,7 @@ class TerminalPrompter:
 
         def _placeholder_ansi() -> ANSI:
             if self.runtime.is_running(skey):
-                keys = "^C stop" if dock.live_steps_enabled() else "^C stop · ^E toggle steps"
+                keys = "^C stop" if dock.live_steps_enabled() else "^C stop · /steps toggles steps"
                 verb = "Steer live or queue" if self.runtime.has_live_steer(skey) else "Stop & steer, or queue"
                 return ANSI(f"{C_FAINT}{verb} while agent works… ({keys}){RESET}")
             ask = self.view.pending_ask.get(skey)
@@ -230,7 +217,7 @@ class TerminalPrompter:
                 return ANSI(f"{C_FAINT}press {'1' if k == 1 else f'1–{k}'} to answer · or type a reply{RESET}")
             if self.sessions.get_last_worktree(self._active_project, chat_id) is not None:
                 return ANSI(f"{C_FAINT}Background worktree diff ready — /apply to merge, or ask anything…{RESET}")
-            return ANSI(f"{C_FAINT}Ask anything · ⇧Tab mode · ^A agent · ^O chats · ^G pin · /? help{RESET}")
+            return ANSI(f"{C_FAINT}Ask anything · ⇧Tab mode · ^O chats · @ file · /agent · /? help{RESET}")
 
         def _toolbar_ansi() -> ANSI:
             cfg = self.sessions.get_config(self._active_project, chat_id)

@@ -15,7 +15,7 @@ class Lane:
     binary: str
     default_model: str | None = None        # what the lane runs when the session pins no model
     models: tuple[str, ...] = ()            # further /model suggestions after the default
-    pickable: bool = True                   # offered in the ^A agent list
+    pickable: bool = True                   # offered in the /agent list
 
 
 LANES: tuple[Lane, ...] = (

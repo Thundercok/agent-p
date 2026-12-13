@@ -15,7 +15,6 @@ from agent_p_core.commands import (
     _browse_folders,
     _build_completer,
     dispatch_command,
-    pin_prompt_slices_async,
 )
 from agent_p_core.commands.dispatch import dispatch_command_async
 from agent_p_core.commands.types import TURBO_MAX_STEPS
@@ -364,6 +363,9 @@ async def _run_interactive(ctx: CommandContext) -> int:
     prompter = TerminalPrompter(ctx.engine, ctx.sessions, ctx.runtime, ctx.view, _build_completer())
     ctx.view.enter_session(ctx.cwd, ctx.chat_id, print)
     _notice_once(ctx, "ctrl-t", "^T now swaps two letters, as in your shell · ⇧Tab changes mode")
+    _notice_once(ctx, "readline-keys",
+                 "^A ^E ^P ^N ^F ^G ^X now edit text as in your shell · use /agent /steps /p /new /pin /archive, "
+                 "@ for files · ^X^E opens the prompt in $EDITOR")
 
     while True:
         skey_now = session_key(ctx.cwd, ctx.chat_id)
@@ -397,20 +399,9 @@ async def _run_interactive(ctx: CommandContext) -> int:
             return _graceful_exit(ctx)
 
         ctx.confirm_exit = False
-        key_line = {"switch": "/c", "last": "/-", "project": "/p", "agent": "/agent", "ref": "/ref"}.get(action.kind)
-        if key_line:                    # ^O ^P ^A take the same route as typing the command
+        key_line = {"switch": "/c", "last": "/-"}.get(action.kind)
+        if key_line:                    # ^O and Ctrl-^ take the same route as typing the command
             await dispatch_command_async(key_line, ctx)
-            continue
-        if action.kind == "pin":
-            await pin_prompt_slices_async(ctx, action.text, for_draft=True)
-            continue
-        if action.kind == "new":
-            ctx.chat_id = ctx.engine.store.create_chat(ctx.cwd, ctx.sessions.state)
-            _invalidate_toolbar_cache()
-            ctx.view.enter_session(ctx.cwd, ctx.chat_id, print)
-            continue
-        if action.kind == "archive":
-            dispatch_command("/archive", ctx)
             continue
         if action.kind == "clear":
             dispatch_command("/clear", ctx)

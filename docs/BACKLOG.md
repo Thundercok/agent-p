@@ -6,7 +6,7 @@ Items agreed but not yet scheduled. Newest first.
 
 ### Status check against the code (main 70bcd95)
 - Done since they were logged: `/projects` (2026-12-09), `/brainstorm` (2026-12-11), the `token_diet.py` split (2026-12-08), lean Claude settings (2026-12-10). Marked below.
-- Still open: the remaining readline keys (2026-12-10), the real-DB reranker latency test (2026-12-06). `ARCHITECTURE.md` for `agent_p/` vs `agent_p_core/` and the agy `/usage` reset times were done later the same day.
+- Still open: the real-DB reranker latency test (2026-12-06). `ARCHITECTURE.md` for `agent_p/` vs `agent_p_core/`, the agy `/usage` reset times and the remaining readline keys were done later the same day.
 - Grown back: `engine.py` is 851 lines (529 after the 2026-12-08 split), `store.py` 720 (586).
 
 ### CI (done)
@@ -26,7 +26,7 @@ Items agreed but not yet scheduled. Newest first.
 
 ## 2026-12-10
 
-### Free the shell's standard editing keys (planned, not started)
+### Free the shell's standard editing keys (done 2026-12-13)
 - Goal: Agent-P's prompt behaves like bash/zsh (readline) and Claude Code, so habits carry over both ways.
 - Keep: ^C stop · ^D quit · ^L clear · ^R history search · ^J newline · Shift+Tab mode · ^O switcher · Ctrl-^ and `/-` previous chat.
 - Give back to readline, move Agent-P's action to a slash command:
@@ -43,6 +43,7 @@ Items agreed but not yet scheduled. Newest first.
 
 - Also: add ^X^E (edit prompt in `$EDITOR`); update the dock key hints and `/help`.
 - Risk: muscle memory for ^A/^P. Ship with a one-time notice listing the moves.
+- Done 2026-12-13: ^A ^E ^P ^N ^F ^G ^X are no longer bound in `agent_p_core/ui/prompter.py`, so prompt_toolkit's readline defaults apply. ^X^E opens the prompt in `$VISUAL`/`$EDITOR` and puts the text back unsent (bash would run it; here it would start a turn). `/steps` mid-turn with folded steps shows or hides the dock tree. Placeholder, dock, `/help` and `/help all` name the commands; a one-time notice (`notice_readline-keys` in the state dir) lists the moves. `@` + Tab was already the file picker. Tests: `tests/test_readline_keys.py`.
 
 ### Claude context: real size and auto-rotate (new, watch after real use)
 - Found: 58 recent Claude turns read 28M cached tokens; each turn resent 165-218k (~$2). Agent-P's own prompt averaged ~750 chars.

@@ -5,10 +5,10 @@ Draft, 2026-12-08. For owner review; owner adds their own pain points before wor
 ## 1. What already works
 
 - Many chats across projects at once: unread markers, `^O` switch, queue per chat, background worktrees (`/bg`), `/race`.
-- Modes (build / plan / architect / ask, Shift+Tab), agent/model/effort picker (`^A`).
+- Modes (build / plan / architect / ask, Shift+Tab), agent/model/effort picker (`/agent`).
 - After a turn: `/diff`, `/open` (jumps to hunk), `/undo`, `/apply` from a worktree, `/why` for unverified claims.
 - Chat hygiene nobody else has: health score, `/trim`, `/rewind`, `/handoff`, `/doctor`, quota dock.
-- Live run meter in the dock: elapsed · tokens · step, quiet hint, `^E` step tree.
+- Live run meter in the dock: elapsed · tokens · step, quiet hint, step tree (`/steps` folds it).
 
 ## 2. Where the experience falls short
 
