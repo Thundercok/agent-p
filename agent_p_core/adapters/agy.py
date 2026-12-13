@@ -16,6 +16,9 @@ from agent_p_core.adapters.base import (
     Budget,
     context_from_usage,
     drain_stderr,
+    emit_tool_hook,
+    line_diff_counts,
+    normalize_tool_verb,
     start_cancel_watcher,
     terminate_process_group,
 )
@@ -67,9 +70,9 @@ def summarize_tool_call(tool_name: str, step_update: dict, workdir: Path) -> tup
     elif low == "update_steps":
         verb = "plan"
     elif low in ("invoke_subagent", "run_workflow"):
-        verb = "agent"
+        verb = "delegate"
     else:
-        verb = low.replace("_", " ")
+        verb = normalize_tool_verb(low)
 
     ti = step_update.get("tool_info")
     params: dict = {}
@@ -135,6 +138,52 @@ def summarize_tool_call(tool_name: str, step_update: dict, workdir: Path) -> tup
                 break
 
     return verb, detail
+
+
+def summarize_tool_call_stats(tool_name: str, step_update: dict, workdir: Path) -> tuple[str, str, int, int]:
+    """Return `(verb, detail, ins, dels)` for an `agy` tool `step_update`."""
+    verb, detail = summarize_tool_call(tool_name, step_update, workdir)
+    if verb not in ("edit", "write"):
+        return verb, detail, 0, 0
+    ti = step_update.get("tool_info")
+    params: dict = {}
+    if isinstance(ti, dict):
+        cand = ti.get("parameters") or ti.get("args") or ti.get("input") or ti
+        if isinstance(cand, str):
+            try:
+                parsed = json.loads(cand)
+                if isinstance(parsed, dict):
+                    params = parsed
+            except Exception:
+                pass
+        elif isinstance(cand, dict):
+            params = cand
+    if not params:
+        for k in ("parameters", "args", "input"):
+            v = step_update.get(k)
+            if isinstance(v, dict):
+                params = v
+                break
+    ins = dels = 0
+    chunks = params.get("ReplacementChunks")
+    if isinstance(chunks, list):
+        for ch in chunks:
+            if isinstance(ch, dict):
+                a, d = line_diff_counts(
+                    str(ch.get("TargetContent") or ""),
+                    str(ch.get("ReplacementContent") or ""),
+                )
+                ins += a
+                dels += d
+    elif "TargetContent" in params or "ReplacementContent" in params or "old_string" in params or "new_string" in params:
+        ins, dels = line_diff_counts(
+            str(params.get("TargetContent") or params.get("old_string") or ""),
+            str(params.get("ReplacementContent") or params.get("new_string") or ""),
+        )
+    elif verb == "write":
+        code = str(params.get("CodeContent") or params.get("content") or "")
+        ins = len(code.splitlines()) if code else 0
+    return verb, detail, ins, dels
 
 
 def extract_agy_step(tool_name: str, step_update: dict, workdir: Path) -> tuple[str, str, str]:
@@ -318,8 +367,8 @@ class AgyAdapter(AgentAdapter):
                                         if on_progress is not None:
                                             on_progress(b_tok, b_ex, step_idx)
                                         if on_tool is not None:
-                                            verb, detail = summarize_tool_call(tname, su, workdir)
-                                            on_tool(step_idx, verb, detail, b_tok, b_ex, el)
+                                            verb, detail, ins_n, dels_n = summarize_tool_call_stats(tname, su, workdir)
+                                            emit_tool_hook(on_tool, step_idx, verb, detail, b_tok, b_ex, el, ins_n, dels_n)
                                     if on_step is not None:
                                         verb, h_sum, r_det = extract_agy_step(tname, su, workdir)
                                         on_step(step_idx, verb, h_sum, r_det, st_state, b_tok, b_ex, el)

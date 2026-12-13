@@ -39,6 +39,7 @@ def build_contextual_prompt(
     include_reply_style: bool = False,
     bypass_diet: bool = False,
     earlier_summary: str = "",
+    project_instructions: str = "",
 ) -> str:
     """For a lane with no conversation of its own: cache-stable prefix + session turns, then volatile tail."""
     history_block = ""
@@ -66,11 +67,19 @@ def build_contextual_prompt(
 
     reply_style = os.environ.get("WAKEUP_REPLY_STYLE", DEFAULT_REPLY_STYLE).strip() if include_reply_style else ""
     mode_notice = _MODE_PREFIX.get(mode, "") if include_reply_style else ""
-    if not state_block.strip() and not history_block and not reply_style and not mode_notice and not radar_block.strip():
+    if (
+        not project_instructions.strip()
+        and not state_block.strip()
+        and not history_block
+        and not reply_style
+        and not mode_notice
+        and not radar_block.strip()
+    ):
         return user_prompt
 
     return assemble_cache_stable_prompt(
         reply_style=reply_style,
+        project_instructions=project_instructions,
         state_block=state_block,
         history_block=history_block,
         mode_notice=mode_notice,
@@ -97,13 +106,22 @@ def missed_turns_prompt(user_prompt: str, missed: list[SessionTurn]) -> str:
     return "[MISSED TURNS FROM OTHER AGENTS]\n" + "\n\n".join(blocks) + f"\n[/MISSED TURNS]\n\nCurrent user request:\n{user_prompt}"
 
 
-def frame_prompt(prompt: str, mode: str, *, radar_block: str = "", job_hint: str = "") -> str:
-    """Frame prompt in cache-friendly order: invariant reply style FIRST, volatile mode/radar near the tail."""
+def frame_prompt(
+    prompt: str,
+    mode: str,
+    *,
+    radar_block: str = "",
+    project_instructions: str = "",
+) -> str:
+    """Frame prompt in cache-friendly order: invariant reply style + project instructions FIRST, volatile mode/radar near the tail."""
     reply_style = os.environ.get("WAKEUP_REPLY_STYLE", DEFAULT_REPLY_STYLE).strip()
     mode_notice = _MODE_PREFIX.get(mode, "")
-    tail_additions = [p for p in (mode_notice, radar_block.strip(), job_hint) if p]
+    tail_additions = [p for p in (mode_notice, radar_block.strip()) if p]
 
     body = prompt
+    if project_instructions.strip() and "[PROJECT INSTRUCTIONS" not in body:
+        body = f"{project_instructions.strip()}\n\n{body}"
+
     if tail_additions:
         marker = "\n\nCurrent user request:\n"
         if marker in body:

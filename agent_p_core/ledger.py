@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Literal
 
 EventType = Literal["decision", "constraint", "file_touched", "task_open", "task_done", "fact"]
-EventSource = Literal["diff", "user", "ollama", "handoff"]
+EventSource = Literal["diff", "user", "ollama", "handoff", "watch"]
 
 VALID_EVENT_TYPES: frozenset[str] = frozenset(
     {"decision", "constraint", "file_touched", "task_open", "task_done", "fact"}

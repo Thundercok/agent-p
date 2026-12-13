@@ -8,7 +8,6 @@ from pypdf import PdfWriter
 from pypdf.constants import PageLabelStyle
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from agent_p.engine.page_finder_link import page_finder
 from agent_p.engine.selected_pdf import (
     SelectedPDFError, citation_text, read_selected_page, search_selected_pdf, select_pdf,
 )
@@ -42,7 +41,6 @@ def pdf(tmp_path):
     return write_pdf(tmp_path / "Tài liệu #1.pdf", texts), texts
 
 
-@pytest.mark.skipif(page_finder is None, reason="page-finder repo not present")
 def test_selected_unindexed_pdf_searches_and_reads_actual_late_page(pdf):
     path, texts = pdf
     selected = select_pdf(path)
@@ -58,7 +56,6 @@ def test_selected_unindexed_pdf_searches_and_reads_actual_late_page(pdf):
     assert "trang PDF 30" in quoted and "Book-30" in quoted and str(path) in quoted
 
 
-@pytest.mark.skipif(page_finder is None, reason="page-finder repo not present")
 def test_accent_matching_and_no_matches_are_not_claims_about_unsearched_pages(pdf):
     selected = select_pdf(pdf[0])
     assert [x["page"] for x in search_selected_pdf(selected, "THUẬT TOÁN")["items"]] == [29]
@@ -81,7 +78,6 @@ def test_invalid_page_never_returns_content(pdf, page):
         read_selected_page(select_pdf(pdf[0]), page)
 
 
-@pytest.mark.skipif(page_finder is None, reason="page-finder repo not present")
 def test_cancellation_and_changed_file_never_publish_new_content(pdf):
     selected = select_pdf(pdf[0])
     checks = []
@@ -107,7 +103,6 @@ def test_forged_citation_is_rejected_and_paragraph_selection_is_exact(pdf):
     assert citation_text(selected, read).startswith(read["citation"]["snippet"])
 
 
-@pytest.mark.skipif(page_finder is None, reason="page-finder repo not present")
 def test_expected_pdf_failures_are_distinct(tmp_path):
     bad = tmp_path / "bad.pdf"
     bad.write_bytes(b"not PDF")
@@ -123,7 +118,6 @@ def test_expected_pdf_failures_are_distinct(tmp_path):
         read_selected_page(selected, 1)
 
 
-@pytest.mark.skipif(page_finder is None, reason="page-finder repo not present")
 def test_scanned_pdf_is_not_mislabeled_as_corrupt_or_as_digital_text(tmp_path):
     from PIL import Image
     path = tmp_path / "image-only.pdf"

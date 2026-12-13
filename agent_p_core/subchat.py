@@ -42,6 +42,10 @@ def sub_profile() -> ChatProfile:
     return ChatProfile("sub", _env_int("AGENT_P_SUB_ROTATE_TOKENS", 30_000), 2, 1200)
 
 
+def brainstorm_profile() -> ChatProfile:
+    return ChatProfile("brainstorm", _env_int("AGENT_P_BRAINSTORM_ROTATE_TOKENS", 40_000), 4, 1600)
+
+
 def _links_file(store, project_dir: Path) -> Path:
     return store._project_dir(project_dir) / "_subchats.json"
 
@@ -63,13 +67,30 @@ def _save_links(store, project_dir: Path, links: dict[str, dict]) -> None:
     atomic_write_json(_links_file(store, project_dir), links)
 
 
-def parent_of(store, project_dir: Path, chat_id: str) -> str | None:
+def origin_parent(store, project_dir: Path, chat_id: str) -> str | None:
+    """The chat that spawned `chat_id` (both `/sub` and `/brainstorm`)."""
     link = load_links(store, project_dir).get(chat_id)
     return str(link["parent"]) if link and link.get("parent") else None
 
 
+def is_brainstorm(store, project_dir: Path, chat_id: str) -> bool:
+    link = load_links(store, project_dir).get(chat_id)
+    return bool(link and link.get("kind") == "brainstorm")
+
+
+def parent_of(store, project_dir: Path, chat_id: str) -> str | None:
+    """Parent whose state ledger a `/sub` inherits (`None` for isolated `/brainstorm` chats)."""
+    link = load_links(store, project_dir).get(chat_id)
+    if not link or link.get("kind") == "brainstorm":
+        return None
+    return str(link["parent"]) if link.get("parent") else None
+
+
 def profile_for(store, project_dir: Path, chat_id: str) -> ChatProfile:
-    return sub_profile() if parent_of(store, project_dir, chat_id) else parent_profile()
+    link = load_links(store, project_dir).get(chat_id)
+    if link and link.get("kind") == "brainstorm":
+        return brainstorm_profile()
+    return sub_profile() if (link and link.get("parent")) else parent_profile()
 
 
 def create_subchat(store, project_dir: Path, parent_id: str, task: str) -> str:
@@ -80,9 +101,22 @@ def create_subchat(store, project_dir: Path, parent_id: str, task: str) -> str:
     title = next((ln.strip() for ln in task.splitlines() if ln.strip()), "subtask")
     store.rename_chat(project_dir, sub_id, f"↳ {title}"[:60])
     links = load_links(store, project_dir)
-    links[sub_id] = {"parent": parent_id, "task": task.strip(), "status": "running"}
+    links[sub_id] = {"parent": parent_id, "kind": "sub", "task": task.strip(), "status": "running"}
     _save_links(store, project_dir, links)
     return sub_id
+
+
+def create_brainstorm_chat(store, project_dir: Path, parent_id: str, topic: str) -> str:
+    """Create a clean, isolated ideation chat linked back to `parent_id`."""
+    import uuid
+
+    bid = f"b-{uuid.uuid4().hex[:6]}"
+    title = next((ln.strip() for ln in topic.splitlines() if ln.strip()), "brainstorm")
+    store.rename_chat(project_dir, bid, f"✦ {title}"[:60])
+    links = load_links(store, project_dir)
+    links[bid] = {"parent": parent_id, "kind": "brainstorm", "task": topic.strip() or "ideation", "status": "active"}
+    _save_links(store, project_dir, links)
+    return bid
 
 
 def set_status(store, project_dir: Path, sub_id: str, status: str) -> None:

@@ -16,19 +16,21 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Literal
 
-from agent_p_core import envfile, handoff, probe
+from agent_p_core import envfile, github_ctx, handoff, probe
 from agent_p_core.adapters import AgyAdapter, adapter_class, get_adapter
 from agent_p_core.adapters.base import Budget
+from agent_p_core.budget_guard import BudgetExceededError, evaluate_chat_budget
 from agent_p_core.config import WakeupConfig, load_config
 from agent_p_core.health import ChatHealth, evaluate_chat_health
+from agent_p_core.hooks import run_hooks
 from agent_p_core.intent import assess_local_confidence, classify_intent
+from agent_p_core.learned_router import WARMUP, LearnedRouter
 from agent_p_core.routing_log import append_routing
 from agent_p_core.lanes import canonical, quota_pool
 from agent_p_core.ledger import extract_diff_events, extract_ollama_events, render_state_block
 from agent_p_core.outcomes import HandoffOutcome, RouteDecision, RuntimeStatus, TurnOutcome, denied_dicts, score_candidate
 from agent_p_core.log_compressor import estimate_tokens
-from agent_p_core.prompt_cache import clear_session_fingerprints, deduplicate_history_turns
-from agent_p_core import jobs
+from agent_p_core.prompt_cache import clear_session_fingerprints, deduplicate_history_turns, load_project_instructions
 from agent_p_core.prompting import check_fix_prompt, edit_prompt_from_plan, build_contextual_prompt, frame_prompt, missed_turns_prompt
 from agent_p_core.resource_policy import classify_task, policy_enabled, skips_in_default_pass
 from agent_p_core.rolling_summary import fold_turns
@@ -37,8 +39,14 @@ from agent_p_core.runlog import RunLogEntry, append_entry
 from agent_p_core.store import SessionTurn, WakeupState, WorkspaceStore, project_slug
 from agent_p_core.token_diet import build_repo_radar, is_diet_bypassed
 from agent_p_core.verifier import apply_check, run_check, verify_result
+from agent_p_core.vitals import is_correction
 from agent_p_core.warm_pool import WarmProcessPool
 from agent_p_core.worktree import TaskWorktree, cleanup_worktree, create_worktree, diff_between, snapshot_tree
+
+def _env_on(name: str) -> bool:
+    """A routing switch that is on unless set to 0/false/no/off."""
+    return os.environ.get(name, "1").strip().lower() not in ("0", "false", "no", "off")
+
 
 def _lane_is_stateful(agent: str) -> bool:
     """Does this lane resume a conversation across turns? Asked of the adapter, so aliases (orch, antigravity) agree."""
@@ -76,6 +84,15 @@ class WakeupEngine:
         self.cfg = cfg or load_config()
         self.store = store or WorkspaceStore(self.cfg)
         self.warm_pool = WarmProcessPool()
+        self._router: LearnedRouter | None = None
+
+    @property
+    def router(self) -> LearnedRouter:
+        """The learned (bandit) router; loaded once per engine from the state dir."""
+        r = getattr(self, "_router", None)
+        if r is None:
+            r = self._router = LearnedRouter(self.cfg.router_file)
+        return r
 
     # ── Runtime probing & routing ───────────────────────────────────────────
 
@@ -89,7 +106,14 @@ class WakeupEngine:
         local_only: bool = False,
         runtimes: tuple[RuntimeStatus, ...] | None = None,
         allow_local_triage: bool = True,
+        sticky_lane: str | None = None,
     ) -> RouteDecision:
+        """Pick the lane for one turn.
+
+        Order of rules: pinned lane, --local, local-first triage, cheap cloud model for light questions when no local
+        model runs, then among the healthy lanes (resource policy applied): the lane already holding this chat's
+        conversation (sticky), the learned router in `learned` mode, else the first in `default_order`.
+        """
         probed = runtimes if runtimes is not None else self.probe_runtimes()
         by_name = {r.name: r for r in probed}
         agy_avail = any((by_name.get(k) and by_name[k].available) for k in ("agy-claude", "agy-gemini"))
@@ -119,18 +143,41 @@ class WakeupEngine:
             st = by_name.get("ollama")
             if st and st.available:
                 return RouteDecision("ollama", "local-first: short general question", probed, triaged_local=True, task_tier=tier)
+            # No local model: a light question still needs no premium model. agy-cheap runs a low-effort model.
+            if _env_on("AGENT_P_CHEAP_LIGHT") and any(
+                (by_name.get(k) and by_name[k].available and by_name[k].healthy) for k in ("agy-gemini", "agy-claude")
+            ):
+                return RouteDecision("agy-cheap", "light question, no local model: cheap model", probed, task_tier=tier)
 
         # First pass: healthy lanes, minus stale quota readings on light/routine work (resource policy). A passed-over
         # lane stays a fallback, so a stale reading never blocks a turn.
         notes: list[str] = []
         use_policy = policy_enabled()
+        eligible: list[str] = []
         for name in self.cfg.default_order:
             st = by_name.get(name)
             if st and st.available and st.healthy:
                 if use_policy and skips_in_default_pass(st.quota_trust, tier):
                     notes.append(f"{name} passed over: quota reading stale ({st.quota_age_seconds or 0}s old)")
                     continue
-                return RouteDecision(agent=name, reason=f"auto ({st.note})", runtimes=probed, task_tier=tier, policy_notes=tuple(notes))
+                eligible.append(name)
+        if eligible:
+            sticky = canonical(sticky_lane) if sticky_lane else ""
+            if sticky and sticky != eligible[0] and sticky in eligible and _env_on("AGENT_P_STICKY_ROUTING"):
+                # Resuming sends only the missed turns; moving lanes resends the history (up to history_chars).
+                return RouteDecision(sticky, f"sticky: keeps the {sticky} conversation (no history resend)", probed,
+                                     task_tier=tier, policy_notes=tuple(notes))
+            mode = self.router.mode()
+            # The local model only competes for light work; repo tasks stay on cloud lanes.
+            arms = [n for n in eligible if n != "ollama" or tier == "light"]
+            if mode != "order" and len(arms) > 1:
+                pick = self.router.pick(tier, arms)
+                if pick is not None and mode == "learned" and self.router.observations(tier) >= WARMUP:
+                    return RouteDecision(pick.lane, pick.reason, probed, task_tier=tier, policy_notes=tuple(notes))
+                if pick is not None:
+                    notes.append(f"learned router ({mode}) would pick {pick.lane}")
+            st = by_name[eligible[0]]
+            return RouteDecision(agent=eligible[0], reason=f"auto ({st.note})", runtimes=probed, task_tier=tier, policy_notes=tuple(notes))
 
         for name in self.cfg.default_order:
             st = by_name.get(name)
@@ -196,6 +243,7 @@ class WakeupEngine:
         on_tool=None,
         on_step=None,
         cancel_event=None,
+        steer_queue=None,
         lean_mode: bool = True,
         warm_key: str | None = None,
         diet_state: WakeupState | None = None,
@@ -251,17 +299,17 @@ class WakeupEngine:
                 if cache_read_tok > 0:
                     self.store.record_diet_savings(diet_state or self.store.load_state(), "cache_read_tokens", cache_read_tok)
             else:
-                res = adp.run(
-                    prompt,
-                    run_dir,
-                    b,
-                    on_delta=on_delta,
-                    base_ctx_tokens=base_ctx_tokens,
-                    on_progress=on_progress,
-                    on_tool=on_tool,
-                    on_step=on_step,
-                    cancel_event=cancel_event,
-                )
+                run_kw: dict = {
+                    "on_delta": on_delta,
+                    "base_ctx_tokens": base_ctx_tokens,
+                    "on_progress": on_progress,
+                    "on_tool": on_tool,
+                    "on_step": on_step,
+                    "cancel_event": cancel_event,
+                }
+                if steer_queue is not None and getattr(adp, "supports_live_steer", False):
+                    run_kw["steer_queue"] = steer_queue
+                res = adp.run(prompt, run_dir, b, **run_kw)
             verdict = verify_result(res, prompt=prompt)
             resp_text = (
                 res.response_text
@@ -428,7 +476,9 @@ class WakeupEngine:
         on_tool=None,
         on_step=None,
         cancel_event=None,
+        steer_queue=None,
         bypass_diet: bool = False,
+        bypass_budget: bool = False,
         lean: bool = False,
         role: str = "primary",
     ) -> TurnOutcome:
@@ -436,11 +486,44 @@ class WakeupEngine:
         profile = subchat.profile_for(self.store, workdir, chat_id)
         recent_turns = all_turns[-profile.recent_window:]
         eff_bypass = is_diet_bypassed(state, bypass_turn=bypass_diet)
+        if not bypass_budget and not lean and role == "primary":
+            b_eval = evaluate_chat_budget(
+                self.store,
+                workdir,
+                chat_id,
+                engine=self,
+                lane=pinned_agent,
+                model=model,
+                task_tier=classify_task(prompt).tier if prompt else "routine",
+            )
+            if b_eval.blocked:
+                raise BudgetExceededError(
+                    f"chat token budget reached ({b_eval.spent_tokens:,} / {b_eval.cap_tokens:,} tok) — "
+                    "use `/budget <N>k` or `/budget mode downgrade`"
+                )
+            if b_eval.should_auto_downgrade and b_eval.target_downgrade_lane:
+                pinned_agent = b_eval.target_downgrade_lane
+        chat_key = f"{project_slug(workdir.resolve())}:{chat_id}"
+        if role == "primary" and not lean and prompt and is_correction(prompt) and self.router.mode() != "order":
+            try:
+                self.router.penalize_last(chat_key)  # the last answer here was wrong: learn it as a failure
+            except OSError:
+                pass
+        sticky: str | None = None
+        if not pinned_agent and recent_turns:
+            last_lane = canonical(recent_turns[-1].agent or "")
+            if (
+                last_lane not in ("ollama", "handoff")
+                and _lane_is_stateful(last_lane)
+                and self.store.get_conversation_id(workdir, last_lane, state, chat_id=chat_id)
+            ):
+                sticky = last_lane
         has_cloud_thread = any(t.agent not in ("ollama", "handoff") for t in recent_turns)
         decision = self.choose_agent(
             prompt=prompt,
             preferred=pinned_agent,
             allow_local_triage=not has_cloud_thread,
+            sticky_lane=sticky,
         )
         agent = decision.agent
         is_stateful = _lane_is_stateful(agent)
@@ -463,13 +546,20 @@ class WakeupEngine:
             if not parent_state.is_empty():
                 parent_block = render_state_block(parent_state, workdir.name)
                 state_block = f"{parent_block}\n\n{state_block}" if not session_state.is_empty() else parent_block
+        proj_instructions = "" if lean else load_project_instructions(workdir)
         dedup_history_saved = 0
         if lean:
             # Check-fix retry: the prompt already carries the check output and diff; skip history and state.
             full_prompt = prompt
         elif conv_id:
             synced_n = self.store.get_synced_turn_count(workdir, agent, state, chat_id=chat_id)
-            full_prompt = missed_turns_prompt(prompt, all_turns[synced_n:])
+            missed_turns = all_turns[synced_n:]
+            full_prompt = missed_turns_prompt(prompt, missed_turns)
+            if state_block.strip():
+                if missed_turns:
+                    full_prompt = f"{state_block.strip()}\n\n{full_prompt}"
+                else:
+                    full_prompt = f"{state_block.strip()}\n\nCurrent user request:\n{prompt}"
         else:
             if not eff_bypass and recent_turns:
                 _, dedup_history_saved = deduplicate_history_turns(
@@ -500,43 +590,52 @@ class WakeupEngine:
             radar_block, r_hits, radar_saved = build_repo_radar(prompt, workdir, recent_turns)
             radar_labels = [f"{h.rel_path}#{h.symbol}" if h.symbol else h.rel_path for h in r_hits[:2]]
 
+        if not lean and agent != "ollama":
+            try:
+                gh_block = github_ctx.turn_block(workdir, prompt)
+            except Exception:  # GitHub context is a bonus; never fail a turn over it
+                gh_block = ""
+            if gh_block:
+                radar_block = f"{radar_block.strip()}\n\n{gh_block}".strip()
+
         context_prompt = full_prompt
-        # Claude lanes only: they spawn per turn, so the job variables always name this chat (warm lanes may not).
-        job_hint = jobs.prompt_hint() if agent in ("claude", "claude_code") and mode == "build" and not use_worktree else ""
-        full_prompt = frame_prompt(full_prompt, mode, radar_block=radar_block, job_hint=job_hint)
+        full_prompt = frame_prompt(full_prompt, mode, radar_block=radar_block, project_instructions=proj_instructions)
         turn_breakdown = _prompt_breakdown(prompt, context_prompt, radar_block, full_prompt)
 
         eff_conv_arg = conv_id if conv_id else ("__NEW__" if agent in ("claude", "claude_code") else None)
         snapshot_before = snapshot_tree(workdir)
         turn_id = uuid.uuid4().hex[:12]
         trust = next((r.quota_trust for r in decision.runtimes if r.name == agent), "")
-        outcome = self.execute_once(
-            agent=agent,
-            prompt=full_prompt,
-            workdir=workdir,
-            model=model,
-            use_worktree=use_worktree,
-            conversation_id=eff_conv_arg,
-            triaged_local=decision.triaged_local,
-            on_delta=on_delta,
-            base_ctx_tokens=base_ctx,
-            on_progress=on_progress,
-            effort=effort,
-            mode=mode,
-            on_tool=on_tool,
-            on_step=on_step,
-            cancel_event=cancel_event,
-            lean_mode=getattr(state, "lean_mode", True),
-            warm_key=f"{project_slug(workdir.resolve())}:{chat_id}" if not use_worktree else None,
-            diet_state=state,
-            call_meta={
+        exec_kw: dict = {
+            "agent": agent,
+            "prompt": full_prompt,
+            "workdir": workdir,
+            "model": model,
+            "use_worktree": use_worktree,
+            "conversation_id": eff_conv_arg,
+            "triaged_local": decision.triaged_local,
+            "on_delta": on_delta,
+            "base_ctx_tokens": base_ctx,
+            "on_progress": on_progress,
+            "effort": effort,
+            "mode": mode,
+            "on_tool": on_tool,
+            "on_step": on_step,
+            "cancel_event": cancel_event,
+            "lean_mode": getattr(state, "lean_mode", True),
+            "warm_key": f"{project_slug(workdir.resolve())}:{chat_id}" if not use_worktree else None,
+            "diet_state": state,
+            "call_meta": {
                 "turn_id": turn_id,
                 "role": role,
                 "route_reason": decision.reason,
                 "task_tier": decision.task_tier,
                 "quota_trust": trust,
             },
-        )
+        }
+        if steer_queue is not None:
+            exec_kw["steer_queue"] = steer_queue
+        outcome = self.execute_once(**exec_kw)
 
         cancelled = bool(cancel_event is not None and cancel_event.is_set())
         ep_label: Literal["verified", "low", ""] = ""
@@ -557,7 +656,11 @@ class WakeupEngine:
                 if cloud_dec is not None:
                     c_agent = cloud_dec.agent
                     c_conv = self.store.get_conversation_id(workdir, c_agent, state, chat_id=chat_id) if c_agent.startswith("agy") else None
-                    c_prompt = prompt if c_conv else build_contextual_prompt(prompt, recent_turns, state_block=state_block)
+                    if c_conv:
+                        c_base = f"{state_block.strip()}\n\nCurrent user request:\n{prompt}" if state_block.strip() else prompt
+                    else:
+                        c_base = build_contextual_prompt(prompt, recent_turns, state_block=state_block, bypass_diet=eff_bypass, max_chars=profile.history_chars)
+                    c_prompt = frame_prompt(c_base, mode, radar_block=radar_block, project_instructions=proj_instructions)
                     try:
                         cloud_outcome = self.execute_once(
                             agent=c_agent,
@@ -597,6 +700,7 @@ class WakeupEngine:
                 route_agent=decision.agent, route_reason=decision.reason, triaged_local=decision.triaged_local,
                 epistemic_label=ep_label, escalated=escalated_from is not None, final_agent=agent,
                 completed=outcome.result.exit_code == 0 and outcome.verdict.status != "rejected",
+                notes=tuple(getattr(decision, "policy_notes", ()) or ()),
             )
         except OSError:
             pass  # routing log is best-effort; never fail a turn over it
@@ -610,10 +714,32 @@ class WakeupEngine:
         # Project check: p runs it itself, so "done" rests on evidence it produced, not the agent's word.
         check_cmd = self.store.get_check_cmd(workdir)
         changed = bool(outcome.result.diff.strip()) or outcome.worktree_path is not None
+        hook_dir = outcome.worktree_path or workdir
         if check_cmd and not cancelled and mode == "build" and changed and outcome.result.exit_code == 0:
-            check = run_check(check_cmd, outcome.worktree_path or workdir, timeout=float(self.cfg.default_timeout))
+            check = run_check(check_cmd, hook_dir, timeout=float(self.cfg.default_timeout))
             self.store.save_last_check(workdir, check)
             outcome = replace(outcome, verdict=apply_check(outcome.verdict, check), check=check)
+
+        if not cancelled:
+            hook_env = {"AGENT_P_AGENT": agent, "AGENT_P_VERDICT": outcome.verdict.status}
+            if outcome.result.exit_code == 0:
+                tc_res = run_hooks("on_turn_complete", hook_dir, changed=changed, mode=mode, extra_env=hook_env)
+                failed_tc = [h for h in tc_res if not h.passed]
+                if failed_tc:
+                    claims = [
+                        *outcome.verdict.unsupported_claims,
+                        *(f"hook `{h.name}` failed (exit {h.exit_code}): {h.last_line}" for h in failed_tc),
+                    ]
+                    outcome = replace(
+                        outcome,
+                        verdict=replace(outcome.verdict, status="rejected", unsupported_claims=claims),
+                    )
+            if outcome.verdict.status in ("low", "rejected"):
+                hook_env["AGENT_P_VERDICT"] = outcome.verdict.status
+                run_hooks("on_verify_fail", hook_dir, changed=changed, mode=mode, extra_env=hook_env)
+
+        if not cancelled:
+            self._learn_from_turn(decision, agent, escalated_from, outcome, prompt, chat_key)
 
         if outcome.result.conversation_id and _lane_is_stateful(agent):  # agent may have escalated above
             self.store.set_conversation_id(workdir, agent, outcome.result.conversation_id, state, chat_id=chat_id)
@@ -658,6 +784,7 @@ class WakeupEngine:
                         context_tokens=outcome.result.context_tokens,
                         denied=denied_dicts(outcome),
                         breakdown=turn_breakdown,
+                        raw_path=str(outcome.raw_path),
                     ),
                     chat_id=chat_id,
                 )
@@ -678,6 +805,7 @@ class WakeupEngine:
                 denied=denied_dicts(outcome),
                 breakdown=turn_breakdown,
                 check_passed=outcome.check.passed if outcome.check is not None else None,
+                raw_path=str(outcome.raw_path),
             ),
             chat_id=chat_id,
         )
@@ -711,6 +839,25 @@ class WakeupEngine:
             ledger_added=len(diff_evs),
             rotated_from_tokens=rotated_from,
         )
+
+    def _learn_from_turn(self, decision: RouteDecision, agent: str, escalated_from: str | None,
+                         outcome: TurnOutcome, prompt: str, chat_key: str) -> None:
+        """Feed the turn's result to the learned router (not in `order` mode). Best effort: never fails a turn."""
+        router = self.router
+        if router.mode() == "order":
+            return
+        tier = getattr(decision, "task_tier", "") or (classify_task(prompt).tier if prompt else "routine")
+        ok = (
+            outcome.result.exit_code == 0
+            and outcome.verdict.status != "rejected"
+            and not (outcome.check is not None and not outcome.check.passed)
+        )
+        try:
+            if escalated_from:
+                router.observe(tier, canonical(escalated_from), False, None, save=False)
+            router.observe(tier, canonical(agent), ok, outcome.result.tokens, chat_key=chat_key)
+        except OSError:
+            pass
 
     def _refresh_rolling_summary(self, workdir: Path, chat_id: str) -> None:
         """Fold turns that left the prompt window into the summary, in the background."""
@@ -750,14 +897,47 @@ class WakeupEngine:
         prompt: str,
         workdir: Path,
         budget: Budget | None = None,
+        *,
+        on_event=None,
+        model: str | None = None,
+        effort: str | None = None,
+        mode: str = "build",
     ) -> tuple[list[TurnOutcome], TurnOutcome]:
+        completed = 0
+        lock = threading.Lock()
+        total = len(agents)
+        if on_event:
+            on_event({"phase": "worktree", "detail": f"preparing {total} isolated worktrees", "completedLanes": 0, "totalLanes": total})
+
+        def run_lane(agent: str) -> TurnOutcome:
+            nonlocal completed
+            started = __import__("time").monotonic()
+            if on_event:
+                on_event({"phase": "running", "lane": agent, "laneStatus": "running", "detail": f"{agent}: executing in worktree", "completedLanes": completed, "totalLanes": total})
+            def progress(tokens, exact, step):
+                if on_event:
+                    on_event({"phase": "running", "lane": agent, "laneStatus": "running", "detail": f"{agent}: {tokens} tokens", "completedLanes": completed, "totalLanes": total})
+            def tool(step, verb, detail, tokens, exact, elapsed):
+                if on_event:
+                    on_event({"phase": "running", "lane": agent, "laneStatus": "running", "detail": f"{agent}: {verb} {detail}".strip(), "completedLanes": completed, "totalLanes": total})
+            def step(step_id, verb, summary, detail, status, tokens, exact, elapsed):
+                if on_event:
+                    clean = (summary or detail or verb).strip().splitlines()[0][:64]
+                    on_event({"phase": "running", "lane": agent, "laneStatus": "running", "detail": f"{agent}: {clean}", "completedLanes": completed, "totalLanes": total})
+            outcome = self.execute_once(agent, prompt, workdir, budget, model, True, False, None, False,
+                                        effort=effort, mode=mode, on_progress=progress, on_tool=tool, on_step=step)
+            with lock:
+                completed += 1
+                done = completed
+            if on_event:
+                on_event({"phase": "verifying" if done >= total else "running", "lane": agent, "laneStatus": "done" if outcome.result.exit_code == 0 else "error", "verdict": outcome.verdict.status, "seconds": round(__import__("time").monotonic() - started, 2), "detail": f"{agent}: {outcome.verdict.status}", "completedLanes": done, "totalLanes": total})
+            return outcome
+
         with ThreadPoolExecutor(max_workers=len(agents)) as pool:
-            futs = [
-                pool.submit(self.execute_once, ag, prompt, workdir, budget, None, True, False, None, False)
-                for ag in agents
-            ]
-            outcomes = [f.result() for f in futs]
+            outcomes = [f.result() for f in [pool.submit(run_lane, agent) for agent in agents]]
         winner = max(outcomes, key=score_candidate)
+        if on_event:
+            on_event({"phase": "verifying", "detail": "scoring verified candidates", "completedLanes": total, "totalLanes": total})
         for o in outcomes:
             if o is not winner and o.worktree_path is not None and o.worktree_branch is not None:
                 cleanup_worktree(TaskWorktree(workdir, o.worktree_path, o.worktree_branch))

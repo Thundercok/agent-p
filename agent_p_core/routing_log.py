@@ -21,7 +21,7 @@ def snippet(prompt: str) -> str:
 
 def append_routing(path: Path, *, turn_id: str, prompt: str, intent: str, route_agent: str, route_reason: str,
                    triaged_local: bool, epistemic_label: str, escalated: bool, final_agent: str,
-                   completed: bool | None) -> None:
+                   completed: bool | None, notes: tuple[str, ...] = ()) -> None:
     row = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "turn_id": turn_id,
@@ -35,6 +35,7 @@ def append_routing(path: Path, *, turn_id: str, prompt: str, intent: str, route_
         "escalated": escalated,
         "final_agent": final_agent,
         "completed": completed,
+        "notes": list(notes),
         "label": "",
     }
     path.parent.mkdir(parents=True, exist_ok=True)

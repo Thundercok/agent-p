@@ -10,8 +10,8 @@ import time
 from pathlib import Path
 
 from agent_p_core import lifeline
-from agent_p_core.adapters.agy import agy_cli_mode, extract_agy_step, summarize_tool_call
-from agent_p_core.adapters.base import AgentResult, Budget, context_from_usage, drain_stderr, start_cancel_watcher, terminate_process_group
+from agent_p_core.adapters.agy import agy_cli_mode, extract_agy_step, summarize_tool_call_stats
+from agent_p_core.adapters.base import AgentResult, Budget, context_from_usage, drain_stderr, emit_tool_hook, start_cancel_watcher, terminate_process_group
 from agent_p_core.models import resolve_agy_model_and_effort
 from agent_p_core.worktree import capture_diff
 
@@ -179,8 +179,8 @@ class WarmAgySession:
                                     if on_progress is not None:
                                         on_progress(b_tok, b_ex, step_idx)
                                     if on_tool is not None:
-                                        verb, detail = summarize_tool_call(tname, su, workdir)
-                                        on_tool(step_idx, verb, detail, b_tok, b_ex, el)
+                                        verb, detail, ins_n, dels_n = summarize_tool_call_stats(tname, su, workdir)
+                                        emit_tool_hook(on_tool, step_idx, verb, detail, b_tok, b_ex, el, ins_n, dels_n)
                                 if on_step is not None:
                                     verb, h_sum, r_det = extract_agy_step(tname, su, workdir)
                                     on_step(step_idx, verb, h_sum, r_det, st_state, b_tok, b_ex, el)

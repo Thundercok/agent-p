@@ -39,8 +39,10 @@ _STEPS_EXPANDED: bool = True
 
 def live_steps_enabled() -> bool:
     """Print each tool call in the scrollback as it happens (default). WAKEUP_LIVE_STEPS=0 folds them into one
-    summary line, and the dock shows them as a tree (^E) instead."""
+    summary line, and the dock shows them as a tree (/steps folds it) instead."""
     return os.environ.get("WAKEUP_LIVE_STEPS", "1") != "0"
+
+
 _LAST_TERM_TITLE: str = ""
 
 
@@ -176,6 +178,43 @@ def _quota_alert(engine, pool: str | None) -> str:
     return ""
 
 
+def _watch_alert(engine: WakeupEngine, cwd: Path) -> str:
+    """Alert when `/watch` sentinel failed on latest run."""
+    from agent_p_core.watcher import load_watch_status
+
+    st = load_watch_status(engine.store, cwd)
+    if st is None or not st.enabled:
+        return ""
+    if st.state == "failed":
+        det = f": {st.last_line[:36]}" if st.last_line else ""
+        return f"{C_DANGER}✕ watch failed{det}{RESET} {C_MUTED}(/watch last){RESET}"
+    if st.state == "running":
+        return f"{C_ACCENT}◌ watch: {st.cmd[:24]}{RESET}"
+    return ""
+
+
+def _budget_alert(engine: WakeupEngine, cwd: Path, chat_id: str) -> str:
+    """Alert at >=80% warn or >=100% exceeded of per-chat token budget.
+
+    Summing spent tokens reloads every turn of the chat, so skip it when no cap is set; the caller
+    keeps the result in the toolbar cache, which is invalidated on every turn and budget change."""
+    from agent_p_core.budget_guard import evaluate_chat_budget, load_chat_budget
+
+    cap = load_chat_budget(engine.store, cwd, chat_id).cap_tokens
+    if cap is None or cap <= 0:
+        return ""
+    ev = evaluate_chat_budget(engine.store, cwd, chat_id)
+    if ev.cap_tokens is None:
+        return ""
+    cap_k = _k(ev.cap_tokens)
+    spent_k = _k(ev.spent_tokens)
+    if ev.level == "exceeded":
+        return f"{C_DANGER}✕ budget {ev.pct_used:.0f}% ({spent_k}/{cap_k}){RESET} {C_MUTED}(/budget){RESET}"
+    if ev.level == "warn":
+        return f"{C_WARN}⚠ budget {ev.pct_used:.0f}% ({spent_k}/{cap_k}){RESET} {C_MUTED}(/budget){RESET}"
+    return ""
+
+
 COMPACT_COLS = 120  # below this width the dock drops the context bar (text stays)
 
 
@@ -209,26 +248,28 @@ def _format_toolbar(
     cwd = (project_dir or Path.cwd()).resolve()
     now = time.monotonic()
     cols = shutil.get_terminal_size((100, 24)).columns
-    cache_key = (id(engine), str(cwd), pinned_agent, chat_id, mode, model, effort, cols < COMPACT_COLS)
+    compact_dock = bool(getattr(getattr(sessions, "state", None), "compact_dock", True))
+    cache_key = (id(engine), str(cwd), pinned_agent, chat_id, mode, model, effort, cols < COMPACT_COLS, compact_dock)
     if (
         _TOOLBAR_CACHE["key"] == cache_key
         and _TOOLBAR_CACHE["base"] is not None
         and (now - float(_TOOLBAR_CACHE["ts"])) < _TOOLBAR_TTL_SECONDS
     ):
-        repo_row, ctx_row, last_run, health, last_alert = _TOOLBAR_CACHE["base"]  # type: ignore[misc]
+        repo_row, ctx_row, last_run, health, last_alert, budget_alert = _TOOLBAR_CACHE["base"]  # type: ignore[misc]
         health_score = int(_TOOLBAR_CACHE.get("score") or 100)  # type: ignore[arg-type]
     else:
         turns = engine.store.load_turns(cwd, chat_id=chat_id)
         health = engine.assess_chat_health(turns, lane=pinned_agent)
         health_score = health.score
-        repo_row = _dock_repo_row(cwd)
-        ctx_row = _dock_context_row(health, compact=cols < COMPACT_COLS)
+        repo_row = _dock_repo_row(cwd, compact=compact_dock)
+        ctx_row = _dock_context_row(health, compact=(cols < COMPACT_COLS) or compact_dock)
         last = _read_last_run(engine.cfg)  # one tail read serves both the run slot and the alert
         last_run = _dock_last_run(engine.cfg, last)
         last_alert = _last_run_alert(engine.cfg, last)
+        budget_alert = _budget_alert(engine, cwd, chat_id)
         _TOOLBAR_CACHE["key"] = cache_key
         _TOOLBAR_CACHE["ts"] = now
-        _TOOLBAR_CACHE["base"] = (repo_row, ctx_row, last_run, health, last_alert)
+        _TOOLBAR_CACHE["base"] = (repo_row, ctx_row, last_run, health, last_alert, budget_alert)
         _TOOLBAR_CACHE["score"] = health_score
 
     skey = session_key(cwd, chat_id)
@@ -271,16 +312,25 @@ def _format_toolbar(
 
     sess_row = _dock_sessions_row(wc, uc, qc, bool(getattr(getattr(sessions, "state", None), "turbo", False)))  # working, unread, queued: notifications, so they get the alerts line
     route_row = _dock_route_row(eff_agent, model, mode, effort, reason, pinned=bool(pinned_agent))
-    alerts = [a for a in (_dock_notices(health), quota_alert, last_alert) if a]
-    status = _status_line(
-        {"repo": repo_row, "route": route_row, "context": ctx_row, "quota": quota_row, "run": last_run}, cols
-    )
-    rows = []
+    watch_alert = _watch_alert(engine, cwd)
+    alerts = [a for a in (_dock_notices(health), watch_alert, budget_alert, quota_alert, last_alert) if a]
+    rows: list[str] = []
     if sess_row:  # working / unread / queued sit at the top of the dock, above the status line
         rows.append(_fit(" " + sess_row, cols - 1))
     if alerts:  # attention items sit at the top too, and the line goes away once they clear
         rows.append(_fit(" " + _SEP.join(alerts), cols - 1))
-    rows.append(status)
+
+    if compact_dock:
+        status = _status_line(
+            {"repo": repo_row, "route": route_row, "context": ctx_row, "quota": quota_row, "run": last_run}, cols
+        )
+        rows.append(status)
+    else:
+        top_status = _fit(" " + _SEP.join([s for s in (repo_row.strip(), route_row.strip()) if s]), cols - 1)
+        bot_status = _fit(" " + _SEP.join([s for s in (ctx_row.strip(), quota_row.strip(), last_run.strip()) if s]), cols - 1)
+        rows.append(top_status)
+        if bot_status.strip():
+            rows.append(bot_status)
 
     top_rule = f"{C_RULE}{'─' * max(40, cols - 1)}{RESET}"
     if runtime is not None and not live_steps_enabled():
@@ -313,11 +363,11 @@ def running_line(runtime, skey: str, cols: int) -> str:
 
 
 def _running_tree(runtime, skey: str, now: float, cols: int) -> list[str]:
-    """With steps folded (WAKEUP_LIVE_STEPS=0): the spinner line and, on ^E, the last steps as a tree."""
+    """With steps folded (WAKEUP_LIVE_STEPS=0): the spinner line and the last steps as a tree (/steps folds it)."""
     snap = runtime.get_snapshot(skey)
     if snap is None:
         return []
-    lines = [_headline(snap, now, f"{'▾' if _STEPS_EXPANDED else '▸'}  (^E steps · ^C stop)")]
+    lines = [_headline(snap, now, f"{'▾' if _STEPS_EXPANDED else '▸'}  (/steps · ^C stop)")]
     has_preview = bool(snap.preview and snap.preview != "thinking…")
     if _STEPS_EXPANDED and snap.steps:
         vis_steps = snap.steps[-4:]
@@ -365,7 +415,7 @@ def _cached_git_changes(cwd: Path) -> tuple[int, int, int] | None:
     return val
 
 
-def _dock_repo_row(cwd: Path) -> str:
+def _dock_repo_row(cwd: Path, *, compact: bool = False) -> str:
     branch = _read_git_branch(cwd)
     loc = f" {C_BRIGHT}{BOLD}{cwd.name}{RESET}"
     if not branch:
@@ -376,8 +426,9 @@ def _dock_repo_row(cwd: Path) -> str:
         return row
     files, ins, dels = ch
     if files == 0:
-        return f"{row}  {C_MUTED}· clean{RESET}"
-    return f"{row}  {C_MUTED}·{RESET} {C_TEXT}{files} changed{RESET} {C_OK}+{ins}{RESET} {C_DANGER}−{dels}{RESET}  {C_MUTED}(/diff){RESET}"
+        return row if compact else f"{row}  {C_MUTED}· clean{RESET}"
+    diff_hint = "" if compact else f"  {C_MUTED}(/diff){RESET}"
+    return f"{row}  {C_MUTED}·{RESET} {C_TEXT}{files} changed{RESET} {C_OK}+{ins}{RESET} {C_DANGER}−{dels}{RESET}{diff_hint}"
 
 
 # What the bottom bar says about a chat's health, in plain words.

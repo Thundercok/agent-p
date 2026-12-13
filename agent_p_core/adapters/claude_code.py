@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import queue
 import shutil
 import subprocess
 import threading
@@ -16,36 +17,64 @@ from agent_p_core.adapters.base import (
     AgentResult,
     Budget,
     drain_stderr,
+    emit_tool_hook,
+    line_diff_counts,
+    normalize_tool_verb,
     start_cancel_watcher,
     terminate_process_group,
 )
 from agent_p_core.worktree import capture_diff
 
 
-def summarize_claude_tool(tool_name: str, tool_input: dict, workdir: Path) -> tuple[str, str]:
-    """Map Claude Code `tool_use` blocks into concise `(verb, detail)` pairs."""
+def summarize_claude_tool_stats(tool_name: str, tool_input: dict, workdir: Path) -> tuple[str, str, int, int]:
+    """Map Claude Code `tool_use` blocks into `(verb, detail, ins, dels)`."""
     t = tool_name.strip()
     low = t.lower()
     if low == "read":
         raw_p = str(tool_input.get("file_path") or tool_input.get("path") or "")
-        return "read", _rel_path(raw_p, workdir)
+        return "read", _rel_path(raw_p, workdir), 0, 0
     if low in ("edit", "multiedit"):
         raw_p = str(tool_input.get("file_path") or tool_input.get("path") or "")
-        return "edit", _rel_path(raw_p, workdir)
+        ins = dels = 0
+        if low == "edit":
+            ins, dels = line_diff_counts(
+                str(tool_input.get("old_string") or ""),
+                str(tool_input.get("new_string") or ""),
+            )
+        else:
+            edits = tool_input.get("edits")
+            if isinstance(edits, list):
+                for item in edits:
+                    if isinstance(item, dict):
+                        a, d = line_diff_counts(
+                            str(item.get("old_string") or ""),
+                            str(item.get("new_string") or ""),
+                        )
+                        ins += a
+                        dels += d
+        return "edit", _rel_path(raw_p, workdir), ins, dels
     if low == "write":
         raw_p = str(tool_input.get("file_path") or tool_input.get("path") or "")
-        return "write", _rel_path(raw_p, workdir)
+        content = str(tool_input.get("content") or "")
+        ins = len(content.splitlines()) if content else 0
+        return "write", _rel_path(raw_p, workdir), ins, 0
     if low == "bash":
         cmd = str(tool_input.get("command") or "").strip().splitlines()[0] if tool_input.get("command") else ""
-        return "run", cmd[:56]
+        return "run", cmd[:56], 0, 0
     if low in ("grep", "glob"):
         pat = str(tool_input.get("pattern") or "")
-        return "search", pat[:48]
+        return "search", pat[:48], 0, 0
     if low in ("agent", "task"):
         who = str(tool_input.get("subagent_type") or "agent")
         what = str(tool_input.get("description") or "").strip()
-        return "delegate", f"{who}: {what}"[:56] if what else who
-    return low, ""
+        return "delegate", (f"{who}: {what}"[:56] if what else who), 0, 0
+    return normalize_tool_verb(low), "", 0, 0
+
+
+def summarize_claude_tool(tool_name: str, tool_input: dict, workdir: Path) -> tuple[str, str]:
+    """Map Claude Code `tool_use` blocks into concise `(verb, detail)` pairs."""
+    verb, detail, _, _ = summarize_claude_tool_stats(tool_name, tool_input, workdir)
+    return verb, detail
 
 
 def _rel_path(raw_p: str, workdir: Path) -> str:
@@ -158,22 +187,6 @@ HELPER_AGENTS: dict[str, dict] = {
 }
 
 
-# Helper descriptions alone did not get the pinned model to delegate: it read everything itself.
-SCOUT_RULE = (
-    "Looking up code: when answering needs searching or reading 3 or more files, send that to the `scout` agent "
-    "first, then read only the lines it points to. A single grep or one known file: do it yourself."
-)
-
-
-def _add_system_prompt(cmd: list[str], text: str) -> None:
-    """Add `text` to the appended system prompt; the CLI keeps only one `--append-system-prompt`."""
-    if "--append-system-prompt" in cmd:
-        i = cmd.index("--append-system-prompt") + 1
-        cmd[i] = f"{cmd[i]}\n\n{text}"
-    else:
-        cmd.extend(["--append-system-prompt", text])
-
-
 def _helper_args(model: str | None) -> list[str]:
     """`--agents` with the cheap helpers. AGENT_P_CLAUDE_HELPERS=0 turns them off; a Haiku main model needs none."""
     if os.environ.get("AGENT_P_CLAUDE_HELPERS") == "0":
@@ -185,6 +198,7 @@ def _helper_args(model: str | None) -> list[str]:
 
 class ClaudeCodeAdapter(AgentAdapter):
     stateful = True
+    supports_live_steer = True
     name = "claude_code"
 
     def __init__(
@@ -227,15 +241,22 @@ class ClaudeCodeAdapter(AgentAdapter):
         on_tool=None,
         on_step=None,
         cancel_event: threading.Event | None = None,
+        steer_queue: queue.Queue[str] | None = None,
     ) -> AgentResult:
         exe = self._resolve_bin()
-        streaming = on_delta is not None or on_tool is not None or on_step is not None
+        live_stream_input = (
+            steer_queue is not None
+            and os.environ.get("AGENT_P_CLAUDE_STREAM_INPUT", "1") != "0"
+        )
+        streaming = live_stream_input or on_delta is not None or on_tool is not None or on_step is not None
         cmd = [exe, "-p"]
         if self.lean_mode:
             cmd.append("--disable-slash-commands")
             cmd.extend(_mcp_args(workdir))
             cmd.extend(_settings_args())
         if streaming:
+            if live_stream_input:
+                cmd.extend(["--input-format", "stream-json"])
             cmd.extend(["--output-format", "stream-json", "--verbose", "--include-partial-messages"])
         else:
             cmd.extend(["--output-format", "json"])
@@ -259,11 +280,9 @@ class ClaudeCodeAdapter(AgentAdapter):
             cmd.extend(["--model", self.model])
         if self.effort:
             cmd.extend(["--effort", self.effort])
-        helpers = _helper_args(self.model)
-        cmd.extend(helpers)
-        if helpers and os.environ.get("AGENT_P_SCOUT_RULE") != "0":
-            _add_system_prompt(cmd, SCOUT_RULE)
-        cmd.append(task)
+        cmd.extend(_helper_args(self.model))
+        if not live_stream_input:
+            cmd.append(task)
 
         t0 = time.perf_counter()
         tokens: int | None = None
@@ -283,7 +302,7 @@ class ClaudeCodeAdapter(AgentAdapter):
             proc = lifeline.popen(
                 cmd,
                 cwd=str(workdir),
-                stdin=subprocess.DEVNULL,
+                stdin=subprocess.PIPE if live_stream_input else subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -292,6 +311,39 @@ class ClaudeCodeAdapter(AgentAdapter):
             )
             stderr_so_far = drain_stderr(proc)
             stop_watch = start_cancel_watcher(proc, cancel_event)
+            stop_steer = threading.Event()
+            if live_stream_input and proc.stdin is not None:
+                def _write_user_json(msg_text: str) -> None:
+                    assert proc.stdin is not None
+                    payload = json.dumps(
+                        {"type": "user", "message": {"role": "user", "content": msg_text}},
+                        ensure_ascii=False,
+                    )
+                    proc.stdin.write(payload + "\n")
+                    proc.stdin.flush()
+
+                try:
+                    _write_user_json(task)
+                except OSError:
+                    stop_steer.set()
+
+                def _feed_steer() -> None:
+                    assert steer_queue is not None
+                    while not stop_steer.is_set() and proc.poll() is None:
+                        if cancel_event is not None and cancel_event.is_set():
+                            break
+                        try:
+                            msg_text = steer_queue.get(timeout=0.05)
+                        except queue.Empty:
+                            continue
+                        if not msg_text:
+                            continue
+                        try:
+                            _write_user_json(msg_text)
+                        except OSError:
+                            break
+
+                threading.Thread(target=_feed_steer, daemon=True).start()
             try:
                 assert proc.stdout is not None
                 for ln in proc.stdout:
@@ -346,14 +398,13 @@ class ClaudeCodeAdapter(AgentAdapter):
                                     step_idx += 1
                                     tname = str(blk.get("name") or "tool")
                                     tin = blk.get("input") if isinstance(blk.get("input"), dict) else {}
-                                    verb, detail = summarize_claude_tool(tname, tin, workdir)
+                                    verb, detail, ins_n, dels_n = summarize_claude_tool_stats(tname, tin, workdir)
                                     h_sum = str(tin.get("description") or "").strip() or detail
                                     el = time.perf_counter() - t0
                                     est_tok = base_est + (step_idx * 3_500) + (streamed_chars // 4)
                                     if on_progress is not None:
                                         on_progress(est_tok, False, step_idx)
-                                    if on_tool is not None:
-                                        on_tool(step_idx, verb, detail, est_tok, False, el)
+                                    emit_tool_hook(on_tool, step_idx, verb, detail, est_tok, False, el, ins_n, dels_n)
                                     if on_step is not None:
                                         on_step(step_idx, verb, h_sum, detail, "ACTIVE", est_tok, False, el)
                                 elif bt == "text" and isinstance(blk.get("text"), str):
@@ -369,6 +420,13 @@ class ClaudeCodeAdapter(AgentAdapter):
                         res_txt = ev.get("result")
                         if isinstance(res_txt, str) and res_txt.strip():
                             clean_response = res_txt.strip()
+                        if live_stream_input:
+                            stop_steer.set()
+                            if proc.stdin is not None:
+                                try:
+                                    proc.stdin.close()
+                                except OSError:
+                                    pass
 
                 proc.wait(timeout=budget.max_seconds)
             except subprocess.TimeoutExpired:
@@ -379,6 +437,12 @@ class ClaudeCodeAdapter(AgentAdapter):
                 proc.wait()
                 raise
             finally:
+                stop_steer.set()
+                if live_stream_input and proc.stdin is not None:
+                    try:
+                        proc.stdin.close()
+                    except OSError:
+                        pass
                 stop_watch.set()
                 lifeline.release(proc)
 
