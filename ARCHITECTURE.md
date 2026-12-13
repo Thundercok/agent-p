@@ -47,6 +47,8 @@ The names are close but the packages are separate programs that share a reposito
 | Entry points | `cli.py` (`p` / `wakeup`), `application.py` (process adapter for the Express server), `jobs.py` (`p job …`), `bootstrap.py` |
 | Engine and execution | `engine.py` (`WakeupEngine`: route, run, record), `runtime.py` (`ExecutionManager`, concurrent sessions), `execution_contracts.py`, `outcomes.py` |
 | Agents | `adapters/` (one module per agent CLI), `lanes.py`, `probe.py`, `models.py`, `warm_pool.py` |
+| Routing | `resource_policy.py` (task tier, quota trust), `learned_router.py` (bandit over lanes, `/router`), `routing_log.py` |
+| GitHub | `github_ctx.py` (repo, CI and workspace context for GitHub prompts, `/gh`) |
 | State | `store.py`, `session.py`, `ledger.py`, `runlog.py`, `quota_store.py`, `jsonio.py` |
 | Shell UI | `shell.py`, `ui/`, `commands/` (slash-command registry and handlers), `picker.py`, `style.py` |
 | Checks | `verifier.py`, `vitals.py`, `health.py`, `budget_guard.py`, `secret_guard.py` |
@@ -108,7 +110,7 @@ One workflow, `.github/workflows/ci.yml`, on pushes and pull requests to `main` 
 | Job | Runner | What it runs | When |
 |-----|--------|--------------|------|
 | `web` | ubuntu-latest | `bun install --frozen-lockfile`, `bun run lint`, `bun run test`, `bun run build`, then starts `node server.ts` in production mode and checks `/api/health` and the SPA root | always |
-| `python-core` | ubuntu-latest | Python 3.12 venv with only `pytest rich prompt-toolkit jsonschema httpx`; runs a fixed list of 29 test files with `--noconftest` and a small plugin that stubs `claude`, `agy`, `ollama` on `PATH` | always |
+| `python-core` | ubuntu-latest | Python 3.12 venv with only `pytest rich prompt-toolkit jsonschema httpx`; runs a fixed list of 31 test files with `--noconftest` and a small plugin that stubs `claude`, `agy`, `ollama` on `PATH` | always |
 | `detect-changes` | ubuntu-latest | decides whether the macOS job runs | always |
 | `python-desktop` | macos-latest | `uv sync --group dev` (full dependencies, PyQt6 offscreen), then `pytest -q` over all of `tests/` | when `detect-changes` says so |
 

@@ -58,6 +58,10 @@ class WakeupConfig:
         return self.state_dir / "routing.jsonl"
 
     @property
+    def router_file(self) -> Path:
+        return self.state_dir / "router_bandit.json"
+
+    @property
     def raw_dir(self) -> Path:
         return self.state_dir / "raw"
 

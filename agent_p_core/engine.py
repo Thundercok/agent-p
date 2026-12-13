@@ -16,7 +16,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Literal
 
-from agent_p_core import envfile, handoff, probe
+from agent_p_core import envfile, github_ctx, handoff, probe
 from agent_p_core.adapters import AgyAdapter, adapter_class, get_adapter
 from agent_p_core.adapters.base import Budget
 from agent_p_core.budget_guard import BudgetExceededError, evaluate_chat_budget
@@ -24,6 +24,7 @@ from agent_p_core.config import WakeupConfig, load_config
 from agent_p_core.health import ChatHealth, evaluate_chat_health
 from agent_p_core.hooks import run_hooks
 from agent_p_core.intent import assess_local_confidence, classify_intent
+from agent_p_core.learned_router import WARMUP, LearnedRouter
 from agent_p_core.routing_log import append_routing
 from agent_p_core.lanes import canonical, quota_pool
 from agent_p_core.ledger import extract_diff_events, extract_ollama_events, render_state_block
@@ -38,8 +39,14 @@ from agent_p_core.runlog import RunLogEntry, append_entry
 from agent_p_core.store import SessionTurn, WakeupState, WorkspaceStore, project_slug
 from agent_p_core.token_diet import build_repo_radar, is_diet_bypassed
 from agent_p_core.verifier import apply_check, run_check, verify_result
+from agent_p_core.vitals import is_correction
 from agent_p_core.warm_pool import WarmProcessPool
 from agent_p_core.worktree import TaskWorktree, cleanup_worktree, create_worktree, diff_between, snapshot_tree
+
+def _env_on(name: str) -> bool:
+    """A routing switch that is on unless set to 0/false/no/off."""
+    return os.environ.get(name, "1").strip().lower() not in ("0", "false", "no", "off")
+
 
 def _lane_is_stateful(agent: str) -> bool:
     """Does this lane resume a conversation across turns? Asked of the adapter, so aliases (orch, antigravity) agree."""
@@ -77,6 +84,15 @@ class WakeupEngine:
         self.cfg = cfg or load_config()
         self.store = store or WorkspaceStore(self.cfg)
         self.warm_pool = WarmProcessPool()
+        self._router: LearnedRouter | None = None
+
+    @property
+    def router(self) -> LearnedRouter:
+        """The learned (bandit) router; loaded once per engine from the state dir."""
+        r = getattr(self, "_router", None)
+        if r is None:
+            r = self._router = LearnedRouter(self.cfg.router_file)
+        return r
 
     # ── Runtime probing & routing ───────────────────────────────────────────
 
@@ -90,7 +106,14 @@ class WakeupEngine:
         local_only: bool = False,
         runtimes: tuple[RuntimeStatus, ...] | None = None,
         allow_local_triage: bool = True,
+        sticky_lane: str | None = None,
     ) -> RouteDecision:
+        """Pick the lane for one turn.
+
+        Order of rules: pinned lane, --local, local-first triage, cheap cloud model for light questions when no local
+        model runs, then among the healthy lanes (resource policy applied): the lane already holding this chat's
+        conversation (sticky), the learned router in `learned` mode, else the first in `default_order`.
+        """
         probed = runtimes if runtimes is not None else self.probe_runtimes()
         by_name = {r.name: r for r in probed}
         agy_avail = any((by_name.get(k) and by_name[k].available) for k in ("agy-claude", "agy-gemini"))
@@ -120,18 +143,41 @@ class WakeupEngine:
             st = by_name.get("ollama")
             if st and st.available:
                 return RouteDecision("ollama", "local-first: short general question", probed, triaged_local=True, task_tier=tier)
+            # No local model: a light question still needs no premium model. agy-cheap runs a low-effort model.
+            if _env_on("AGENT_P_CHEAP_LIGHT") and any(
+                (by_name.get(k) and by_name[k].available and by_name[k].healthy) for k in ("agy-gemini", "agy-claude")
+            ):
+                return RouteDecision("agy-cheap", "light question, no local model: cheap model", probed, task_tier=tier)
 
         # First pass: healthy lanes, minus stale quota readings on light/routine work (resource policy). A passed-over
         # lane stays a fallback, so a stale reading never blocks a turn.
         notes: list[str] = []
         use_policy = policy_enabled()
+        eligible: list[str] = []
         for name in self.cfg.default_order:
             st = by_name.get(name)
             if st and st.available and st.healthy:
                 if use_policy and skips_in_default_pass(st.quota_trust, tier):
                     notes.append(f"{name} passed over: quota reading stale ({st.quota_age_seconds or 0}s old)")
                     continue
-                return RouteDecision(agent=name, reason=f"auto ({st.note})", runtimes=probed, task_tier=tier, policy_notes=tuple(notes))
+                eligible.append(name)
+        if eligible:
+            sticky = canonical(sticky_lane) if sticky_lane else ""
+            if sticky and sticky != eligible[0] and sticky in eligible and _env_on("AGENT_P_STICKY_ROUTING"):
+                # Resuming sends only the missed turns; moving lanes resends the history (up to history_chars).
+                return RouteDecision(sticky, f"sticky: keeps the {sticky} conversation (no history resend)", probed,
+                                     task_tier=tier, policy_notes=tuple(notes))
+            mode = self.router.mode()
+            # The local model only competes for light work; repo tasks stay on cloud lanes.
+            arms = [n for n in eligible if n != "ollama" or tier == "light"]
+            if mode != "order" and len(arms) > 1:
+                pick = self.router.pick(tier, arms)
+                if pick is not None and mode == "learned" and self.router.observations(tier) >= WARMUP:
+                    return RouteDecision(pick.lane, pick.reason, probed, task_tier=tier, policy_notes=tuple(notes))
+                if pick is not None:
+                    notes.append(f"learned router ({mode}) would pick {pick.lane}")
+            st = by_name[eligible[0]]
+            return RouteDecision(agent=eligible[0], reason=f"auto ({st.note})", runtimes=probed, task_tier=tier, policy_notes=tuple(notes))
 
         for name in self.cfg.default_order:
             st = by_name.get(name)
@@ -457,11 +503,27 @@ class WakeupEngine:
                 )
             if b_eval.should_auto_downgrade and b_eval.target_downgrade_lane:
                 pinned_agent = b_eval.target_downgrade_lane
+        chat_key = f"{project_slug(workdir.resolve())}:{chat_id}"
+        if role == "primary" and not lean and prompt and is_correction(prompt) and self.router.mode() != "order":
+            try:
+                self.router.penalize_last(chat_key)  # the last answer here was wrong: learn it as a failure
+            except OSError:
+                pass
+        sticky: str | None = None
+        if not pinned_agent and recent_turns:
+            last_lane = canonical(recent_turns[-1].agent or "")
+            if (
+                last_lane not in ("ollama", "handoff")
+                and _lane_is_stateful(last_lane)
+                and self.store.get_conversation_id(workdir, last_lane, state, chat_id=chat_id)
+            ):
+                sticky = last_lane
         has_cloud_thread = any(t.agent not in ("ollama", "handoff") for t in recent_turns)
         decision = self.choose_agent(
             prompt=prompt,
             preferred=pinned_agent,
             allow_local_triage=not has_cloud_thread,
+            sticky_lane=sticky,
         )
         agent = decision.agent
         is_stateful = _lane_is_stateful(agent)
@@ -527,6 +589,14 @@ class WakeupEngine:
         ):
             radar_block, r_hits, radar_saved = build_repo_radar(prompt, workdir, recent_turns)
             radar_labels = [f"{h.rel_path}#{h.symbol}" if h.symbol else h.rel_path for h in r_hits[:2]]
+
+        if not lean and agent != "ollama":
+            try:
+                gh_block = github_ctx.turn_block(workdir, prompt)
+            except Exception:  # GitHub context is a bonus; never fail a turn over it
+                gh_block = ""
+            if gh_block:
+                radar_block = f"{radar_block.strip()}\n\n{gh_block}".strip()
 
         context_prompt = full_prompt
         full_prompt = frame_prompt(full_prompt, mode, radar_block=radar_block, project_instructions=proj_instructions)
@@ -630,6 +700,7 @@ class WakeupEngine:
                 route_agent=decision.agent, route_reason=decision.reason, triaged_local=decision.triaged_local,
                 epistemic_label=ep_label, escalated=escalated_from is not None, final_agent=agent,
                 completed=outcome.result.exit_code == 0 and outcome.verdict.status != "rejected",
+                notes=tuple(getattr(decision, "policy_notes", ()) or ()),
             )
         except OSError:
             pass  # routing log is best-effort; never fail a turn over it
@@ -666,6 +737,9 @@ class WakeupEngine:
             if outcome.verdict.status in ("low", "rejected"):
                 hook_env["AGENT_P_VERDICT"] = outcome.verdict.status
                 run_hooks("on_verify_fail", hook_dir, changed=changed, mode=mode, extra_env=hook_env)
+
+        if not cancelled:
+            self._learn_from_turn(decision, agent, escalated_from, outcome, prompt, chat_key)
 
         if outcome.result.conversation_id and _lane_is_stateful(agent):  # agent may have escalated above
             self.store.set_conversation_id(workdir, agent, outcome.result.conversation_id, state, chat_id=chat_id)
@@ -765,6 +839,25 @@ class WakeupEngine:
             ledger_added=len(diff_evs),
             rotated_from_tokens=rotated_from,
         )
+
+    def _learn_from_turn(self, decision: RouteDecision, agent: str, escalated_from: str | None,
+                         outcome: TurnOutcome, prompt: str, chat_key: str) -> None:
+        """Feed the turn's result to the learned router (not in `order` mode). Best effort: never fails a turn."""
+        router = self.router
+        if router.mode() == "order":
+            return
+        tier = getattr(decision, "task_tier", "") or (classify_task(prompt).tier if prompt else "routine")
+        ok = (
+            outcome.result.exit_code == 0
+            and outcome.verdict.status != "rejected"
+            and not (outcome.check is not None and not outcome.check.passed)
+        )
+        try:
+            if escalated_from:
+                router.observe(tier, canonical(escalated_from), False, None, save=False)
+            router.observe(tier, canonical(agent), ok, outcome.result.tokens, chat_key=chat_key)
+        except OSError:
+            pass
 
     def _refresh_rolling_summary(self, workdir: Path, chat_id: str) -> None:
         """Fold turns that left the prompt window into the summary, in the background."""

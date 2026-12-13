@@ -177,6 +177,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p_eff = sub.add_parser("efficiency", help="Calls, tokens (actual vs estimated), retries and why each lane was picked")
     p_eff.add_argument("--recent", type=int, default=10, help="How many recent calls to list")
+    p_router = sub.add_parser("router", help="Learned routing: per-tier lane stats, mode, warm start from the run log")
+    p_router.add_argument("action", nargs="?", default="stats", choices=("stats", "order", "shadow", "learned", "fit", "reset"))
     p_hist = sub.add_parser("history", help="Show recent verified runs")
     p_hist.add_argument("--limit", type=int, default=10)
 
@@ -225,6 +227,18 @@ def main(argv: list[str] | None = None) -> int:
         from agent_p_core.efficiency import format_report, summarize
 
         print(format_report(summarize(read_entries(engine.cfg.runlog_file), recent=args.recent)))
+        return 0
+    if args.cmd == "router":
+        from agent_p_core.learned_router import MODES, format_stats, rows_from_runlog
+
+        router = engine.router
+        if args.action in MODES:
+            router.set_mode(args.action)
+        elif args.action == "fit":
+            print(f"learned from {router.fit(rows_from_runlog(read_entries(engine.cfg.runlog_file)))} logged calls")
+        elif args.action == "reset":
+            router.reset()
+        print(format_stats(router))
         return 0
     if args.cmd == "history":
         return cmd_history(engine, args.limit)
