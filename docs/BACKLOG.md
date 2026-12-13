@@ -2,6 +2,18 @@
 
 Items agreed but not yet scheduled. Newest first.
 
+## 2026-12-13
+
+### Status check against the code (main 70bcd95)
+- Done since they were logged: `/projects` (2026-12-09), `/brainstorm` (2026-12-11), the `token_diet.py` split (2026-12-08), lean Claude settings (2026-12-10). Marked below.
+- Still open: agy `/usage` reset times (2026-12-06), the remaining readline keys (2026-12-10), `ARCHITECTURE.md` for `agent_p/` vs `agent_p_core/` (2026-12-06), the real-DB reranker latency test (2026-12-06).
+- Grown back: `engine.py` is 851 lines (529 after the 2026-12-08 split), `store.py` 720 (586).
+
+### CI (done)
+- `381f977`: the toolbar's budget alert is computed inside the toolbar cache, so `test_toolbar_cache_avoids_repeated_probes` passes again.
+- `da53f0e`: the explicit-core-bootstrap work (PR #8, closed unmerged) is on main; the flaky `test_execution_manager_concurrent_queue_cancel_and_view_replay` race is fixed.
+- `70bcd95`: the macOS full suite also runs when `agent_p_core/`, `uv.lock` or `.github/workflows/` change, because the Linux core job runs only a fixed list of tests (`test_jobs.py` is not in it).
+
 ## 2026-12-11
 
 ### Done
@@ -9,8 +21,8 @@ Items agreed but not yet scheduled. Newest first.
 - Long pastes (8+ lines or 800+ chars) show as `[pasted #N · L lines]` and are sent in full. Titles and echoes stay short; the repo radar ignores pasted text. A label recalled from history after a restart is sent as plain text.
 - Claude turns skip user-level settings and re-add `~/.claude/CLAUDE.md`: measured 27.0k → 16.6k base context. `AGENT_P_CLAUDE_USER=1` restores user plugins and hooks.
 
-### Idea
-- `/brainstorm`: a near-empty subchat for ideation.
+### ~~Idea~~ (done)
+- ~~`/brainstorm`: a near-empty subchat for ideation.~~ Done: `/brainstorm [topic · back · promote]` opens an isolated subchat in architect mode (`agent_p_core/commands/cmd_session.py`, `tests/test_tui_features.py::test_brainstorm_isolated_subchat_back_and_promote`).
 
 ## 2026-12-10
 
@@ -40,15 +52,15 @@ Items agreed but not yet scheduled. Newest first.
 - Watch: does the agent lose too much (files it had read)? Base cost of a fresh chat is ~30-35k (system, tools, 52 MCP servers).
 - Done: lean mode passes `--strict-mcp-config` (plus the project's `.mcp.json` if any); `AGENT_P_CLAUDE_MCP=1` loads all. Base 35.6k → 26.2k.
 - Context meter reworked: `SessionTurn.context_tokens` holds only what a CLI reported per model call (Claude `assistant` usage; agy `step_update` agent_response usage, cache reads included). Unknown → no bar, "context size not reported". Sizes before a /trim or /handoff are ignored. Past turns backfilled from raw logs (528 of 623; Gemini, Codex and Ollama stay unknown).
-- Next (opt-in only): `--setting-sources project,local` cuts base to 13.2k, but drops user plugins, hooks, user permission rules and possibly `~/.claude/CLAUDE.md`. Measure what is lost first.
+- ~~Next (opt-in only): `--setting-sources project,local` cuts base to 13.2k, but drops user plugins, hooks, user permission rules and possibly `~/.claude/CLAUDE.md`. Measure what is lost first.~~ Done (2026-12-11, see above): now the default, with `~/.claude/CLAUDE.md` re-added through `--append-system-prompt` (`adapters/claude_code.py::_settings_args`); `AGENT_P_CLAUDE_USER=1` loads everything.
 
 ## 2026-12-09
 
-### Agent-P reads other projects (read-only)
+### ~~Agent-P reads other projects (read-only)~~ (done)
 - Goal: browse and read files in any project catalogued in `~/github/projects.json`.
 - Idea: `/projects` lists live projects; `/projects <id> [path]` lists or reads files.
 - Confine reads to the project dir; skip `.env` and secret-looking files.
-- Not started. Parked by owner; revisit when prioritised.
+- Done: `agent_p_core/commands/cmd_projects.py` (`/projects <id> [path[:start-end]]`, path confinement, `.env` and credential files blocked; `.env.example` and similar templates allowed). Test: `tests/test_tui_features.py::test_projects_browser_blocks_secrets_and_traversal`.
 
 ## 2026-12-08 (parked: harness direction)
 
@@ -64,7 +76,7 @@ Items agreed but not yet scheduled. Newest first.
 - ~~**`agy-orch` in the dock.**~~ Done: `CYCLE_AGENTS`, `RUNTIME_MODELS` and the adapter default models are built from one lane table, `agent_p_core/lanes.py`; `tests/test_lanes.py` checks config and adapters name only known lanes.
 - ~~**Split `engine.py`.**~~ Done: 982 → 529 lines. Moved out: `intent.py` (routing on the prompt, local confidence), `outcomes.py` (result dataclasses, race scoring), `prompting.py` (missed turns, mode prefix, reply style), `probe.py` (runtime probe), `handoff.py` (trim and handoff). `smooth_bar`/`diff_stats` went to `ui/text.py`; the diff-file regex now lives once in `ledger.DIFF_FILE_RE`. `tests/test_engine_prompt_pinned.py` pins the exact prompts sent.
 - ~~**Split `store.py`.**~~ Done: 886 → 586 lines. Quota caches moved to `quota_store.py` (`QuotaCache`, mixed into `WorkspaceStore`); atomic writes to `jsonio.py`.
-- **Big modules left:** `token_diet.py` (756).
+- ~~**Big modules left:** `token_diet.py` (756).~~ Done in 903c8a0: `token_diet.py` is a 61-line facade over `token_diet_radar.py` (502) and `token_diet_surgical.py` (395). Largest now: `engine.py` (851), `store.py` (720), `runtime.py` (695).
 
 ### ~~Verifier number check still finds the agent's own reply~~ (done)
 - Claims are now checked only against what the agent did not write (`verifier.evidence_log`); numbers may also come from the prompt. Replayed on 175 stored runs: 40 went from "verified" to "low".
