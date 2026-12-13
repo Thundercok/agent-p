@@ -105,7 +105,7 @@ EVERYDAY_HELP: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
     ("Moving around", (
         ("/chats", "switch, fuzz-find, archive, recall or unarchive chats (^O)"),
         ("/projects", "read-only cross-repo file browser (blocks secrets)"),
-        ("^O", "switch chats · /new new chat · /p project"),
+        ("^O", "switch chats · ^O ^P project · /new new chat"),
         ("/f", "find any file and open it in your editor"),
         ("/log", "read earlier turns"),
         ("!cmd", "run a shell command (!git status)"),
