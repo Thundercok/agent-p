@@ -35,7 +35,7 @@ def _safe_history(path: str):
 
 @dataclass
 class PromptAction:
-    kind: Literal["submit", "switch", "last", "clear", "eof"]
+    kind: Literal["submit", "switch", "last", "clear", "eof", "ladder"]
     text: str = ""
 
 
@@ -245,8 +245,13 @@ class TerminalPrompter:
             while not stop_poll:
                 if self.view.drain_events(skey, _write):
                     try:
-                        if self.session.app and self.session.app.is_running:
-                            self.session.app.invalidate()
+                        app = self.session.app
+                        if app and app.is_running:
+                            if skey in self.view.pending_ladder:  # model ladder offer: ask now, keep the draft
+                                self.sessions.set_draft(self._active_project, chat_id, app.current_buffer.text)
+                                app.exit(result=PromptAction(kind="ladder"))
+                            else:
+                                app.invalidate()
                     except Exception:
                         pass
                 await asyncio.sleep(0.06)

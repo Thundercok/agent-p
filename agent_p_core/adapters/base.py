@@ -97,6 +97,9 @@ class Budget:
     max_steps: int = 10
     max_seconds: float = 300.0
     max_tokens: int = 16000
+    # Live per-turn caps (model ladder). None: no cap. Enforced by lanes that stream usage (agy); a hit stops the run.
+    turn_token_cap: int | None = None
+    max_model_calls: int | None = None
 
 
 _VERB_MAP: dict[str, str] = {
@@ -210,6 +213,17 @@ def context_from_usage(usage: object) -> int | None:
     return total or None
 
 
+def turn_cap_hit(budget: "Budget", burn_tokens: int, model_calls: int) -> str:
+    """Why a live run should stop under `budget`'s turn caps, or "" to keep going."""
+    cap = budget.turn_token_cap
+    if cap is not None and cap > 0 and burn_tokens >= cap:
+        return f"turn token cap {cap:,} reached (~{burn_tokens:,} tok)"
+    calls = budget.max_model_calls
+    if calls is not None and calls > 0 and model_calls >= calls:
+        return f"model call cap {calls} reached"
+    return ""
+
+
 @dataclass
 class AgentResult:
     stdout: str
@@ -227,6 +241,7 @@ class AgentResult:
     agent_version: str = ""
     conversation_id: str | None = None
     response_text: str = ""
+    stopped_reason: str = ""  # "turn_cap" when a Budget cap stopped the run; "" otherwise
 
 
 class AgentAdapter(ABC):

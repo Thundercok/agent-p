@@ -27,6 +27,7 @@ from agent_p_core.intent import assess_local_confidence, classify_intent
 from agent_p_core.learned_router import WARMUP, LearnedRouter
 from agent_p_core.routing_log import append_routing
 from agent_p_core.lanes import canonical, quota_pool
+from agent_p_core import model_ladder
 from agent_p_core.ledger import extract_diff_events, extract_ollama_events, render_state_block
 from agent_p_core.outcomes import HandoffOutcome, RouteDecision, RuntimeStatus, TurnOutcome, denied_dicts, score_candidate
 from agent_p_core.log_compressor import estimate_tokens
@@ -423,6 +424,39 @@ class WakeupEngine:
                 out = self._escalate_failed_check(prompt, first, out, workdir, args, kwargs)
             return out
 
+    def _ladder_turns(self) -> dict[str, tuple[model_ladder.LadderPlan, str]]:
+        """Per chat: the ladder plan of its last primary turn and that turn's prompt (check-fix retries reuse them)."""
+        d = getattr(self, "_ladder_turn_map", None)
+        if d is None:
+            d = self._ladder_turn_map = {}
+        return d
+
+    def _ladder_plan(self, prompt: str, workdir: Path, chat_id: str, chat_key: str, pinned_agent: str | None,
+                     model: str | None, role: str, lean: bool, downgraded: bool) -> model_ladder.LadderPlan | None:
+        """The model-ladder rung for this turn, or None when the ladder does not apply.
+
+        A primary turn plans afresh (and uses up a one-turn yes); a check-fix retry stays on the primary turn's rung; a
+        budget downgrade or any other role leaves the ladder out."""
+        turns = self._ladder_turns()
+        if role == "check_fix":
+            prev = turns.get(chat_key)
+            return prev[0] if prev is not None else None
+        if role != "primary" or lean:
+            return None
+        if downgraded:
+            turns.pop(chat_key, None)
+            return None
+        try:
+            settings = model_ladder.take_grant(self.store, workdir, chat_id)
+        except OSError:
+            settings = model_ladder.LadderSettings()
+        plan = model_ladder.plan_turn(settings, classify_task(prompt).tier if prompt else "routine", pinned_agent, model)
+        if plan is None:
+            turns.pop(chat_key, None)
+        else:
+            turns[chat_key] = (plan, prompt)
+        return plan
+
     def _escalation_lane(self, tried: str) -> str | None:
         """The first healthy cloud lane that is not `tried`, in default_order. None when there is no other."""
         for st in self.probe_runtimes():
@@ -446,6 +480,9 @@ class WakeupEngine:
         spent = sum((o.result.tokens or 0) for o in (first, second))
         if spent >= int(os.environ.get("AGENT_P_LOOP_TOKEN_BUDGET", _LOOP_TOKEN_BUDGET)):
             return second
+        chat_id = args[0] if args else kwargs.get("chat_id")
+        if chat_id and f"{project_slug(workdir.resolve())}:{chat_id}" in self._ladder_turns():
+            return second  # model ladder: no silent lane switch; the turn carries an offer to climb instead
         lane = self._escalation_lane(second.result.agent_name)
         if lane is None:
             return second
@@ -486,6 +523,7 @@ class WakeupEngine:
         profile = subchat.profile_for(self.store, workdir, chat_id)
         recent_turns = all_turns[-profile.recent_window:]
         eff_bypass = is_diet_bypassed(state, bypass_turn=bypass_diet)
+        downgraded = False
         if not bypass_budget and not lean and role == "primary":
             b_eval = evaluate_chat_budget(
                 self.store,
@@ -503,7 +541,11 @@ class WakeupEngine:
                 )
             if b_eval.should_auto_downgrade and b_eval.target_downgrade_lane:
                 pinned_agent = b_eval.target_downgrade_lane
+                downgraded = True
         chat_key = f"{project_slug(workdir.resolve())}:{chat_id}"
+        ladder_plan = self._ladder_plan(prompt, workdir, chat_id, chat_key, pinned_agent, model, role, lean, downgraded)
+        if ladder_plan is not None:
+            pinned_agent, model = ladder_plan.lane, ladder_plan.model
         if role == "primary" and not lean and prompt and is_correction(prompt) and self.router.mode() != "order":
             try:
                 self.router.penalize_last(chat_key)  # the last answer here was wrong: learn it as a failure
@@ -600,6 +642,8 @@ class WakeupEngine:
 
         context_prompt = full_prompt
         full_prompt = frame_prompt(full_prompt, mode, radar_block=radar_block, project_instructions=proj_instructions)
+        if ladder_plan is not None and role == "primary" and ladder_plan.rung < ladder_plan.ceiling:
+            full_prompt = f"{full_prompt}\n\n{model_ladder.escalate_instruction()}"
         turn_breakdown = _prompt_breakdown(prompt, context_prompt, radar_block, full_prompt)
 
         eff_conv_arg = conv_id if conv_id else ("__NEW__" if agent in ("claude", "claude_code") else None)
@@ -628,13 +672,18 @@ class WakeupEngine:
             "call_meta": {
                 "turn_id": turn_id,
                 "role": role,
-                "route_reason": decision.reason,
+                "route_reason": ladder_plan.reason if ladder_plan is not None else decision.reason,
                 "task_tier": decision.task_tier,
                 "quota_trust": trust,
             },
         }
         if steer_queue is not None:
             exec_kw["steer_queue"] = steer_queue
+        if ladder_plan is not None:
+            exec_kw["budget"] = Budget(
+                max_steps=10, max_seconds=self.cfg.default_timeout, max_tokens=16000,
+                turn_token_cap=ladder_plan.cap_tokens, max_model_calls=ladder_plan.max_model_calls,
+            )
         outcome = self.execute_once(**exec_kw)
 
         cancelled = bool(cancel_event is not None and cancel_event.is_set())
@@ -738,6 +787,16 @@ class WakeupEngine:
                 hook_env["AGENT_P_VERDICT"] = outcome.verdict.status
                 run_hooks("on_verify_fail", hook_dir, changed=changed, mode=mode, extra_env=hook_env)
 
+        if ladder_plan is not None and not cancelled:
+            original = self._ladder_turns().get(chat_key, (ladder_plan, prompt))[1]
+            offer = model_ladder.offer_after_turn(
+                ladder_plan, original, outcome.response_text, outcome.result.diff,
+                check_failed=outcome.check is not None and not outcome.check.passed,
+                cap_hit=outcome.result.stopped_reason == "turn_cap",
+            )
+            if offer is not None:
+                outcome = replace(outcome, ladder_offer=offer)
+
         if not cancelled:
             self._learn_from_turn(decision, agent, escalated_from, outcome, prompt, chat_key)
 
@@ -826,13 +885,9 @@ class WakeupEngine:
 
             threading.Thread(target=_bg_extract, daemon=True).start()
 
-        return TurnOutcome(
-            task_id=outcome.task_id,
-            result=outcome.result,
-            verdict=outcome.verdict,
-            raw_path=outcome.raw_path,
-            response_text=outcome.response_text,
-            triaged_local=outcome.triaged_local,
+        # replace(), not a fresh TurnOutcome: check, worktree_path/branch and ladder_offer must survive to the caller.
+        return replace(
+            outcome,
             epistemic_label=ep_label,
             epistemic_note=ep_note,
             escalated_from=escalated_from,

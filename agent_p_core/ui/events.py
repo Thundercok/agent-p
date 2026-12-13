@@ -18,6 +18,7 @@ from agent_p_core.runtime import (
     TurnStartedEvent,
 )
 from agent_p_core.ask import Ask, format_ask_box, hide_ask, parse_ask
+from agent_p_core.model_ladder import LadderOffer
 from agent_p_core.session import SessionManager, session_key
 from agent_p_core.ui.blocks import format_header, format_live_tool_line, format_turn_footer
 from agent_p_core.ui.dock import _invalidate_toolbar_cache, live_steps_enabled
@@ -37,6 +38,7 @@ class ShellEventView:
         self.in_flight_rendered: dict[str, list[str]] = {}
         self.unread_finished: dict[str, TurnFinishedEvent] = {}
         self.pending_allow: set[str] = set()  # sessions whose last turn was blocked; the shell asks before the next prompt
+        self.pending_ladder: dict[str, LadderOffer] = {}  # model ladder: climb or continue? asked before the next prompt
         self.pending_steps: dict[str, list[StepRecord]] = {}
         self.last_steps: dict[str, tuple[float, list[StepRecord]]] = {}
         # Short paragraph held back until we know if tools follow it (narration) or not (answer).
@@ -116,6 +118,11 @@ class ShellEventView:
                 self.live_run_open.discard(ev.session_key)
                 self.in_ask.pop(ev.session_key, None)
                 self._set_pending_ask(ev)
+                offer = ev.outcome.ladder_offer if ev.outcome is not None and not ev.cancelled and not ev.error else None
+                if offer is not None:
+                    self.pending_ladder[ev.session_key] = offer
+                else:
+                    self.pending_ladder.pop(ev.session_key, None)
                 _invalidate_toolbar_cache()
 
                 if is_active:

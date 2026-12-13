@@ -191,6 +191,7 @@ jobs:
             tests/test_lanes.py \
             tests/test_learned_routing.py \
             tests/test_lifeline.py \
+            tests/test_model_ladder.py \
             tests/test_one_routing_path.py \
             tests/test_open_file.py \
             tests/test_permissions.py \
