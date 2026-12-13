@@ -726,6 +726,33 @@ def test_toolbar_cache_avoids_repeated_probes(tmp_path: Path, monkeypatch) -> No
     assert calls == 2
 
 
+def test_toolbar_budget_alert_is_cached_with_the_dock(tmp_path: Path, monkeypatch) -> None:
+    from agent_p_core.budget_guard import ChatBudget, save_chat_budget
+    from agent_p_core.config import WakeupConfig
+    from agent_p_core.engine import WakeupEngine
+    from agent_p_core.shell import _format_toolbar, _invalidate_toolbar_cache
+    from agent_p_core.store import SessionTurn
+
+    _invalidate_toolbar_cache()
+    monkeypatch.chdir(tmp_path)
+    eng = WakeupEngine(WakeupConfig(state_dir=tmp_path / "state"))
+    eng.store.append_turn(tmp_path, SessionTurn.make("ollama", "p", "r", "ok", tokens=900), chat_id="default")
+    save_chat_budget(eng.store, tmp_path, "default", ChatBudget(cap_tokens=1000))
+    calls = 0
+    orig_load_turns = eng.store.load_turns
+
+    def counted_load_turns(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        return orig_load_turns(*args, **kwargs)
+
+    monkeypatch.setattr(eng.store, "load_turns", counted_load_turns)
+    t1 = _format_toolbar(eng, "ollama", "default")
+    t2 = _format_toolbar(eng, "ollama", "default")
+    assert "budget 90%" in t1
+    assert t1 == t2 and calls == 2  # health + spent tokens, once each per cache fill
+
+
 def test_enforced_modes_effort_and_action_intent_routing(tmp_path: Path) -> None:
     from agent_p_core.adapters import AgyAdapter, ClaudeCodeAdapter, get_adapter
     from agent_p_core.adapters.agy import agy_cli_mode, summarize_tool_call

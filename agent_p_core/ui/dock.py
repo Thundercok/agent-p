@@ -193,11 +193,17 @@ def _watch_alert(engine: WakeupEngine, cwd: Path) -> str:
     return ""
 
 
-def _budget_alert(engine: WakeupEngine, cwd: Path, chat_id: str, lane: str | None, model: str | None) -> str:
-    """Alert at >=80% warn or >=100% exceeded of per-chat token budget."""
-    from agent_p_core.budget_guard import evaluate_chat_budget
+def _budget_alert(engine: WakeupEngine, cwd: Path, chat_id: str) -> str:
+    """Alert at >=80% warn or >=100% exceeded of per-chat token budget.
 
-    ev = evaluate_chat_budget(engine.store, cwd, chat_id, lane=lane, model=model)
+    Summing spent tokens reloads every turn of the chat, so skip it when no cap is set; the caller
+    keeps the result in the toolbar cache, which is invalidated on every turn and budget change."""
+    from agent_p_core.budget_guard import evaluate_chat_budget, load_chat_budget
+
+    cap = load_chat_budget(engine.store, cwd, chat_id).cap_tokens
+    if cap is None or cap <= 0:
+        return ""
+    ev = evaluate_chat_budget(engine.store, cwd, chat_id)
     if ev.cap_tokens is None:
         return ""
     cap_k = _k(ev.cap_tokens)
@@ -249,7 +255,7 @@ def _format_toolbar(
         and _TOOLBAR_CACHE["base"] is not None
         and (now - float(_TOOLBAR_CACHE["ts"])) < _TOOLBAR_TTL_SECONDS
     ):
-        repo_row, ctx_row, last_run, health, last_alert = _TOOLBAR_CACHE["base"]  # type: ignore[misc]
+        repo_row, ctx_row, last_run, health, last_alert, budget_alert = _TOOLBAR_CACHE["base"]  # type: ignore[misc]
         health_score = int(_TOOLBAR_CACHE.get("score") or 100)  # type: ignore[arg-type]
     else:
         turns = engine.store.load_turns(cwd, chat_id=chat_id)
@@ -260,9 +266,10 @@ def _format_toolbar(
         last = _read_last_run(engine.cfg)  # one tail read serves both the run slot and the alert
         last_run = _dock_last_run(engine.cfg, last)
         last_alert = _last_run_alert(engine.cfg, last)
+        budget_alert = _budget_alert(engine, cwd, chat_id)
         _TOOLBAR_CACHE["key"] = cache_key
         _TOOLBAR_CACHE["ts"] = now
-        _TOOLBAR_CACHE["base"] = (repo_row, ctx_row, last_run, health, last_alert)
+        _TOOLBAR_CACHE["base"] = (repo_row, ctx_row, last_run, health, last_alert, budget_alert)
         _TOOLBAR_CACHE["score"] = health_score
 
     skey = session_key(cwd, chat_id)
@@ -306,7 +313,6 @@ def _format_toolbar(
     sess_row = _dock_sessions_row(wc, uc, qc, bool(getattr(getattr(sessions, "state", None), "turbo", False)))  # working, unread, queued: notifications, so they get the alerts line
     route_row = _dock_route_row(eff_agent, model, mode, effort, reason, pinned=bool(pinned_agent))
     watch_alert = _watch_alert(engine, cwd)
-    budget_alert = _budget_alert(engine, cwd, chat_id, eff_agent, model)
     alerts = [a for a in (_dock_notices(health), watch_alert, budget_alert, quota_alert, last_alert) if a]
     rows: list[str] = []
     if sess_row:  # working / unread / queued sit at the top of the dock, above the status line
