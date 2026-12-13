@@ -198,7 +198,17 @@ class QuotaCache:
                 continue
         return claude_map, gemini_map
 
-    def write_agy_limit(self, lane: str, seven_day_rem: int, five_hour_rem: int | None = None) -> None:
+    def write_agy_limit(
+        self,
+        lane: str,
+        seven_day_rem: int,
+        five_hour_rem: int | None = None,
+        *,
+        seven_day_resets_at: int | None = None,
+        five_hour_resets_at: int | None = None,
+    ) -> None:
+        """Store a lane's remaining % and, when `agy /usage` printed them, the epoch seconds each window reopens.
+        A write without reset times drops the old ones: they belonged to the previous reading."""
         data = self.read_agy_limits()
         prev = data.get(lane) if isinstance(data.get(lane), dict) else {}
         new_7d = max(0, min(100, int(seven_day_rem)))
@@ -230,6 +240,10 @@ class QuotaCache:
             entry["five_hour_rem"] = new_5h
         elif isinstance(prev_5h, (int, float)):
             entry["five_hour_rem"] = int(prev_5h)
+        if isinstance(seven_day_resets_at, (int, float)):
+            entry["seven_day_resets_at"] = int(seven_day_resets_at)
+        if isinstance(five_hour_resets_at, (int, float)):
+            entry["five_hour_resets_at"] = int(five_hour_resets_at)
 
         data[lane] = entry  # type: ignore[assignment]
         atomic_write_json(self.cfg.agy_limits_file, data)
@@ -305,16 +319,26 @@ class QuotaCache:
 
         tpp_7d = max(1, int(entry.get("tokens_per_pct_7d") or DEFAULT_TOKENS_PER_PCT_7D))
         tpp_5h = max(1, int(entry.get("tokens_per_pct_5h") or DEFAULT_TOKENS_PER_PCT_5H))
-        age_s = max(0, int(time.time()) - int(entry.get("updated_at") or 0))
+        now = int(time.time())
+        age_s = max(0, now - int(entry.get("updated_at") or 0))
+        d7_reset = entry.get("seven_day_resets_at")
+        h5_reset = entry.get("five_hour_resets_at")
+        week_reset = isinstance(d7_reset, (int, float)) and now >= d7_reset
 
-        eff_7d = (
-            max(0.0, min(100.0, float(base_7d) - (spent / tpp_7d)))
-            if isinstance(base_7d, (int, float))
-            else None
-        )
+        eff_7d: float | None = None
+        if isinstance(base_7d, (int, float)):
+            eff_7d = 100.0 if week_reset else max(0.0, min(100.0, float(base_7d) - (spent / tpp_7d)))
         eff_5h: float | None = None
         if isinstance(base_5h, (int, float)):
-            eff_5h = 100.0 if age_s >= 5 * 3600 else max(0.0, min(100.0, float(base_5h) - (spent / tpp_5h)))
+            if isinstance(h5_reset, (int, float)):
+                # agy printed when the 5h window reopens: trust that over the age rule below.
+                h5_open = now >= h5_reset
+            else:
+                h5_open = age_s >= 5 * 3600
+            if week_reset or h5_open:
+                eff_5h = 100.0  # a new week starts with a fresh 5h window too
+            else:
+                eff_5h = max(0.0, min(100.0, float(base_5h) - (spent / tpp_5h)))
         return eff_7d, eff_5h
 
     # ── Run-out time: recent samples give the pace ──────────────────────────
