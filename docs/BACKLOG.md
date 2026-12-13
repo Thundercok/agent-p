@@ -6,7 +6,7 @@ Items agreed but not yet scheduled. Newest first.
 
 ### Status check against the code (main 70bcd95)
 - Done since they were logged: `/projects` (2026-12-09), `/brainstorm` (2026-12-11), the `token_diet.py` split (2026-12-08), lean Claude settings (2026-12-10). Marked below.
-- Still open: agy `/usage` reset times (2026-12-06), the remaining readline keys (2026-12-10), `ARCHITECTURE.md` for `agent_p/` vs `agent_p_core/` (2026-12-06), the real-DB reranker latency test (2026-12-06).
+- Still open: agy `/usage` reset times (2026-12-06), the remaining readline keys (2026-12-10), the real-DB reranker latency test (2026-12-06). `ARCHITECTURE.md` for `agent_p/` vs `agent_p_core/` was added later the same day.
 - Grown back: `engine.py` is 851 lines (529 after the 2026-12-08 split), `store.py` 720 (586).
 
 ### CI (done)
@@ -121,10 +121,10 @@ Items agreed but not yet scheduled. Newest first.
 
 ## 2026-12-06
 
-### Clarify or rename `agent_p/` vs `agent_p_core/`
+### ~~Clarify or rename `agent_p/` vs `agent_p_core/`~~ (option a done 2026-12-13)
 - **Context:** `agent_p/` is the older desktop app (~170 files import it, including all of `tests/`, `experiments/`, `main.py`, packaging). `agent_p_core/` is the newer terminal shell.
 - **Options:** (a) add a root `ARCHITECTURE.md` explaining the split (cheap); (b) rename `agent_p/` to a distinct name (large blast radius).
-- **Status:** deferred by owner; no change made.
+- **Status:** option (a) done: root `ARCHITECTURE.md` (package split, entry points, bootstrap, CI jobs). Option (b), the rename, is not done.
 
 ### ~~Break up `dispatch_command`~~ (done in b277627)
 - `agent_p_core/commands/dispatch.py` is ~770 lines, mostly one `if` chain. Split into per-command handlers behind a registry keyed by the `SLASH_COMMANDS` table.
