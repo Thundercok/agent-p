@@ -1,6 +1,6 @@
 # Unity macOS Game Translation Pipeline (Automated Workflow)
 
-A standardized, battle-tested recipe for translating Unity Mono games on macOS (Apple Silicon / Intel). Designed to be executed directly by autonomous agents (`Agent-P`).
+A standardized, battle-tested recipe for translating Unity Mono games on macOS (Apple Silicon / Intel). Designed to be executed directly by autonomous agents (`RAT`).
 
 ---
 
@@ -47,7 +47,7 @@ A standardized, battle-tested recipe for translating Unity Mono games on macOS (
 
 ---
 
-## 3. Automated Step-by-Step Pipeline (For Agent-P / Agent)
+## 3. Automated Step-by-Step Pipeline (For RAT / Agent)
 
 ```mermaid
 flowchart TD

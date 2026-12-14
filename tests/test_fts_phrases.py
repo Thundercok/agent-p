@@ -1,6 +1,6 @@
 import pytest
 
-from agent_p.crawler.db import Database, build_fts_query
+from rat.crawler.db import Database, build_fts_query
 
 
 @pytest.fixture

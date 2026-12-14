@@ -1,9 +1,5 @@
-"""
-Agent-P — personal AI assistant: file search, reasoning, and bounded execution.
-"""
+"""Agent-P-era name for :mod:`rat` (Dec 11-14 2026); see :mod:`rat_core.legacy_imports`."""
 
-# Importing agent_p_core has no side effects. The legacy env bridge and state-dir migration run only when an
-# entry point calls agent_p_core.bootstrap.initialize() (agent_p.main does this at startup).
-import agent_p_core  # noqa: F401
+from rat_core import legacy_imports as _legacy_imports
 
-__version__ = "1.0.0"
+_legacy_imports.install("agent_p", "rat")

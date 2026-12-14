@@ -1,7 +1,7 @@
 [project]
-name = "agent-p"
+name = "rat"
 version = "0.1.0"
-description = "Agent-P: local-first macOS personal assistant for document search, contextual reasoning, and bounded execution."
+description = "RAT: local-first macOS personal assistant for document search, contextual reasoning, and bounded execution."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

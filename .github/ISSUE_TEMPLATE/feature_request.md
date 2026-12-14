@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement or new capability for Agent-P
+about: Suggest an improvement or new capability for RAT
 title: "[Feature]: "
 labels: enhancement
 ---
@@ -16,6 +16,6 @@ labels: enhancement
 ## Affected area
 
 - [ ] Web Desk
-- [ ] `agent_p_core`
+- [ ] `rat_core`
 - [ ] Native macOS Desktop / CLI
 - [ ] CI/CD or docs

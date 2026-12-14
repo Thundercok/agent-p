@@ -1,4 +1,4 @@
-# Agent-P Quality Map
+# RAT Quality Map
 
 **Assessment date:** 12 December 2026  
 **Repository:** [Thundercok/agent-p](https://github.com/Thundercok/agent-p)  
@@ -8,7 +8,7 @@
 
 ## Executive assessment
 
-Agent-P has moved beyond a prototype. It has a substantial Python core, a native macOS application, a web desk, provider adapters, persistent state, isolated execution, verification, background jobs, and CI coverage across web, Linux core, and macOS desktop.
+RAT has moved beyond a prototype. It has a substantial Python core, a native macOS application, a web desk, provider adapters, persistent state, isolated execution, verification, background jobs, and CI coverage across web, Linux core, and macOS desktop.
 
 The next quality gains are unlikely to come from adding another major capability. They are more likely to come from proving that the existing capabilities compose reliably, recover from interruption, expose honest status, and behave consistently across interfaces.
 
@@ -32,8 +32,8 @@ These promises should be treated as product contracts. A feature is not complete
 
 | Surface | Main responsibility | Quality question |
 |---|---|---|
-| `agent_p_core/` | Python orchestration, adapters, sessions, execution, worktrees, jobs, verification, telemetry | Can the core recover safely from provider/process failures? |
-| `agent_p/` | Native macOS application, local desktop integrations, document/search workflows | Does desktop behavior remain consistent with core concepts? |
+| `rat_core/` | Python orchestration, adapters, sessions, execution, worktrees, jobs, verification, telemetry | Can the core recover safely from provider/process failures? |
+| `rat/` | Native macOS application, local desktop integrations, document/search workflows | Does desktop behavior remain consistent with core concepts? |
 | Web Desk | React interface, Express server, local workspace and API bridge | Are network exposure and execution boundaries explicit? |
 | Provider adapters | Claude, Gemini/Antigravity, Codex, Ollama and related lanes | Are capabilities, usage reporting, cancellation, and errors normalized honestly? |
 
@@ -41,7 +41,7 @@ Do not merge or rename these surfaces merely to make the tree look cleaner. Firs
 
 ## 3. Golden workflows
 
-These are the workflows that should define Agent-P's quality. Each needs a repeatable happy-path test and deliberate failure/recovery tests.
+These are the workflows that should define RAT's quality. Each needs a repeatable happy-path test and deliberate failure/recovery tests.
 
 ### A. Start, resume, and rotate a conversation
 
@@ -87,7 +87,7 @@ These are the workflows that should define Agent-P's quality. Each needs a repea
 
 ### C. Run a long task in the background
 
-**Relevant implementation:** `agent_p_core/jobs.py`.
+**Relevant implementation:** `rat_core/jobs.py`.
 
 **Evidence visible in the repository:**
 - Detached/background job handling and persistent job records.
@@ -96,8 +96,8 @@ These are the workflows that should define Agent-P's quality. Each needs a repea
 - Tests cover lifecycle behavior, chat association, cancellation, and process isolation.
 
 **Still unverified end-to-end:**
-- Recovery after the Agent-P process or machine restarts.
-- Multiple Agent-P instances competing to deliver the same result.
+- Recovery after the RAT process or machine restarts.
+- Multiple RAT instances competing to deliver the same result.
 - Cancellation races, orphaned processes, and commands that never terminate.
 - Large output and log retention behavior.
 
@@ -109,7 +109,7 @@ These are the workflows that should define Agent-P's quality. Each needs a repea
 
 ### D. Generate, verify, and review a change
 
-**Relevant implementation:** `agent_p_core/worktree.py`, `engine.py`, and `verifier.py`.
+**Relevant implementation:** `rat_core/worktree.py`, `engine.py`, and `verifier.py`.
 
 **Evidence visible in the repository:**
 - Git worktree isolation for execution.
@@ -222,7 +222,7 @@ Start with the two recent capabilities where failure is especially costly.
 | Scenario | Expected behavior |
 |---|---|
 | Close the TUI while a job runs | Job continues independently |
-| Restart Agent-P after job completion | Result is recoverable |
+| Restart RAT after job completion | Result is recoverable |
 | Two instances observe one completed job | Result is claimed/delivered once |
 | Cancel a running job | Explicit cancellation outcome; no orphan process |
 | Rotate a long conversation | Explicit decisions and constraints survive |
@@ -261,7 +261,7 @@ Start with the two recent capabilities where failure is especially costly.
 
 ## 8. Definition of quality
 
-Agent-P is ready for a meaningful release when:
+RAT is ready for a meaningful release when:
 
 1. The golden workflows can be repeated successfully.
 2. Important failure modes have defined and tested recovery behavior.
@@ -271,4 +271,4 @@ Agent-P is ready for a meaningful release when:
 6. Fresh installation and upgrade work without developer intervention.
 7. Documentation describes the product that actually exists.
 
-**Guiding principle:** Optimize Agent-P for being trustworthy with increasingly important work, not for accumulating capabilities.
+**Guiding principle:** Optimize RAT for being trustworthy with increasingly important work, not for accumulating capabilities.

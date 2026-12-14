@@ -13,14 +13,14 @@ import hashlib
 from pathlib import Path
 import pytest
 
-from agent_p.kernel.contracts import SourceEvidence
-from agent_p.engine.execution import (
+from rat.kernel.contracts import SourceEvidence
+from rat.engine.execution import (
     ExecutionRequest,
     build_execution_context_snapshot,
     validate_referenced_context,
 )
-from agent_p.ui.quick_pdf_controller import QuickPDFController
-from agent_p.engine.selected_pdf import SelectedPDF
+from rat.ui.quick_pdf_controller import QuickPDFController
+from rat.engine.selected_pdf import SelectedPDF
 
 
 def test_source_evidence_contract():
