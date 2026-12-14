@@ -14,9 +14,12 @@ from rat_core.adapters.base import (
     AgentAdapter,
     AgentResult,
     Budget,
+    billable_tokens_from_usage,
+    cache_read_from_usage,
     context_from_usage,
     drain_stderr,
     emit_tool_hook,
+    has_cache_usage,
     line_diff_counts,
     normalize_tool_verb,
     start_cancel_watcher,
@@ -275,6 +278,8 @@ class AgyAdapter(AgentAdapter):
 
         t0 = time.perf_counter()
         tokens: int | None = None
+        uncached_tokens: int | None = None
+        cache_read: int = 0
         context: int | None = None
         reported_claims: list[str] = []
         clean_response = ""
@@ -288,7 +293,10 @@ class AgyAdapter(AgentAdapter):
             streamed_chars = 0
             live_exact_tokens: int | None = None
             calls_tokens = 0  # sum of every model call's context: what a long run really re-sends
+            step_cache_read = 0
+            saw_cache_field = False
             stopped_reason = ""
+            stopped_detail = ""
             base_est = base_ctx_tokens if base_ctx_tokens > 0 else max(4_000, len(task) // 3 + 3_000)
 
             def _current_burn() -> tuple[int, bool]:
@@ -327,10 +335,16 @@ class AgyAdapter(AgentAdapter):
                         continue
                     _su = ev.get("step_update")
                     if isinstance(_su, dict) and _su.get("step_type") == "agent_response":
-                        _ctx = context_from_usage(_su.get("usage"))  # per model call, not cumulative
+                        _su_usage = _su.get("usage")
+                        _ctx = context_from_usage(_su_usage)  # per model call, not cumulative
                         if _ctx:
                             context = _ctx
-                            calls_tokens += _ctx
+                        _billable = billable_tokens_from_usage(_su_usage)
+                        if _billable:
+                            calls_tokens += _billable
+                        if has_cache_usage(_su_usage):
+                            saw_cache_field = True
+                            step_cache_read += cache_read_from_usage(_su_usage)
                     et = ev.get("event")
                     for container in (ev, ev.get("step_update")):
                         if isinstance(container, dict):
@@ -386,6 +400,11 @@ class AgyAdapter(AgentAdapter):
                                 tot = usage.get("total_tokens")
                                 if isinstance(tot, int) and tot > 0:
                                     tokens = tot
+                                if context is None:
+                                    context = context_from_usage(usage)
+                                if has_cache_usage(usage):
+                                    saw_cache_field = True
+                                    cache_read = cache_read_from_usage(usage)
                             resp = res_obj.get("response")
                             if isinstance(resp, str) and resp.strip():
                                 clean_response = resp.strip()
@@ -394,6 +413,7 @@ class AgyAdapter(AgentAdapter):
                         cap_note = turn_cap_hit(budget, max(_current_burn()[0], calls_tokens), model_calls)
                         if cap_note:
                             stopped_reason = "turn_cap"
+                            stopped_detail = cap_note
                             logging.getLogger(__name__).info("agy run stopped: %s", cap_note)
                             terminate_process_group(proc)
                             break
@@ -416,6 +436,10 @@ class AgyAdapter(AgentAdapter):
                 clean_response = "".join(streamed_parts).strip()
             if not reported_claims and clean_response:
                 reported_claims = [x.strip() for x in clean_response.splitlines() if x.strip()]
+            if cache_read == 0 and step_cache_read > 0:
+                cache_read = step_cache_read
+            if tokens is not None and (cache_read > 0 or saw_cache_field):
+                uncached_tokens = max(0, tokens - cache_read)
             wall = round(time.perf_counter() - t0, 3)
             return AgentResult(
                 stdout=stdout_text,
@@ -424,6 +448,8 @@ class AgyAdapter(AgentAdapter):
                 diff=capture_diff(workdir),
                 reported_claims=reported_claims,
                 tokens=tokens,
+                uncached_tokens=uncached_tokens,
+                cache_read_tokens=cache_read,
                 context_tokens=context,
                 wall_seconds=wall,
                 agent_name=self.name,
@@ -431,6 +457,7 @@ class AgyAdapter(AgentAdapter):
                 conversation_id=conv_id,
                 response_text=clean_response,
                 stopped_reason=stopped_reason,
+                stopped_detail=stopped_detail,
             )
 
         proc_sync = lifeline.popen(
@@ -477,6 +504,12 @@ class AgyAdapter(AgentAdapter):
                         )
                         if s > 0:
                             tokens = s
+                    if context is None:
+                        context = context_from_usage(usage)
+                    if has_cache_usage(usage):
+                        cache_read = cache_read_from_usage(usage)
+                        if tokens is not None:
+                            uncached_tokens = max(0, tokens - cache_read)
                 for key in ("result", "response", "text", "output"):
                     val = payload.get(key)
                     if isinstance(val, str) and val.strip():
@@ -495,6 +528,8 @@ class AgyAdapter(AgentAdapter):
             diff=capture_diff(workdir),
             reported_claims=reported_claims,
             tokens=tokens,
+            uncached_tokens=uncached_tokens,
+            cache_read_tokens=cache_read,
             context_tokens=context,
             wall_seconds=wall,
             agent_name=self.name,
