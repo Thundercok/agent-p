@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 /** Pure helpers for opening PDFs: link input and plain error wording. */
 
 /**
@@ -17,19 +18,19 @@ export function friendlyOpenError(err: unknown): string {
   const name = (err as { name?: string } | null)?.name || "";
   const message = err instanceof Error ? err.message : "";
   if (name === "PasswordException" || /password/i.test(message)) {
-    return "This PDF is locked with a password, and the reader can't open locked files yet.";
+    return t("This PDF is locked with a password, and the reader can't open locked files yet.");
   }
   if (name === "InvalidPDFException" || /invalid pdf|pdf structure|missing pdf/i.test(message)) {
-    return "This file isn't a readable PDF. It may be damaged or only partly downloaded.";
+    return t("This file isn't a readable PDF. It may be damaged or only partly downloaded.");
   }
   if (message) return message;
-  return "Could not read this file. Make sure it is a valid, unencrypted PDF.";
+  return t("Could not read this file. Make sure it is a valid, unencrypted PDF.");
 }
 
 /** "Opening big.pdf (124 MB)…" */
 export function openingLabel(fileName: string, bytes: number | null): string {
-  if (!bytes || bytes <= 0) return `Opening ${fileName}…`;
+  if (!bytes || bytes <= 0) return t("Opening {name}…", { name: fileName });
   const mb = bytes / (1024 * 1024);
   const size = mb >= 1 ? `${mb >= 10 ? Math.round(mb) : mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `Opening ${fileName} (${size})…`;
+  return t("Opening {name} ({size})…", { name: fileName, size });
 }

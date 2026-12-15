@@ -8,6 +8,7 @@ import type {
 import { buildPageChunks, cosineSimilarityInt8 } from "./chunker";
 import { embedStatic, parseStaticModel, toInt8, type StaticModel } from "./staticEmbedder";
 import { isPageJumpQuery, locatePagesLocally } from "./localPageLocator";
+import { t } from "./i18n";
 
 interface PendingRequest {
   resolve: (data: Record<string, unknown>) => void;
@@ -158,7 +159,7 @@ function pickPassageAnchor(passage: string, heading: string, query: string): {
       ? `${heading.slice(0, 34)} · ${display}`.slice(0, 92)
       : display;
 
-  return { reason: reason || heading || "Matched passage", highlight };
+  return { reason: reason || heading || t("Matched passage"), highlight };
 }
 
 export class TinyLmClient {

@@ -15,6 +15,7 @@ import { findHighlightSpans, normalizeForMatch } from "../lib/spanMatch";
 import { ZOOM_MIN } from "../lib/zoom";
 import { effectiveRotation, shouldScrollToMatch } from "../lib/viewerLayout";
 import { SELECTION_MAX_CHARS, clampBarX, pinchStep, selectionVerdict, shouldApplyFit } from "../lib/touchUi";
+import { t, tk, useLang } from "../lib/i18n";
 
 export interface ContinuousPdfViewerHandle {
   scrollToPage: (page: number, smooth?: boolean) => void;
@@ -213,6 +214,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
     registerNode,
     onInternalLinkJump,
   }) => {
+    useLang();
     const slotRef = useRef<HTMLDivElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const textLayerRef = useRef<HTMLDivElement | null>(null);
@@ -461,13 +463,13 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
             <div ref={textLayerRef} className="textLayer" />
             {renderFailed && (
               <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center gap-2 bg-white/90 p-4 text-center text-[13px] text-[#525252] dark:bg-[#171717]/90 dark:text-[#a3a3a3]">
-                <span>Page {pageNumber} couldn't be drawn. This browser may be low on memory.</span>
+                <span>{t("Page {n} couldn't be drawn. This browser may be low on memory.", { n: pageNumber })}</span>
                 <button
                   type="button"
                   onClick={() => setRenderAttempt((n) => n + 1)}
                   className="rounded-md border border-[#d4d4d4] px-3 py-1 text-[12px] text-[#171717] hover:bg-[#f5f5f5] dark:border-[#404040] dark:text-[#ededed] dark:hover:bg-[#262626]"
                 >
-                  Try again
+                  {t("Try again")}
                 </button>
               </div>
             )}
@@ -479,8 +481,8 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
                       key={link.id}
                       type="button"
                       onClick={() => onInternalLinkJump(link.targetPage)}
-                      title={`Jump to p.${link.targetPage}`}
-                      aria-label={`Jump to page ${link.targetPage}`}
+                      title={t("Go to p. {n}", { n: link.targetPage })}
+                      aria-label={t("Go to page {n}", { n: link.targetPage })}
                       style={{
                         left: link.left,
                         top: link.top,
@@ -495,8 +497,8 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      title={`Open ${link.hostLabel} ↗`}
-                      aria-label={`Open external link ${link.hostLabel}`}
+                      title={t("Open {host} ↗", { host: link.hostLabel })}
+                      aria-label={t("Open link to {host}", { host: link.hostLabel })}
                       style={{
                         left: link.left,
                         top: link.top,
@@ -521,10 +523,10 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
 );
 
 const HIGHLIGHT_SWATCHES: { color: HighlightColor; bg: string; label: string }[] = [
-  { color: "yellow", bg: "bg-[#facc15]", label: "Yellow highlight" },
-  { color: "green", bg: "bg-[#4ade80]", label: "Green highlight" },
-  { color: "blue", bg: "bg-[#60a5fa]", label: "Blue highlight" },
-  { color: "rose", bg: "bg-[#fb7185]", label: "Rose highlight" },
+  { color: "yellow", bg: "bg-[#facc15]", label: tk("Yellow highlight") },
+  { color: "green", bg: "bg-[#4ade80]", label: tk("Green highlight") },
+  { color: "blue", bg: "bg-[#60a5fa]", label: tk("Blue highlight") },
+  { color: "rose", bg: "bg-[#fb7185]", label: tk("Rose highlight") },
 ];
 
 export const ContinuousPdfViewer = forwardRef<
@@ -559,6 +561,7 @@ export const ContinuousPdfViewer = forwardRef<
     },
     ref
   ) => {
+    useLang();
     const containerRef = useRef<HTMLDivElement | null>(null);
     const pageNodesRef = useRef<Map<number, HTMLDivElement>>(new Map());
     const sharedObserverRef = useRef<IntersectionObserver | null>(null);
@@ -1120,7 +1123,7 @@ export const ContinuousPdfViewer = forwardRef<
           >
             {selectionBar.tooLong && (
               <span className="px-2 py-1 text-[11px] text-white/80">
-                Too long to highlight (max {SELECTION_MAX_CHARS} characters)
+                {t("Too long to highlight (max {n} characters)", { n: SELECTION_MAX_CHARS })}
               </span>
             )}
             {onAddHighlight && !selectionBar.tooLong && (
@@ -1129,8 +1132,8 @@ export const ContinuousPdfViewer = forwardRef<
                   <button
                     key={sw.color}
                     type="button"
-                    title={`${sw.label} (H for yellow)`}
-                    aria-label={sw.label}
+                    title={`${t(sw.label)} ${t("(H for yellow)")}`}
+                    aria-label={t(sw.label)}
                     onClick={() => {
                       const { page, text } = selectionBar;
                       setSelectionBar(null);
@@ -1156,7 +1159,7 @@ export const ContinuousPdfViewer = forwardRef<
                   }}
                   className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
                 >
-                  Note
+                  {t("Note")}
                 </button>
               </>
             )}
@@ -1175,7 +1178,7 @@ export const ContinuousPdfViewer = forwardRef<
               }}
               className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
             >
-              Copy
+              {t("Copy")}
             </button>
 
             {onExplainSelection && !selectionBar.tooLong && (
@@ -1191,7 +1194,7 @@ export const ContinuousPdfViewer = forwardRef<
                   }}
                   className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
                 >
-                  Explain
+                  {t("Explain")}
                 </button>
               </>
             )}
@@ -1209,7 +1212,7 @@ export const ContinuousPdfViewer = forwardRef<
                   }}
                   className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
                 >
-                  Where defined?
+                  {t("Where defined?")}
                 </button>
               </>
             )}
@@ -1233,8 +1236,8 @@ export const ContinuousPdfViewer = forwardRef<
                     <button
                       key={sw.color}
                       type="button"
-                      title={`Change to ${sw.color}`}
-                      aria-label={`Change highlight color to ${sw.color}`}
+                      title={t(HIGHLIGHT_SWATCHES.find((x) => x.color === sw.color)?.label ?? "")}
+                      aria-label={t("Change highlight color to {color}", { color: t(sw.color[0].toUpperCase() + sw.color.slice(1)).toLowerCase() })}
                       onClick={() => {
                         onRecolorHighlight(clickedHighlight.hl.id, sw.color);
                       }}
@@ -1263,7 +1266,7 @@ export const ContinuousPdfViewer = forwardRef<
                   }}
                   className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
                 >
-                  {clickedHighlight.hl.note ? "Edit note" : "Note"}
+                  {clickedHighlight.hl.note ? t("Edit note") : t("Note")}
                 </button>
               </>
             )}
@@ -1280,7 +1283,7 @@ export const ContinuousPdfViewer = forwardRef<
               }}
               className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
             >
-              Copy
+              {t("Copy")}
             </button>
 
             {onDeleteHighlight && (
@@ -1295,7 +1298,7 @@ export const ContinuousPdfViewer = forwardRef<
                   }}
                   className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 text-[#fca5a5] whitespace-nowrap transition-colors hover:bg-[#dc2626]/25"
                 >
-                  Remove
+                  {t("Remove")}
                 </button>
               </>
             )}

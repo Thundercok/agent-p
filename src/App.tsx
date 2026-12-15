@@ -107,6 +107,7 @@ import { exactFind, exactFindLabel, quotedPhrase } from "./lib/exactFind";
 import { initialAutoFit } from "./lib/viewerLayout";
 import { ReadingScrubber } from "./components/ReadingScrubber";
 import { ShortcutsModal } from "./components/ShortcutsModal";
+import { t, tk, tn, useLang, setLang } from "./lib/i18n";
 
 const THEME_KEY = "pdf_reader_theme_v1";
 const NIGHT_PAPER_KEY = "pdf_reader_night_paper_v1";
@@ -135,6 +136,7 @@ interface ToastState {
 }
 
 export default function App() {
+  const lang = useLang();
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     let stored: string | null = null;
     try {
@@ -350,11 +352,11 @@ export default function App() {
   useEffect(() => {
     if (activeMeta && pdfProxy) {
       const cleanName = activeMeta.fileName.replace(/\.pdf$/i, "");
-      document.title = `p.${currentPage} · ${cleanName} — PDF Reader`;
+      document.title = `${t("p. {n}", { n: currentPage })} · ${cleanName} — ${t("PDF Reader")}`;
     } else {
-      document.title = "PDF Reader — Describe to Flip";
+      document.title = t("PDF Reader — Describe to Flip");
     }
-  }, [activeMeta, pdfProxy, currentPage]);
+  }, [activeMeta, pdfProxy, currentPage, lang]);
 
   useEffect(() => {
     try {
@@ -423,7 +425,7 @@ export default function App() {
         // Say it once per run of failures, not on every highlight.
         if (!ok && !metaSaveFailedRef.current) {
           showToast(
-            "Couldn't save your highlights and notes in this browser: its storage is full or blocked. Free some space, or make a backup from the start screen.",
+            t("Couldn't save your highlights and notes in this browser: its storage is full or blocked. Free some space, or make a backup from the start screen."),
             { durationMs: 9000 }
           );
         }
@@ -488,9 +490,9 @@ export default function App() {
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-      showToast(`Saved highlights and notes for ${metas.length} PDF${metas.length === 1 ? "" : "s"} (PDF files not included)`);
+      showToast(tn(metas.length, "Saved highlights and notes for {n} PDF (PDF files not included)", "Saved highlights and notes for {n} PDFs (PDF files not included)"));
     } catch {
-      showToast("Couldn't make the backup file. Try again.");
+      showToast(t("Couldn't make the backup file. Try again."));
     }
   }, [flushPendingMetaSave, showToast]);
 
@@ -504,7 +506,7 @@ export default function App() {
         const saved = await Promise.all(result.updated.map((meta) => persistMeta(meta)));
         if (saved.includes(false)) {
           // persistMeta already said so unless an earlier failure had.
-          if (warnedBefore) showToast("Couldn't save the imported highlights and notes: this browser's storage is full or blocked.", {
+          if (warnedBefore) showToast(t("Couldn't save the imported highlights and notes: this browser's storage is full or blocked."), {
             durationMs: 9000,
           });
           return;
@@ -518,19 +520,19 @@ export default function App() {
         await refreshRecentList();
         const { highlights, notes, pins } = result.added;
         const parts = [
-          `${highlights} highlight${highlights === 1 ? "" : "s"}`,
-          `${notes} note${notes === 1 ? "" : "s"}`,
-          `${pins} pinned page${pins === 1 ? "" : "s"}`,
+          tn(highlights, "{n} highlight", "{n} highlights"),
+          tn(notes, "{n} note", "{n} notes"),
+          tn(pins, "{n} pinned page", "{n} pinned pages"),
         ];
-        let message = highlights + notes + pins > 0 ? `Added ${parts.join(", ")}.` : "Nothing new to add.";
+        let message = highlights + notes + pins > 0 ? t("Added {list}.", { list: parts.join(", ") }) : t("Nothing new to add.");
         if (result.missing.length > 0) {
           const names = result.missing.slice(0, 3).join(", ");
-          const more = result.missing.length > 3 ? ` and ${result.missing.length - 3} more` : "";
-          message += ` Open these PDFs on this device once, then import again: ${names}${more}.`;
+          const more = result.missing.length > 3 ? t(" and {n} more", { n: result.missing.length - 3 }) : "";
+          message += " " + t("Open these PDFs on this device once, then import again: {names}.", { names: names + more });
         }
         showToast(message, { durationMs: result.missing.length > 0 ? 10000 : 4000 });
       } catch (err) {
-        showToast(err instanceof Error ? err.message : "Couldn't read that backup file.", { durationMs: 6000 });
+        showToast(err instanceof Error ? err.message : t("Couldn't read that backup file."), { durationMs: 6000 });
       }
     },
     [flushPendingMetaSave, persistMeta, refreshRecentList, showToast]
@@ -581,12 +583,12 @@ export default function App() {
                 return;
               }
               showToast(
-                "This browser may clear saved PDFs when space runs low. You can back up highlights and notes from the start screen.",
+                t("This browser may clear saved PDFs when space runs low. You can back up highlights and notes from the start screen."),
                 { durationMs: 8000 }
               );
             });
           } catch {
-            showToast("Opened, but browser storage is full, so this PDF won't be in Recent next time.", {
+            showToast(t("Opened, but browser storage is full, so this PDF won't be in Recent next time."), {
               durationMs: 6000,
             });
           }
@@ -650,7 +652,7 @@ export default function App() {
         try {
           if (!localStorage.getItem(SELECTION_TIP_KEY)) {
             localStorage.setItem(SELECTION_TIP_KEY, "1");
-            showToast("Tip: select text to highlight it, add a note, or ask what it means.", { durationMs: 7000 });
+            showToast(t("Tip: select text to highlight it, add a note, or ask what it means."), { durationMs: 7000 });
           }
         } catch {
           // ignore
@@ -959,7 +961,7 @@ export default function App() {
         setZoom(fitZoom);
         scheduleMetaSave({ zoom: fitZoom });
       }
-      showToast(next ? "Two-page book spread" : "Single-page view");
+      showToast(next ? t("Two-page book spread") : t("Single-page view"));
       return next;
     });
   }, [zoom, scheduleMetaSave, showToast]);
@@ -992,7 +994,7 @@ export default function App() {
   const handleOpenLocalFile = useCallback(
     async (file: File) => {
       if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
-        setPdfError("Please choose a valid .pdf file.");
+        setPdfError(t("Please choose a valid .pdf file."));
         return;
       }
       userOpenedRef.current = true;
@@ -1046,7 +1048,7 @@ export default function App() {
       if (listed) setOpeningInfo({ name: listed.fileName, bytes: listed.fileSize });
       const stored = await loadStoredPdf(id);
       if (!stored) {
-        showToast("That PDF is no longer saved in this browser. Open the file again to read it.", {
+        showToast(t("That PDF is no longer saved in this browser. Open the file again to read it."), {
           durationMs: 6000,
         });
         setOpeningInfo(null);
@@ -1149,7 +1151,7 @@ export default function App() {
         }
         return;
       }
-      setPdfError(err instanceof Error ? err.message : "Could not load remote PDF.");
+      setPdfError(err instanceof Error ? err.message : t("Could not load remote PDF."));
       setLoadingPdf(false);
       setOpeningInfo(null);
       setDownloadProgress(null);
@@ -1194,7 +1196,7 @@ export default function App() {
         ? current.pinnedPages.filter((p) => p !== page)
         : [...current.pinnedPages, page].sort((a, b) => a - b);
       scheduleMetaSave({ pinnedPages: next }, true);
-      showToast(exists ? `Unpinned p.${page}` : `Pinned p.${page}`);
+      showToast(exists ? t("Unpinned p. {n}", { n: page }) : t("Pinned p. {n}", { n: page }));
     },
     [scheduleMetaSave, showToast]
   );
@@ -1225,7 +1227,7 @@ export default function App() {
         next = [entry, ...prev];
       }
       scheduleMetaSave({ highlights: next }, true);
-      showToast(`Highlighted on p.${page}`);
+      showToast(t("Highlighted on p. {n}", { n: page }));
     },
     [scheduleMetaSave, showToast]
   );
@@ -1263,8 +1265,8 @@ export default function App() {
       if (!removed) return;
       const next = (current.highlights || []).filter((h) => h.id !== id);
       scheduleMetaSave({ highlights: next }, true);
-      showToast("Highlight removed", {
-        undoLabel: "Undo",
+      showToast(t("Highlight removed"), {
+        undoLabel: t("Undo"),
         onUndo: () => {
           const latest = activeMetaRef.current;
           if (!latest || latest.id !== current.id) return;
@@ -1291,7 +1293,7 @@ export default function App() {
         updatedAt: now,
       };
       scheduleMetaSave({ notes: [entry, ...(current.notes || [])] }, true);
-      showToast(`Saved note on p.${page}`);
+      showToast(t("Saved note on p. {n}", { n: page }));
     },
     [scheduleMetaSave, showToast]
   );
@@ -1317,8 +1319,8 @@ export default function App() {
       if (!removed) return;
       const next = (current.notes || []).filter((n) => n.id !== id);
       scheduleMetaSave({ notes: next }, true);
-      showToast("Note deleted", {
-        undoLabel: "Undo",
+      showToast(t("Note deleted"), {
+        undoLabel: t("Undo"),
         onUndo: () => {
           const latest = activeMetaRef.current;
           if (!latest || latest.id !== current.id) return;
@@ -1401,7 +1403,7 @@ export default function App() {
       if (!pageObj || !pageObj.text.trim()) {
         setIsStreaming(false);
         setGenDownloadPct(null);
-        setGenError("This page has no selectable text (it may be a scanned image).");
+        setGenError(t("This page has no selectable text (it may be a scanned image)."));
         return;
       }
 
@@ -1616,21 +1618,21 @@ export default function App() {
             waitingForIndexRef.current = cleanQuery;
             waitingReasonRef.current = "indexing";
             setSearchError(
-              `Not found in pages 1–${indexedProgress.done} yet. Still reading the PDF (${indexedProgress.done}/${indexedProgress.total}), and search will run again when it's done.`
+              t("Not found in pages 1–{done} yet. Still reading the PDF ({done}/{total}), and search will run again when it's done.", { done: indexedProgress.done, total: indexedProgress.total })
             );
           } else if (looksScanned) {
             waitingForIndexRef.current = null;
             setSearchError(
-              "This PDF appears to be scanned images without an embedded text layer — text & semantic search require selectable text."
+              t("This PDF appears to be scanned images without an embedded text layer — text & semantic search require selectable text.")
             );
           } else if (lmState.phase === "loading" || lmState.phase === "embedding") {
             waitingForIndexRef.current = cleanQuery;
             waitingReasonRef.current = "model";
-            setSearchError("The search model is still getting ready. Search will run again by itself.");
+            setSearchError(t("The search model is still getting ready. Search will run again by itself."));
           } else {
             waitingForIndexRef.current = null;
             setSearchError(
-              "No page matched. Try fewer words, or a word that appears on the page, like a heading or a key term."
+              t("No page matched. Try fewer words, or a word that appears on the page, like a heading or a key term.")
             );
           }
           return;
@@ -1692,7 +1694,7 @@ export default function App() {
           ? selectedText.length > 52
             ? selectedText.slice(0, 49) + "…"
             : selectedText
-          : `Summarize page ${pageNum}`
+          : t("Summarize page {n}", { n: pageNum })
       );
       setLensOpen(true);
       startStreamingBrief("", pageNum, "explain", selectedText);
@@ -1836,7 +1838,7 @@ export default function App() {
       if (e.altKey && e.key === "ArrowLeft") {
         e.preventDefault();
         if (backStack.length > 0) handleGoBack();
-        else showToast("No earlier page in your reading history");
+        else showToast(t("No earlier page in your reading history"));
         return;
       }
       if (e.altKey && e.key === "ArrowRight") {
@@ -2059,8 +2061,8 @@ export default function App() {
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
-            title="Table of contents, pinned pages & recent files (S)"
-            aria-label="Toggle contents sidebar"
+            title={t("Table of contents, pinned pages & recent files (S)")}
+            aria-label={t("Toggle contents sidebar")}
             className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
               sidebarOpen
                 ? "bg-[#f0f0f0] text-[#171717] dark:bg-[#262626] dark:text-[#f5f5f5]"
@@ -2072,7 +2074,7 @@ export default function App() {
 
           <div className={`min-w-0 flex-1 ${pdfProxy ? "hidden sm:block" : ""}`}>
             <p className="truncate text-xs font-medium leading-tight text-[#171717] dark:text-[#ededed]">
-              {activeMeta ? activeMeta.fileName : "PDF Reader"}
+              {activeMeta ? activeMeta.fileName : t("PDF Reader")}
             </p>
             {chapterContext.title && (
               <button
@@ -2116,26 +2118,26 @@ export default function App() {
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => window.setTimeout(() => setSearchFocused(false), 140)}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={`Describe a page… (${shortcutLabel("Mod+K", isApplePlatform(typeof navigator === "undefined" ? undefined : navigator))})`}
-                aria-label="Ask or describe the page to jump to"
+                placeholder={t("Describe a page… ({keys})", { keys: shortcutLabel("Mod+K", isApplePlatform(typeof navigator === "undefined" ? undefined : navigator)) })}
+                aria-label={t("Ask or describe the page to jump to")}
                 className={`h-8 w-full rounded-lg border border-[#e5e5e5] bg-[#f8f8f8] pl-8 ${isIndexing || lmState.phase === "loading" || lmState.phase === "embedding" ? "pr-44" : "pr-24"} text-xs text-[#171717] placeholder:text-[#737373] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:placeholder:text-[#8a8a8a] dark:focus:border-[#60a5fa] dark:focus:bg-[#161616]`}
               />
 
               <div className="absolute right-2 flex items-center gap-1.5">
                 {isIndexing ? (
                   <span
-                    title="Reading the PDF's text so you can search it"
+                    title={t("Reading the PDF's text so you can search it")}
                     className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]"
                   >
-                    Indexing {indexedProgress.done}/{indexedProgress.total}
+                    {t("Indexing {done}/{total}", { done: indexedProgress.done, total: indexedProgress.total })}
                   </span>
                 ) : lmState.phase === "loading" ? (
                   <span className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
-                    Search model {lmState.downloadPct}%
+                    {t("Search model {pct}%", { pct: lmState.downloadPct })}
                   </span>
                 ) : lmState.phase === "embedding" ? (
                   <span className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
-                    Reading pages {lmState.embeddedPages}/{lmState.totalPages}
+                    {t("Reading pages {done}/{total}", { done: lmState.embeddedPages, total: lmState.totalPages })}
                   </span>
                 ) : null}
                 {query && (
@@ -2149,7 +2151,7 @@ export default function App() {
                       setSearchError(null);
                       setLensOpen(false);
                     }}
-                    aria-label="Clear search"
+                    aria-label={t("Clear search")}
                     className="rounded p-0.5 text-[#737373] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:text-[#ededed]"
                   >
                     <X className="h-3.5 w-3.5" />
@@ -2164,7 +2166,7 @@ export default function App() {
                   className="absolute left-0 right-0 top-9 z-40 overflow-hidden rounded-lg border border-[#e5e5e5] bg-[#ffffff] py-1 shadow-lg dark:border-[#2e2e2e] dark:bg-[#1a1a1a]"
                 >
                   <div className="flex items-center justify-between px-3 py-1 text-[11px] text-[#6b6b6b]">
-                    <span>Recent searches</span>
+                    <span>{t("Recent searches")}</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -2178,7 +2180,7 @@ export default function App() {
                       }}
                       className="hover:text-[#171717] dark:hover:text-[#ededed]"
                     >
-                      Clear
+                      {t("Clear")}
                     </button>
                   </div>
                   {recentQueries.map((rq) => (
@@ -2203,11 +2205,11 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleExplainPageOrSelection(currentPage, null)}
-              title={`Summarize page ${currentPage} with the on-device AI`}
+              title={t("Summarize page {n} with the on-device AI", { n: currentPage })}
               className="hidden sm:inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e5e5e5] bg-[#ffffff] px-2.5 text-xs font-medium text-[#404040] transition-colors hover:bg-[#f5f5f5] hover:text-[#171717] dark:border-[#2e2e2e] dark:bg-[#1c1c1c] dark:text-[#d4d4d4] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
             >
               <BookOpen className="h-3.5 w-3.5" />
-              Explain p.{currentPage}
+              {t("Explain p. {n}", { n: currentPage })}
             </button>
 
             {(backStack.length > 0 || forwardStack.length > 0) && !lensOpen && (
@@ -2218,20 +2220,20 @@ export default function App() {
                   onClick={handleGoBack}
                   title={
                     latestBackPage
-                      ? `Back to p.${latestBackPage} (Alt+←)`
-                      : "Back in reading history (Alt+←)"
+                      ? t("Back to p. {n} (Alt+←)", { n: latestBackPage })
+                      : t("Back in reading history (Alt+←)")
                   }
                   className="inline-flex h-8 items-center gap-1 px-2 text-xs font-medium text-[#171717] transition-colors hover:bg-[#ececec] disabled:opacity-35 dark:text-[#ededed] dark:hover:bg-[#2c2c2c]"
                 >
                   <ArrowLeft className="h-3 w-3" />
-                  {latestBackPage ? `p.${latestBackPage}` : ""}
+                  {latestBackPage ? t("p. {n}", { n: latestBackPage }) : ""}
                 </button>
                 {forwardStack.length > 0 && (
                   <button
                     type="button"
                     onClick={handleGoForward}
-                    title={`Forward to p.${forwardStack[forwardStack.length - 1]} (Alt+→)`}
-                    aria-label="Forward in reading history"
+                    title={t("Forward to p. {n} (Alt+→)", { n: forwardStack[forwardStack.length - 1] })}
+                    aria-label={t("Forward in reading history")}
                     className="inline-flex h-8 w-7 items-center justify-center border-l border-[#e5e5e5] text-[#171717] transition-colors hover:bg-[#ececec] dark:border-[#333333] dark:text-[#ededed] dark:hover:bg-[#2c2c2c]"
                   >
                     <ArrowRight className="h-3 w-3" />
@@ -2257,15 +2259,15 @@ export default function App() {
                 }}
                 title={
                   showPrintedLabel
-                    ? `Printed book page "${currentPrintedLabel}" (PDF page ${currentPage} of ${pdfProxy.numPages})`
-                    : `Page ${currentPage} of ${pdfProxy.numPages}`
+                    ? t("Printed book page \"{label}\" (PDF page {n} of {total})", { label: currentPrintedLabel, n: currentPage, total: pdfProxy.numPages })
+                    : t("Page {n} of {total}", { n: currentPage, total: pdfProxy.numPages })
                 }
                 className="flex items-center gap-1 pr-1"
               >
                 <input
                   ref={pageInputRef}
                   type="text"
-                  aria-label="Current page"
+                  aria-label={t("Current page")}
                   value={pageInput}
                   onChange={(e) => setPageInput(e.target.value)}
                   onBlur={() => {
@@ -2296,7 +2298,7 @@ export default function App() {
                   setAutoFit(false);
                   scheduleMetaSave({ zoom: next, zoomChosen: true });
                 }}
-                aria-label="Zoom out"
+                aria-label={t("Zoom out")}
                 className="hidden md:inline-flex h-7 w-7 items-center justify-center rounded-md text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
               >
                 <Minus className="h-3.5 w-3.5" />
@@ -2304,8 +2306,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleFitWidth}
-                title="Fit page to width (0)"
-                aria-label={`Zoom ${Math.round(zoom * 100)}%. Fit page to width`}
+                title={t("Fit page to width (0)")}
+                aria-label={t("Zoom {pct}%. Fit page to width", { pct: Math.round(zoom * 100) })}
                 aria-pressed={autoFit}
                 className="hidden md:inline font-code h-7 min-w-11 rounded-md px-1 text-center text-[11px] text-[#525252] transition-colors hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
               >
@@ -2319,7 +2321,7 @@ export default function App() {
                   setAutoFit(false);
                   scheduleMetaSave({ zoom: next, zoomChosen: true });
                 }}
-                aria-label="Zoom in"
+                aria-label={t("Zoom in")}
                 className="hidden md:inline-flex h-7 w-7 items-center justify-center rounded-md text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -2330,10 +2332,10 @@ export default function App() {
                 onClick={handleToggleSpread}
                 title={
                   twoPageSpread
-                    ? "Switch to single-page view (2)"
-                    : "Two-page book spread view (2)"
+                    ? t("Switch to single-page view (2)")
+                    : t("Two-page book spread view (2)")
                 }
-                aria-label="Toggle two-page spread view"
+                aria-label={t("Toggle two-page spread view")}
                 className={`hidden xl:inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
                   twoPageSpread
                     ? "bg-[#f0f0f0] text-[#2563eb] dark:bg-[#262626] dark:text-[#60a5fa]"
@@ -2350,8 +2352,8 @@ export default function App() {
                   setRotation(next);
                   scheduleMetaSave({ rotation: next });
                 }}
-                title="Rotate pages 90° clockwise"
-                aria-label="Rotate pages"
+                title={t("Rotate pages 90° clockwise")}
+                aria-label={t("Rotate pages")}
                 className={`hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
                   rotation !== 0
                     ? "bg-[#f0f0f0] text-[#171717] dark:bg-[#262626] dark:text-[#ededed]"
@@ -2364,8 +2366,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => togglePinPage(currentPage)}
-                title={isPinned ? "Unpin page (b)" : "Pin page for quick resume (b)"}
-                aria-label="Pin current page"
+                title={isPinned ? t("Unpin page (b)") : t("Pin page for quick resume (b)")}
+                aria-label={t("Pin current page")}
                 className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
                   isPinned
                     ? "text-[#2563eb] dark:text-[#60a5fa]"
@@ -2380,10 +2382,10 @@ export default function App() {
                 onClick={() => setExportOpen(true)}
                 title={
                   studyItemCount > 0
-                    ? `Export study summary (${studyItemCount} items) as Markdown or PDF`
-                    : "Export pinned pages, highlights & notes (.md / .pdf)"
+                    ? tn(studyItemCount, "Export study summary ({n} item) as Markdown or PDF", "Export study summary ({n} items) as Markdown or PDF")
+                    : t("Export pinned pages, highlights & notes (.md / .pdf)")
                 }
-                aria-label="Export study summary"
+                aria-label={t("Export study summary")}
                 className="relative inline-flex h-8 w-8 items-center justify-center rounded-md text-[#525252] transition-colors hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
               >
                 <Download className="h-3.5 w-3.5" />
@@ -2398,15 +2400,15 @@ export default function App() {
             <HeaderMoreMenu
               className="xl:hidden"
               items={[
-                { id: "explain", label: `Summarize p.${currentPage} with AI`, onSelect: () => handleExplainPageOrSelection(currentPage, null), hideClass: "sm:hidden" },
-                { id: "zoom-in", label: "Zoom in", onSelect: () => handleWheelZoom(0.15), hideClass: "md:hidden" },
-                { id: "zoom-out", label: "Zoom out", onSelect: () => handleWheelZoom(-0.15), hideClass: "md:hidden" },
-                { id: "fit", label: "Fit page to width", onSelect: handleFitWidth, hideClass: "md:hidden" },
-                { id: "back", label: latestBackPage ? `Back to p.${latestBackPage}` : "Back", onSelect: handleGoBack, disabled: backStack.length === 0, hideClass: "lg:hidden" },
-                { id: "forward", label: "Forward", onSelect: handleGoForward, disabled: forwardStack.length === 0, hideClass: "lg:hidden" },
+                { id: "explain", label: t("Summarize p. {n} with AI", { n: currentPage }), onSelect: () => handleExplainPageOrSelection(currentPage, null), hideClass: "sm:hidden" },
+                { id: "zoom-in", label: t("Zoom in"), onSelect: () => handleWheelZoom(0.15), hideClass: "md:hidden" },
+                { id: "zoom-out", label: t("Zoom out"), onSelect: () => handleWheelZoom(-0.15), hideClass: "md:hidden" },
+                { id: "fit", label: t("Fit page to width"), onSelect: handleFitWidth, hideClass: "md:hidden" },
+                { id: "back", label: latestBackPage ? t("Back to p. {n}", { n: latestBackPage }) : t("Back"), onSelect: handleGoBack, disabled: backStack.length === 0, hideClass: "lg:hidden" },
+                { id: "forward", label: t("Forward"), onSelect: handleGoForward, disabled: forwardStack.length === 0, hideClass: "lg:hidden" },
                 {
                   id: "rotate",
-                  label: "Rotate pages",
+                  label: t("Rotate pages"),
                   onSelect: () => {
                     const next = (rotation + 90) % 360;
                     setRotation(next);
@@ -2414,7 +2416,7 @@ export default function App() {
                   },
                   hideClass: "lg:hidden",
                 },
-                { id: "spread", label: twoPageSpread ? "Single-page view" : "Two-page spread", onSelect: handleToggleSpread, hideClass: "xl:hidden" },
+                { id: "spread", label: twoPageSpread ? t("Single-page view") : t("Two-page spread"), onSelect: handleToggleSpread, hideClass: "xl:hidden" },
               ]}
             />
           )}
@@ -2425,10 +2427,10 @@ export default function App() {
               onClick={() => setNightPaper((v) => !v)}
               title={
                 nightPaper
-                  ? "Night Paper on — click for original white paper"
-                  : "Invert PDF pages for comfortable night reading"
+                  ? t("Night Paper on — click for original white paper")
+                  : t("Invert PDF pages for comfortable night reading")
               }
-              aria-label="Toggle night paper contrast"
+              aria-label={t("Toggle night paper contrast")}
               className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
                 nightPaper
                   ? "bg-[#242424] text-[#ededed]"
@@ -2438,6 +2440,17 @@ export default function App() {
               <Contrast className="h-3.5 w-3.5" />
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => setLang(lang === "vi" ? "en" : "vi")}
+            aria-label={lang === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt"}
+            title={lang === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt"}
+            lang={lang === "vi" ? "en" : "vi"}
+            className="inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-[11px] font-semibold tracking-wide text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
+          >
+            {lang === "vi" ? "EN" : "VI"}
+          </button>
 
           <button
             type="button"
@@ -2451,8 +2464,8 @@ export default function App() {
                     localStorage.setItem(NIGHT_PAPER_TIP_KEY, "1");
                     showToast(
                       nightPaper
-                        ? "Dark mode darkens the PDF pages too. The half-circle button next to the moon shows the original pages."
-                        : "The half-circle button next to the moon darkens the PDF pages too.",
+                        ? t("Dark mode darkens the PDF pages too. The half-circle button next to the moon shows the original pages.")
+                        : t("The half-circle button next to the moon darkens the PDF pages too."),
                       { durationMs: 7000 }
                     );
                   }
@@ -2461,7 +2474,7 @@ export default function App() {
                 }
               }
             }}
-            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={darkMode ? t("Switch to light mode") : t("Switch to dark mode")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
           >
             {darkMode ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
@@ -2470,11 +2483,11 @@ export default function App() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            aria-label="Open PDF"
+            aria-label={t("Open PDF")}
             className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-md bg-[#171717] px-2.5 sm:px-3 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#333333] dark:bg-[#ededed] dark:text-[#111111] dark:hover:bg-[#d4d4d4]"
           >
             <Upload className="h-3.5 w-3.5" />
-            <span className={pdfProxy ? "hidden sm:inline" : ""}>Open PDF</span>
+            <span className={pdfProxy ? "hidden sm:inline" : ""}>{t("Open PDF")}</span>
           </button>
         </div>
       </header>
@@ -2577,7 +2590,7 @@ export default function App() {
                   </>
                 ) : (
                   <p className="font-code text-[11px] text-[#737373] dark:text-[#a3a3a3]">
-                    Downloading… {downloadProgress.loaded > 0 ? formatBytes(downloadProgress.loaded) : ""}
+                    {t("Downloading…")} {downloadProgress.loaded > 0 ? formatBytes(downloadProgress.loaded) : ""}
                   </p>
                 )}
                 <button
@@ -2585,13 +2598,13 @@ export default function App() {
                   onClick={() => downloadAbortRef.current?.abort()}
                   className="text-[11px] text-[#737373] underline hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:text-[#ededed]"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
               </div>
             ) : (
               <div className="max-w-xs space-y-2 text-center">
                 <p className="truncate text-xs text-[#525252] dark:text-[#a3a3a3]">
-                  {openingInfo ? openingLabel(openingInfo.name, openingInfo.bytes) : "Opening PDF…"}
+                  {openingInfo ? openingLabel(openingInfo.name, openingInfo.bytes) : t("Opening PDF…")}
                 </p>
                 <button
                   type="button"
@@ -2602,7 +2615,7 @@ export default function App() {
                   }}
                   className="text-xs text-[#525252] underline hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:text-[#ededed]"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
               </div>
             )}
@@ -2630,7 +2643,7 @@ export default function App() {
             onAddNoteFromSelection={(page, text) =>
               handleOpenNoteComposer(page, `"${text.slice(0, 260)}"\n`)
             }
-            onCopiedText={() => showToast("Copied to clipboard")}
+            onCopiedText={() => showToast(t("Copied to clipboard"))}
             autoFitWidth={autoFit}
             onAutoFitZoom={handleAutoFitZoom}
             onExplainSelection={(page, text) => handleExplainPageOrSelection(page, text)}
@@ -2644,14 +2657,14 @@ export default function App() {
             <div className="w-full max-w-md space-y-6 text-center">
               <div className="space-y-2">
                 <h1 className="text-xl font-semibold tracking-tight text-[#171717] dark:text-[#ededed]">
-                  Open a PDF
+                  {t("Open a PDF")}
                 </h1>
                 <p className="text-sm leading-relaxed text-[#525252] dark:text-[#a3a3a3]">
                   Drop any PDF here, even a 900-page textbook. Describe what you remember
                   about a page and jump straight to it.
                 </p>
                 <p className="text-xs text-[#525252] dark:text-[#a3a3a3]">
-                  Your PDFs stay in this browser. Nothing is uploaded.
+                  {t("Your PDFs stay in this browser. Nothing is uploaded.")}
                 </p>
               </div>
 
@@ -2668,7 +2681,7 @@ export default function App() {
                   className="inline-flex items-center gap-2 rounded-lg bg-[#171717] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#333333] dark:bg-[#ededed] dark:text-[#111111] dark:hover:bg-[#d4d4d4]"
                 >
                   <Upload className="h-4 w-4" />
-                  Open PDF
+                  {t("Open PDF")}
                 </button>
 
                 <div className="flex items-center gap-3 text-xs text-[#737373] dark:text-[#a3a3a3]">
@@ -2678,7 +2691,7 @@ export default function App() {
                     className="inline-flex items-center gap-1 hover:text-[#171717] dark:hover:text-[#ededed]"
                   >
                     <Link2 className="h-3.5 w-3.5" />
-                    Open from URL
+                    {t("Open from URL")}
                   </button>
                   {DEMO_BOOK_URL && (
                     <>
@@ -2689,8 +2702,8 @@ export default function App() {
                         className="font-medium text-[#2563eb] hover:underline dark:text-[#60a5fa]"
                       >
                         {DEMO_BOOK_BYTES > 0
-                          ? `Try a 1,048-page MIT textbook (demo, ${formatBytes(DEMO_BOOK_BYTES)})`
-                          : "Try a 1,048-page MIT textbook (demo)"}
+                          ? t("Try a 1,048-page MIT textbook (demo, {size})", { size: formatBytes(DEMO_BOOK_BYTES) })
+                          : t("Try a 1,048-page MIT textbook (demo)")}
                       </button>
                     </>
                   )}
@@ -2712,42 +2725,41 @@ export default function App() {
                     autoCorrect="off"
                     spellCheck={false}
                     required
-                    aria-label="PDF link"
+                    aria-label={t("PDF link")}
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
-                    placeholder="Paste a PDF link, e.g. example.com/paper.pdf"
+                    placeholder={t("Paste a PDF link, e.g. example.com/paper.pdf")}
                     className="h-9 flex-1 rounded-lg border border-[#d4d4d4] bg-[#ffffff] px-3 text-xs text-[#171717] focus:border-[#2563eb] focus:outline-none dark:border-[#333333] dark:bg-[#1a1a1a] dark:text-[#ededed]"
                   />
                   <button
                     type="submit"
                     className="h-9 rounded-lg bg-[#2563eb] px-3.5 text-xs font-medium text-white hover:bg-[#1d4ed8]"
                   >
-                    Load
+                    {t("Open")}
                   </button>
                 </form>
               )}
 
               {showUrlForm && !PDF_PROXY_ON && (
                 <p className="text-left text-xs text-[#525252] dark:text-[#a3a3a3]">
-                  Many sites don't let other websites download their PDFs. If a link fails, download the
-                  file and open it with Open PDF.
+                  {t("Many sites don't let other websites download their PDFs. If a link fails, download the file and open it with Open PDF.")}
                 </p>
               )}
 
               <div className="space-y-1 text-left text-xs text-[#525252] dark:text-[#a3a3a3]">
-                <p className="font-medium">Once a PDF is open, try searching for:</p>
+                <p className="font-medium">{t("Once a PDF is open, try searching for:")}</p>
                 <ul className="list-disc space-y-0.5 pl-5">
-                  <li>the table comparing the results</li>
-                  <li>where entropy is defined</li>
-                  <li>"proof by induction" in quotes, to find those exact words and count them</li>
+                  <li>{t("the table comparing the results")}</li>
+                  <li>{t("where entropy is defined")}</li>
+                  <li>{t("\"proof by induction\" in quotes, to find those exact words and count them")}</li>
                 </ul>
-                <p>Select any text to highlight it, add a note, or ask what it means.</p>
+                <p>{t("Select any text to highlight it, add a note, or ask what it means.")}</p>
               </div>
 
               {recentFiles.length > 0 && (
                 <div className="border-t border-[#e5e5e5] pt-5 text-left dark:border-[#262626]">
                   <p className="mb-2 text-xs font-medium text-[#737373] dark:text-[#a3a3a3]">
-                    Resume reading
+                    {t("Resume reading")}
                   </p>
                   <div className="max-h-72 space-y-1 overflow-y-auto">
                     {recentFiles.map((f) => (
@@ -2764,15 +2776,15 @@ export default function App() {
                           </span>
                         </span>
                         <span className="font-code shrink-0 text-[11px] text-[#737373] dark:text-[#a3a3a3]">
-                          p.{f.lastPage}/{f.pageCount} · {formatBytes(f.fileSize)}
+                          {t("p. {n}", { n: f.lastPage })}/{f.pageCount} · {formatBytes(f.fileSize)}
                         </span>
                       </button>
                       <button
                         type="button"
-                        aria-label={`Remove ${f.fileName} from this browser`}
-                        title="Remove from this browser"
+                        aria-label={t("Remove {name} from this browser", { name: f.fileName })}
+                        title={t("Remove from this browser")}
                         onClick={() => {
-                          if (window.confirm(`Remove "${f.fileName}" and its highlights and notes from this browser?`)) {
+                          if (window.confirm(t("Remove \"{name}\" and its highlights and notes from this browser?", { name: f.fileName }))) {
                             void handleDeleteRecent(f.id);
                           }
                         }}
@@ -2793,7 +2805,7 @@ export default function App() {
                     onClick={handleBackupAnnotations}
                     className="hover:text-[#171717] hover:underline dark:hover:text-[#ededed]"
                   >
-                    Back up highlights and notes
+                    {t("Back up highlights and notes")}
                   </button>
                 )}
                 {recentFiles.length > 0 && <span aria-hidden="true">·</span>}
@@ -2802,7 +2814,7 @@ export default function App() {
                   onClick={() => backupInputRef.current?.click()}
                   className="hover:text-[#171717] hover:underline dark:hover:text-[#ededed]"
                 >
-                  Import a backup
+                  {t("Import a backup")}
                 </button>
                 <input
                   ref={backupInputRef}
@@ -2906,7 +2918,7 @@ export default function App() {
             : lastSearchedQuery
               ? matches.length > 0
                 ? `${matches.length} matching ${matches.length === 1 ? "page" : "pages"}. Best match on page ${matches[0].page}.`
-                : "No matching pages."
+                : t("No matching pages.")
               : ""}
       </p>
 
@@ -2944,8 +2956,8 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShortcutsOpen(true)}
-            title="Keyboard shortcuts (?)"
-            aria-label="Show keyboard shortcuts"
+            title={t("Keyboard shortcuts (?)")}
+            aria-label={t("Show keyboard shortcuts")}
             className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition-colors hover:bg-[#e5e5e5]/70 hover:text-[#171717] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
           >
             <Keyboard className="h-3 w-3" />
@@ -2959,7 +2971,7 @@ export default function App() {
       {dragOver && (
         <div className="pointer-events-none fixed inset-3 z-40 flex items-center justify-center rounded-xl border-2 border-dashed border-[#2563eb] bg-[#ffffff]/90 backdrop-blur-xs dark:border-[#60a5fa] dark:bg-[#161616]/90">
           <p className="text-sm font-medium text-[#171717] dark:text-[#ededed]">
-            Drop PDF to open
+            {t("Drop PDF to open")}
           </p>
         </div>
       )}

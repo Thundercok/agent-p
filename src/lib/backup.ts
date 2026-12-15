@@ -3,6 +3,7 @@
  * small JSON file (no PDF bytes) and merge such a file back in, on this device or another one.
  */
 import type { PageNote, SavedHighlight, StoredPdfMeta } from "../types";
+import { t } from "./i18n";
 
 export const BACKUP_APP = "agent-p";
 export const BACKUP_VERSION = 1;
@@ -83,13 +84,13 @@ export function parseBackup(text: string): BackupFile {
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new Error("This file isn't an agent-p backup (it isn't valid JSON).");
+    throw new Error(t("This file isn't an agent-p backup (it isn't valid JSON)."));
   }
   if (!isObj(raw) || raw.app !== BACKUP_APP || !Array.isArray(raw.documents)) {
-    throw new Error("This file isn't an agent-p backup.");
+    throw new Error(t("This file isn't an agent-p backup."));
   }
   if (typeof raw.version !== "number" || raw.version > BACKUP_VERSION) {
-    throw new Error("This backup was made by a newer version of agent-p.");
+    throw new Error(t("This backup was made by a newer version of agent-p."));
   }
   const documents: BackupDocument[] = [];
   for (const d of raw.documents.slice(0, 5000)) {

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
+import { t, useLang } from "../lib/i18n";
 
 export interface MoreMenuItem {
   id: string;
@@ -15,6 +16,7 @@ export interface MoreMenuItem {
  * one tap away on a phone.
  */
 export const HeaderMoreMenu: React.FC<{ items: MoreMenuItem[]; className?: string }> = ({ items, className = "" }) => {
+  useLang();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
@@ -42,7 +44,7 @@ export const HeaderMoreMenu: React.FC<{ items: MoreMenuItem[]; className?: strin
     <div ref={rootRef} className={`relative ${className}`}>
       <button
         type="button"
-        aria-label="More actions"
+        aria-label={t("More actions")}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}

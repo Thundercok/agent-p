@@ -1,4 +1,12 @@
 import type { IndexedPage, OutlineItem, PageMatch } from "../types";
+import { t, tk } from "./i18n";
+
+const CAPTION_KIND_LABEL: Record<string, string> = {
+  table: tk("Table {n}"),
+  figure: tk("Figure {n}"),
+  algorithm: tk("Algorithm {n}"),
+  equation: tk("Equation {n}"),
+};
 
 /**
  * Zero-LLM, Zero-API-Key Local Describe-to-Flip Engine
@@ -207,7 +215,7 @@ interface IntentRule {
 const INTENT_RULES: IntentRule[] = [
   {
     id: "conclusion",
-    label: "Conclusion",
+    label: tk("Conclusion"),
     triggers:
       /\b(conclud\w*|conclusion\w*|wrap\s*up|wraps\s*up|wrapping\s*up|closing|final\s+thoughts|final\s+remarks|end\s+of\s+(?:the\s+)?paper|ending|takeaway\w*|ket\s*luan|tong\s*ket|chot\s*lai|doan\s*ket)\b/i,
     synonymTerms: ["conclusion", "concluding", "summary", "future", "presented", "work"],
@@ -242,7 +250,7 @@ const INTENT_RULES: IntentRule[] = [
   },
   {
     id: "abstract",
-    label: "Abstract / Overview",
+    label: tk("Abstract / Overview"),
     triggers: /\b(abstract|tldr|tl;dr|brief\s+summary|tom\s*tat|khai\s*quat)\b/i,
     synonymTerms: ["abstract", "summary", "overview"],
     scorePage: (p) => {
@@ -254,7 +262,7 @@ const INTENT_RULES: IntentRule[] = [
   },
   {
     id: "introduction",
-    label: "Introduction",
+    label: tk("Introduction"),
     triggers:
       /\b(intro\w*|begin\w*|start\w*|opening|motivation|problem\s+statement|mo\s*dau|gioi\s*thieu|dat\s*van\s*de)\b/i,
     synonymTerms: ["introduction", "motivation", "background", "overview"],
@@ -267,7 +275,7 @@ const INTENT_RULES: IntentRule[] = [
   },
   {
     id: "method",
-    label: "Method / Architecture",
+    label: tk("Method / Architecture"),
     triggers:
       /\b(architect\w*|method\w*|approach|how\s+it\s+works|model\s+design|pipeline|framework|algorithm|kien\s*truc|phuong\s*phap|mo\s*hinh|thuat\s*toan)\b/i,
     synonymTerms: ["architecture", "model", "method", "encoder", "decoder", "layer", "algorithm"],
@@ -275,7 +283,7 @@ const INTENT_RULES: IntentRule[] = [
   },
   {
     id: "experiments",
-    label: "Experiments / Results",
+    label: tk("Experiments / Results"),
     triggers:
       /\b(experim\w*|result\w*|evaluat\w*|benchmark\w*|accuracy|score\w*|bleu|ablation|training|hyperparameter\w*|thuc\s*nghiem|ket\s*qua|huan\s*luyen|danh\s*gia)\b/i,
     synonymTerms: ["experiments", "results", "training", "evaluation", "table", "bleu", "performance"],
@@ -283,7 +291,7 @@ const INTENT_RULES: IntentRule[] = [
   },
   {
     id: "limitations",
-    label: "Limitations / Future Work",
+    label: tk("Limitations / Future Work"),
     triggers:
       /\b(limit\w*|weakness\w*|drawback\w*|future\s+work|shortcoming\w*|flaw\w*|discussion|han\s*che|diem\s*yeu|nhuoc\s*diem|huong\s*phat\s*trien)\b/i,
     synonymTerms: ["limitations", "future", "discussion", "weakness", "challenges"],
@@ -291,7 +299,7 @@ const INTENT_RULES: IntentRule[] = [
   },
   {
     id: "related_work",
-    label: "Related Work / Background",
+    label: tk("Related Work / Background"),
     triggers:
       /\b(related\s+work|prior\s+work|previous\s+work|background|literature|nghien\s*cuu\s*lien\s*quan|tong\s*quan)\b/i,
     synonymTerms: ["related", "background", "previous", "prior"],
@@ -299,7 +307,7 @@ const INTENT_RULES: IntentRule[] = [
   },
   {
     id: "references",
-    label: "References / Bibliography",
+    label: tk("References / Bibliography"),
     triggers:
       /\b(referenc\w*|bibliograph\w*|works\s+cited|citation\s+list|tai\s*lieu\s*tham\s*khao|nguon\s*trich\s*dan)\b/i,
     synonymTerms: ["references", "bibliography"],
@@ -312,21 +320,21 @@ const INTENT_RULES: IntentRule[] = [
   },
   {
     id: "appendix",
-    label: "Appendix",
+    label: tk("Appendix"),
     triggers: /\b(appendix|appendices|supplementary|phu\s*luc)\b/i,
     synonymTerms: ["appendix", "supplementary"],
     scorePage: (p) => (p.signals.hasAppendix ? 50 : 0),
   },
   {
     id: "table",
-    label: "Table / Comparison",
+    label: tk("Table / Comparison"),
     triggers: /\b(table\w*|compar\w*|versus|vs\.?|benchmark|matrix|bang\s*so\s*sanh|bang\s*\d*|so\s*sanh)\b/i,
     synonymTerms: ["table", "comparison"],
     scorePage: (p) => (p.signals.tableCount > 0 ? 22 + Math.min(12, p.signals.tableCount * 6) : 0),
   },
   {
     id: "figure",
-    label: "Figure / Diagram",
+    label: tk("Figure / Diagram"),
     triggers:
       /\b(figure\w*|fig\.?|diagram\w*|chart\w*|graph\w*|plot\w*|visual\w*|illustrat\w*|picture|so\s*do|bieu\s*do|hinh\s*\d+|hinh\s*ve)\b/i,
     synonymTerms: ["figure", "diagram", "visualization"],
@@ -334,7 +342,7 @@ const INTENT_RULES: IntentRule[] = [
   },
   {
     id: "equation",
-    label: "Formula / Math",
+    label: tk("Formula / Math"),
     triggers:
       /\b(equat\w*|formul\w*|math\w*|proof\w*|theorem\w*|lemma\w*|derivat\w*|cong\s*thuc|dinh\s*ly|chung\s*minh|phuong\s*trinh)\b/i,
     synonymTerms: ["equation", "formula", "theorem", "proof"],
@@ -457,7 +465,7 @@ function extractBestAnchor(
     if (bestHScore > 0 && bestH) {
       return {
         highlight: bestH.split(/\s+/).slice(0, 7).join(" "),
-        reasonDetail: `Section “${bestH.length > 68 ? bestH.slice(0, 65) + "…" : bestH}”`,
+        reasonDetail: t("Section “{title}”", { title: bestH.length > 68 ? bestH.slice(0, 65) + "…" : bestH }),
       };
     }
   }
@@ -498,7 +506,7 @@ function extractBestAnchor(
   const fallback = page.headings[0] || page.text.slice(0, 75).replace(/\s+/g, " ").trim();
   return {
     highlight: fallback.split(/\s+/).slice(0, 6).join(" "),
-    reasonDetail: fallback || `Page ${page.page}`,
+    reasonDetail: fallback || t("Page {n}", { n: page.page }),
   };
 }
 
@@ -628,8 +636,8 @@ export function locatePagesLocally(
           score: 105,
           reason:
             String(pdfPage) !== pageLabels[labelIdx]
-              ? `Printed page ${pageLabels[labelIdx]} (PDF p.${pdfPage})`
-              : `Direct jump to page ${pdfPage}`,
+              ? t("Printed page {label} (PDF p. {n})", { label: pageLabels[labelIdx], n: pdfPage })
+              : t("Direct jump to page {n}", { n: pdfPage }),
           highlight: "",
         });
       }
@@ -637,18 +645,18 @@ export function locatePagesLocally(
     if (/^\d+$/.test(token)) {
       const p = parseInt(token, 10);
       if (p >= 1 && p <= totalPages && !results.some((r) => r.page === p)) {
-        results.push({ page: p, score: 100, reason: `PDF page ${p}`, highlight: "" });
+        results.push({ page: p, score: 100, reason: t("PDF page {n}", { n: p }), highlight: "" });
       }
     }
     if (results.length > 0) return results;
   }
   if (/^(?:last\s+page|end|trang\s*cuoi)$/.test(normQ)) {
     return [
-      { page: totalPages, score: 100, reason: "Last page of document", highlight: "" },
+      { page: totalPages, score: 100, reason: t("Last page of document"), highlight: "" },
     ];
   }
   if (/^(?:first\s+page|cover|title\s+page|trang\s*dau|bia)$/.test(normQ)) {
-    return [{ page: 1, score: 100, reason: "First page of document", highlight: "" }];
+    return [{ page: 1, score: 100, reason: t("First page of document"), highlight: "" }];
   }
 
   // If batch 1 of progressive indexing hasn't arrived yet, still allow instant outline search
@@ -804,7 +812,7 @@ export function locatePagesLocally(
       if (intentPts !== 0) {
         score += intentPts;
         if (intentPts >= 20) {
-          reasons.push(intent.label);
+          reasons.push(t(intent.label));
         }
       }
     }
@@ -827,7 +835,7 @@ export function locatePagesLocally(
             : new RegExp(`(?:\\(${num}\\)|equation\\s*${num})`, "i");
         if (pat.test(capNorm)) {
           score += 55;
-          reasons.push(`${kind[0].toUpperCase() + kind.slice(1)} ${rawNum}`);
+          reasons.push(t(CAPTION_KIND_LABEL[kind] ?? "{n}", { n: rawNum }));
         } else if (pat.test(pNorm)) {
           score += 22;
         }
@@ -925,11 +933,11 @@ export function locatePagesLocally(
       const uniqueReason =
         anchor.reasonDetail ||
         reasons[0] ||
-        `Matched page ${p.page}`;
+        t("Matched page {n}", { n: p.page });
       scored.push({
         page: p.page,
         score,
-        reason: matchedQuote ? `Exact match “${matchedQuote}”` : uniqueReason,
+        reason: matchedQuote ? t("Exact match “{q}”", { q: matchedQuote }) : uniqueReason,
         highlight: matchedQuote || anchor.highlight,
       });
     }

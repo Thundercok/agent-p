@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import { X } from "lucide-react";
 import { isApplePlatform, shortcutLabel } from "../lib/readerKeys";
 import { useFocusTrap } from "../lib/useFocusTrap";
+import { t, tk, useLang } from "../lib/i18n";
 
 interface ShortcutsModalProps {
   open: boolean;
@@ -10,32 +11,32 @@ interface ShortcutsModalProps {
 
 const SHORTCUT_GROUPS: { title: string; items: { keys: string[]; label: string }[] }[] = [
   {
-    title: "Navigation",
+    title: tk("Navigation"),
     items: [
-      { keys: ["Mod+K", "/"], label: "Describe or search for a page" },
-      { keys: ["G"], label: "Jump to page number or book label" },
-      { keys: ["←", "→"], label: "Previous / next page (or [ / ])" },
-      { keys: ["Alt+←", "Alt+→"], label: "Back / forward in reading history" },
-      { keys: ["Home", "End"], label: "First / last page" },
+      { keys: ["Mod+K", "/"], label: tk("Describe or search for a page") },
+      { keys: ["G"], label: tk("Jump to page number or book label") },
+      { keys: ["←", "→"], label: tk("Previous / next page (or [ / ])") },
+      { keys: ["Alt+←", "Alt+→"], label: tk("Back / forward in reading history") },
+      { keys: ["Home", "End"], label: tk("First / last page") },
     ],
   },
   {
-    title: "Reading & View",
+    title: tk("Reading & View"),
     items: [
-      { keys: ["S"], label: "Toggle contents & study sidebar" },
-      { keys: ["0"], label: "Fit page to width" },
-      { keys: ["2"], label: "Toggle single page / two-page spread" },
-      { keys: ["Mod++", "Mod+-"], label: "Zoom the PDF in / out (or Ctrl + scroll)" },
-      { keys: ["E"], label: "Explain current page locally" },
+      { keys: ["S"], label: tk("Toggle contents & study sidebar") },
+      { keys: ["0"], label: tk("Fit page to width") },
+      { keys: ["2"], label: tk("Toggle single page / two-page spread") },
+      { keys: ["Mod++", "Mod+-"], label: tk("Zoom the PDF in / out (or Ctrl + scroll)") },
+      { keys: ["E"], label: tk("Explain current page locally") },
     ],
   },
   {
-    title: "Study & Notes",
+    title: tk("Study & Notes"),
     items: [
-      { keys: ["B"], label: "Pin / unpin current page" },
-      { keys: ["N"], label: "Add a note for current page" },
-      { keys: ["H"], label: "Highlight selected text in yellow" },
-      { keys: ["Esc"], label: "Close modal, lens, or clear search" },
+      { keys: ["B"], label: tk("Pin / unpin current page") },
+      { keys: ["N"], label: tk("Add a note for current page") },
+      { keys: ["H"], label: tk("Highlight selected text in yellow") },
+      { keys: ["Esc"], label: tk("Close modal, lens, or clear search") },
     ],
   },
 ];
@@ -43,6 +44,7 @@ const SHORTCUT_GROUPS: { title: string; items: { keys: string[]; label: string }
 export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose }) => {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   useFocusTrap(dialogRef, open);
+  useLang();
   if (!open) return null;
   const apple = isApplePlatform(typeof navigator === "undefined" ? undefined : navigator);
 
@@ -50,7 +52,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose })
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Keyboard shortcuts"
+      aria-label={t("Keyboard shortcuts")}
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]"
     >
@@ -62,12 +64,12 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose })
       >
         <div className="flex items-center justify-between border-b border-[#ececec] px-4 py-3 dark:border-[#262626]">
           <h2 className="text-sm font-semibold text-[#171717] dark:text-[#ededed]">
-            Keyboard Shortcuts
+            {t("Keyboard shortcuts")}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close shortcuts"
+            aria-label={t("Close shortcuts")}
             className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#737373] hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
           >
             <X className="h-4 w-4" />
@@ -78,7 +80,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose })
           {SHORTCUT_GROUPS.map((group) => (
             <div key={group.title} className="space-y-1.5">
               <p className="text-[11px] font-medium text-[#737373] dark:text-[#8a8a8a]">
-                {group.title}
+                {t(group.title)}
               </p>
               <div className="space-y-1">
                 {group.items.map((item) => (
@@ -86,7 +88,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose })
                     key={item.label}
                     className="flex items-center justify-between gap-3 py-1 text-xs"
                   >
-                    <span className="text-[#404040] dark:text-[#d4d4d4]">{item.label}</span>
+                    <span className="text-[#404040] dark:text-[#d4d4d4]">{t(item.label)}</span>
                     <div className="flex shrink-0 items-center gap-1">
                       {item.keys.map((k) => (
                         <kbd
@@ -105,7 +107,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose })
         </div>
 
         <div className="border-t border-[#ececec] px-4 py-2.5 text-[11px] text-[#737373] dark:border-[#262626] dark:text-[#8a8a8a]">
-          Tip: Click any highlighted passage on the page to change its color, add a note, or remove it.
+          {t("Tip: click any highlighted passage on the page to change its color, add a note, or remove it.")}
         </div>
       </div>
     </div>

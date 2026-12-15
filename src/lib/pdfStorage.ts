@@ -4,6 +4,7 @@ import type {
   StoredPdfMeta,
   StoredPdfRecord,
 } from "../types";
+import { t } from "./i18n";
 
 const DB_NAME = "pdf_reader_hnh_v2";
 const DB_VERSION = 2;
@@ -33,7 +34,7 @@ function openDb(): Promise<IDBDatabase> {
     req.onblocked = () => {
       gaveUp = true;
       cachedDbPromise = null;
-      reject(Object.assign(new Error("Close other tabs of this app to use saved PDFs."), { name: "BlockedError" }));
+      reject(Object.assign(new Error(t("Close other tabs of this app to use saved PDFs.")), { name: "BlockedError" }));
     };
     req.onupgradeneeded = () => {
       const db = req.result;

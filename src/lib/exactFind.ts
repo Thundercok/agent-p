@@ -1,5 +1,6 @@
 /** Exact-text find across the whole PDF, for a query typed in quotes: counts every occurrence. */
 import type { PageMatch } from "../types";
+import { tn } from "./i18n";
 
 export interface ExactFindResult {
   phrase: string;
@@ -51,7 +52,7 @@ export function exactFind(
     matches.push({
       page: p.page,
       score: count,
-      reason: count === 1 ? "Appears once on this page" : `Appears ${count} times on this page`,
+      reason: tn(count, "Appears once on this page", "Appears {n} times on this page"),
       highlight: phrase,
     });
   }
@@ -62,6 +63,6 @@ export function exactFind(
 
 export function exactFindLabel(result: ExactFindResult): string {
   const pages = result.matches.length;
-  const times = result.total === 1 ? "once" : `${result.total} times`;
-  return `"${result.phrase}" appears ${times} on ${pages} ${pages === 1 ? "page" : "pages"}`;
+  const times = tn(result.total, "once", "{n} times");
+  return tn(pages, "\"{phrase}\" appears {times} on {n} page", "\"{phrase}\" appears {times} on {n} pages", { phrase: result.phrase, times });
 }
