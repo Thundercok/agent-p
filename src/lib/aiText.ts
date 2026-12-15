@@ -47,3 +47,16 @@ export function looksVietnamese(text: string): boolean {
   const vi = sample.match(VI_LETTERS)?.length ?? 0;
   return vi / letters >= 0.03;
 }
+
+/** True when most of the first readable pages read as Vietnamese. */
+export function documentLooksVietnamese(pages: ReadonlyArray<{ text: string } | undefined>): boolean {
+  let seen = 0;
+  let vi = 0;
+  for (const p of pages) {
+    if (!p || (p.text.match(/\p{L}/gu)?.length ?? 0) < 20) continue;
+    seen++;
+    if (looksVietnamese(p.text)) vi++;
+    if (seen >= 8) break;
+  }
+  return seen > 0 && vi * 2 > seen;
+}

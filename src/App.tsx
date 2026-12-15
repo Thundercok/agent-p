@@ -63,7 +63,7 @@ import {
   type ModelConsent,
 } from "./lib/modelConsent";
 import { initialDarkMode, systemPrefersDark } from "./lib/theme";
-import { friendlyModelError, looksVietnamese, trimToSentence } from "./lib/aiText";
+import { documentLooksVietnamese, friendlyModelError, looksVietnamese, trimToSentence } from "./lib/aiText";
 import {
   adoptRemoteMeta,
   buildBackup,
@@ -1554,7 +1554,10 @@ export default function App() {
       setFocusHighlight(null);
       setLastSearchedQuery(cleanQuery);
       recordRecentQuery(cleanQuery);
-      if (searchConsent === "unset" && pendingEmbedRef.current) setSearchOfferVisible(true);
+      // The meaning model reads English, so a Vietnamese document gains nothing from the download.
+      if (searchConsent === "unset" && pendingEmbedRef.current && !documentLooksVietnamese(indexedPagesRef.current)) {
+        setSearchOfferVisible(true);
+      }
 
       try {
         // A query that is one quoted phrase is an exact find: every page with those exact words,
