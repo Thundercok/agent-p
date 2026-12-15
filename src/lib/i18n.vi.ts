@@ -1,7 +1,7 @@
 /** Vietnamese interface text, keyed by the English text. */
 export const VI: Record<string, string> = {
   " and {n} more": " và {n} tệp khác",
-  "\"proof by induction\" in quotes, to find those exact words and count them": "\"chứng minh quy nạp\" trong ngoặc kép, để tìm đúng các từ đó và đếm số lần",
+  "\"proof by induction\" in quotes, to find those exact words and count them": "\"proof by induction\" trong ngoặc kép, gõ y như chữ trong PDF, để tìm đúng các từ đó và đếm số lần",
   "\"{phrase}\" appears {times} on {n} page": "\"{phrase}\" xuất hiện {times} trên {n} trang",
   "\"{phrase}\" appears {times} on {n} pages": "\"{phrase}\" xuất hiện {times} trên {n} trang",
   "(H for yellow)": "(H để tô vàng)",

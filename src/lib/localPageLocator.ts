@@ -352,6 +352,7 @@ const INTENT_RULES: IntentRule[] = [
 
 // Bilingual EN <-> VI domain vocabulary bridge for cross-lingual PDF search
 const CROSS_LINGUAL_BRIDGE: [RegExp, string[]][] = [
+  [/\bdinh\s*nghia\b/i, ["defined", "definition", "define"]],
   [/\bkhoa\s*chet\b/i, ["deadlock", "coffman", "circular", "wait"]],
   [/\bbo\s*nho\s*ao\b/i, ["virtual", "memory", "paging", "tlb"]],
   [/\bphan\s*trang\b/i, ["paging", "page", "table", "frame", "lru"]],
