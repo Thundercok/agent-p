@@ -1,6 +1,7 @@
 /** Exact-text find across the whole PDF, for a query typed in quotes: counts every occurrence. */
-import type { PageMatch } from "../types";
+import type { IndexedPage, PageMatch } from "../types";
 import { tn } from "./i18n";
+import { foldExact, getPageProfile } from "./documentCorpus";
 
 export interface ExactFindResult {
   phrase: string;
@@ -18,23 +19,24 @@ export function quotedPhrase(query: string): string | null {
   return phrase.length >= 2 ? phrase : null;
 }
 
-function fold(text: string): string {
-  return text.normalize("NFC").toLocaleLowerCase().replace(/\s+/g, " ");
+function countInFolded(haystackFolded: string, needleFolded: string): number {
+  if (!needleFolded) return 0;
+  let count = 0;
+  let from = 0;
+  const step = needleFolded.length;
+  while (true) {
+    const at = haystackFolded.indexOf(needleFolded, from);
+    if (at < 0) break;
+    count += 1;
+    from = at + step;
+  }
+  return count;
 }
 
 export function countOccurrences(haystack: string, phrase: string): number {
-  const h = fold(haystack);
-  const n = fold(phrase);
+  const n = foldExact(phrase);
   if (!n) return 0;
-  let count = 0;
-  let from = 0;
-  while (true) {
-    const at = h.indexOf(n, from);
-    if (at < 0) break;
-    count += 1;
-    from = at + n.length;
-  }
-  return count;
+  return countInFolded(foldExact(haystack), n);
 }
 
 export function exactFind(
@@ -44,9 +46,15 @@ export function exactFind(
 ): ExactFindResult {
   const matches: PageMatch[] = [];
   let total = 0;
-  for (const p of pages) {
+  const needle = foldExact(phrase);
+  if (!needle) return { phrase, total: 0, matches, startIndex: 0 };
+
+  for (let i = 0; i < pages.length; i++) {
+    const p = pages[i];
     if (!p || !p.text) continue;
-    const count = countOccurrences(p.text, phrase);
+    const folded =
+      "signals" in p ? getPageProfile(p as IndexedPage).exactFoldedText : foldExact(p.text);
+    const count = countInFolded(folded, needle);
     if (count === 0) continue;
     total += count;
     matches.push({

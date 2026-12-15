@@ -19,7 +19,9 @@ import { t, tk, useLang } from "../lib/i18n";
 
 export interface ContinuousPdfViewerHandle {
   scrollToPage: (page: number, smooth?: boolean) => void;
+  scrollByViewport: (deltaY: number) => void;
   getFitWidthZoom: (spreadOverride?: boolean) => number;
+  getFitPageZoom: (spreadOverride?: boolean) => number;
   highlightCurrentSelection: (color?: HighlightColor) => boolean;
 }
 
@@ -34,6 +36,7 @@ interface ContinuousPdfViewerProps {
   highlightPhrase: string;
   highlightSeq: number;
   savedHighlights: SavedHighlight[];
+  preferredHighlightColor?: HighlightColor;
   onVisiblePageChange: (page: number) => void;
   onInternalLinkJump?: (targetPage: number) => void;
   onWheelZoom?: (delta: number) => void;
@@ -48,6 +51,7 @@ interface ContinuousPdfViewerProps {
   onAutoFitZoom?: (zoom: number) => void;
   onExplainSelection?: (page: number, selectedText: string) => void;
   onFindDefinition?: (page: number, selectedText: string) => void;
+  onSearchSelection?: (selectedText: string) => void;
 }
 
 type PdfLinkBox =
@@ -296,12 +300,19 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
           setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
 
           const dpr = Math.min(window.devicePixelRatio || 1, 2.25);
-          canvas.width = Math.floor(viewport.width * dpr);
-          canvas.height = Math.floor(viewport.height * dpr);
+          const targetW = Math.floor(viewport.width * dpr);
+          const targetH = Math.floor(viewport.height * dpr);
           canvas.style.width = `${w}px`;
           canvas.style.height = `${h}px`;
 
-          const ctx = canvas.getContext("2d");
+          // Double-buffer when repainting an already-visible page (e.g. zoom change)
+          // so the previous crisp bitmap scales smoothly with zero white/black flash.
+          const hasExistingFrame = canvas.width > 0 && canvas.height > 0;
+          const drawCanvas = hasExistingFrame ? document.createElement("canvas") : canvas;
+          drawCanvas.width = targetW;
+          drawCanvas.height = targetH;
+
+          const ctx = drawCanvas.getContext("2d");
           if (!ctx) return;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, viewport.width, viewport.height);
@@ -309,6 +320,19 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
           renderTask = page.render({ canvasContext: ctx, viewport });
           await renderTask.promise;
           if (cancelled) return;
+
+          if (hasExistingFrame && drawCanvas !== canvas) {
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const visibleCtx = canvas.getContext("2d");
+            if (visibleCtx) {
+              visibleCtx.setTransform(1, 0, 0, 1, 0, 0);
+              visibleCtx.clearRect(0, 0, targetW, targetH);
+              visibleCtx.drawImage(drawCanvas, 0, 0);
+            }
+            drawCanvas.width = 0;
+            drawCanvas.height = 0;
+          }
 
           // Native selectable PDF.js TextLayer
           textContainer.innerHTML = "";
@@ -422,8 +446,9 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
             // ignore
           }
         }
-        // Release the bitmap now: Safari caps total canvas memory and shows blank pages past it.
-        if (canvasEl) {
+        // Release the bitmap only when leaving the viewport (or unmounting), not on zoom repaint
+        // so double-buffered zoom stays completely flicker-free.
+        if (canvasEl && !inView) {
           canvasEl.width = 0;
           canvasEl.height = 0;
         }
@@ -545,6 +570,7 @@ export const ContinuousPdfViewer = forwardRef<
       highlightPhrase,
       highlightSeq,
       savedHighlights,
+      preferredHighlightColor = "yellow",
       onVisiblePageChange,
       onInternalLinkJump,
       onWheelZoom,
@@ -556,6 +582,7 @@ export const ContinuousPdfViewer = forwardRef<
       onCopiedText,
       onExplainSelection,
       onFindDefinition,
+      onSearchSelection,
       autoFitWidth,
       onAutoFitZoom,
     },
@@ -592,6 +619,7 @@ export const ContinuousPdfViewer = forwardRef<
       y: number;
       placeBelow: boolean;
     } | null>(null);
+    const [isPanning, setIsPanning] = useState(false);
 
     // Group saved highlights by page & index by id for O(1) click lookup
     const { highlightsByPage, highlightsById } = useMemo(() => {
@@ -706,6 +734,12 @@ export const ContinuousPdfViewer = forwardRef<
       });
     }, []);
 
+    const scrollByViewport = useCallback((deltaY: number) => {
+      const scroller = containerRef.current;
+      if (!scroller) return;
+      scroller.scrollBy({ top: deltaY, behavior: "smooth" });
+    }, []);
+
     const getFitWidthZoom = useCallback(
       (spreadOverride?: boolean) => {
         const scroller = containerRef.current;
@@ -720,8 +754,24 @@ export const ContinuousPdfViewer = forwardRef<
       [baseDims.w, baseDims.h, rotation, twoPageSpread]
     );
 
+    const getFitPageZoom = useCallback(
+      (spreadOverride?: boolean) => {
+        const scroller = containerRef.current;
+        const effectiveBaseW = rotation % 180 !== 0 ? baseDims.h : baseDims.w;
+        const effectiveBaseH = rotation % 180 !== 0 ? baseDims.w : baseDims.h;
+        if (!scroller || effectiveBaseW <= 0 || effectiveBaseH <= 0) return 1.0;
+        const isSpread = spreadOverride ?? twoPageSpread;
+        const availW = Math.max(320, scroller.clientWidth - 72);
+        const availH = Math.max(320, scroller.clientHeight - 56);
+        const totalBaseW = isSpread ? effectiveBaseW * 2 + 16 : effectiveBaseW;
+        const fit = Math.min(availW / totalBaseW, availH / effectiveBaseH);
+        return Math.max(ZOOM_MIN, Math.min(2.2, +fit.toFixed(2)));
+      },
+      [baseDims.w, baseDims.h, rotation, twoPageSpread]
+    );
+
     const highlightCurrentSelection = useCallback(
-      (color: HighlightColor = "yellow"): boolean => {
+      (color: HighlightColor = preferredHighlightColor): boolean => {
         if (!onAddHighlight) return false;
         const scroller = containerRef.current;
         const sel = window.getSelection();
@@ -742,13 +792,19 @@ export const ContinuousPdfViewer = forwardRef<
         onAddHighlight(pageNum, text, color);
         return true;
       },
-      [onAddHighlight]
+      [onAddHighlight, preferredHighlightColor]
     );
 
     useImperativeHandle(
       ref,
-      () => ({ scrollToPage, getFitWidthZoom, highlightCurrentSelection }),
-      [scrollToPage, getFitWidthZoom, highlightCurrentSelection]
+      () => ({
+        scrollToPage,
+        scrollByViewport,
+        getFitWidthZoom,
+        getFitPageZoom,
+        highlightCurrentSelection,
+      }),
+      [scrollToPage, scrollByViewport, getFitWidthZoom, getFitPageZoom, highlightCurrentSelection]
     );
 
     // Preserve exact fractional reading offset inside the active page across zoom, rotation & spread toggles!
@@ -856,22 +912,71 @@ export const ContinuousPdfViewer = forwardRef<
       };
     }, [pdfProxy.numPages, onVisiblePageChange]);
 
-    // Ctrl / Cmd + Mousewheel (and trackpad pinch) smoothly zooms the PDF
+    // Ctrl / Cmd + Mousewheel (and trackpad pinch) smoothly zooms; Shift + Wheel pans horizontally
     useEffect(() => {
       const scroller = containerRef.current;
-      if (!scroller || !onWheelZoom) return;
+      if (!scroller) return;
 
       const handleWheel = (e: WheelEvent) => {
-        if (e.ctrlKey || e.metaKey) {
+        if ((e.ctrlKey || e.metaKey) && onWheelZoom) {
           e.preventDefault();
           const step = e.deltaY < 0 ? 0.1 : -0.1;
           onWheelZoom(step);
+        } else if (e.shiftKey && Math.abs(e.deltaY) > 0 && scroller.scrollWidth > scroller.clientWidth) {
+          e.preventDefault();
+          scroller.scrollLeft += e.deltaY;
         }
       };
 
       scroller.addEventListener("wheel", handleWheel, { passive: false });
       return () => scroller.removeEventListener("wheel", handleWheel);
     }, [onWheelZoom]);
+
+    // Middle-click drag or Alt + left-drag smoothly grabs and pans zoomed pages without hurting text selection
+    useEffect(() => {
+      const scroller = containerRef.current;
+      if (!scroller) return;
+
+      let panActive = false;
+      let startX = 0;
+      let startY = 0;
+      let startLeft = 0;
+      let startTop = 0;
+
+      const onMouseDown = (e: MouseEvent) => {
+        const isMiddle = e.button === 1;
+        const isAltLeft = e.button === 0 && e.altKey;
+        if (!isMiddle && !isAltLeft) return;
+        e.preventDefault();
+        panActive = true;
+        setIsPanning(true);
+        startX = e.clientX;
+        startY = e.clientY;
+        startLeft = scroller.scrollLeft;
+        startTop = scroller.scrollTop;
+      };
+
+      const onMouseMove = (e: MouseEvent) => {
+        if (!panActive) return;
+        scroller.scrollLeft = startLeft - (e.clientX - startX);
+        scroller.scrollTop = startTop - (e.clientY - startY);
+      };
+
+      const stopPan = () => {
+        if (!panActive) return;
+        panActive = false;
+        setIsPanning(false);
+      };
+
+      scroller.addEventListener("mousedown", onMouseDown);
+      window.addEventListener("mousemove", onMouseMove);
+      window.addEventListener("mouseup", stopPan);
+      return () => {
+        scroller.removeEventListener("mousedown", onMouseDown);
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", stopPan);
+      };
+    }, []);
 
     // Selection bar + On-page highlight click popover detection
     useEffect(() => {
@@ -1080,7 +1185,9 @@ export const ContinuousPdfViewer = forwardRef<
       <div
         ref={containerRef}
         style={{ touchAction: "pan-x pan-y" }}
-        className="relative flex-1 overflow-auto px-2 py-5 sm:px-8 sm:py-7"
+        className={`relative flex-1 overflow-auto px-2 py-5 sm:px-8 sm:py-7 ${
+          isPanning ? "cursor-grabbing select-none" : ""
+        }`}
       >
         <div className="flex min-w-max flex-col items-center gap-5 pb-56">
           {pageRows.map((row) => (
@@ -1128,21 +1235,26 @@ export const ContinuousPdfViewer = forwardRef<
             )}
             {onAddHighlight && !selectionBar.tooLong && (
               <div className="flex items-center gap-1 px-1">
-                {HIGHLIGHT_SWATCHES.map((sw) => (
-                  <button
-                    key={sw.color}
-                    type="button"
-                    title={`${t(sw.label)} ${t("(H for yellow)")}`}
-                    aria-label={t(sw.label)}
-                    onClick={() => {
-                      const { page, text } = selectionBar;
-                      setSelectionBar(null);
-                      window.getSelection()?.removeAllRanges();
-                      onAddHighlight(page, text, sw.color);
-                    }}
-                    className={`h-6 w-6 sm:h-4 sm:w-4 rounded-full ${sw.bg} ring-1 ring-white/30 transition-transform hover:scale-125`}
-                  />
-                ))}
+                {HIGHLIGHT_SWATCHES.map((sw) => {
+                  const isPreferred = sw.color === preferredHighlightColor;
+                  return (
+                    <button
+                      key={sw.color}
+                      type="button"
+                      title={isPreferred ? `${t(sw.label)} ${t("(H)")}` : t(sw.label)}
+                      aria-label={t(sw.label)}
+                      onClick={() => {
+                        const { page, text } = selectionBar;
+                        setSelectionBar(null);
+                        window.getSelection()?.removeAllRanges();
+                        onAddHighlight(page, text, sw.color);
+                      }}
+                      className={`h-6 w-6 sm:h-4 sm:w-4 rounded-full ${sw.bg} transition-transform hover:scale-125 ${
+                        isPreferred ? "ring-2 ring-white" : "ring-1 ring-white/30"
+                      }`}
+                    />
+                  );
+                })}
               </div>
             )}
 
@@ -1180,6 +1292,24 @@ export const ContinuousPdfViewer = forwardRef<
             >
               {t("Copy")}
             </button>
+
+            {onSearchSelection && !selectionBar.tooLong && selectionBar.text.length <= 120 && (
+              <>
+                <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const { text } = selectionBar;
+                    setSelectionBar(null);
+                    window.getSelection()?.removeAllRanges();
+                    onSearchSelection(text);
+                  }}
+                  className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
+                >
+                  {t("Find in PDF")}
+                </button>
+              </>
+            )}
 
             {onExplainSelection && !selectionBar.tooLong && (
               <>
@@ -1219,89 +1349,122 @@ export const ContinuousPdfViewer = forwardRef<
           </div>
         )}
 
-        {/* Direct On-Page Highlight Popover (click any highlighted passage to recolor, note, copy, or remove) */}
+        {/* Direct On-Page Highlight Popover (shows attached note + recolor, note, explain, copy, remove) */}
         {clickedHighlight && !selectionBar && (
           <div
             style={{ left: clickedHighlight.x, top: clickedHighlight.y }}
             onMouseDown={(e) => e.preventDefault()}
-            className={`fixed z-40 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-[#262626] bg-[#171717] px-1.5 py-1 text-xs text-white shadow-xl dark:border-[#404040] dark:bg-[#242424] ${
+            className={`fixed z-40 flex max-w-[min(320px,calc(100vw-16px))] -translate-x-1/2 flex-col rounded-lg border border-[#262626] bg-[#171717] text-xs text-white shadow-xl dark:border-[#404040] dark:bg-[#242424] ${
               clickedHighlight.placeBelow ? "" : "-translate-y-full"
             }`}
           >
-            {onRecolorHighlight && (
-              <div className="flex items-center gap-1 px-1">
-                {HIGHLIGHT_SWATCHES.map((sw) => {
-                  const isCurrent = clickedHighlight.hl.color === sw.color;
-                  return (
-                    <button
-                      key={sw.color}
-                      type="button"
-                      title={t(HIGHLIGHT_SWATCHES.find((x) => x.color === sw.color)?.label ?? "")}
-                      aria-label={t("Change highlight color to {color}", { color: t(sw.color[0].toUpperCase() + sw.color.slice(1)).toLowerCase() })}
-                      onClick={() => {
-                        onRecolorHighlight(clickedHighlight.hl.id, sw.color);
-                      }}
-                      className={`h-6 w-6 sm:h-4 sm:w-4 rounded-full ${sw.bg} transition-transform hover:scale-125 ${
-                        isCurrent ? "ring-2 ring-white" : "ring-1 ring-white/25"
-                      }`}
-                    />
-                  );
-                })}
-              </div>
+            {clickedHighlight.hl.note && (
+              <button
+                type="button"
+                onClick={() => {
+                  const { id } = clickedHighlight.hl;
+                  setClickedHighlight(null);
+                  onEditHighlightNote?.(id);
+                }}
+                title={t("Click to edit note")}
+                className="border-b border-white/15 px-2.5 py-1.5 text-left text-[11px] leading-snug text-white/90 hover:bg-white/10"
+              >
+                <span className="line-clamp-3">{clickedHighlight.hl.note}</span>
+              </button>
             )}
+            <div className="flex items-center gap-1 px-1.5 py-1">
+              {onRecolorHighlight && (
+                <div className="flex items-center gap-1 px-1">
+                  {HIGHLIGHT_SWATCHES.map((sw) => {
+                    const isCurrent = clickedHighlight.hl.color === sw.color;
+                    return (
+                      <button
+                        key={sw.color}
+                        type="button"
+                        title={t(HIGHLIGHT_SWATCHES.find((x) => x.color === sw.color)?.label ?? "")}
+                        aria-label={t("Change highlight color to {color}", { color: t(sw.color[0].toUpperCase() + sw.color.slice(1)).toLowerCase() })}
+                        onClick={() => {
+                          onRecolorHighlight(clickedHighlight.hl.id, sw.color);
+                        }}
+                        className={`h-6 w-6 sm:h-4 sm:w-4 rounded-full ${sw.bg} transition-transform hover:scale-125 ${
+                          isCurrent ? "ring-2 ring-white" : "ring-1 ring-white/25"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              )}
 
-            {(onEditHighlightNote || onAddNoteFromSelection) && (
-              <>
-                <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const { id, page, text } = clickedHighlight.hl;
-                    setClickedHighlight(null);
-                    if (onEditHighlightNote) {
-                      onEditHighlightNote(id);
-                    } else {
-                      onAddNoteFromSelection?.(page, text);
-                    }
-                  }}
-                  className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
-                >
-                  {clickedHighlight.hl.note ? t("Edit note") : t("Note")}
-                </button>
-              </>
-            )}
+              {(onEditHighlightNote || onAddNoteFromSelection) && (
+                <>
+                  <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const { id, page, text } = clickedHighlight.hl;
+                      setClickedHighlight(null);
+                      if (onEditHighlightNote) {
+                        onEditHighlightNote(id);
+                      } else {
+                        onAddNoteFromSelection?.(page, text);
+                      }
+                    }}
+                    className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
+                  >
+                    {clickedHighlight.hl.note ? t("Edit note") : t("Note")}
+                  </button>
+                </>
+              )}
 
-            <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard
-                  ?.writeText(clickedHighlight.hl.text)
-                  .then(() => onCopiedText?.())
-                  .catch(() => undefined);
-                setClickedHighlight(null);
-              }}
-              className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
-            >
-              {t("Copy")}
-            </button>
+              {onExplainSelection && (
+                <>
+                  <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const { page, text } = clickedHighlight.hl;
+                      setClickedHighlight(null);
+                      onExplainSelection(page, text);
+                    }}
+                    className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
+                  >
+                    {t("Explain")}
+                  </button>
+                </>
+              )}
 
-            {onDeleteHighlight && (
-              <>
-                <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const id = clickedHighlight.hl.id;
-                    setClickedHighlight(null);
-                    onDeleteHighlight(id);
-                  }}
-                  className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 text-[#fca5a5] whitespace-nowrap transition-colors hover:bg-[#dc2626]/25"
-                >
-                  {t("Remove")}
-                </button>
-              </>
-            )}
+              <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard
+                    ?.writeText(clickedHighlight.hl.text)
+                    .then(() => onCopiedText?.())
+                    .catch(() => undefined);
+                  setClickedHighlight(null);
+                }}
+                className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
+              >
+                {t("Copy")}
+              </button>
+
+              {onDeleteHighlight && (
+                <>
+                  <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const id = clickedHighlight.hl.id;
+                      setClickedHighlight(null);
+                      onDeleteHighlight(id);
+                    }}
+                    className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 text-[#fca5a5] whitespace-nowrap transition-colors hover:bg-[#dc2626]/25"
+                  >
+                    {t("Remove")}
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         )}
       </div>

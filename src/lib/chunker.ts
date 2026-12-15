@@ -81,6 +81,7 @@ export function buildPageChunks(
             windows[Math.round((k * (windows.length - 1)) / Math.max(1, maxChunksPerPage - 1))]
           );
 
+    const pageChunkStart = chunks.length;
     let chunkIdx = 0;
     for (const slice of keep) {
       const prefix =
@@ -99,9 +100,14 @@ export function buildPageChunks(
     // If a page has captions that might sit near the tail, ensure they are covered
     if (page.captions.length > 0 && chunkIdx < maxChunksPerPage) {
       const capText = page.captions.join(" ").trim();
-      const alreadyIncluded = chunks
-        .filter((c) => c.page === page.page)
-        .some((c) => c.text.includes(capText.slice(0, 32)));
+      const capPrefix = capText.slice(0, 32);
+      let alreadyIncluded = false;
+      for (let c = pageChunkStart; c < chunks.length; c++) {
+        if (chunks[c].text.includes(capPrefix)) {
+          alreadyIncluded = true;
+          break;
+        }
+      }
       if (!alreadyIncluded && capText.length >= 12) {
         chunks.push({
           page: page.page,

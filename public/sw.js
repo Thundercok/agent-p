@@ -1,9 +1,11 @@
 /* agent-p offline support: the app opens without a network once it has loaded here before.
    PDFs, highlights and notes already live in IndexedDB; this keeps the app's own files. */
-const CACHE = "agentp-app-v1";
+const CACHE = "agentp-app-v2";
 
 /** "page": the app page (network first). "asset": a file that never changes (cache first). */
 function strategyFor(pathname, scopePath, isNavigate) {
+  // GitHub Pages subpath URLs may be visited without a trailing slash (e.g. /agent-p).
+  if (isNavigate && scopePath.length > 1 && pathname === scopePath.slice(0, -1)) return "page";
   if (!pathname.startsWith(scopePath)) return "none";
   const rest = pathname.slice(scopePath.length);
   // Only the app page itself: opening a sample PDF in its own tab must not replace it.

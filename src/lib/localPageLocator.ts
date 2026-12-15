@@ -1,5 +1,13 @@
 import type { IndexedPage, OutlineItem, PageMatch } from "../types";
 import { t, tk } from "./i18n";
+import {
+  classifyMatchRole,
+  classifyQueryIntent,
+  contentTerms,
+  parseComparisonQuery,
+  sectionTitleForPage,
+} from "./extractiveAnswer";
+import { foldText, getIncrementalBm25, getPageProfile } from "./documentCorpus";
 
 const CAPTION_KIND_LABEL: Record<string, string> = {
   table: tk("Table {n}"),
@@ -22,11 +30,7 @@ const CAPTION_KIND_LABEL: Record<string, string> = {
  */
 
 function normalize(str: string): string {
-  return str
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/gi, "d")
-    .toLowerCase();
+  return foldText(str);
 }
 
 const STOPWORDS = new Set([
@@ -223,13 +227,9 @@ const INTENT_RULES: IntentRule[] = [
       let s = 0;
       if (p.signals.hasConclusion) s += 55;
       // Strong prose markers of concluding sections even when unheaded
-      const low = normalize(p.text);
-      if (/\bin\s+(?:this\s+work|conclusion|summary),?\s+we\s+(?:presented|proposed|showed|introduced|demonstrated)/i.test(low)) {
-        s += 24;
-      }
-      if (/\b(?:to\s+conclude|we\s+conclude|concluding\s+remarks|for\s+the\s+future|we\s+plan\s+to\s+extend)\b/i.test(low)) {
-        s += 18;
-      }
+      const flags = getPageProfile(p).flags;
+      if (flags.hasConclusionProse1) s += 24;
+      if (flags.hasConclusionProse2) s += 18;
       // Positional prior: conclusions sit right before References/Appendix (60%–95% of body)
       if (total >= 4) {
         const ratio = p.page / Math.max(1, lastBodyPage);
@@ -328,7 +328,7 @@ const INTENT_RULES: IntentRule[] = [
   {
     id: "table",
     label: tk("Table / Comparison"),
-    triggers: /\b(table\w*|compar\w*|versus|vs\.?|benchmark|matrix|bang\s*so\s*sanh|bang\s*\d*|so\s*sanh)\b/i,
+    triggers: /\b(table\w*|benchmark|matrix|bang\s*so\s*sanh|bang\s*\d*)\b/i,
     synonymTerms: ["table", "comparison"],
     scorePage: (p) => (p.signals.tableCount > 0 ? 22 + Math.min(12, p.signals.tableCount * 6) : 0),
   },
@@ -347,6 +347,61 @@ const INTENT_RULES: IntentRule[] = [
       /\b(equat\w*|formul\w*|math\w*|proof\w*|theorem\w*|lemma\w*|derivat\w*|cong\s*thuc|dinh\s*ly|chung\s*minh|phuong\s*trinh)\b/i,
     synonymTerms: ["equation", "formula", "theorem", "proof"],
     scorePage: (p) => (p.signals.equationScore >= 4 ? Math.min(28, p.signals.equationScore * 2.5) : 0),
+  },
+  {
+    id: "definition",
+    label: tk("Definition"),
+    triggers:
+      /\b(what\s+is|what\s+are|define|definition\w*|meaning\s+of|dinh\s*nghia|la\s+gi)\b/i,
+    synonymTerms: ["definition", "defined", "means", "denoted"],
+    scorePage: (p) => {
+      const flags = getPageProfile(p).flags;
+      let s = 0;
+      if (flags.hasDefMarker) s += 20;
+      if (flags.hasInlineDef) s += 14;
+      return s;
+    },
+  },
+  {
+    id: "example",
+    label: tk("Example"),
+    triggers: /\b(example\w*|for\s+instance|walkthrough|case\s+study|vi\s*du)\b/i,
+    synonymTerms: ["example", "instance", "suppose", "consider"],
+    scorePage: (p) => {
+      const flags = getPageProfile(p).flags;
+      let s = 0;
+      if (flags.hasExampleNum) s += 20;
+      if (flags.hasExampleProse) s += 12;
+      return s;
+    },
+  },
+  {
+    id: "proof",
+    label: tk("Theorem / Proof"),
+    triggers: /\b(prove|proof\w*|derivat\w*|theorem\w*|lemma\w*|corollary|chung\s*minh|dinh\s*ly)\b/i,
+    synonymTerms: ["theorem", "proof", "lemma", "corollary", "induction"],
+    scorePage: (p) => {
+      const flags = getPageProfile(p).flags;
+      let s = 0;
+      if (flags.hasTheoremNum) s += 18;
+      if (flags.hasProofMarker) s += 16;
+      return s;
+    },
+  },
+  {
+    id: "comparison",
+    label: tk("Comparison"),
+    triggers:
+      /\b(vs\.?|versus|compar\w*|difference\w*\s+between|contrast|trade-?off\w*|pros\s+and\s+cons|advantage\w*|disadvantage\w*|so\s*sanh|khac\s*nhau)\b/i,
+    synonymTerms: ["compare", "comparison", "contrast", "versus", "difference", "whereas"],
+    scorePage: (p) => (getPageProfile(p).flags.hasComparisonProse ? 14 : 0),
+  },
+  {
+    id: "exercise",
+    label: tk("Exercise / Problem"),
+    triggers: /\b(exercise\w*|homework|practice\s+problem\w*|problem\s+set|quiz|bai\s*tap)\b/i,
+    synonymTerms: ["problem", "exercise", "practice", "homework"],
+    scorePage: (p) => (getPageProfile(p).flags.hasExerciseNum ? 24 : 0),
   },
 ];
 
@@ -368,6 +423,25 @@ const CROSS_LINGUAL_BRIDGE: [RegExp, string[]][] = [
   [/\btham\s*so\b/i, ["parameter", "parameters", "hyperparameter", "weights"]],
   [/\btoi\s*uu\b/i, ["optimizer", "adam", "learning", "rate", "warmup"]],
   [/\bdich\s*may\b/i, ["translation", "bleu", "wmt", "english", "german", "french"]],
+];
+
+// Conceptual paraphrase & synonym clusters so natural questions work even at 0 bytes downloaded
+const CONCEPT_SYNONYMS: [RegExp, string[]][] = [
+  [/\b(how\s+fast|speed|slow|faster|slower|runtime|performance|efficient|efficiency)\b/i, ["complexity", "asymptotic", "runtime", "speed", "time", "efficient", "cost"]],
+  [/\b(pros\s+and\s+cons|trade-?off\w*|downside\w*|upside\w*|benefit\w*|drawback\w*)\b/i, ["advantage", "disadvantage", "limitation", "tradeoff", "overhead", "benefit"]],
+  [/\b(assume\s+the\s+opposite|absurd|impossible|disprove)\b/i, ["contradiction", "counterexample", "suppose", "negation"]],
+  [/\b(chance|odds|likely|likelihood|random\w*|expected\s+value|average)\b/i, ["probability", "expectation", "variance", "distribution", "random", "event"]],
+  [/\b(step\s+by\s+step|recipe|procedure|instructions|how\s+to\s+compute)\b/i, ["algorithm", "procedure", "pseudocode", "steps", "method"]],
+  [/\b(stuck\s+waiting|freeze|hung|starving)\b/i, ["deadlock", "starvation", "circular", "mutual", "exclusion", "lock"]],
+  [/\b(secret|cipher|encrypt\w*|decrypt\w*|cryptograph\w*|public\s+key)\b/i, ["encryption", "rsa", "cipher", "modular", "prime", "cryptography", "key"]],
+  [/\b(network|nodes|edges|connected|cycle\w*|shortest\s+path|coloring)\b/i, ["graph", "vertex", "vertices", "edge", "path", "tree", "spanning", "cycle"]],
+  [/\b(one\s+to\s+one|onto|mapping|invertible)\b/i, ["bijection", "injection", "surjection", "function", "domain", "codomain"]],
+  [/\b(counting|combinations|permutations|choose|subsets)\b/i, ["combinatorics", "binomial", "pigeonhole", "cardinality", "counting"]],
+  [/\b(base\s+case|recursive|recursion|inductive)\b/i, ["induction", "strong", "invariant", "recursive", "well-ordering"]],
+  [/\b(error|mistake|fail\w*|bound\w*|approx\w*)\b/i, ["bound", "error", "deviation", "inequality", "markov", "chebyshev", "chernoff"]],
+  [/\b(money|cost|budget|price|revenue|profit|financial)\b/i, ["cost", "revenue", "profit", "budget", "financial", "margin"]],
+  [/\b(risk|danger|safety|security|attack\w*|vulnerab\w*)\b/i, ["security", "risk", "threat", "attack", "mitigation", "privacy"]],
+  [/\b(legal|rule\w*|policy|compliance|regulation\w*|penalty)\b/i, ["policy", "requirement", "regulation", "compliance", "terms", "clause"]],
 ];
 
 function buildTrigrams(s: string): Set<string> {
@@ -525,61 +599,11 @@ export function titleStartsWithSectionNumber(normTitle: string, num: string): bo
   return re.test(normTitle);
 }
 
-interface CachedBm25Index {
-  nonEmptyCount: number;
-  N: number;
-  avgDocLen: number;
-  df: Map<string, number>;
-  pageStemFreqs: Map<number, Map<string, number>>;
-  pageDocLens: Map<number, number>;
-}
-
-const bm25Cache = new WeakMap<IndexedPage[], CachedBm25Index>();
-
-function getBm25Index(workingPages: IndexedPage[]): CachedBm25Index {
-  let nonEmptyCount = 0;
-  for (let i = 0; i < workingPages.length; i++) {
-    if (workingPages[i].text.length > 0) nonEmptyCount++;
-  }
-
-  const existing = bm25Cache.get(workingPages);
-  if (existing && existing.nonEmptyCount === nonEmptyCount) {
-    return existing;
-  }
-
-  const N = Math.max(1, nonEmptyCount);
-  const df = new Map<string, number>();
-  const pageStemFreqs = new Map<number, Map<string, number>>();
-  const pageDocLens = new Map<number, number>();
-  let totalDocLen = 0;
-
-  for (let i = 0; i < workingPages.length; i++) {
-    const p = workingPages[i];
-    if (p.text.length === 0) continue;
-    const toks = stemmedTokens(p.text);
-    totalDocLen += toks.length;
-    pageDocLens.set(p.page, toks.length);
-    const freq = new Map<string, number>();
-    for (let j = 0; j < toks.length; j++) {
-      const t = toks[j];
-      freq.set(t, (freq.get(t) || 0) + 1);
-    }
-    pageStemFreqs.set(p.page, freq);
-    freq.forEach((_cnt, term) => {
-      df.set(term, (df.get(term) || 0) + 1);
-    });
-  }
-
-  const built: CachedBm25Index = {
-    nonEmptyCount,
-    N,
-    avgDocLen: Math.max(1, totalDocLen / N),
-    df,
-    pageStemFreqs,
-    pageDocLens,
-  };
-  bm25Cache.set(workingPages, built);
-  return built;
+export interface LocatePagesOptions {
+  /** Skip Pass-2 PRF expansion for ultra-fast live keystroke previews (<3ms). */
+  lightweight?: boolean;
+  /** Maximum results to return (defaults to 5). */
+  limit?: number;
 }
 
 /**
@@ -604,7 +628,8 @@ export function locatePagesLocally(
   pages: IndexedPage[],
   outline: OutlineItem[],
   totalPages: number,
-  pageLabels?: string[]
+  pageLabels?: string[],
+  options?: LocatePagesOptions
 ): PageMatch[] {
   const query = rawQuery.trim();
   if (!query || totalPages <= 0) return [];
@@ -703,12 +728,20 @@ export function locatePagesLocally(
     }
   }
 
-  // Expand query with bilingual EN<->VI bridge & fired structural intents
+  // Expand query with bilingual EN<->VI bridge, conceptual synonyms & fired structural intents
   const firedIntents = INTENT_RULES.filter((rule) => rule.triggers.test(normQ));
   const rawTokens = tokenize(query);
   const expandedTokens = [...rawTokens];
+  const parsedComparison = parseComparisonQuery(query);
+  const compTermsA = parsedComparison ? contentTerms(parsedComparison.sideA) : [];
+  const compTermsB = parsedComparison ? contentTerms(parsedComparison.sideB) : [];
 
   for (const [pattern, additions] of CROSS_LINGUAL_BRIDGE) {
+    if (pattern.test(normQ)) {
+      expandedTokens.push(...additions);
+    }
+  }
+  for (const [pattern, additions] of CONCEPT_SYNONYMS) {
     if (pattern.test(normQ)) {
       expandedTokens.push(...additions);
     }
@@ -719,6 +752,7 @@ export function locatePagesLocally(
 
   const queryStems = Array.from(new Set(expandedTokens.map(stemToken)));
   const coreStems = Array.from(new Set(rawTokens.map(stemToken)));
+  const queryIntent = classifyQueryIntent(query);
 
   // Detect explicit numbered references: "chapter 6", "section 3.2", "table 2", "figure 1"
   const chapterNums: string[] = [];
@@ -782,61 +816,79 @@ export function locatePagesLocally(
     }
   }
 
-  // Reuse cached BM25 inverted index across queries (<8ms even on 1,000+ page books)
-  const { N, avgDocLen, df, pageStemFreqs, pageDocLens } = getBm25Index(workingPages);
+  // Reuse incremental BM25 inverted index across queries & progressive `[...pages]` snapshots
+  const { N, avgDocLen, df, pageStemFreqs, pageDocLens } = getIncrementalBm25(
+    workingPages,
+    stemmedTokens
+  );
   const k1 = 1.4;
   const b = 0.72;
+  const coreStemSet = new Set(coreStems);
+  const rawTokenStems = rawTokens.map((tok) => ({ tok, stem: stemToken(tok) }));
+  const resultLimit = Math.max(1, options?.limit ?? 5);
 
-  const scored: {
+  // Precompile Figure / Table / Equation regexes once per query instead of once per page
+  const compiledFigTableRefs = figTableRefs.map((ref) => {
+    const [kind, rawNum] = ref.split(" ");
+    const num = rawNum.replace(/\./g, "\\.") + (rawNum.includes(".") ? "(?![.]?\\d)" : "\\b");
+    const pat =
+      kind === "table"
+        ? new RegExp(`\\b(?:table|tab\\.?|bang)\\s*${num}`, "i")
+        : kind === "figure"
+        ? new RegExp(`\\b(?:figure|fig\\.?|hinh)\\s*${num}`, "i")
+        : kind === "algorithm"
+        ? new RegExp(`\\b(?:algorithm|alg\\.?)\\s*${num}`, "i")
+        : new RegExp(`(?:\\(${num}\\)|equation\\s*${num})`, "i");
+    return { kind, rawNum, pat };
+  });
+
+  interface RawCandidate {
     page: number;
+    pageObj: IndexedPage;
     score: number;
-    reason: string;
-    highlight: string;
-  }[] = [];
+    reasonHint?: string;
+    matchedQuote?: string;
+    prfTokens?: string[];
+    isPrf?: boolean;
+  }
+
+  const scored: RawCandidate[] = [];
 
   for (let i = 0; i < workingPages.length; i++) {
     const p = workingPages[i];
+    const profile = getPageProfile(p);
     let score = 0;
-    const reasons: string[] = [];
+    let firstReason: string | undefined;
 
     // A. Outline boost
     const oBoost = outlineBoost.get(p.page) || 0;
     if (oBoost > 0) {
       score += oBoost;
       const oTitle = outlineTitleByPage.get(p.page);
-      if (oTitle) reasons.push(oTitle);
+      if (oTitle && !firstReason) firstReason = oTitle;
     }
 
     // B. Document intent + positional prior
-    for (const intent of firedIntents) {
+    for (let j = 0; j < firedIntents.length; j++) {
+      const intent = firedIntents[j];
       const intentPts = intent.scorePage(p, totalPages, lastBodyPage);
       if (intentPts !== 0) {
         score += intentPts;
-        if (intentPts >= 20) {
-          reasons.push(t(intent.label));
+        if (intentPts >= 20 && !firstReason) {
+          firstReason = t(intent.label);
         }
       }
     }
 
     // C. Exact Figure / Table / Equation number match ("table 1", "figure 2")
-    if (figTableRefs.length > 0 && p.text) {
-      const pNorm = normalize(p.text);
-      const capNorm = normalize(p.captions.join(" "));
-      for (const ref of figTableRefs) {
-        const [kind, rawNum] = ref.split(" ");
-        // "3.2" must not match "3.21"; a dotted number is matched whole, not just its first part.
-        const num = rawNum.replace(/\./g, "\\.") + (rawNum.includes(".") ? "(?![.]?\\d)" : "\\b");
-        const pat =
-          kind === "table"
-            ? new RegExp(`\\b(?:table|tab\\.?|bang)\\s*${num}`, "i")
-            : kind === "figure"
-            ? new RegExp(`\\b(?:figure|fig\\.?|hinh)\\s*${num}`, "i")
-            : kind === "algorithm"
-            ? new RegExp(`\\b(?:algorithm|alg\\.?)\\s*${num}`, "i")
-            : new RegExp(`(?:\\(${num}\\)|equation\\s*${num})`, "i");
-        if (pat.test(capNorm)) {
+    if (compiledFigTableRefs.length > 0 && p.text) {
+      const pNorm = profile.foldedText;
+      const capNorm = profile.captionsFolded;
+      for (let r = 0; r < compiledFigTableRefs.length; r++) {
+        const { kind, rawNum, pat } = compiledFigTableRefs[r];
+        if (capNorm && pat.test(capNorm)) {
           score += 55;
-          reasons.push(t(CAPTION_KIND_LABEL[kind] ?? "{n}", { n: rawNum }));
+          if (!firstReason) firstReason = t(CAPTION_KIND_LABEL[kind] ?? "{n}", { n: rawNum });
         } else if (pat.test(pNorm)) {
           score += 22;
         }
@@ -845,32 +897,36 @@ export function locatePagesLocally(
 
     // D. Heading & Caption exact/stemmed match
     if (p.headings.length > 0) {
-      const hNorm = normalize(p.headings.join(" "));
+      const hNorm = profile.headingsFolded;
       const hStems = new Set(stemmedTokens(hNorm));
-      for (const num of chapterNums) {
+      for (let c = 0; c < chapterNums.length; c++) {
+        const num = chapterNums[c];
         if (p.headings.some((h) => titleStartsWithSectionNumber(normalize(h), num))) score += 36;
       }
-      for (const st of queryStems) {
+      for (let s = 0; s < queryStems.length; s++) {
+        const st = queryStems[s];
         if (hStems.has(st)) {
-          score += coreStems.includes(st) ? 16 : 6;
+          score += coreStemSet.has(st) ? (st.length >= 5 ? 34 : 16) : 6;
         }
       }
-      // Word-level fuzzy typo match on headings (e.g. "conclsuion" -> "7 Conclusion")
-      if (rawTokens.length > 0) {
-        for (const h of p.headings) {
-          const hWords = tokenize(h);
-          for (const rawTok of rawTokens) {
-            if (rawTok.length >= 5 && hWords.some((hw) => fuzzyTokenMatch(rawTok, hw))) {
-              score += 18;
-            }
+      // Word-level fuzzy typo match on headings ONLY for query words that didn't already stem-match
+      if (rawTokenStems.length > 0) {
+        let hWords: string[] | null = null;
+        for (let tIdx = 0; tIdx < rawTokenStems.length; tIdx++) {
+          const { tok, stem } = rawTokenStems[tIdx];
+          if (tok.length < 5 || hStems.has(stem)) continue;
+          if (!hWords) hWords = tokenize(hNorm);
+          if (hWords.some((hw) => fuzzyTokenMatch(tok, hw))) {
+            score += 18;
           }
         }
       }
     }
 
-    if (p.captions.length > 0) {
-      const capStems = new Set(stemmedTokens(p.captions.join(" ")));
-      for (const st of coreStems) {
+    if (p.captions.length > 0 && coreStems.length > 0) {
+      const capStems = new Set(stemmedTokens(profile.captionsFolded));
+      for (let s = 0; s < coreStems.length; s++) {
+        const st = coreStems[s];
         if (capStems.has(st)) {
           const docFreq = df.get(st) || 1;
           const idf = Math.log((N - docFreq + 0.5) / (docFreq + 0.5) + 1);
@@ -886,72 +942,197 @@ export function locatePagesLocally(
       const docLen = pageDocLens.get(p.page) || 1;
       let distinctCoreHits = 0;
 
-      for (const term of queryStems) {
+      for (let s = 0; s < queryStems.length; s++) {
+        const term = queryStems[s];
         const tf = freqMap.get(term) || 0;
         if (tf === 0) continue;
         const docFreq = df.get(term) || 1;
         const idf = Math.log((N - docFreq + 0.5) / (docFreq + 0.5) + 1);
-        const weight = coreStems.includes(term) ? 1.0 : 0.25;
+        const isCore = coreStemSet.has(term);
+        const weight = isCore ? 1.0 : 0.25;
         const termScore =
           idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + (b * docLen) / avgDocLen)));
         bm25 += termScore * weight * 6.0;
-        if (coreStems.includes(term)) distinctCoreHits++;
+        if (isCore) distinctCoreHits++;
       }
 
-      // Bonus for matching multiple distinct concepts from the user's description on the same page
       if (distinctCoreHits >= 2) {
         bm25 += distinctCoreHits * 4.5;
       }
     }
 
-    // Exact phrase bonus: also for phrases made only of common words ("it is what it is")
+    // Exact phrase, term-proximity & comparison-synergy bonuses (using cached PageProfile.foldedText)
+    let matchedQuote: string | undefined;
     if (p.text.length > 0) {
-      // (normal unquoted query OR high-priority explicit "quoted phrases")
-      const pageNormClean = normalize(p.text).replace(/\s+/g, " ");
+      const pageNormClean = profile.foldedText;
       if (exactPhrases.length > 0) {
         let matchedQuoted = 0;
-        for (const phrase of exactPhrases) {
+        for (let e = 0; e < exactPhrases.length; e++) {
+          const phrase = exactPhrases[e];
           if (pageNormClean.includes(phrase)) {
             bm25 += 68;
             matchedQuoted++;
+            if (!matchedQuote) matchedQuote = phrase;
           }
         }
         if (matchedQuoted === 0) {
-          // Heavily penalize pages missing an explicitly quoted phrase
           bm25 *= 0.25;
         }
       } else if ((normQ.length >= 5 || CJK_CHAR.test(normQ)) && pageNormClean.includes(normQ)) {
         bm25 += 28;
       }
+
+      if (rawTokens.length >= 2 && exactPhrases.length === 0) {
+        const hitPositions: number[] = [];
+        const maxCheck = Math.min(6, rawTokens.length);
+        for (let r = 0; r < maxCheck; r++) {
+          const pos = pageNormClean.indexOf(rawTokens[r]);
+          if (pos !== -1) hitPositions.push(pos);
+        }
+        if (hitPositions.length >= 2) {
+          hitPositions.sort((a, b) => a - b);
+          let minSpan = Infinity;
+          for (let k = 1; k < hitPositions.length; k++) {
+            const dist = hitPositions[k] - hitPositions[k - 1];
+            if (dist < minSpan) minSpan = dist;
+          }
+          if (minSpan <= 45) bm25 += 13;
+          else if (minSpan <= 130) bm25 += 7;
+        }
+      }
+
+      if (parsedComparison && compTermsA.length > 0 && compTermsB.length > 0) {
+        const hasA = compTermsA.some((term) => pageNormClean.includes(term));
+        const hasB = compTermsB.some((term) => pageNormClean.includes(term));
+        if (hasA && hasB) {
+          bm25 += 28;
+        } else if (!hasA && !hasB) {
+          score = 0;
+          bm25 = 0;
+        }
+      }
     }
     score += bm25;
 
     if (score >= 4) {
-      const anchor = extractBestAnchor(p, rawTokens, queryStems, firedIntents);
-      const matchedQuote = exactPhrases.find((ph) =>
-        normalize(p.text).replace(/\s+/g, " ").includes(ph)
-      );
-      const uniqueReason =
-        anchor.reasonDetail ||
-        reasons[0] ||
-        t("Matched page {n}", { n: p.page });
       scored.push({
         page: p.page,
+        pageObj: p,
         score,
-        reason: matchedQuote ? t("Exact match “{q}”", { q: matchedQuote }) : uniqueReason,
-        highlight: matchedQuote || anchor.highlight,
+        reasonHint: firstReason,
+        matchedQuote,
       });
     }
   }
 
-  // Sort best-first and filter weak trailing noise
+  // Pass-2 Document-Internal Pseudo-Relevance Feedback (PRF):
+  // Skipped in lightweight keystroke-preview mode; operates on raw scores before anchor extraction.
+  if (
+    !options?.lightweight &&
+    exactPhrases.length === 0 &&
+    chapterNums.length === 0 &&
+    figTableRefs.length === 0 &&
+    scored.length >= 1 &&
+    workingPages.length >= 6
+  ) {
+    scored.sort((a, b) => b.score - a.score || a.page - b.page);
+    const seedPages = scored.slice(0, 2);
+    const queryStemSet = new Set(queryStems);
+    const prfWeights = new Map<string, number>();
+
+    for (let sIdx = 0; sIdx < seedPages.length; sIdx++) {
+      const seed = seedPages[sIdx];
+      const seedWeight = sIdx === 0 ? 1.0 : 0.45;
+      const freq = pageStemFreqs.get(seed.page);
+      if (!freq) continue;
+      freq.forEach((tf, term) => {
+        if (term.length < 4 || queryStemSet.has(term) || /^\d+$/.test(term)) return;
+        const docFreq = df.get(term) || 1;
+        if (docFreq < 2 || docFreq > Math.max(3, N * 0.4)) return;
+        const idf = Math.log((N - docFreq + 0.5) / (docFreq + 0.5) + 1);
+        prfWeights.set(term, (prfWeights.get(term) || 0) + Math.min(3, tf) * idf * seedWeight);
+      });
+    }
+
+    const expansionTerms = Array.from(prfWeights.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8);
+
+    if (expansionTerms.length >= 2) {
+      const seedPageSet = new Set<number>(seedPages.map((s) => s.page));
+      const existingByPage = new Map<number, RawCandidate>(scored.map((m) => [m.page, m]));
+      const topSeedScore = scored[0].score;
+      const maxPrfBonus = Math.max(18, topSeedScore * 0.46);
+      const prfTokens = expansionTerms.map(([term]) => term);
+
+      for (let i = 0; i < workingPages.length; i++) {
+        const p = workingPages[i];
+        if (seedPageSet.has(p.page) || p.text.length === 0 || p.signals.hasReferences) continue;
+        const freq = pageStemFreqs.get(p.page);
+        if (!freq) continue;
+        let matchedExp = 0;
+        let expScore = 0;
+        for (let e = 0; e < expansionTerms.length; e++) {
+          const [term, w] = expansionTerms[e];
+          const tf = freq.get(term) || 0;
+          if (tf > 0) {
+            matchedExp++;
+            expScore += Math.min(2.5, 1 + Math.log(tf)) * Math.min(4.5, w * 0.45);
+          }
+        }
+        if (matchedExp < 2) continue;
+        const rawBonus = Math.min(maxPrfBonus, expScore * 1.6);
+        const existing = existingByPage.get(p.page);
+        if (existing) {
+          existing.score += Math.min(12, rawBonus * 0.4);
+        } else if (rawBonus >= 5.5) {
+          const prfScore = Math.min(topSeedScore * 0.55, Math.max(rawBonus, topSeedScore * 0.34));
+          const added: RawCandidate = {
+            page: p.page,
+            pageObj: p,
+            score: prfScore,
+            prfTokens,
+            isPrf: true,
+          };
+          scored.push(added);
+          existingByPage.set(p.page, added);
+        }
+      }
+    }
+  }
+
+  // Sort best-first, prune weak noise, slice to top K, and ONLY THEN extract anchors & roles!
   scored.sort((a, b) => b.score - a.score || a.page - b.page);
   if (scored.length === 0) return [];
 
   const topScore = scored[0].score;
   const threshold = Math.max(4, topScore * 0.32);
 
-  return scored
+  const winners = scored
     .filter((m, idx) => idx === 0 || m.score >= threshold)
-    .slice(0, 5);
+    .slice(0, resultLimit);
+
+  return winners.map((cand) => {
+    const p = cand.pageObj;
+    const anchor = cand.prfTokens
+      ? extractBestAnchor(p, cand.prfTokens, cand.prfTokens, firedIntents)
+      : extractBestAnchor(p, rawTokens, queryStems, firedIntents);
+    const highlight = cand.matchedQuote || anchor.highlight;
+    const uniqueReason =
+      anchor.reasonDetail || cand.reasonHint || t("Matched page {n}", { n: p.page });
+    const role = cand.isPrf
+      ? classifyMatchRole(p, queryIntent, highlight, true) || "semantic"
+      : classifyMatchRole(p, queryIntent, highlight);
+    const section = sectionTitleForPage(p.page, outline, p) || undefined;
+    return {
+      page: p.page,
+      score: cand.score,
+      reason: cand.matchedQuote
+        ? t("Exact match “{q}”", { q: cand.matchedQuote })
+        : uniqueReason,
+      highlight,
+      role,
+      section,
+    };
+  });
 }

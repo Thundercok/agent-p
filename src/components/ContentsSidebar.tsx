@@ -5,21 +5,27 @@ import {
   BookOpen,
   ChevronDown,
   ChevronRight,
+  Compass,
   Download,
   FileText,
+  GitBranch,
   Highlighter,
   Link2,
   Plus,
   Search,
   StickyNote,
+  Tag,
   Trash2,
   X,
 } from "lucide-react";
 import type {
+  DocumentMap,
   HighlightColor,
   IndexedPage,
+  LandmarkKind,
   OutlineItem,
   PageNote,
+  RelatedPageItem,
   SavedHighlight,
   StoredPdfMeta,
 } from "../types";
@@ -55,6 +61,10 @@ interface ContentsSidebarProps {
   activeFileId: string | null;
   noteDraftRequest: NoteDraftRequest | null;
   highlightNoteRequest: HighlightNoteRequest | null;
+  documentMap?: DocumentMap;
+  relatedPages?: RelatedPageItem[];
+  mapFocusRequest?: { seq: number } | null;
+  onSearchConcept?: (term: string) => void;
   onJumpToPage: (page: number) => void;
   onJumpToHighlight: (page: number, text: string) => void;
   onTogglePin: (page: number) => void;
@@ -86,6 +96,21 @@ const COLOR_FILTERS: { id: HighlightColor | "all"; label: string; dotClass?: str
   { id: "rose", label: tk("Rose"), dotClass: "bg-[#fb7185]" },
 ];
 
+const LANDMARK_FILTERS: { id: LandmarkKind | "all"; label: string }[] = [
+  { id: "all", label: tk("All") },
+  { id: "definition", label: tk("Definitions") },
+  { id: "theorem", label: tk("Theorems") },
+  { id: "example", label: tk("Examples") },
+  { id: "visual", label: tk("Visuals") },
+];
+
+const LANDMARK_BADGE: Record<LandmarkKind, string> = {
+  definition: tk("Definition"),
+  theorem: tk("Theorem"),
+  example: tk("Example"),
+  visual: tk("Visual"),
+};
+
 export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
   open,
   onClose,
@@ -101,6 +126,10 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
   activeFileId,
   noteDraftRequest,
   highlightNoteRequest,
+  documentMap = { concepts: [], landmarks: [] },
+  relatedPages = [],
+  mapFocusRequest = null,
+  onSearchConcept,
   onJumpToPage,
   onJumpToHighlight,
   onTogglePin,
@@ -117,10 +146,11 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
 }) => {
   useLang();
   const saveKeys = isApplePlatform(typeof navigator === "undefined" ? undefined : navigator) ? "⌘↵" : "Ctrl+↵";
-  const [tab, setTab] = useState<"outline" | "study" | "recent">("outline");
+  const [tab, setTab] = useState<"outline" | "map" | "study" | "recent">("outline");
   const [tocFilter, setTocFilter] = useState("");
   const [studyFilter, setStudyFilter] = useState("");
   const [studyColorFilter, setStudyColorFilter] = useState<HighlightColor | "all">("all");
+  const [landmarkKindFilter, setLandmarkKindFilter] = useState<LandmarkKind | "all">("all");
   const [collapsedNodes, setCollapsedNodes] = useState<Set<number>>(new Set());
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [showSidebarUrlForm, setShowSidebarUrlForm] = useState(false);
@@ -140,6 +170,13 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
   const collapseInitDocRef = useRef<string | null>(null);
   const lastDraftSeqRef = useRef<number>(0);
   const lastHlNoteSeqRef = useRef<number>(0);
+  const lastMapFocusSeqRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!mapFocusRequest || mapFocusRequest.seq === lastMapFocusSeqRef.current) return;
+    lastMapFocusSeqRef.current = mapFocusRequest.seq;
+    setTab("map");
+  }, [mapFocusRequest]);
 
   // Keep draftPage synced when composer is empty
   useEffect(() => {
@@ -250,6 +287,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
       setTocFilter("");
       setStudyFilter("");
       setStudyColorFilter("all");
+      setLandmarkKindFilter("all");
       setDraftText("");
       setEditingNoteId(null);
       setEditingHlId(null);
@@ -418,11 +456,12 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
         aria-label={t("Document contents, study notes, and files")}
         className="fixed bottom-0 left-0 top-12 z-30 flex w-[300px] max-w-[85vw] shrink-0 flex-col border-r border-[#e5e5e5] bg-[#ffffff] shadow-2xl md:static md:z-auto md:shadow-none dark:border-[#262626] dark:bg-[#161616]"
       >
-      <div className="flex items-center justify-between border-b border-[#e5e5e5] px-3 py-2 dark:border-[#262626]">
-        <div className="flex items-center gap-1 text-xs font-medium">
+      <div className="flex items-center justify-between border-b border-[#e5e5e5] px-2.5 py-2 dark:border-[#262626]">
+        <div className="flex items-center gap-0.5 text-[11px] font-medium">
           {(
             [
               { id: "outline", label: t("Contents") },
+              { id: "map", label: t("Map") },
               { id: "study", label: t("Study ({n})", { n: studyTotal }) },
               { id: "recent", label: t("Files") },
             ] as const
@@ -431,7 +470,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`rounded-md px-2 py-1 whitespace-nowrap shrink-0 transition-colors ${
+              className={`rounded-md px-1.5 py-1 whitespace-nowrap shrink-0 transition-colors ${
                 tab === item.id
                   ? "bg-[#f0f0f0] text-[#171717] dark:bg-[#262626] dark:text-[#f5f5f5]"
                   : "text-[#737373] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:text-[#f5f5f5]"
@@ -670,6 +709,153 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
               })}
             </nav>
           )
+        )}
+
+        {tab === "map" && (
+          <div className="space-y-4">
+            {/* Live Cross-Chapter Related Pages for the Current Page */}
+            <section className="space-y-1.5">
+              <p className="flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
+                <GitBranch className="h-3 w-3" />
+                {t("Related to p. {n}", { n: currentPage })}
+              </p>
+              {relatedPages.length === 0 ? (
+                <p className="px-1.5 py-1 text-[11px] leading-relaxed text-[#737373] dark:text-[#a3a3a3]">
+                  {indexingDone
+                    ? t("No other pages strongly share concepts with this page.")
+                    : t("Reading pages to connect related sections…")}
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {relatedPages.map((rel) => (
+                    <button
+                      key={`rel-${rel.page}`}
+                      type="button"
+                      onClick={() => jumpAndMaybeClose(() => onJumpToPage(rel.page))}
+                      className="block w-full rounded-md border border-[#eeeeee] bg-[#fafafa] p-2 text-left transition-colors hover:border-[#d4d4d4] hover:bg-[#f4f4f4] dark:border-[#282828] dark:bg-[#1c1c1c] dark:hover:border-[#3a3a3a] dark:hover:bg-[#222222]"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-code text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
+                          {t("p. {n}", { n: rel.page })}
+                        </span>
+                        {rel.section && (
+                          <span className="truncate text-[10px] text-[#737373] dark:text-[#8a8a8a]">
+                            {rel.section}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#262626] dark:text-[#e5e5e5]">
+                        {rel.preview}
+                      </p>
+                      {rel.sharedTerms.length > 0 && (
+                        <p className="mt-1 truncate text-[10px] text-[#737373] dark:text-[#8a8a8a]">
+                          {rel.sharedTerms.join(" · ")}
+                        </p>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Whole-Book Key Concepts (click to run conceptual Q&A) */}
+            {documentMap.concepts.length > 0 && (
+              <section className="space-y-1.5">
+                <p className="flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
+                  <Tag className="h-3 w-3" />
+                  {t("Key concepts")}
+                </p>
+                <div className="flex flex-wrap gap-1 px-0.5">
+                  {documentMap.concepts.map((c) => (
+                    <button
+                      key={c.term}
+                      type="button"
+                      onClick={() =>
+                        jumpAndMaybeClose(() =>
+                          onSearchConcept ? onSearchConcept(c.term) : onJumpToPage(c.firstPage)
+                        )
+                      }
+                      title={t("Ask what {term} means in this PDF", { term: c.term })}
+                      className="inline-flex items-center gap-1 rounded-md border border-[#e5e5e5] bg-[#fafafa] px-2 py-1 text-[11px] text-[#262626] transition-colors hover:border-[#2563eb] hover:bg-[#eff6ff] hover:text-[#1d4ed8] dark:border-[#2e2e2e] dark:bg-[#1e1e1e] dark:text-[#d4d4d4] dark:hover:border-[#60a5fa] dark:hover:bg-[#172554]/40 dark:hover:text-[#93c5fd]"
+                    >
+                      <span>{c.term}</span>
+                      <span className="font-code text-[10px] opacity-65">
+                        {t("{n}p", { n: c.pageCount })}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Structural Landmarks: Definitions, Theorems, Examples, Tables & Figures */}
+            <section className="space-y-1.5">
+              <p className="flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
+                <Compass className="h-3 w-3" />
+                {t("Landmarks ({n})", { n: documentMap.landmarks.length })}
+              </p>
+
+              {documentMap.landmarks.length === 0 ? (
+                <p className="px-1.5 py-1 text-[11px] leading-relaxed text-[#737373] dark:text-[#a3a3a3]">
+                  {indexingDone
+                    ? t("No formal definitions, theorems, or figure captions detected yet.")
+                    : t("Scanning for definitions, theorems, examples, and figures…")}
+                </p>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                    {LANDMARK_FILTERS.filter(
+                      (f) =>
+                        f.id === "all" || documentMap.landmarks.some((lm) => lm.kind === f.id)
+                    ).map((f) => {
+                      const active = landmarkKindFilter === f.id;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setLandmarkKindFilter(f.id)}
+                          className={`rounded px-1.5 py-0.5 transition-colors ${
+                            active
+                              ? "bg-[#171717] text-white dark:bg-[#ededed] dark:text-[#111111]"
+                              : "text-[#737373] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
+                          }`}
+                        >
+                          {t(f.label)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="space-y-1">
+                    {documentMap.landmarks
+                      .filter(
+                        (lm) => landmarkKindFilter === "all" || lm.kind === landmarkKindFilter
+                      )
+                      .slice(0, 80)
+                      .map((lm, idx) => (
+                        <button
+                          key={`${lm.kind}-${lm.page}-${idx}`}
+                          type="button"
+                          onClick={() =>
+                            jumpAndMaybeClose(() => onJumpToHighlight(lm.page, lm.highlight))
+                          }
+                          className="flex w-full items-start justify-between gap-2 rounded-md px-2 py-1.5 text-left text-[11px] transition-colors hover:bg-[#f5f5f5] dark:hover:bg-[#222222]"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <span className="mr-1.5 rounded bg-[#f0f0f0] px-1 py-0.5 text-[10px] font-medium text-[#525252] dark:bg-[#262626] dark:text-[#a3a3a3]">
+                              {t(LANDMARK_BADGE[lm.kind])}
+                            </span>
+                            <span className="text-[#262626] dark:text-[#e5e5e5]">{lm.title}</span>
+                          </div>
+                          <span className="font-code shrink-0 text-[11px] text-[#737373] dark:text-[#a3a3a3]">
+                            {formatPageBadge(lm.page)}
+                          </span>
+                        </button>
+                      ))}
+                  </div>
+                </>
+              )}
+            </section>
+          </div>
         )}
 
         {tab === "study" && (

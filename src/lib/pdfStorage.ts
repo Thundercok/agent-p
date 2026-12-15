@@ -7,11 +7,125 @@ import type {
 import { t } from "./i18n";
 
 const DB_NAME = "pdf_reader_hnh_v2";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const STORE_META = "meta";
 const STORE_FILES = "files";
 const STORE_INDEX = "page_index_v2";
-const STORE_VECTORS = "page_vectors_v1";
+const STORE_VECTORS_LEGACY = "page_vectors_v1";
+const STORE_VECTORS_V2 = "page_vectors_v2";
+
+/**
+ * Increment whenever vector quantization, chunking format, or model embedding space changes
+ * so stale cached vectors are automatically invalidated and cleanly regenerated on demand.
+ */
+export const VECTOR_SCHEMA_VERSION = 2;
+export const DEFAULT_VECTOR_MODEL_ID = "potion-base-2M-int8";
+
+export interface VectorCacheLimits {
+  /** Maximum number of distinct PDFs whose page embeddings are retained in IndexedDB. */
+  maxDocs: number;
+  /** Maximum approximate total byte budget across all cached PDF embedding sets. */
+  maxBytes: number;
+}
+
+export const DEFAULT_VECTOR_CACHE_LIMITS: VectorCacheLimits = {
+  maxDocs: 8,
+  maxBytes: 48 * 1024 * 1024, // 48 MB
+};
+
+export interface StoredVectorRecord {
+  id: string;
+  schemaVersion: number;
+  modelId: string;
+  dim: number;
+  byteSize: number;
+  lastAccessedAt: number;
+  updatedAt: number;
+  vectors: PageVectorEntry[];
+}
+
+export interface SaveVectorsOptions {
+  modelId?: string;
+  limits?: Partial<VectorCacheLimits>;
+  now?: number;
+}
+
+export interface SaveVectorsResult {
+  saved: boolean;
+  evictedIds: string[];
+  byteSize: number;
+}
+
+export interface LoadVectorsOptions {
+  expectedDim?: number;
+  expectedModelId?: string;
+  now?: number;
+}
+
+export interface VectorCacheStats {
+  docCount: number;
+  totalBytes: number;
+  schemaVersion: number;
+  entries: Array<{
+    id: string;
+    dim: number;
+    byteSize: number;
+    lastAccessedAt: number;
+    vectorCount: number;
+  }>;
+}
+
+/**
+ * Estimates the retained RAM / IndexedDB footprint of an array of Int8 page vectors,
+ * including quantized vector bytes, UTF-16 passage strings, headings, and per-entry overhead.
+ */
+export function estimateVectorsByteSize(vectors: PageVectorEntry[]): number {
+  let bytes = 0;
+  for (let i = 0; i < vectors.length; i++) {
+    const entry = vectors[i];
+    if (!entry) continue;
+    bytes +=
+      (entry.vector?.byteLength ?? entry.vector?.length ?? 0) +
+      (entry.heading?.length ?? 0) * 2 +
+      (entry.text?.length ?? 0) * 2 +
+      64;
+  }
+  return bytes;
+}
+
+function isValidVectorArray(raw: unknown, expectedDim?: number): raw is PageVectorEntry[] {
+  if (!Array.isArray(raw) || raw.length === 0) return false;
+  const first = raw[0] as Partial<PageVectorEntry> | undefined;
+  if (
+    !first ||
+    typeof first.page !== "number" ||
+    !first.vector ||
+    typeof first.vector.length !== "number" ||
+    first.vector.length <= 0
+  ) {
+    return false;
+  }
+  if (expectedDim !== undefined && expectedDim > 0 && first.vector.length !== expectedDim) {
+    return false;
+  }
+  return true;
+}
+
+function isValidStoredVectorRecord(
+  raw: unknown,
+  expectedDim?: number,
+  expectedModelId?: string
+): raw is StoredVectorRecord {
+  if (!raw || typeof raw !== "object") return false;
+  const rec = raw as Partial<StoredVectorRecord>;
+  if (typeof rec.id !== "string" || rec.schemaVersion !== VECTOR_SCHEMA_VERSION) return false;
+  if (expectedModelId && rec.modelId !== expectedModelId) return false;
+  if (!isValidVectorArray(rec.vectors, expectedDim)) return false;
+  if (typeof rec.dim === "number" && rec.dim > 0 && rec.vectors[0].vector.length !== rec.dim) {
+    return false;
+  }
+  return true;
+}
 
 /**
  * A transaction that runs out of quota aborts without firing "error" or "complete";
@@ -34,7 +148,12 @@ function openDb(): Promise<IDBDatabase> {
     req.onblocked = () => {
       gaveUp = true;
       cachedDbPromise = null;
-      reject(Object.assign(new Error(t("Close other tabs of this app to use saved PDFs.")), { name: "BlockedError" }));
+      reject(
+        Object.assign(
+          new Error(t("Close other tabs of this app to use saved PDFs.")),
+          { name: "BlockedError" }
+        )
+      );
     };
     req.onupgradeneeded = () => {
       const db = req.result;
@@ -47,8 +166,11 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORE_INDEX)) {
         db.createObjectStore(STORE_INDEX);
       }
-      if (!db.objectStoreNames.contains(STORE_VECTORS)) {
-        db.createObjectStore(STORE_VECTORS);
+      if (!db.objectStoreNames.contains(STORE_VECTORS_LEGACY)) {
+        db.createObjectStore(STORE_VECTORS_LEGACY);
+      }
+      if (!db.objectStoreNames.contains(STORE_VECTORS_V2)) {
+        db.createObjectStore(STORE_VECTORS_V2, { keyPath: "id" });
       }
     };
     req.onsuccess = () => {
@@ -80,8 +202,14 @@ function openDb(): Promise<IDBDatabase> {
  * or a delete must not leave a Recent entry with no file, or an orphan index/vector record
  * written by a late checkpoint.
  */
-async function putForStoredFile(storeName: string, id: string, value: unknown, outOfLineKey: boolean): Promise<void> {
+async function putForStoredFile(
+  storeName: string,
+  id: string,
+  value: unknown,
+  outOfLineKey: boolean
+): Promise<boolean> {
   const db = await openDb();
+  let wrote = false;
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction([STORE_FILES, storeName], "readwrite");
     const countReq = tx.objectStore(STORE_FILES).count(id);
@@ -90,12 +218,112 @@ async function putForStoredFile(storeName: string, id: string, value: unknown, o
         const store = tx.objectStore(storeName);
         if (outOfLineKey) store.put(value, id);
         else store.put(value);
+        wrote = true;
       }
     };
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error ?? abortError());
   });
+  return wrote;
+}
+
+async function deleteVectorStoresEntry(db: IDBDatabase, id: string): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([STORE_VECTORS_V2, STORE_VECTORS_LEGACY], "readwrite");
+    tx.objectStore(STORE_VECTORS_V2).delete(id);
+    tx.objectStore(STORE_VECTORS_LEGACY).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? abortError());
+  }).catch(() => undefined);
+}
+
+/**
+ * Evicts least-recently-accessed vector records from IndexedDB while the cache exceeds
+ * `maxDocs` or `maxBytes`. Never evicts `protectedId` (the active PDF being saved/read).
+ */
+async function enforceVectorCacheLru(
+  db: IDBDatabase,
+  protectedId: string | null,
+  limits: VectorCacheLimits
+): Promise<string[]> {
+  const allRecords = await new Promise<StoredVectorRecord[]>((resolve, reject) => {
+    const tx = db.transaction(STORE_VECTORS_V2, "readonly");
+    const req = tx.objectStore(STORE_VECTORS_V2).getAll();
+    req.onsuccess = () => resolve((req.result as StoredVectorRecord[]) || []);
+    req.onerror = () => reject(req.error);
+    tx.onabort = () => reject(tx.error ?? abortError());
+  });
+
+  const evictedIds: string[] = [];
+  const validRecords: StoredVectorRecord[] = [];
+
+  for (const rec of allRecords) {
+    if (!rec || typeof rec.id !== "string") continue;
+    // Automatically purge records from incompatible older/newer schemas
+    if (rec.schemaVersion !== VECTOR_SCHEMA_VERSION) {
+      evictedIds.push(rec.id);
+    } else {
+      validRecords.push(rec);
+    }
+  }
+
+  let totalBytes = validRecords.reduce(
+    (sum, r) => sum + (typeof r.byteSize === "number" ? r.byteSize : estimateVectorsByteSize(r.vectors || [])),
+    0
+  );
+  let remainingDocs = validRecords.length;
+
+  // Sort oldest-accessed first for deterministic LRU eviction
+  const candidates = validRecords
+    .filter((r) => r.id !== protectedId)
+    .sort((a, b) => (a.lastAccessedAt || 0) - (b.lastAccessedAt || 0) || (a.updatedAt || 0) - (b.updatedAt || 0));
+
+  for (const cand of candidates) {
+    if (remainingDocs <= limits.maxDocs && totalBytes <= limits.maxBytes) break;
+    evictedIds.push(cand.id);
+    remainingDocs--;
+    totalBytes -= typeof cand.byteSize === "number" ? cand.byteSize : estimateVectorsByteSize(cand.vectors || []);
+  }
+
+  if (evictedIds.length > 0) {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction([STORE_VECTORS_V2, STORE_VECTORS_LEGACY], "readwrite");
+      const v2 = tx.objectStore(STORE_VECTORS_V2);
+      const legacy = tx.objectStore(STORE_VECTORS_LEGACY);
+      for (const evId of evictedIds) {
+        v2.delete(evId);
+        legacy.delete(evId);
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
+    });
+  }
+
+  return evictedIds;
+}
+
+async function touchVectorRecordAccess(
+  db: IDBDatabase,
+  record: StoredVectorRecord,
+  now: number
+): Promise<void> {
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_VECTORS_V2, "readwrite");
+      tx.objectStore(STORE_VECTORS_V2).put({
+        ...record,
+        lastAccessedAt: now,
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
+    });
+  } catch {
+    // Non-fatal LRU touch error
+  }
 }
 
 export async function listStoredPdfs(): Promise<StoredPdfMeta[]> {
@@ -152,34 +380,197 @@ export async function saveStoredPageIndex(
   }
 }
 
+/**
+ * Persists page embeddings in the schema-versioned IndexedDB vector store (`page_vectors_v2`)
+ * and enforces LRU eviction across documents when count or byte limits are exceeded.
+ */
 export async function saveStoredVectors(
   id: string,
-  vectors: PageVectorEntry[]
-): Promise<void> {
+  vectors: PageVectorEntry[],
+  options?: SaveVectorsOptions
+): Promise<SaveVectorsResult> {
+  const byteSize = estimateVectorsByteSize(vectors);
+  if (!vectors || vectors.length === 0) {
+    return { saved: false, evictedIds: [], byteSize: 0 };
+  }
+
+  const now = options?.now ?? Date.now();
+  const dim = vectors[0]?.vector?.length ?? 0;
+  const limits: VectorCacheLimits = {
+    maxDocs: options?.limits?.maxDocs ?? DEFAULT_VECTOR_CACHE_LIMITS.maxDocs,
+    maxBytes: options?.limits?.maxBytes ?? DEFAULT_VECTOR_CACHE_LIMITS.maxBytes,
+  };
+  const record: StoredVectorRecord = {
+    id,
+    schemaVersion: VECTOR_SCHEMA_VERSION,
+    modelId: options?.modelId ?? DEFAULT_VECTOR_MODEL_ID,
+    dim,
+    byteSize,
+    lastAccessedAt: now,
+    updatedAt: now,
+    vectors,
+  };
+
   try {
-    await putForStoredFile(STORE_VECTORS, id, vectors, true);
+    const db = await openDb();
+    let wrote = false;
+
+    const writeRecord = async () => {
+      let didWrite = false;
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(
+          [STORE_FILES, STORE_VECTORS_V2, STORE_VECTORS_LEGACY],
+          "readwrite"
+        );
+        const countReq = tx.objectStore(STORE_FILES).count(id);
+        countReq.onsuccess = () => {
+          if (countReq.result > 0) {
+            tx.objectStore(STORE_VECTORS_V2).put(record);
+            tx.objectStore(STORE_VECTORS_LEGACY).delete(id);
+            didWrite = true;
+          }
+        };
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error ?? abortError());
+      });
+      return didWrite;
+    };
+
+    try {
+      wrote = await writeRecord();
+    } catch {
+      // If browser storage quota was hit, aggressively evict older vector caches and retry once.
+      await enforceVectorCacheLru(db, id, {
+        maxDocs: 1,
+        maxBytes: Math.max(byteSize, Math.floor(limits.maxBytes * 0.25)),
+      }).catch(() => []);
+      wrote = await writeRecord();
+    }
+
+    if (!wrote) {
+      return { saved: false, evictedIds: [], byteSize: 0 };
+    }
+
+    const evictedIds = await enforceVectorCacheLru(db, id, limits).catch(() => []);
+    return { saved: true, evictedIds, byteSize };
   } catch {
-    // Ignore cache write errors
+    return { saved: false, evictedIds: [], byteSize: 0 };
+  }
+}
+
+/**
+ * Loads persisted page embeddings for `id`, validating schema version and dimensions,
+ * transparently migrating legacy v1 records, purging stale/incompatible entries,
+ * and updating `lastAccessedAt` for LRU tracking.
+ */
+export async function loadStoredVectors(
+  id: string,
+  options?: LoadVectorsOptions
+): Promise<PageVectorEntry[] | undefined> {
+  try {
+    const db = await openDb();
+    const now = options?.now ?? Date.now();
+    const { v2Raw, legacyRaw } = await new Promise<{
+      v2Raw: unknown;
+      legacyRaw: unknown;
+    }>((resolve, reject) => {
+      const tx = db.transaction([STORE_VECTORS_V2, STORE_VECTORS_LEGACY], "readonly");
+      const v2Req = tx.objectStore(STORE_VECTORS_V2).get(id);
+      const legacyReq = tx.objectStore(STORE_VECTORS_LEGACY).get(id);
+      tx.oncomplete = () => resolve({ v2Raw: v2Req.result, legacyRaw: legacyReq.result });
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
+    });
+
+    if (v2Raw !== undefined) {
+      if (isValidStoredVectorRecord(v2Raw, options?.expectedDim, options?.expectedModelId)) {
+        void touchVectorRecordAccess(db, v2Raw, now);
+        return v2Raw.vectors;
+      }
+      // Schema version or model/dimension mismatch -> purge stale entry cleanly
+      await deleteVectorStoresEntry(db, id);
+      return undefined;
+    }
+
+    if (legacyRaw !== undefined) {
+      if (isValidVectorArray(legacyRaw, options?.expectedDim)) {
+        // Transparently migrate legacy v1 vectors into versioned v2 store
+        void saveStoredVectors(id, legacyRaw, {
+          modelId: options?.expectedModelId ?? DEFAULT_VECTOR_MODEL_ID,
+          now,
+        });
+        return legacyRaw;
+      }
+      await deleteVectorStoresEntry(db, id);
+    }
+
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function getVectorCacheStats(): Promise<VectorCacheStats> {
+  try {
+    const db = await openDb();
+    const allRecords = await new Promise<StoredVectorRecord[]>((resolve, reject) => {
+      const tx = db.transaction(STORE_VECTORS_V2, "readonly");
+      const req = tx.objectStore(STORE_VECTORS_V2).getAll();
+      req.onsuccess = () => resolve((req.result as StoredVectorRecord[]) || []);
+      req.onerror = () => reject(req.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
+    });
+
+    const entries = allRecords
+      .filter((r) => r && r.schemaVersion === VECTOR_SCHEMA_VERSION)
+      .map((r) => ({
+        id: r.id,
+        dim: r.dim,
+        byteSize: typeof r.byteSize === "number" ? r.byteSize : estimateVectorsByteSize(r.vectors || []),
+        lastAccessedAt: r.lastAccessedAt || 0,
+        vectorCount: Array.isArray(r.vectors) ? r.vectors.length : 0,
+      }))
+      .sort((a, b) => b.lastAccessedAt - a.lastAccessedAt);
+
+    const totalBytes = entries.reduce((sum, e) => sum + e.byteSize, 0);
+    return {
+      docCount: entries.length,
+      totalBytes,
+      schemaVersion: VECTOR_SCHEMA_VERSION,
+      entries,
+    };
+  } catch {
+    return {
+      docCount: 0,
+      totalBytes: 0,
+      schemaVersion: VECTOR_SCHEMA_VERSION,
+      entries: [],
+    };
   }
 }
 
 export async function loadStoredPdf(id: string): Promise<StoredPdfRecord | null> {
   try {
     const db = await openDb();
+    const now = Date.now();
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(
-        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS],
+        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS_V2, STORE_VECTORS_LEGACY],
         "readonly"
       );
       const metaReq = tx.objectStore(STORE_META).get(id);
       const fileReq = tx.objectStore(STORE_FILES).get(id);
       const indexReq = tx.objectStore(STORE_INDEX).get(id);
-      const vecReq = tx.objectStore(STORE_VECTORS).get(id);
+      const v2Req = tx.objectStore(STORE_VECTORS_V2).get(id);
+      const legacyReq = tx.objectStore(STORE_VECTORS_LEGACY).get(id);
       tx.oncomplete = () => {
         const meta = metaReq.result as StoredPdfMeta | undefined;
         const rawBytes = fileReq.result as Uint8Array | ArrayBuffer | undefined;
         const indexedPages = indexReq.result as IndexedPage[] | undefined;
-        const vectors = vecReq.result as PageVectorEntry[] | undefined;
+        const v2Raw = v2Req.result as unknown;
+        const legacyRaw = legacyReq.result as unknown;
+
         if (!meta || !rawBytes) {
           // Metadata without its file (left by an older version) is a dead Recent entry: remove it.
           if (meta && !rawBytes) {
@@ -189,6 +580,25 @@ export async function loadStoredPdf(id: string): Promise<StoredPdfRecord | null>
           resolve(null);
           return;
         }
+
+        let vectors: PageVectorEntry[] | undefined;
+        if (v2Raw !== undefined) {
+          if (isValidStoredVectorRecord(v2Raw)) {
+            vectors = v2Raw.vectors;
+            void touchVectorRecordAccess(db, v2Raw, now);
+          } else {
+            // Incompatible schema version: drop silently so vectors rebuild cleanly when needed.
+            void deleteVectorStoresEntry(db, id);
+          }
+        } else if (legacyRaw !== undefined) {
+          if (isValidVectorArray(legacyRaw)) {
+            vectors = legacyRaw;
+            void saveStoredVectors(id, legacyRaw, { now });
+          } else {
+            void deleteVectorStoresEntry(db, id);
+          }
+        }
+
         const bytes = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes);
         resolve({ meta, bytes, indexedPages, vectors });
       };
@@ -205,13 +615,14 @@ export async function deleteStoredPdf(id: string): Promise<void> {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(
-        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS],
+        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS_LEGACY, STORE_VECTORS_V2],
         "readwrite"
       );
       tx.objectStore(STORE_META).delete(id);
       tx.objectStore(STORE_FILES).delete(id);
       tx.objectStore(STORE_INDEX).delete(id);
-      tx.objectStore(STORE_VECTORS).delete(id);
+      tx.objectStore(STORE_VECTORS_LEGACY).delete(id);
+      tx.objectStore(STORE_VECTORS_V2).delete(id);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error ?? abortError());

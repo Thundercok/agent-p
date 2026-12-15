@@ -5,6 +5,8 @@ import { pdfDocumentParams } from "./pdfAssets";
 import { indexPagesProgressively } from "./pageIndexer";
 import { joinPageLines } from "./pageText";
 import { openWithPassword, type AskPdfPassword, type PasswordTask } from "./pdfPassword";
+import { foldText } from "./documentCorpus";
+import { extractTablesFromSpans, type RawSpanGeometry } from "./tableExtractor";
 
 type PdfjsModule = typeof import("pdfjs-dist");
 let pdfjsPromise: Promise<PdfjsModule> | null = null;
@@ -69,21 +71,34 @@ export async function extractPdfOutline(pdf: PDFDocumentProxy): Promise<OutlineI
     const raw = (await pdf.getOutline()) as RawOutlineNode[] | null;
     if (!raw || raw.length === 0) return [];
 
-    const flat: OutlineItem[] = [];
-    async function walk(nodes: RawOutlineNode[], level: number) {
+    // Flatten tree first, then resolve PDF destinations in parallel batches (10x+ faster on large books)
+    const pending: { title: string; dest: RawOutlineNode["dest"]; level: number }[] = [];
+    const walk = (nodes: RawOutlineNode[], level: number) => {
       for (const node of nodes) {
-        if (flat.length >= 2000) return;
+        if (pending.length >= 2000) return;
         const title = (node.title || "").replace(/\s+/g, " ").trim();
-        const page = await resolveDestPage(pdf, node.dest);
-        if (title && page && page >= 1 && page <= pdf.numPages) {
-          flat.push({ title, page, level });
+        if (title && node.dest) {
+          pending.push({ title, dest: node.dest, level });
         }
         if (Array.isArray(node.items) && node.items.length > 0 && level < 3) {
-          await walk(node.items, level + 1);
+          walk(node.items, level + 1);
+        }
+      }
+    };
+    walk(raw, 0);
+
+    const flat: OutlineItem[] = [];
+    const BATCH = 24;
+    for (let i = 0; i < pending.length; i += BATCH) {
+      const slice = pending.slice(i, i + BATCH);
+      const resolved = await Promise.all(slice.map((item) => resolveDestPage(pdf, item.dest)));
+      for (let j = 0; j < slice.length; j++) {
+        const page = resolved[j];
+        if (page && page >= 1 && page <= pdf.numPages) {
+          flat.push({ title: slice[j].title, page, level: slice[j].level });
         }
       }
     }
-    await walk(raw, 0);
     return flat;
   } catch {
     return [];
@@ -115,10 +130,7 @@ interface ReconstructedLine {
 }
 
 function normalizeAscii(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+  return foldText(s);
 }
 
 function computePageSignals(
@@ -187,6 +199,7 @@ export async function extractIndexedPage(
 
   const lines: ReconstructedLine[] = [];
   const fontSizes: number[] = [];
+  const rawSpans: RawSpanGeometry[] = [];
 
   let currentText = "";
   let currentY: number | null = null;
@@ -225,6 +238,16 @@ export async function extractIndexedPage(
 
     const horizontal = tr !== null && Math.abs(tr[1] || 0) < 1e-6 && Math.abs(tr[2] || 0) < 1e-6;
     const x = horizontal ? tr![4] || 0 : null;
+    if (horizontal && x !== null && y !== null && item.str.trim().length > 0) {
+      rawSpans.push({
+        str: item.str,
+        x,
+        y: tr![5] || y,
+        width: typeof item.width === "number" ? item.width : 0,
+        height: fontSize,
+        fontSize,
+      });
+    }
     const touchesPrevious =
       x !== null && prevEndX !== null && Math.abs(x - prevEndX) <= Math.max(0.5, fontSize * 0.12);
 
@@ -297,7 +320,11 @@ export async function extractIndexedPage(
   }
 
   const text = joinPageLines(lines.map((l) => l.text));
+  const tables = extractTablesFromSpans(rawSpans, pageNumber);
   const signals = computePageSignals(headings, captions, text);
+  if (tables.length > signals.tableCount) {
+    signals.tableCount = tables.length;
+  }
 
   return {
     page: pageNumber,
@@ -305,6 +332,7 @@ export async function extractIndexedPage(
     headings: headings.slice(0, 14),
     captions: captions.slice(0, 10),
     signals,
+    ...(tables.length > 0 ? { tables } : {}),
   };
 }
 
@@ -313,7 +341,8 @@ export async function indexPdfProgressively(
   existingPages: IndexedPage[] | undefined,
   onProgress: (indexedCount: number, total: number, pages: IndexedPage[]) => void,
   signal: AbortSignal,
-  onCheckpoint?: (pages: IndexedPage[]) => void
+  onCheckpoint?: (pages: IndexedPage[]) => void,
+  priorityPage?: number
 ): Promise<IndexedPage[]> {
   return indexPagesProgressively(
     pdf.numPages,
@@ -321,7 +350,8 @@ export async function indexPdfProgressively(
     (n) => extractIndexedPage(pdf, n),
     onProgress,
     signal,
-    onCheckpoint
+    onCheckpoint,
+    priorityPage
   );
 }
 
