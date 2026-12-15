@@ -2047,6 +2047,34 @@ export default function App() {
     };
   }, [pdfProxy, outline, indexedPages, currentPage]);
 
+  // Phones keep the header to page number, search, More and Open: everything else is in More.
+  const phoneHeader = () => typeof window !== "undefined" && !window.matchMedia?.("(min-width: 640px)").matches;
+
+  const handleToggleTheme = () => {
+    themeChosenRef.current = true;
+    const next = !darkMode;
+    setDarkMode(next);
+    if (next && pdfProxy) {
+      try {
+        if (!localStorage.getItem(NIGHT_PAPER_TIP_KEY)) {
+          localStorage.setItem(NIGHT_PAPER_TIP_KEY, "1");
+          showToast(
+            phoneHeader()
+              ? nightPaper
+                ? t("Dark mode darkens the PDF pages too. Night paper in the More menu shows the original pages.")
+                : t("Night paper in the More menu darkens the PDF pages too.")
+              : nightPaper
+                ? t("Dark mode darkens the PDF pages too. The half-circle button next to the moon shows the original pages.")
+                : t("The half-circle button next to the moon darkens the PDF pages too."),
+            { durationMs: 7000 }
+          );
+        }
+      } catch {
+        // ignore
+      }
+    }
+  };
+
   return (
     <div
       className="relative flex h-screen flex-col overflow-hidden bg-[#f4f4f4] text-[#171717] dark:bg-[#111111] dark:text-[#ededed]"
@@ -2123,10 +2151,10 @@ export default function App() {
 
         {/* Center: Describe-to-Flip & Local LM Command Bar */}
         {pdfProxy && activeMeta ? (
-          <div className="flex flex-1 max-w-2xl items-center gap-2">
+          <div className="flex min-w-0 flex-1 max-w-2xl items-center gap-2">
             <form
               onSubmit={handleLocatePage}
-              className="relative flex flex-1 items-center"
+              className="relative flex min-w-0 flex-1 items-center"
             >
               {searching ? (
                 <Loader2 className="pointer-events-none absolute left-3 h-3.5 w-3.5 animate-spin text-[#2563eb] dark:text-[#60a5fa]" />
@@ -2144,23 +2172,23 @@ export default function App() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("Describe a page… ({keys})", { keys: shortcutLabel("Mod+K", isApplePlatform(typeof navigator === "undefined" ? undefined : navigator)) })}
                 aria-label={t("Ask or describe the page to jump to")}
-                className={`h-8 w-full rounded-lg border border-[#e5e5e5] bg-[#f8f8f8] pl-8 ${isIndexing || lmState.phase === "loading" || lmState.phase === "embedding" ? "pr-44" : "pr-24"} text-xs text-[#171717] placeholder:text-[#737373] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:placeholder:text-[#8a8a8a] dark:focus:border-[#60a5fa] dark:focus:bg-[#161616]`}
+                className={`h-8 w-full rounded-lg border border-[#e5e5e5] bg-[#f8f8f8] pl-8 ${isIndexing || lmState.phase === "loading" || lmState.phase === "embedding" ? "pr-8 sm:pr-44" : "pr-8 sm:pr-24"} text-xs text-[#171717] placeholder:text-[#737373] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:placeholder:text-[#8a8a8a] dark:focus:border-[#60a5fa] dark:focus:bg-[#161616]`}
               />
 
               <div className="absolute right-2 flex items-center gap-1.5">
                 {isIndexing ? (
                   <span
                     title={t("Reading the PDF's text so you can search it")}
-                    className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]"
+                    className="hidden sm:inline font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]"
                   >
                     {t("Reading {done}/{total}", { done: indexedProgress.done, total: indexedProgress.total })}
                   </span>
                 ) : lmState.phase === "loading" ? (
-                  <span className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
+                  <span className="hidden sm:inline font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
                     {t("Search model {pct}%", { pct: lmState.downloadPct })}
                   </span>
                 ) : lmState.phase === "embedding" ? (
-                  <span className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
+                  <span className="hidden sm:inline font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
                     {t("Reading pages {done}/{total}", { done: lmState.embeddedPages, total: lmState.totalPages })}
                   </span>
                 ) : null}
@@ -2306,7 +2334,7 @@ export default function App() {
                   }}
                   className="font-code h-7 w-9 sm:w-11 rounded border border-transparent bg-[#f4f4f4] text-center text-xs text-[#171717] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:bg-[#222222] dark:text-[#ededed] dark:focus:border-[#60a5fa]"
                 />
-                <span className="font-code text-xs text-[#737373] dark:text-[#a3a3a3]">
+                <span className="hidden sm:inline font-code text-xs text-[#737373] dark:text-[#a3a3a3]">
                   / {pdfProxy.numPages}
                 </span>
                 {showPrintedLabel && (
@@ -2394,7 +2422,7 @@ export default function App() {
                 onClick={() => togglePinPage(currentPage)}
                 title={isPinned ? t("Unpin page (b)") : t("Pin page for quick resume (b)")}
                 aria-label={t("Pin current page")}
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
+                className={`hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
                   isPinned
                     ? "text-[#2563eb] dark:text-[#60a5fa]"
                     : "text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
@@ -2412,7 +2440,7 @@ export default function App() {
                     : t("Export pinned pages, highlights & notes (.md / .pdf)")
                 }
                 aria-label={t("Export study summary")}
-                className="relative inline-flex h-8 w-8 items-center justify-center rounded-md text-[#525252] transition-colors hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
+                className="relative hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[#525252] transition-colors hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
               >
                 <Download className="h-3.5 w-3.5" />
                 {studyItemCount > 0 && (
@@ -2443,6 +2471,12 @@ export default function App() {
                   hideClass: "lg:hidden",
                 },
                 { id: "spread", label: twoPageSpread ? t("Single-page view") : t("Two-page spread"), onSelect: handleToggleSpread, hideClass: "xl:hidden" },
+                { id: "pin", label: isPinned ? t("Unpin this page") : t("Pin this page"), onSelect: () => togglePinPage(currentPage), hideClass: "sm:hidden" },
+                { id: "export", label: t("Export study summary"), onSelect: () => setExportOpen(true), hideClass: "sm:hidden" },
+                ...(darkMode
+                  ? [{ id: "night", label: nightPaper ? t("Original white pages") : t("Night paper"), onSelect: () => setNightPaper((v) => !v), hideClass: "sm:hidden" }]
+                  : []),
+                { id: "theme", label: darkMode ? t("Light mode") : t("Dark mode"), onSelect: handleToggleTheme, hideClass: "sm:hidden" },
                 { id: "lang", label: lang === "vi" ? "English" : "Tiếng Việt", onSelect: () => setLang(lang === "vi" ? "en" : "vi"), hideClass: "md:hidden" },
               ]}
             />
@@ -2458,7 +2492,7 @@ export default function App() {
                   : t("Invert PDF pages for comfortable night reading")
               }
               aria-label={t("Toggle night paper contrast")}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
+              className={`hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
                 nightPaper
                   ? "bg-[#242424] text-[#ededed]"
                   : "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#ededed]"
@@ -2481,28 +2515,9 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => {
-              themeChosenRef.current = true;
-              const next = !darkMode;
-              setDarkMode(next);
-              if (next && pdfProxy) {
-                try {
-                  if (!localStorage.getItem(NIGHT_PAPER_TIP_KEY)) {
-                    localStorage.setItem(NIGHT_PAPER_TIP_KEY, "1");
-                    showToast(
-                      nightPaper
-                        ? t("Dark mode darkens the PDF pages too. The half-circle button next to the moon shows the original pages.")
-                        : t("The half-circle button next to the moon darkens the PDF pages too."),
-                      { durationMs: 7000 }
-                    );
-                  }
-                } catch {
-                  // ignore
-                }
-              }
-            }}
+            onClick={handleToggleTheme}
             aria-label={darkMode ? t("Switch to light mode") : t("Switch to dark mode")}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
+            className={`${pdfProxy && activeMeta ? "hidden sm:inline-flex" : "inline-flex"} h-8 w-8 items-center justify-center rounded-md text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]`}
           >
             {darkMode ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
