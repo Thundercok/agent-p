@@ -11,3 +11,9 @@ test("phone keyboards show the right action on Enter for each input", () => {
   assert.match(app, /aria-label=\{t\("PDF link"\)\}\s+enterKeyHint="go"/);
   assert.match(lens, /Ask a follow-up about page \{n\}"[^\n]*\n\s+enterKeyHint="send"/);
 });
+
+test("on phones the keyboard-shortcut badge does not float over the page", () => {
+  const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const badge = app.slice(app.indexOf("Subtle Bottom Colophon"), app.indexOf("Show keyboard shortcuts"));
+  assert.match(badge, /className="fixed bottom-2\.5 right-4 z-10 hidden [^"]*md:flex/);
+});
