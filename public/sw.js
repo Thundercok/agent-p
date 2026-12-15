@@ -5,11 +5,38 @@ const CACHE = "agentp-app-v1";
 /** "page": the app page (network first). "asset": a file that never changes (cache first). */
 function strategyFor(pathname, scopePath, isNavigate) {
   if (!pathname.startsWith(scopePath)) return "none";
-  if (isNavigate) return "page";
   const rest = pathname.slice(scopePath.length);
+  // Only the app page itself: opening a sample PDF in its own tab must not replace it.
+  if (isNavigate) return rest === "" || rest === "index.html" ? "page" : "none";
   if (/^(assets|fonts|pdfjs|models)\//.test(rest)) return "asset";
   if (rest === "favicon.svg") return "asset";
   return "none";
+}
+
+/**
+ * The app's own files that the page loads (script, styles, icon). On the first visit they are
+ * fetched before this worker runs, so it must fetch them itself, or offline opens a blank page.
+ */
+function assetUrlsIn(html, scopeHref) {
+  const scope = new URL(scopeHref);
+  const found = new Set();
+  const re = /\b(?:src|href)\s*=\s*["']([^"'#?]+)["']/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    let url;
+    try {
+      url = new URL(m[1], scope);
+    } catch {
+      continue;
+    }
+    if (url.origin !== scope.origin) continue;
+    if (strategyFor(url.pathname, scope.pathname, false) === "asset") found.add(url.href);
+  }
+  return [...found];
+}
+
+function isHtml(res) {
+  return res.ok && (res.headers.get("content-type") || "").includes("text/html");
 }
 
 if (typeof self !== "undefined" && self.addEventListener) {
@@ -19,7 +46,20 @@ if (typeof self !== "undefined" && self.addEventListener) {
     event.waitUntil(
       caches
         .open(CACHE)
-        .then((cache) => cache.add(self.registration.scope))
+        .then((cache) =>
+          fetch(self.registration.scope, { cache: "no-cache" }).then((res) => {
+            if (!isHtml(res)) return undefined;
+            return res
+              .clone()
+              .text()
+              .then((html) =>
+                cache.put(self.registration.scope, res).then(() =>
+                  // Each file on its own: one that fails must not drop the rest.
+                  Promise.all(assetUrlsIn(html, self.registration.scope).map((u) => cache.add(u).catch(() => undefined)))
+                )
+              );
+          })
+        )
         .catch(() => undefined)
         .then(() => self.skipWaiting())
     );
@@ -44,7 +84,7 @@ if (typeof self !== "undefined" && self.addEventListener) {
       event.respondWith(
         fetch(req)
           .then((res) => {
-            if (res.ok) {
+            if (isHtml(res)) {
               const copy = res.clone();
               caches.open(CACHE).then((c) => c.put(self.registration.scope, copy)).catch(() => undefined);
             }
