@@ -762,6 +762,19 @@ export function locatePagesLocally(
     if (cm[1]) chapterNums.push(cm[1]);
   }
 
+  // "odd number questions for 4.3", "answers 4.3", "đáp án 4.3": a bare dotted number plus an
+  // answers word means the "Section 4.3 (page …)" block inside the answers appendix.
+  const answerSecs: string[] = [];
+  if (/\b(?:answers?|solutions?|odd|even|exercises?|questions?|problems?|dap an|loi giai|bai tap|dap so)\b/.test(normQ)) {
+    const secRe = /(?:^|[^\d.])(\d{1,2}\.\d{1,2})(?![\d]|\.\d)/g;
+    let sm: RegExpExecArray | null;
+    while ((sm = secRe.exec(normQ)) !== null) answerSecs.push(sm[1]);
+    for (const n of chapterNums) if (n.includes(".")) answerSecs.push(n);
+  }
+  const answerSecRes = Array.from(new Set(answerSecs)).map(
+    (n) => new RegExp(`(?:^|\\n|\\s)(?:section|sec\\.?|muc)\\s*${n.replace(/\./g, "\\.")}\\s*\\(\\s*(?:pages?|trang)\\b`, "i")
+  );
+
   const figTableRefs: string[] = [];
   const ftRe = /\b(table|tab|figure|fig|equation|eq|algorithm|bang|hinh)\.?\s*(\d+(?:\.\d+)*)(?![.\d]*\d)/gi;
   let fm: RegExpExecArray | null;
@@ -876,6 +889,16 @@ export function locatePagesLocally(
         score += intentPts;
         if (intentPts >= 20 && !firstReason) {
           firstReason = t(intent.label);
+        }
+      }
+    }
+
+    // C0. Answers appendix: the "Section 4.3 (page 142)" block for the asked section
+    if (answerSecRes.length > 0 && p.text) {
+      for (const re of answerSecRes) {
+        if (re.test(p.text)) {
+          score += 90;
+          reasons.push(t("Answers for the section you asked about"));
         }
       }
     }
