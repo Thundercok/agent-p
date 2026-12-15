@@ -2417,6 +2417,7 @@ export default function App() {
                   hideClass: "lg:hidden",
                 },
                 { id: "spread", label: twoPageSpread ? t("Single-page view") : t("Two-page spread"), onSelect: handleToggleSpread, hideClass: "xl:hidden" },
+                { id: "lang", label: lang === "vi" ? "English" : "Tiếng Việt", onSelect: () => setLang(lang === "vi" ? "en" : "vi"), hideClass: "md:hidden" },
               ]}
             />
           )}
@@ -2447,7 +2448,7 @@ export default function App() {
             aria-label={lang === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt"}
             title={lang === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt"}
             lang={lang === "vi" ? "en" : "vi"}
-            className="inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-[11px] font-semibold tracking-wide text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]"
+            className={`${pdfProxy && activeMeta ? "hidden md:inline-flex" : "inline-flex"} h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-[11px] font-semibold tracking-wide text-[#525252] hover:bg-[#f0f0f0] dark:text-[#a3a3a3] dark:hover:bg-[#262626]`}
           >
             {lang === "vi" ? "EN" : "VI"}
           </button>
