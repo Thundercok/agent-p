@@ -2447,6 +2447,7 @@ export default function App() {
           onClose={() => setSidebarOpen(false)}
           outline={outline}
           indexedPages={indexedPages}
+          indexingDone={indexedProgress.total > 0 && indexedProgress.done === indexedProgress.total}
           pageLabels={pageLabels}
           currentPage={currentPage}
           pinnedPages={activeMeta?.pinnedPages || []}

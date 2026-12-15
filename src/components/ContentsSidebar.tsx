@@ -24,6 +24,7 @@ import type {
   StoredPdfMeta,
 } from "../types";
 import { formatBytes } from "../lib/pdfEngine";
+import { activeOutlineIndex } from "../lib/viewerLayout";
 
 export interface NoteDraftRequest {
   seq: number;
@@ -41,6 +42,8 @@ interface ContentsSidebarProps {
   onClose: () => void;
   outline: OutlineItem[];
   indexedPages: IndexedPage[];
+  /** Every page has been read for headings, so an empty list means the PDF has none. */
+  indexingDone: boolean;
   pageLabels: string[];
   currentPage: number;
   pinnedPages: number[];
@@ -86,6 +89,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
   onClose,
   outline,
   indexedPages,
+  indexingDone,
   pageLabels,
   currentPage,
   pinnedPages,
@@ -249,17 +253,10 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
     }
   }, [activeFileId]);
 
-  const activeFullIdx = useMemo(() => {
-    let activeIdx = -1;
-    for (let i = 0; i < effectiveOutline.length; i++) {
-      if (effectiveOutline[i].page <= currentPage) {
-        activeIdx = i;
-      } else {
-        break;
-      }
-    }
-    return activeIdx;
-  }, [effectiveOutline, currentPage]);
+  const activeFullIdx = useMemo(
+    () => activeOutlineIndex(effectiveOutline, currentPage),
+    [effectiveOutline, currentPage]
+  );
 
   const visibleOutlineEntries = useMemo(() => {
     const q = tocFilter.trim().toLowerCase();
@@ -330,11 +327,8 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
   const getPageLabel = (pageNum: number): string => {
     const pageObj = indexedPages[pageNum - 1];
     if (pageObj?.headings[0]) return pageObj.headings[0];
-    let nearestTitle = "";
-    for (const item of effectiveOutline) {
-      if (item.page <= pageNum) nearestTitle = item.title;
-      else break;
-    }
+    const nearestIdx = activeOutlineIndex(effectiveOutline, pageNum);
+    const nearestTitle = nearestIdx >= 0 ? effectiveOutline[nearestIdx].title : "";
     if (nearestTitle) return nearestTitle;
     if (pageObj?.text) {
       const firstLine = pageObj.text.split("\n").find((l) => l.trim().length >= 8);
@@ -614,7 +608,9 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
             <p className="px-2 py-6 text-xs leading-relaxed text-[#737373] dark:text-[#a3a3a3]">
               {tocFilter
                 ? "No sections match that filter."
-                : "Detecting document sections… You can also describe any page in the top bar to jump straight there."}
+                : indexingDone
+                  ? "No sections found in this PDF. Describe any page in the top bar to jump straight there."
+                  : "Detecting document sections… You can also describe any page in the top bar to jump straight there."}
             </p>
           ) : (
             <nav className="space-y-0.5">
@@ -710,7 +706,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                         >
                           <button
                             type="button"
-                            onClick={() => onJumpToPage(p)}
+                            onClick={() => jumpAndMaybeClose(() => onJumpToPage(p))}
                             className="flex min-w-0 flex-1 items-start gap-2 text-left text-[#171717] dark:text-[#ededed]"
                           >
                             <Bookmark className="mt-0.5 h-3 w-3 shrink-0 fill-current text-[#d97706] dark:text-[#fbbf24]" />
@@ -858,7 +854,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                           <div className="flex items-center justify-between gap-1.5">
                             <button
                               type="button"
-                              onClick={() => onJumpToPage(note.page)}
+                              onClick={() => jumpAndMaybeClose(() => onJumpToPage(note.page))}
                               className="inline-flex items-center gap-1.5 text-left"
                             >
                               <span className="font-code text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
