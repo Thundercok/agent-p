@@ -217,6 +217,9 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const textLayerRef = useRef<HTMLDivElement | null>(null);
     const [links, setLinks] = useState<PdfLinkBox[]>([]);
+    /** A page that failed to draw shows a message and a retry, not a blank sheet. */
+    const [renderFailed, setRenderFailed] = useState(false);
+    const [renderAttempt, setRenderAttempt] = useState(0);
 
     const isRotatedSideways = rotation % 180 !== 0;
     const estW = Math.round((isRotatedSideways ? fallbackHeight : fallbackWidth) * zoom);
@@ -281,6 +284,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
         if (!canvas || !textContainer) return;
 
         try {
+          setRenderFailed(false);
           const page = await pdfProxy.getPage(pageNumber);
           if (cancelled) return;
 
@@ -393,7 +397,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
         } catch (err: unknown) {
           const name = err instanceof Error ? err.name : "";
           if (name !== "RenderingCancelledException" && !cancelled) {
-            // Silently recover if page was torn down mid-scroll
+            setRenderFailed(true);
           }
         }
       }
@@ -422,7 +426,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
           canvasEl.height = 0;
         }
       };
-    }, [inView, pdfProxy, pageNumber, zoom, rotation]);
+    }, [inView, pdfProxy, pageNumber, zoom, rotation, renderAttempt]);
 
     // Zero-flash highlight update when search match, highlightSeq, OR saved highlights change
     useEffect(() => {
@@ -455,6 +459,18 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
               className={`block ${nightPaper ? "pdf-night-canvas" : ""}`}
             />
             <div ref={textLayerRef} className="textLayer" />
+            {renderFailed && (
+              <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center gap-2 bg-white/90 p-4 text-center text-[13px] text-[#525252] dark:bg-[#171717]/90 dark:text-[#a3a3a3]">
+                <span>Page {pageNumber} couldn't be drawn. This browser may be low on memory.</span>
+                <button
+                  type="button"
+                  onClick={() => setRenderAttempt((n) => n + 1)}
+                  className="rounded-md border border-[#d4d4d4] px-3 py-1 text-[12px] text-[#171717] hover:bg-[#f5f5f5] dark:border-[#404040] dark:text-[#ededed] dark:hover:bg-[#262626]"
+                >
+                  Try again
+                </button>
+              </div>
+            )}
             {links.length > 0 && (
               <div className="pointer-events-none absolute inset-0 z-[3]">
                 {links.map((link) =>
