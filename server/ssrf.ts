@@ -76,7 +76,9 @@ function v6Blocked(g: number[]): boolean {
   if (zeros(0, 7) && g[7] === 1) return true; // ::1
   if (zeros(0, 5) && g[5] === 0xffff) return embedded(g[6], g[7]); // ::ffff:a.b.c.d
   if (zeros(0, 6)) return true; // ::a.b.c.d (deprecated IPv4-compatible)
+  if (zeros(0, 4) && g[4] === 0xffff && g[5] === 0) return embedded(g[6], g[7]); // ::ffff:0:a.b.c.d (SIIT)
   if (g[0] === 0x64 && g[1] === 0xff9b && zeros(2, 6)) return embedded(g[6], g[7]); // NAT64
+  if (g[0] === 0x64 && g[1] === 0xff9b && g[2] === 1) return true; // 64:ff9b:1::/48 local-use NAT64
   if (g[0] === 0x2002) return embedded(g[1], g[2]); // 6to4
   if ((g[0] & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
   if ((g[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
