@@ -50,14 +50,19 @@ function bestCluster(normSpans: string[], words: string[], from: number): SpanRa
   for (let i = from; i < normSpans.length; i++) {
     if (!normSpans[i]) continue;
     let combined = "";
+    // Spans glued with no space too: a word hyphenated across lines, or Chinese/Japanese text
+    // given one character per span, only reads whole that way.
+    let tight = "";
     const endLimit = Math.min(normSpans.length, i + windowSize);
     for (let j = i; j < endLimit; j++) {
       if (!normSpans[j]) continue;
       combined = combined ? `${combined} ${normSpans[j]}` : normSpans[j];
+      tight += normSpans[j];
       let matched = 0;
-      for (const w of words) if (combined.includes(w)) matched++;
+      for (const w of words) if (combined.includes(w) || tight.includes(w)) matched++;
       if (matched === 0) continue;
-      const score = (matched / words.length) * 10 + (combined.includes(exact) ? 1.5 : 0) - (j - i + 1) * 0.14;
+      const exactHit = combined.includes(exact) || tight.includes(exact.replace(/ /g, ""));
+      const score = (matched / words.length) * 10 + (exactHit ? 1.5 : 0) - (j - i + 1) * 0.14;
       if (score > bestScore && matched >= Math.min(2, words.length)) {
         bestScore = score;
         best = { start: i, end: j };
