@@ -101,6 +101,7 @@ import {
 import { ExportModal } from "./components/ExportModal";
 import { ReaderLens } from "./components/ReaderLens";
 import { HeaderMoreMenu } from "./components/HeaderMoreMenu";
+import { PasswordPrompt } from "./components/PasswordPrompt";
 import { friendlyOpenError, normalizeLinkInput, openingLabel } from "./lib/openText";
 import { pushToast, removeToast } from "./lib/toastQueue";
 import { exactFind, exactFindLabel, quotedPhrase } from "./lib/exactFind";
@@ -197,6 +198,11 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [passwordAsk, setPasswordAsk] = useState<{
+    fileName: string;
+    wrongBefore: boolean;
+    answer: (password: string | null) => void;
+  } | null>(null);
   const [noteDraftRequest, setNoteDraftRequest] = useState<NoteDraftRequest | null>(null);
   const [highlightNoteRequest, setHighlightNoteRequest] = useState<HighlightNoteRequest | null>(
     null
@@ -555,7 +561,21 @@ export default function App() {
       try {
         // Open first: a file that fails to open must leave the current document as it was
         // (its matches, history, rotation and background indexing).
-        const proxy = await openPdfDocument(bytes);
+        const proxy = await openPdfDocument(
+          bytes,
+          (wrongBefore) =>
+            new Promise<string | null>((resolve) => {
+              if (openGen !== openGenRef.current) return resolve(null);
+              setPasswordAsk({
+                fileName: meta.fileName,
+                wrongBefore,
+                answer: (password) => {
+                  setPasswordAsk(null);
+                  resolve(password);
+                },
+              });
+            })
+        );
         if (openGen !== openGenRef.current) {
           // The user pressed Cancel while the file was opening.
           proxy.destroy().catch(() => undefined);
@@ -2915,6 +2935,15 @@ export default function App() {
 
       {/* Keyboard Shortcuts Reference Modal (?) */}
       <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      {passwordAsk && (
+        <PasswordPrompt
+          key={`${passwordAsk.fileName}-${passwordAsk.wrongBefore}`}
+          fileName={passwordAsk.fileName}
+          wrongBefore={passwordAsk.wrongBefore}
+          onSubmit={(password) => passwordAsk.answer(password)}
+          onCancel={() => passwordAsk.answer(null)}
+        />
+      )}
 
       {/* Screen readers hear search results and errors, not only toasts */}
       <p className="sr-only" aria-live="polite" role="status">

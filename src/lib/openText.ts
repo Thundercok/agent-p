@@ -17,8 +17,8 @@ export function normalizeLinkInput(raw: string): string {
 export function friendlyOpenError(err: unknown): string {
   const name = (err as { name?: string } | null)?.name || "";
   const message = err instanceof Error ? err.message : "";
-  if (name === "PasswordException" || /password/i.test(message)) {
-    return t("This PDF is locked with a password, and the reader can't open locked files yet.");
+  if (name === "PasswordCancelled" || name === "PasswordException" || /password/i.test(message)) {
+    return t("This PDF is locked with a password. Open it again and type the password to read it.");
   }
   if (name === "InvalidPDFException" || /invalid pdf|pdf structure|missing pdf/i.test(message)) {
     return t("This file isn't a readable PDF. It may be damaged or only partly downloaded.");

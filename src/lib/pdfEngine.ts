@@ -4,6 +4,7 @@ import type { IndexedPage, OutlineItem, PageSignals } from "../types";
 import { pdfDocumentParams } from "./pdfAssets";
 import { indexPagesProgressively } from "./pageIndexer";
 import { joinPageLines } from "./pageText";
+import { openWithPassword, type AskPdfPassword, type PasswordTask } from "./pdfPassword";
 
 type PdfjsModule = typeof import("pdfjs-dist");
 let pdfjsPromise: Promise<PdfjsModule> | null = null;
@@ -22,10 +23,10 @@ export function loadPdfjs(): Promise<PdfjsModule> {
   return pdfjsPromise;
 }
 
-export async function openPdfDocument(bytes: Uint8Array): Promise<PDFDocumentProxy> {
+export async function openPdfDocument(bytes: Uint8Array, askPassword?: AskPdfPassword): Promise<PDFDocumentProxy> {
   const pdfjsLib = await loadPdfjs();
   const loadingTask = pdfjsLib.getDocument(pdfDocumentParams(bytes, import.meta.env.BASE_URL));
-  return loadingTask.promise;
+  return openWithPassword(loadingTask as unknown as PasswordTask<PDFDocumentProxy>, askPassword);
 }
 
 interface RawOutlineNode {
