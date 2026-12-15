@@ -27,6 +27,14 @@ function openDb(): Promise<IDBDatabase> {
 
   cachedDbPromise = new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
+    let gaveUp = false;
+    // A tab still running an older version can hold the upgrade back indefinitely: fail now so
+    // the app works without storage instead of waiting, and close the database if it opens later.
+    req.onblocked = () => {
+      gaveUp = true;
+      cachedDbPromise = null;
+      reject(Object.assign(new Error("Close other tabs of this app to use saved PDFs."), { name: "BlockedError" }));
+    };
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE_META)) {
@@ -44,6 +52,10 @@ function openDb(): Promise<IDBDatabase> {
     };
     req.onsuccess = () => {
       const db = req.result;
+      if (gaveUp) {
+        db.close();
+        return;
+      }
       db.onclose = () => {
         cachedDbPromise = null;
       };
