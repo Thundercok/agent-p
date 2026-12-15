@@ -118,11 +118,13 @@ export async function saveStoredPdf(
   });
 }
 
-export async function updateStoredMeta(meta: StoredPdfMeta): Promise<void> {
+/** Resolves false when the browser refused the write (storage full or blocked), so the caller can say so. */
+export async function updateStoredMeta(meta: StoredPdfMeta): Promise<boolean> {
   try {
     await putForStoredFile(STORE_META, meta.id, meta, false);
+    return true;
   } catch {
-    // Ignore storage errors in restricted contexts
+    return false;
   }
 }
 
