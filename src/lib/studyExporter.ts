@@ -1,4 +1,5 @@
 import type { jsPDF as JsPdfDoc } from "jspdf";
+import { t, tk, tn } from "./i18n";
 import type {
   HighlightColor,
   IndexedPage,
@@ -29,10 +30,10 @@ interface PageStudyBundle {
 }
 
 const COLOR_LABELS: Record<HighlightColor, string> = {
-  yellow: "Yellow",
-  green: "Green",
-  blue: "Blue",
-  rose: "Rose",
+  yellow: tk("Yellow highlight"),
+  green: tk("Green highlight"),
+  blue: tk("Blue highlight"),
+  rose: tk("Rose highlight"),
 };
 
 const COLOR_RGB: Record<HighlightColor, [number, number, number]> = {
@@ -233,22 +234,22 @@ export function buildStudyMarkdown(
     (options.pageFrom && options.pageFrom > 1) ||
     (options.pageTo && options.pageTo < meta.pageCount);
   const scopeNote = hasRange
-    ? ` · Pages ${options.pageFrom ?? 1}–${options.pageTo ?? meta.pageCount}`
+    ? " · " + t("Pages {from}–{to}", { from: options.pageFrom ?? 1, to: options.pageTo ?? meta.pageCount })
     : "";
 
   const lines: string[] = [
-    `# ${title} — Study Summary`,
+    `# ${title} — ${t("Study Summary")}`,
     "",
-    `- **Source:** ${meta.fileName} (${meta.pageCount} pages${scopeNote})`,
-    `- **Exported:** ${dateStr}`,
-    `- **Contents:** ${pinCount} pinned page${pinCount === 1 ? "" : "s"} · ${hlCount} highlight${hlCount === 1 ? "" : "s"} · ${noteCount} note${noteCount === 1 ? "" : "s"}`,
+    `- **${t("Source:")}** ${meta.fileName} (${tn(meta.pageCount, "{n} page", "{n} pages")}${scopeNote})`,
+    `- **${t("Exported:")}** ${dateStr}`,
+    `- **${t("Contents:")}** ${tn(pinCount, "{n} pinned page", "{n} pinned pages")} · ${tn(hlCount, "{n} highlight", "{n} highlights")} · ${tn(noteCount, "{n} note", "{n} notes")}`,
     "",
     "---",
     "",
   ];
 
   if (bundles.length === 0) {
-    lines.push("_No pinned pages, highlights, or notes selected for export._");
+    lines.push(`_${t("No pinned pages, highlights, or notes selected for export.")}_`);
     return lines.join("\n");
   }
 
@@ -262,24 +263,24 @@ export function buildStudyMarkdown(
     }
 
     const pageTag = b.printedLabel
-      ? `Page ${b.page} (Book p.${b.printedLabel})`
-      : `Page ${b.page}`;
-    const pinBadge = b.pinned ? " · Pinned" : "";
+      ? t("Page {n} (Book p.{label})", { n: b.page, label: b.printedLabel })
+      : t("Page {n}", { n: b.page });
+    const pinBadge = b.pinned ? " · " + t("Pinned") : "";
     lines.push(`### ${pageTag}${pinBadge}`);
     lines.push("");
 
     if (b.pinned && b.excerpt) {
-      lines.push(`*Page excerpt:* ${b.excerpt}`);
+      lines.push(`*${t("Page excerpt:")}* ${b.excerpt}`);
       lines.push("");
     }
 
     if (b.highlights.length > 0) {
       for (const hl of b.highlights) {
         lines.push(`> ${hl.text.replace(/\n+/g, " ")}`);
-        lines.push(`> — *${COLOR_LABELS[hl.color]} highlight*`);
+        lines.push(`> — *${t(COLOR_LABELS[hl.color])}*`);
         if (hl.note && hl.note.trim()) {
           lines.push("");
-          lines.push(`  - Note: ${hl.note.trim().replace(/\n+/g, "\n    ")}`);
+          lines.push(`  - ${t("Note:")} ${hl.note.trim().replace(/\n+/g, "\n    ")}`);
         }
         lines.push("");
       }
@@ -287,7 +288,7 @@ export function buildStudyMarkdown(
 
     if (b.notes.length > 0) {
       for (const note of b.notes) {
-        const prefix = note.source === "lm" ? "**Local LM summary:** " : "**Note:** ";
+        const prefix = note.source === "lm" ? `**${t("On-device AI summary:")}** ` : `**${t("Note:")}** `;
         lines.push(`- ${prefix}${note.content.trim().replace(/\n+/g, "\n  ")}`);
       }
       lines.push("");
@@ -295,7 +296,7 @@ export function buildStudyMarkdown(
   }
 
   lines.push("---");
-  lines.push(`*Exported from PDF Reader · Huynh Nhat Huy*`);
+  lines.push(`*${t("Exported from PDF Reader")} · Huynh Nhat Huy*`);
 
   return lines.join("\n");
 }
@@ -379,7 +380,7 @@ export function buildStudyPdf(
     (options.pageFrom && options.pageFrom > 1) ||
     (options.pageTo && options.pageTo < meta.pageCount);
   const scopePart = hasRange
-    ? `pp.${options.pageFrom ?? 1}-${options.pageTo ?? meta.pageCount}  |  `
+    ? t("pp. {from}-{to}", { from: options.pageFrom ?? 1, to: options.pageTo ?? meta.pageCount }) + "  |  "
     : "";
 
   setFont("normal");
@@ -387,7 +388,7 @@ export function buildStudyPdf(
   doc.setTextColor(110, 110, 110);
   doc.text(
     safe(
-      `Study Summary  |  ${scopePart}${pinCount} pinned  |  ${hlCount} highlights  |  ${noteCount} notes  |  ${dateStr}`
+      `${t("Study Summary")}  |  ${scopePart}${tn(pinCount, "{n} pinned", "{n} pinned")}  |  ${tn(hlCount, "{n} highlight", "{n} highlights")}  |  ${tn(noteCount, "{n} note", "{n} notes")}  |  ${dateStr}`
     ),
     marginX,
     y
@@ -403,7 +404,7 @@ export function buildStudyPdf(
     setFont("italic");
     doc.setFontSize(10.5);
     doc.setTextColor(120, 120, 120);
-    doc.text("No pinned pages, highlights, or notes selected for export.", marginX, y);
+    doc.text(safe(t("No pinned pages, highlights, or notes selected for export.")), marginX, y);
   }
 
   let lastSection = "";
@@ -424,12 +425,12 @@ export function buildStudyPdf(
     // Page sub-header
     ensureSpace(24);
     const pageHeading = b.printedLabel
-      ? `Page ${b.page} (Book p.${b.printedLabel})`
-      : `Page ${b.page}`;
+      ? t("Page {n} (Book p.{label})", { n: b.page, label: b.printedLabel })
+      : t("Page {n}", { n: b.page });
     setFont("bold");
     doc.setFontSize(10.5);
     doc.setTextColor(23, 23, 23);
-    doc.text(safe(b.pinned ? `${pageHeading}  [Pinned]` : pageHeading), marginX, y);
+    doc.text(safe(b.pinned ? `${pageHeading}  [${t("Pinned")}]` : pageHeading), marginX, y);
     y += 15;
 
     // Optional page excerpt for pinned pages
@@ -450,7 +451,7 @@ export function buildStudyPdf(
         maxWidth - 20
       ) as string[];
       const noteLines = hl.note?.trim()
-        ? (doc.splitTextToSize(safe(`Note: ${hl.note.trim()}`), maxWidth - 20) as string[])
+        ? (doc.splitTextToSize(safe(`${t("Note:")} ${hl.note.trim()}`), maxWidth - 20) as string[])
         : [];
       const [r, g, bl] = COLOR_RGB[hl.color];
 
@@ -503,7 +504,7 @@ export function buildStudyPdf(
 
     // Page Notes (User & Saved Local LM notes — safely splits very long notes across pages)
     for (const note of b.notes) {
-      const label = note.source === "lm" ? "[Local LM] " : "Note: ";
+      const label = note.source === "lm" ? `[${t("On-device AI")}] ` : `${t("Note:")} `;
       const noteLines = doc.splitTextToSize(
         safe(`${label}${note.content.trim()}`),
         maxWidth - 20
@@ -541,8 +542,8 @@ export function buildStudyPdf(
     setFont("normal");
     doc.setFontSize(8.5);
     doc.setTextColor(145, 145, 145);
-    doc.text("PDF Reader · Huynh Nhat Huy", marginX, pageHeight - 26);
-    doc.text(`Page ${i} of ${totalOutPages}`, pageWidth - marginX, pageHeight - 26, {
+    doc.text(safe(`${t("PDF Reader")} · Huynh Nhat Huy`), marginX, pageHeight - 26);
+    doc.text(safe(t("Page {n} of {total}", { n: i, total: totalOutPages })), pageWidth - marginX, pageHeight - 26, {
       align: "right",
     });
   }
