@@ -1566,7 +1566,7 @@ export default function App() {
             const startPage = exact.matches[exact.startIndex].page;
             const stillReading =
               indexedProgress.total > 0 && indexedProgress.done < indexedProgress.total
-                ? ` (pages 1–${indexedProgress.done} read so far)`
+                ? " " + t("(pages 1–{n} read so far)", { n: indexedProgress.done })
                 : "";
             waitingForIndexRef.current = null;
             setSearchError(null);
@@ -2661,8 +2661,7 @@ export default function App() {
                   {t("Open a PDF")}
                 </h1>
                 <p className="text-sm leading-relaxed text-[#525252] dark:text-[#a3a3a3]">
-                  Drop any PDF here, even a 900-page textbook. Describe what you remember
-                  about a page and jump straight to it.
+                  {t("Drop any PDF here, even a 900-page textbook. Describe what you remember about a page and jump straight to it.")}
                 </p>
                 <p className="text-xs text-[#525252] dark:text-[#a3a3a3]">
                   {t("Your PDFs stay in this browser. Nothing is uploaded.")}
@@ -2913,12 +2912,12 @@ export default function App() {
       {/* Screen readers hear search results and errors, not only toasts */}
       <p className="sr-only" aria-live="polite" role="status">
         {searching
-          ? "Searching"
+          ? t("Searching")
           : searchError
             ? searchError
             : lastSearchedQuery
               ? matches.length > 0
-                ? `${matches.length} matching ${matches.length === 1 ? "page" : "pages"}. Best match on page ${matches[0].page}.`
+                ? tn(matches.length, "{n} matching page. Best match on page {page}.", "{n} matching pages. Best match on page {page}.", { page: matches[0].page })
                 : t("No matching pages.")
               : ""}
       </p>
