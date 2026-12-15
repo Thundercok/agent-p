@@ -635,7 +635,44 @@ export function isPageJumpQuery(rawQuery: string): boolean {
   );
 }
 
+/**
+ * "Who wrote / teaches this", author, publisher, ISBN, edition: the answer sits on the title page,
+ * which rarely shares a word with the question. Short questions only, so a topic such as
+ * "who wrote the constitution" in a history book is not hijacked: those still search normally.
+ */
+const FRONT_KEY = new Set(
+  "who wrote written writes author authors authored teach teaches taught lecturer instructor professor publisher published isbn edition copyright ai viet tac gia giang vien giao vien day soan nha xuat ban".split(" ")
+);
+const FRONT_FILLER = new Set(
+  "this the a of is was by it course class book document paper file slides slide pdf lecture notes who made created info title name nay mon sach tai lieu la ten cua".split(" ")
+);
+
+export function isFrontMatterQuery(rawQuery: string): boolean {
+  const words = normalize(rawQuery.trim()).replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+  if (words.length === 0 || words.length > 6) return false;
+  return words.some((w) => FRONT_KEY.has(w)) && words.every((w) => FRONT_KEY.has(w) || FRONT_FILLER.has(w));
+}
+
 export function locatePagesLocally(
+  rawQuery: string,
+  pages: IndexedPage[],
+  outline: OutlineItem[],
+  totalPages: number,
+  pageLabels?: string[],
+  options?: LocatePagesOptions
+): PageMatch[] {
+  const found = locatePagesCore(rawQuery, pages, outline, totalPages, pageLabels, options);
+  if (!isFrontMatterQuery(rawQuery) || totalPages < 1 || isPageJumpQuery(rawQuery)) return found;
+  const front: PageMatch = {
+    page: 1,
+    score: Math.max(90, (found[0]?.score ?? 0) + 1),
+    reason: t("Title page: usually names the author or course"),
+    highlight: "",
+  };
+  return [front, ...found.filter((m) => m.page !== 1)].slice(0, options?.limit ?? 5);
+}
+
+function locatePagesCore(
   rawQuery: string,
   pages: IndexedPage[],
   outline: OutlineItem[],

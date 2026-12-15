@@ -138,6 +138,7 @@ export const VI: Record<string, string> = {
   "Find in PDF": "Tìm trong PDF",
   "First / last page": "Trang đầu / cuối",
   "First page of document": "Trang đầu tài liệu",
+  "Title page: usually names the author or course": "Trang bìa: thường ghi tên tác giả hoặc môn học",
   "Fit page to width": "Vừa chiều rộng trang",
   "Fit page to width (0)": "Vừa chiều rộng trang (0)",
   "Fit page to width (0) or whole page (1)": "Vừa chiều rộng (0) hoặc vừa cả trang (1)",
