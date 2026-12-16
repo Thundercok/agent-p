@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import {
   ArrowLeft,
@@ -7,12 +7,15 @@ import {
   BookOpen,
   Clock,
   Columns2,
+  Compass,
   Contrast,
   Download,
   FileText,
   Keyboard,
   Link2,
   Loader2,
+  Maximize2,
+  Minimize2,
   Minus,
   Moon,
   PanelLeft,
@@ -27,6 +30,7 @@ import {
 import type {
   HighlightColor,
   IndexedPage,
+  MicroBrief,
   OutlineItem,
   PageMatch,
   PageNote,
@@ -65,6 +69,12 @@ import {
 import { initialDarkMode, systemPrefersDark } from "./lib/theme";
 import { documentLooksVietnamese, friendlyModelError, looksVietnamese, trimToSentence } from "./lib/aiText";
 import {
+  answerQuestionInstantly,
+  explainSelectionInstantly,
+  resolveDocumentReference,
+  synthesizePageBrief,
+} from "./lib/microBrain";
+import {
   adoptRemoteMeta,
   buildBackup,
   mergeBackup,
@@ -75,13 +85,16 @@ import {
 } from "./lib/backup";
 import {
   deleteStoredPdf,
+  estimateVectorsByteSize,
   listStoredPdfs,
   loadStoredPdf,
+  loadStoredVectors,
   saveStoredPageIndex,
   saveStoredPdf,
   saveStoredVectors,
   updateStoredMeta,
 } from "./lib/pdfStorage";
+import { MemoryPressureMonitor } from "./lib/memoryMonitor";
 import {
   MAX_LINK_PDF_BYTES,
   demoBookUrl,
@@ -98,7 +111,6 @@ import {
   type HighlightNoteRequest,
   type NoteDraftRequest,
 } from "./components/ContentsSidebar";
-import { ExportModal } from "./components/ExportModal";
 import { ReaderLens } from "./components/ReaderLens";
 import { HeaderMoreMenu } from "./components/HeaderMoreMenu";
 import { PasswordPrompt } from "./components/PasswordPrompt";
@@ -107,12 +119,34 @@ import { pushToast, removeToast } from "./lib/toastQueue";
 import { exactFind, exactFindLabel, quotedPhrase } from "./lib/exactFind";
 import { initialAutoFit } from "./lib/viewerLayout";
 import { ReadingScrubber } from "./components/ReadingScrubber";
-import { ShortcutsModal } from "./components/ShortcutsModal";
+import { buildExtractiveAnswer } from "./lib/extractiveAnswer";
+
+const ExportModal = lazy(() =>
+  import("./components/ExportModal").then((m) => ({ default: m.ExportModal }))
+);
+const ShortcutsModal = lazy(() =>
+  import("./components/ShortcutsModal").then((m) => ({ default: m.ShortcutsModal }))
+);
+import {
+  buildSmartSuggestions,
+  extractDocumentMap,
+  findRelatedPages,
+} from "./lib/documentInsights";
+import {
+  buildLiveSearchPreview,
+  estimateReadingMinutes,
+  extractPastedPdfUrl,
+  parseStoredHighlightColor,
+  readingProgressPercent,
+  shouldCommitIndexedSnapshot,
+  stepDropdownIndex,
+} from "./lib/seamlessUx";
 import { t, tk, tn, useLang, setLang } from "./lib/i18n";
 
 const THEME_KEY = "pdf_reader_theme_v1";
 const NIGHT_PAPER_KEY = "pdf_reader_night_paper_v1";
 const SPREAD_KEY = "pdf_reader_spread_v1";
+const HIGHLIGHT_COLOR_KEY = "pdf_reader_hl_color_v1";
 const LAST_OPEN_KEY = "pdf_reader_last_doc_v1";
 const PERSIST_WARNED_KEY = "agentp.persistWarned";
 const NIGHT_PAPER_TIP_KEY = "agentp.nightPaperTip";
@@ -207,15 +241,28 @@ export default function App() {
   const [highlightNoteRequest, setHighlightNoteRequest] = useState<HighlightNoteRequest | null>(
     null
   );
+  const [mapFocusRequest, setMapFocusRequest] = useState<{ seq: number } | null>(null);
   const [focusHighlight, setFocusHighlight] = useState<{
     page: number;
     phrase: string;
   } | null>(null);
   const [highlightSeq, setHighlightSeq] = useState(0);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [activeDropdownIdx, setActiveDropdownIdx] = useState(-1);
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [recentQueries, setRecentQueries] = useState<string[]>([]);
   const [toasts, setToasts] = useState<ToastState[]>([]);
   const [dragOver, setDragOver] = useState(false);
+  const [zenMode, setZenMode] = useState(false);
+  const [lensToggleSeq, setLensToggleSeq] = useState(0);
+  const [confirmStartDeleteId, setConfirmStartDeleteId] = useState<string | null>(null);
+  const [lastHighlightColor, setLastHighlightColor] = useState<HighlightColor>(() => {
+    try {
+      return parseStoredHighlightColor(localStorage.getItem(HIGHLIGHT_COLOR_KEY));
+    } catch {
+      return "yellow";
+    }
+  });
 
   // Multi-step Back / Forward reading history stack
   const [backStack, setBackStack] = useState<number[]>([]);
@@ -229,6 +276,11 @@ export default function App() {
   const indexedPagesRef = useRef<IndexedPage[]>([]);
   const [indexedPages, setIndexedPages] = useState<IndexedPage[]>([]);
   const vectorsRef = useRef<PageVectorEntry[]>([]);
+  const vectorsEvictedRef = useRef(false);
+  const [vectorReloadTick, setVectorReloadTick] = useState(0);
+  const activeDocIdRef = useRef<string | null>(null);
+  const lastFollowUpQuestionRef = useRef<string | undefined>(undefined);
+  const memoryMonitorRef = useRef<MemoryPressureMonitor | null>(null);
   const outlineRef = useRef<OutlineItem[]>([]);
   const pageLabelsRef = useRef<string[]>([]);
   const [indexedProgress, setIndexedProgress] = useState<{ done: number; total: number }>({
@@ -261,6 +313,7 @@ export default function App() {
   const [lensPromptLabel, setLensPromptLabel] = useState("");
   const definitionTermRef = useRef("");
   const [lensTargetPage, setLensTargetPage] = useState<number | null>(null);
+  const [microBrief, setMicroBrief] = useState<MicroBrief | null>(null);
   const [streamText, setStreamText] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [genDownloadPct, setGenDownloadPct] = useState<number | null>(null);
@@ -281,9 +334,11 @@ export default function App() {
   const activeMetaRef = useRef<StoredPdfMeta | null>(null);
   const tinyLmRef = useRef<TinyLmClient | null>(null);
   const searchSeqRef = useRef(0);
+  const searchAbortRef = useRef<AbortController | null>(null);
   const genSeqRef = useRef(0);
   const noteDraftSeqRef = useRef(0);
   const highlightNoteSeqRef = useRef(0);
+  const mapFocusSeqRef = useRef(0);
   const lastGenParamsRef = useRef<{
     promptText: string;
     pageNum: number;
@@ -461,18 +516,59 @@ export default function App() {
     }
   }, [persistMeta]);
 
-  // Flush any pending debounced reading position before tab close or backgrounding
+  // Flush any pending debounced reading position before tab close or backgrounding,
+  // release idle generator weights faster while hidden, and monitor RAM pressure so
+  // idle Web Workers and in-memory page vectors auto-GC (reloading transparently from IndexedDB).
   useEffect(() => {
+    const monitor = new MemoryPressureMonitor({
+      getVectorCacheBytes: () =>
+        estimateVectorsByteSize(vectorsRef.current) +
+        (tinyLmRef.current?.getEstimatedCacheBytes() ?? 0),
+      onPressure: (event) => {
+        if (event.level === "elevated" || event.level === "critical") {
+          tinyLmRef.current?.reclaimMemory(event.level);
+        }
+        if (event.level === "critical" && vectorsRef.current.length > 0 && activeDocIdRef.current) {
+          // Unload in-memory page vectors; they stay safely versioned in IndexedDB and reload on demand.
+          vectorsRef.current = [];
+          vectorsEvictedRef.current = true;
+        }
+      },
+    });
+    memoryMonitorRef.current = monitor;
+    monitor.start();
+
     const onHide = () => {
-      if (document.visibilityState === "hidden") flushPendingMetaSave();
+      const hidden = document.visibilityState === "hidden";
+      if (hidden) {
+        flushPendingMetaSave();
+        monitor.checkNow(true);
+      }
+      tinyLmRef.current?.handleVisibilityChange(hidden);
     };
     window.addEventListener("beforeunload", flushPendingMetaSave);
     document.addEventListener("visibilitychange", onHide);
     return () => {
+      monitor.dispose();
+      memoryMonitorRef.current = null;
       window.removeEventListener("beforeunload", flushPendingMetaSave);
       document.removeEventListener("visibilitychange", onHide);
     };
   }, [flushPendingMetaSave]);
+
+  const ensureVectorsLoaded = useCallback(async () => {
+    if (!vectorsEvictedRef.current || vectorsRef.current.length > 0) return;
+    const docId = activeDocIdRef.current;
+    if (!docId) return;
+    const expectedDim = tinyLmRef.current?.encoderDim() || undefined;
+    const restored = await loadStoredVectors(docId, { expectedDim });
+    if (activeDocIdRef.current !== docId) return;
+    vectorsEvictedRef.current = false;
+    if (restored && restored.length > 0) {
+      vectorsRef.current = restored;
+      setVectorReloadTick((n) => n + 1);
+    }
+  }, []);
 
   const refreshRecentList = useCallback(async () => {
     const list = await listStoredPdfs();
@@ -626,7 +722,10 @@ export default function App() {
         genSeqRef.current++;
         setOutline([]);
         indexAbortRef.current?.abort();
+        searchAbortRef.current?.abort();
+        searchAbortRef.current = null;
         tinyLmRef.current?.stopGeneration();
+        tinyLmRef.current?.clearDocumentCaches();
         setMatches([]);
         setSearchError(null);
         setQuery("");
@@ -655,6 +754,9 @@ export default function App() {
         }
 
         setActiveMeta(normalizedMeta);
+        activeDocIdRef.current = normalizedMeta.id;
+        vectorsEvictedRef.current = false;
+        lastFollowUpQuestionRef.current = undefined;
         setPdfProxy(proxy);
         setCurrentPage(normalizedMeta.lastPage);
         setPageInput(String(normalizedMeta.lastPage));
@@ -694,7 +796,8 @@ export default function App() {
           }
         });
 
-        // Progressive background indexing (instant if already cached in IndexedDB)
+        // Progressive background indexing radiating outward from current page,
+        // with throttled React state commits so 1,000-page books never stutter during scroll.
         const controller = new AbortController();
         indexAbortRef.current = controller;
         const initialPages = cachedPages ? [...cachedPages] : [];
@@ -704,6 +807,7 @@ export default function App() {
         const cachedExtractedCount = cachedPages
           ? cachedPages.filter((p) => isPageExtracted(p)).length
           : 0;
+        let lastCommittedDone = cachedExtractedCount;
         setIndexedProgress({
           done: cachedExtractedCount,
           total: proxy.numPages,
@@ -715,15 +819,19 @@ export default function App() {
           (done, total, pages) => {
             if (controller.signal.aborted) return;
             indexedPagesRef.current = pages;
-            setIndexedPages([...pages]);
             setIndexedProgress({ done, total });
+            if (shouldCommitIndexedSnapshot(done, total, lastCommittedDone)) {
+              lastCommittedDone = done;
+              setIndexedPages([...pages]);
+            }
           },
           controller.signal,
           (partialPages) => {
             if (!controller.signal.aborted) {
               saveStoredPageIndex(normalizedMeta.id, partialPages);
             }
-          }
+          },
+          normalizedMeta.lastPage
         ).then(async (finalPages) => {
           if (controller.signal.aborted || finalPages.length !== proxy.numPages) return;
           indexedPagesRef.current = finalPages;
@@ -791,29 +899,44 @@ export default function App() {
                 totalPages: proxy.numPages,
               }));
             }
-          } catch (err) {
+          } catch {
+            // Silent degradation: if offline or the static search model fails to load on GitHub Pages,
+            // keep lexical + deterministic intelligence working seamlessly without scary error states.
             if (!controller.signal.aborted) {
               setLmState((prev) => ({
                 ...prev,
-                phase: "error",
-                error: friendlyModelError(err),
+                phase: "off",
+                error: undefined,
               }));
             }
           }
           };
 
-          if (getModelConsent("search") === "yes") {
-            void runEmbedding();
-          } else {
+          // Lazy initialization: never load or embed on a cold visit just because a PDF opened.
+          // Scanned PDFs (no selectable text) and Vietnamese docs skip the English 2.2 MB model completely.
+          const hasText = finalPages.some((p) => p.text.trim().length >= 24);
+          const isViDoc = documentLooksVietnamese(finalPages);
+          if (hasText && !isViDoc) {
             pendingEmbedRef.current = () => void runEmbedding();
-            setLmState((prev) => ({
-              ...prev,
-              phase: "off",
-              embeddedPages: 0,
-              totalPages: proxy.numPages,
-              error: undefined,
-            }));
+            // Returning readers who already opted in and have cached vectors get quiet idle restoration.
+            if (cachedVectors && cachedVectors.length > 0 && getModelConsent("search") === "yes") {
+              const idleTimer = window.setTimeout(() => {
+                if (!controller.signal.aborted) pendingEmbedRef.current?.();
+              }, 900);
+              controller.signal.addEventListener("abort", () => window.clearTimeout(idleTimer), {
+                once: true,
+              });
+            }
+          } else {
+            pendingEmbedRef.current = null;
           }
+          setLmState((prev) => ({
+            ...prev,
+            phase: "off",
+            embeddedPages: 0,
+            totalPages: proxy.numPages,
+            error: undefined,
+          }));
         });
       } catch (err) {
         if (openGen !== openGenRef.current) return;
@@ -903,6 +1026,8 @@ export default function App() {
         scheduleMetaSave({ lastPage: page });
         return page;
       });
+      // Automatically clear one-off landmark/highlight focus ring once the reader scrolls away
+      setFocusHighlight((cur) => (cur && Math.abs(page - cur.page) > 2 ? null : cur));
     },
     [scheduleMetaSave]
   );
@@ -972,6 +1097,28 @@ export default function App() {
     setAutoFit(true);
     scheduleMetaSave({ zoom: fitted, zoomChosen: false });
   }, [scheduleMetaSave]);
+
+  const handleFitPage = useCallback(() => {
+    const fitted = viewerRef.current?.getFitPageZoom();
+    if (!fitted) return;
+    setZoom(fitted);
+    setAutoFit(false);
+    scheduleMetaSave({ zoom: fitted, zoomChosen: true });
+    showToast(t("Fit whole page"));
+  }, [scheduleMetaSave, showToast]);
+
+  const handleCycleFitZoom = useCallback(() => {
+    const fitW = viewerRef.current?.getFitWidthZoom();
+    const fitP = viewerRef.current?.getFitPageZoom();
+    if (!fitW) return;
+    // Toggle smoothly between Fit Width and Fit Whole Page when already near Fit Width
+    if (autoFit && fitP && Math.abs(fitP - fitW) >= 0.06) {
+      handleFitPage();
+      return;
+    }
+    handleFitWidth();
+    showToast(t("Fit page to width"));
+  }, [autoFit, handleFitPage, handleFitWidth, showToast]);
 
   const handleToggleSpread = useCallback(() => {
     setTwoPageSpread((prev) => {
@@ -1221,12 +1368,22 @@ export default function App() {
     [scheduleMetaSave, showToast]
   );
 
+  const rememberHighlightColor = useCallback((color: HighlightColor) => {
+    setLastHighlightColor(color);
+    try {
+      localStorage.setItem(HIGHLIGHT_COLOR_KEY, color);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   // Persistent 4-color highlights & study notes CRUD (saved immediately to IndexedDB with Undo)
   const handleAddHighlight = useCallback(
     (page: number, rawText: string, color: HighlightColor) => {
       const current = activeMetaRef.current;
       const clean = rawText.replace(/\s+/g, " ").trim().slice(0, 600);
       if (!current || clean.length < 2) return;
+      rememberHighlightColor(color);
       const prev = current.highlights || [];
       const existingIdx = prev.findIndex(
         (h) => h.page === page && h.text.toLowerCase() === clean.toLowerCase()
@@ -1249,19 +1406,20 @@ export default function App() {
       scheduleMetaSave({ highlights: next }, true);
       showToast(t("Highlighted on p. {n}", { n: page }));
     },
-    [scheduleMetaSave, showToast]
+    [rememberHighlightColor, scheduleMetaSave, showToast]
   );
 
   const handleRecolorHighlight = useCallback(
     (id: string, color: HighlightColor) => {
       const current = activeMetaRef.current;
       if (!current) return;
+      rememberHighlightColor(color);
       const next = (current.highlights || []).map((h) =>
         h.id === id ? { ...h, color } : h
       );
       scheduleMetaSave({ highlights: next }, true);
     },
-    [scheduleMetaSave]
+    [rememberHighlightColor, scheduleMetaSave]
   );
 
   const handleUpdateHighlightNote = useCallback(
@@ -1406,7 +1564,8 @@ export default function App() {
       pageNum: number,
       mode: "flip" | "explain" | "definition" | "followup",
       selectedText: string | null = null,
-      anchorPhrase?: string
+      anchorPhrase?: string,
+      forceAi = false
     ) => {
       const lm = tinyLmRef.current;
       if (!lm) return;
@@ -1421,19 +1580,75 @@ export default function App() {
       if (myGenSeq !== genSeqRef.current) return;
       setLensPageIsVietnamese(Boolean(pageObj && looksVietnamese(pageObj.text)));
       if (!pageObj || !pageObj.text.trim()) {
+        setMicroBrief(null);
         setIsStreaming(false);
         setGenDownloadPct(null);
         setGenError(t("This page has no selectable text (it may be a scanned image)."));
         return;
       }
 
-      // The 147 MB model is fetched only after the reader agreed to its size.
+      // Compute an instant (<6ms) zero-download Micro-Brain brief (TextRank takeaways, earlier-page
+      // prerequisites, quiz flashcards, selection breakdown, or follow-up QA) so readers never wait.
+      const scorer = lm.getSemanticScorer();
+      let instant: MicroBrief | null = null;
+      if (mode === "explain") {
+        instant = selectedText
+          ? explainSelectionInstantly(
+              selectedText,
+              pageObj,
+              indexedPagesRef.current,
+              outlineRef.current,
+              scorer
+            )
+          : synthesizePageBrief(pageObj, indexedPagesRef.current, outlineRef.current, scorer);
+      } else if (mode === "followup") {
+        instant = answerQuestionInstantly(
+          promptText,
+          pageObj,
+          indexedPagesRef.current,
+          outlineRef.current,
+          scorer,
+          {
+            previousQuestion: lastFollowUpQuestionRef.current,
+            allowBookFallback: true,
+          }
+        );
+        lastFollowUpQuestionRef.current = promptText;
+        if (!instant && !forceAi) {
+          instant = {
+            kind: "followup",
+            headline: t(
+              "This PDF does not appear to contain enough information to answer that question."
+            ),
+            bullets: [],
+            prerequisites: [],
+            quizCards: [],
+            scope: "book",
+            insufficientEvidence: true,
+          };
+        }
+      }
+      setMicroBrief(instant);
+
+      // Deterministic-first: when an instant zero-token Micro-Brain brief or extractive
+      // definition already answered the user, skip the 147 MB generator unless they explicitly
+      // tapped "Rewrite with AI" (forceAi).
+      if (!forceAi && (instant || mode === "definition")) {
+        setIsStreaming(false);
+        setGenDownloadPct(null);
+        return;
+      }
+
+      // Never block the reader with a 147 MB download prompt unless generative inference is needed.
       if (!lm.isGeneratorReady() && getModelConsent("explain") !== "yes") {
         setIsStreaming(false);
         setGenDownloadPct(null);
-        setExplainAsk(true);
+        if (forceAi || (!instant && mode !== "definition")) {
+          setExplainAsk(true);
+        }
         return;
       }
+
       setIsStreaming(true);
       if (!lm.isGeneratorReady()) {
         setGenDownloadPct((prev) => (prev === null ? 0 : prev));
@@ -1447,11 +1662,23 @@ export default function App() {
         };
         let finalText: string;
         if (mode === "explain") {
-          finalText = await lm.streamExplain(pageObj, selectedText, onToken);
+          finalText = await lm.streamExplain(pageObj, selectedText, onToken, indexedPagesRef.current);
         } else if (mode === "followup") {
-          finalText = await lm.streamFollowUp(promptText, pageObj, anchorPhrase, onToken);
+          finalText = await lm.streamFollowUp(
+            promptText,
+            pageObj,
+            anchorPhrase,
+            onToken,
+            indexedPagesRef.current
+          );
         } else {
-          finalText = await lm.streamFlipBrief(promptText, pageObj, onToken, anchorPhrase);
+          finalText = await lm.streamFlipBrief(
+            promptText,
+            pageObj,
+            onToken,
+            anchorPhrase,
+            indexedPagesRef.current
+          );
         }
         if (myGenSeq === genSeqRef.current && finalText) setStreamText(trimToSentence(finalText));
       } catch (err) {
@@ -1473,7 +1700,14 @@ export default function App() {
     setExplainAsk(false);
     const last = lastGenParamsRef.current;
     if (last) {
-      startStreamingBrief(last.promptText, last.pageNum, last.mode, last.selectedText, last.anchorPhrase);
+      startStreamingBrief(
+        last.promptText,
+        last.pageNum,
+        last.mode,
+        last.selectedText,
+        last.anchorPhrase,
+        true
+      );
     }
   }, [startStreamingBrief]);
 
@@ -1481,12 +1715,60 @@ export default function App() {
     setExplainAsk(false);
   }, []);
 
+  const handleRequestAiRewrite = useCallback(() => {
+    const last = lastGenParamsRef.current;
+    if (last && last.pageNum === lensTargetPage && (lensMode === "explain" || last.mode === "followup")) {
+      startStreamingBrief(
+        last.promptText,
+        last.pageNum,
+        last.mode,
+        last.selectedText,
+        last.anchorPhrase,
+        true
+      );
+      return;
+    }
+    if (!lensTargetPage) return;
+    const activeAnchor = matches[activeMatchIdx]?.highlight;
+    startStreamingBrief(
+      lensPromptLabel || lastSearchedQuery,
+      lensTargetPage,
+      lensMode === "explain" ? "explain" : "flip",
+      null,
+      activeAnchor,
+      true
+    );
+  }, [lensTargetPage, lensMode, lensPromptLabel, lastSearchedQuery, matches, activeMatchIdx, startStreamingBrief]);
+
+  const maybeWarmupSearchModel = useCallback(() => {
+    if (
+      getModelConsent("search") === "yes" &&
+      pendingEmbedRef.current &&
+      !documentLooksVietnamese(indexedPagesRef.current)
+    ) {
+      pendingEmbedRef.current();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (searchFocused || sidebarOpen || lensOpen) {
+      maybeWarmupSearchModel();
+    }
+  }, [searchFocused, sidebarOpen, lensOpen, maybeWarmupSearchModel]);
+
   const handleAcceptSearchModel = useCallback(() => {
     setModelConsent("search", "yes");
     setSearchConsent("yes");
     setSearchOfferVisible(false);
+    if (lastSearchedQuery && matches.length === 0 && lensOpen) {
+      waitingForIndexRef.current = lastSearchedQuery;
+      waitingReasonRef.current = "model";
+      setSearchError(
+        t("Still preparing smart search for this PDF. Your results will appear automatically.")
+      );
+    }
     pendingEmbedRef.current?.();
-  }, []);
+  }, [lastSearchedQuery, matches.length, lensOpen]);
 
   const handleDeclineSearchModel = useCallback(() => {
     setModelConsent("search", "no");
@@ -1502,7 +1784,8 @@ export default function App() {
       last.pageNum,
       last.mode,
       last.selectedText,
-      last.anchorPhrase
+      last.anchorPhrase,
+      true
     );
   }, [startStreamingBrief]);
 
@@ -1518,6 +1801,7 @@ export default function App() {
       if (lensMode === "flip") {
         genSeqRef.current++;
         tinyLmRef.current?.stopGeneration();
+        setMicroBrief(null);
         setStreamText("");
         setIsStreaming(false);
         return;
@@ -1539,6 +1823,8 @@ export default function App() {
   /** Closing or clearing a search drops the search that waits for indexing and any answer still being written. */
   const cancelPendingSearch = () => {
     waitingForIndexRef.current = null;
+    searchAbortRef.current?.abort();
+    searchAbortRef.current = null;
     genSeqRef.current++;
     tinyLmRef.current?.stopGeneration();
   };
@@ -1568,6 +1854,9 @@ export default function App() {
       if (!pdfProxy) return;
       const lm = tinyLmRef.current;
       const seq = ++searchSeqRef.current;
+      searchAbortRef.current?.abort();
+      const searchController = new AbortController();
+      searchAbortRef.current = searchController;
       const originPage = currentPage;
       setSearching(true);
       setSearchFocused(false);
@@ -1611,6 +1900,59 @@ export default function App() {
           }
         }
 
+        // Unified document-reference resolution: explicit ("Table 1", "Figure 2"),
+        // relative ("the previous equation", "this table"), and ordinal ("the second experiment")
+        // resolve directly from the main top search bar with structured tables and history jump-back.
+        const activePageObj = indexedPagesRef.current[originPage - 1];
+        if (!isPageJumpQuery(cleanQuery) && indexedPagesRef.current.length > 0) {
+          const refBrief = resolveDocumentReference(
+            cleanQuery,
+            activePageObj,
+            indexedPagesRef.current,
+            outlineRef.current,
+            lm?.getSemanticScorer()
+          );
+          if (refBrief) {
+            const targetP =
+              refBrief.tables?.[0]?.page ?? refBrief.bullets[0]?.page ?? originPage;
+            const refMatch: PageMatch = {
+              page: targetP,
+              score: 1,
+              reason: refBrief.headline,
+              highlight:
+                refBrief.bullets[0]?.highlight || refBrief.tables?.[0]?.caption || "",
+              role: refBrief.tables?.length
+                ? "table"
+                : refBrief.bullets[0]?.role,
+              section: refBrief.bullets[0]?.section,
+            };
+            waitingForIndexRef.current = null;
+            lastFollowUpQuestionRef.current = cleanQuery;
+            setSearchError(null);
+            setMatches([refMatch]);
+            setActiveMatchIdx(0);
+            setHighlightSeq((s) => s + 1);
+            navigateWithHistory(targetP, originPage);
+            genSeqRef.current++;
+            lm?.stopGeneration();
+            setMicroBrief(refBrief);
+            setStreamText("");
+            setGenError(null);
+            setExplainAsk(false);
+            setIsStreaming(false);
+            setLensMode("flip");
+            setLensPromptLabel(cleanQuery);
+            setLensTargetPage(targetP);
+            setLensOpen(true);
+            return;
+          }
+        }
+
+        if (!isPageJumpQuery(cleanQuery)) {
+          maybeWarmupSearchModel();
+          await ensureVectorsLoaded();
+        }
+
         const found = lm
           ? await lm.searchHybrid(
               cleanQuery,
@@ -1618,26 +1960,89 @@ export default function App() {
               outlineRef.current,
               pdfProxy.numPages,
               vectorsRef.current,
-              { pageLabels: pageLabelsRef.current }
+              { pageLabels: pageLabelsRef.current, signal: searchController.signal }
             )
           : [];
 
-        if (seq !== searchSeqRef.current) return;
+        if (seq !== searchSeqRef.current || searchController.signal.aborted) return;
 
         if (found.length === 0) {
-          setMatches([]);
-          setLensOpen(true);
-          setLensMode("flip");
-          setLensPromptLabel(cleanQuery);
-          setLensTargetPage(null);
-          setStreamText("");
           const sampleCount = Math.min(indexedPagesRef.current.length, 25);
           const totalSampleChars = indexedPagesRef.current
             .slice(0, sampleCount)
             .reduce((sum, p) => sum + (p?.text.trim().length || 0), 0);
           const looksScanned = sampleCount >= 3 && totalSampleChars < sampleCount * 6;
+          const stillIndexing =
+            indexedProgress.total > 0 && indexedProgress.done < indexedProgress.total;
 
-          if (indexedProgress.total > 0 && indexedProgress.done < indexedProgress.total) {
+          // Before giving up on a conversational or pronoun follow-up typed into the main bar,
+          // let Micro-Brain check prior context + native tables across the whole document.
+          if (
+            !stillIndexing &&
+            !looksScanned &&
+            activePageObj &&
+            indexedPagesRef.current.length > 0
+          ) {
+            const instantFallback = answerQuestionInstantly(
+              cleanQuery,
+              activePageObj,
+              indexedPagesRef.current,
+              outlineRef.current,
+              lm?.getSemanticScorer(),
+              {
+                previousQuestion: lastFollowUpQuestionRef.current,
+                allowBookFallback: true,
+              }
+            );
+            if (instantFallback) {
+              const targetP =
+                instantFallback.tables?.[0]?.page ??
+                instantFallback.bullets[0]?.page ??
+                originPage;
+              const fbMatch: PageMatch = {
+                page: targetP,
+                score: 1,
+                reason: instantFallback.headline,
+                highlight:
+                  instantFallback.bullets[0]?.highlight ||
+                  instantFallback.tables?.[0]?.caption ||
+                  "",
+                role: instantFallback.tables?.length
+                  ? "table"
+                  : instantFallback.bullets[0]?.role,
+                section: instantFallback.bullets[0]?.section,
+              };
+              waitingForIndexRef.current = null;
+              lastFollowUpQuestionRef.current = cleanQuery;
+              setSearchError(null);
+              setMatches([fbMatch]);
+              setActiveMatchIdx(0);
+              setHighlightSeq((s) => s + 1);
+              navigateWithHistory(targetP, originPage);
+              genSeqRef.current++;
+              lm?.stopGeneration();
+              setMicroBrief(instantFallback);
+              setStreamText("");
+              setGenError(null);
+              setExplainAsk(false);
+              setIsStreaming(false);
+              setLensMode("flip");
+              setLensPromptLabel(cleanQuery);
+              setLensTargetPage(targetP);
+              setLensOpen(true);
+              return;
+            }
+          }
+
+          setMatches([]);
+          setMicroBrief(null);
+          setLensOpen(true);
+          setLensMode("flip");
+          setLensPromptLabel(cleanQuery);
+          setLensTargetPage(null);
+          setStreamText("");
+
+          if (stillIndexing) {
             waitingForIndexRef.current = cleanQuery;
             waitingReasonRef.current = "indexing";
             setSearchError(
@@ -1651,7 +2056,9 @@ export default function App() {
           } else if (lmState.phase === "loading" || lmState.phase === "embedding") {
             waitingForIndexRef.current = cleanQuery;
             waitingReasonRef.current = "model";
-            setSearchError(t("The search model is still getting ready. Search will run again by itself."));
+            setSearchError(
+              t("Still preparing smart search for this PDF. Your results will appear automatically.")
+            );
           } else {
             waitingForIndexRef.current = null;
             setSearchError(
@@ -1676,9 +2083,10 @@ export default function App() {
           return;
         }
 
-        // No AI summary per search: the match reason shows, and Summarize is one tap away.
+        // No AI summary per search: the instant cited answer shows, and Rewrite with AI is one tap away.
         genSeqRef.current++;
         lm?.stopGeneration();
+        setMicroBrief(null);
         setStreamText("");
         setGenError(null);
         setExplainAsk(false);
@@ -1702,12 +2110,15 @@ export default function App() {
       navigateWithHistory,
       recordRecentQuery,
       searchConsent,
+      maybeWarmupSearchModel,
+      ensureVectorsLoaded,
     ]
   );
 
   const handleExplainPageOrSelection = useCallback(
     (pageNum: number, selectedText: string | null = null) => {
       if (!pdfProxy) return;
+      maybeWarmupSearchModel();
       setSearchError(null);
       setMatches([]);
       setLensMode("explain");
@@ -1722,26 +2133,31 @@ export default function App() {
       setLensOpen(true);
       startStreamingBrief("", pageNum, "explain", selectedText);
     },
-    [pdfProxy, startStreamingBrief]
+    [pdfProxy, startStreamingBrief, maybeWarmupSearchModel]
   );
 
   const handleFindDefinition = useCallback(
     async (originPage: number, selectedText: string) => {
       if (!pdfProxy || !tinyLmRef.current) return;
+      maybeWarmupSearchModel();
       const seq = ++searchSeqRef.current;
+      searchAbortRef.current?.abort();
+      const searchController = new AbortController();
+      searchAbortRef.current = searchController;
       setSearching(true);
       setSearchError(null);
       const conceptQuery = definitionQuery(selectedText);
       try {
+        await ensureVectorsLoaded();
         const found = await tinyLmRef.current.searchHybrid(
           conceptQuery,
           indexedPagesRef.current,
           outlineRef.current,
           pdfProxy.numPages,
           vectorsRef.current,
-          { preferEarlierPages: true, excludePage: originPage }
+          { preferEarlierPages: true, excludePage: originPage, signal: searchController.signal }
         );
-        if (seq !== searchSeqRef.current) return;
+        if (seq !== searchSeqRef.current || searchController.signal.aborted) return;
         if (found.length === 0) {
           handleExplainPageOrSelection(originPage, selectedText);
           return;
@@ -1767,7 +2183,7 @@ export default function App() {
         if (seq === searchSeqRef.current) setSearching(false);
       }
     },
-    [pdfProxy, navigateWithHistory, startStreamingBrief, handleExplainPageOrSelection]
+    [pdfProxy, navigateWithHistory, startStreamingBrief, handleExplainPageOrSelection, maybeWarmupSearchModel]
   );
 
   const handleAskFollowUp = useCallback(
@@ -1783,6 +2199,55 @@ export default function App() {
     [pdfProxy, lensTargetPage, currentPage, matches, activeMatchIdx, startStreamingBrief]
   );
 
+  // Auto-reset 2-tap inline remove confirmation on the start screen
+  useEffect(() => {
+    if (!confirmStartDeleteId) return;
+    const timer = window.setTimeout(() => setConfirmStartDeleteId(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [confirmStartDeleteId]);
+
+  // Debounce live type-ahead preview in the search bar (150ms, zero scroll hijack)
+  useEffect(() => {
+    const trimmed = query.trim();
+    setActiveDropdownIdx(-1);
+    if (trimmed.length < 2) {
+      setDebouncedQuery("");
+      return;
+    }
+    const timer = window.setTimeout(() => setDebouncedQuery(trimmed), 150);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  // Global Paste-to-Open: paste a PDF file or https:// PDF link anywhere outside text inputs
+  const handleOpenRemoteUrlRef = useRef(handleOpenRemoteUrl);
+  handleOpenRemoteUrlRef.current = handleOpenRemoteUrl;
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (isTypingTarget(target) || shortcutsOpen || exportOpen || passwordAsk) return;
+      const items = e.clipboardData?.files;
+      if (items && items.length > 0) {
+        const pdfFile = Array.from(items).find(
+          (f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")
+        );
+        if (pdfFile) {
+          e.preventDefault();
+          void handleOpenLocalFile(pdfFile);
+          return;
+        }
+      }
+      const text = e.clipboardData?.getData("text/plain") || "";
+      const pdfUrl = extractPastedPdfUrl(text);
+      if (pdfUrl) {
+        e.preventDefault();
+        showToast(t("Opening pasted link…"));
+        void handleOpenRemoteUrlRef.current(pdfUrl);
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [shortcutsOpen, exportOpen, passwordAsk, handleOpenLocalFile, showToast]);
+
   // Global keyboard shortcuts for fast reading & navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1796,15 +2261,26 @@ export default function App() {
         const searchHasFocus = target !== null && target === searchInputRef.current;
         if (pdfProxy && !(e.key.toLowerCase() === "f" && searchHasFocus)) {
           e.preventDefault();
-          searchInputRef.current?.focus();
-          searchInputRef.current?.select();
+          if (zenMode) setZenMode(false);
+          window.setTimeout(() => {
+            searchInputRef.current?.focus();
+            searchInputRef.current?.select();
+          }, 0);
         }
+        return;
+      }
+
+      // F3 / Shift+F3 cycles matching pages smoothly from anywhere (even while search input is focused)
+      if (e.key === "F3" && pdfProxy && !dialogOpen && matches.length > 1) {
+        e.preventDefault();
+        selectMatchIndex(activeMatchIdx + (e.shiftKey ? -1 : 1));
         return;
       }
 
       if (!inInput && !dialogOpen && e.key === "/" && pdfProxy) {
         e.preventDefault();
-        searchInputRef.current?.focus();
+        if (zenMode) setZenMode(false);
+        window.setTimeout(() => searchInputRef.current?.focus(), 0);
         return;
       }
 
@@ -1817,8 +2293,13 @@ export default function App() {
           setExportOpen(false);
           return;
         }
+        if (zenMode) {
+          setZenMode(false);
+          return;
+        }
         if (searchFocused) {
           setSearchFocused(false);
+          setActiveDropdownIdx(-1);
           searchInputRef.current?.blur();
           return;
         }
@@ -1875,6 +2356,29 @@ export default function App() {
       if (e.key === "?") {
         e.preventDefault();
         setShortcutsOpen((v) => !v);
+      } else if (e.key === " ") {
+        // Space / Shift+Space smoothly scrolls the PDF viewport even when focus is on a toolbar button
+        e.preventDefault();
+        const step = Math.round(window.innerHeight * 0.82);
+        viewerRef.current?.scrollByViewport(e.shiftKey ? -step : step);
+      } else if (e.key === "PageDown") {
+        e.preventDefault();
+        viewerRef.current?.scrollByViewport(Math.round(window.innerHeight * 0.88));
+      } else if (e.key === "PageUp") {
+        e.preventDefault();
+        viewerRef.current?.scrollByViewport(-Math.round(window.innerHeight * 0.88));
+      } else if (e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        viewerRef.current?.scrollByViewport(180);
+      } else if (e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        viewerRef.current?.scrollByViewport(-180);
+      } else if (e.key === "." && matches.length > 1) {
+        e.preventDefault();
+        selectMatchIndex(activeMatchIdx + 1);
+      } else if (e.key === "," && matches.length > 1) {
+        e.preventDefault();
+        selectMatchIndex(activeMatchIdx - 1);
       } else if (e.key === "ArrowRight" || e.key === "]") {
         e.preventDefault();
         jumpToPage(currentPage + (twoPageSpread && currentPage > 1 ? 2 : 1));
@@ -1890,15 +2394,31 @@ export default function App() {
       } else if (e.key === "0") {
         e.preventDefault();
         handleFitWidth();
+      } else if (e.key === "1") {
+        e.preventDefault();
+        handleFitPage();
       } else if (e.key === "2") {
         e.preventDefault();
         handleToggleSpread();
+      } else if (e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        setZenMode((z) => {
+          const next = !z;
+          if (next) setSidebarOpen(false);
+          return next;
+        });
+      } else if (e.key.toLowerCase() === "m" && lensOpen) {
+        e.preventDefault();
+        setLensToggleSeq((s) => s + 1);
       } else if (e.key.toLowerCase() === "g") {
         e.preventDefault();
-        pageInputRef.current?.focus();
-        pageInputRef.current?.select();
+        if (zenMode) setZenMode(false);
+        window.setTimeout(() => {
+          pageInputRef.current?.focus();
+          pageInputRef.current?.select();
+        }, 0);
       } else if (e.key.toLowerCase() === "h") {
-        if (viewerRef.current?.highlightCurrentSelection("yellow")) {
+        if (viewerRef.current?.highlightCurrentSelection(lastHighlightColor)) {
           e.preventDefault();
         }
       } else if (e.key.toLowerCase() === "b") {
@@ -1906,9 +2426,11 @@ export default function App() {
         togglePinPage(currentPage);
       } else if (e.key.toLowerCase() === "n") {
         e.preventDefault();
+        if (zenMode) setZenMode(false);
         handleOpenNoteComposer(currentPage);
       } else if (e.key.toLowerCase() === "s") {
         e.preventDefault();
+        if (zenMode) setZenMode(false);
         setSidebarOpen((v) => !v);
       } else if (e.key.toLowerCase() === "e") {
         e.preventDefault();
@@ -1921,13 +2443,17 @@ export default function App() {
     pdfProxy,
     shortcutsOpen,
     exportOpen,
+    zenMode,
     searchFocused,
     lensOpen,
     matches.length,
+    activeMatchIdx,
+    selectMatchIndex,
     searchError,
     focusHighlight,
     currentPage,
     twoPageSpread,
+    lastHighlightColor,
     backStack.length,
     forwardStack.length,
     handleGoBack,
@@ -1935,10 +2461,12 @@ export default function App() {
     jumpToPage,
     handleWheelZoom,
     handleFitWidth,
+    handleFitPage,
     handleToggleSpread,
     togglePinPage,
     handleOpenNoteComposer,
     handleExplainPageOrSelection,
+    showToast,
   ]);
 
   // If the user searched while indexing or tiny LM setup was still in flight, auto-retry once ready
@@ -2003,6 +2531,98 @@ export default function App() {
   const showPrintedLabel = Boolean(
     currentPrintedLabel && currentPrintedLabel !== String(currentPage)
   );
+
+  // Document-level Concept & Landmark Map, Live Cross-Chapter Related Pages, Smart Suggestions & Instant Cited Answer
+  const documentMap = useMemo(
+    () =>
+      sidebarOpen || searchFocused
+        ? extractDocumentMap(indexedPages, outline)
+        : { concepts: [], landmarks: [] },
+    [sidebarOpen, searchFocused, indexedPages, outline]
+  );
+
+  const vectorsReady = lmState.phase === "ready";
+  useEffect(() => {
+    if (sidebarOpen && vectorsEvictedRef.current) {
+      void ensureVectorsLoaded();
+    }
+  }, [sidebarOpen, ensureVectorsLoaded]);
+
+  const relatedPages = useMemo(
+    () =>
+      sidebarOpen
+        ? findRelatedPages(currentPage, indexedPages, outline, vectorsRef.current)
+        : [],
+    [sidebarOpen, currentPage, indexedPages, outline, vectorsReady, vectorReloadTick]
+  );
+
+  const smartSuggestions = useMemo(
+    () => (searchFocused ? buildSmartSuggestions(indexedPages, documentMap, lang) : []),
+    [searchFocused, indexedPages, documentMap, lang]
+  );
+
+  const livePreviewHits = useMemo(() => {
+    if (!pdfProxy || !searchFocused || debouncedQuery.length < 2) return [];
+    return buildLiveSearchPreview(
+      debouncedQuery,
+      indexedPagesRef.current,
+      outlineRef.current,
+      pdfProxy.numPages,
+      pageLabelsRef.current,
+      4
+    );
+  }, [pdfProxy, searchFocused, debouncedQuery, indexedPages]);
+
+  const dropdownActions = useMemo(() => {
+    if (query.trim().length >= 2) {
+      return livePreviewHits.map((hit) => ({
+        id: `preview-${hit.page}-${hit.kind}`,
+        run: () => {
+          setSearchFocused(false);
+          setActiveDropdownIdx(-1);
+          searchInputRef.current?.blur();
+          handleJumpToHighlight(hit.page, hit.highlight);
+        },
+      }));
+    }
+    return [
+      ...smartSuggestions.map((s) => ({
+        id: `smart-${s.query}`,
+        run: () => {
+          setQuery(s.query);
+          setSearchFocused(false);
+          setActiveDropdownIdx(-1);
+          runNeuralLocate(s.query);
+        },
+      })),
+      ...recentQueries.map((rq) => ({
+        id: `recent-${rq}`,
+        run: () => {
+          setQuery(rq);
+          setSearchFocused(false);
+          setActiveDropdownIdx(-1);
+          runNeuralLocate(rq);
+        },
+      })),
+    ];
+  }, [query, livePreviewHits, smartSuggestions, recentQueries, handleJumpToHighlight, runNeuralLocate]);
+
+  const extractiveAnswer = useMemo(() => {
+    if (!lensOpen || lensMode === "explain" || matches.length === 0) return null;
+    const effectiveQuery =
+      lensMode === "definition" && definitionTermRef.current
+        ? definitionQuery(definitionTermRef.current)
+        : lastSearchedQuery;
+    if (!effectiveQuery || quotedPhrase(effectiveQuery)) return null;
+    const scorer = tinyLmRef.current?.getSemanticScorer();
+    return buildExtractiveAnswer(
+      effectiveQuery,
+      matches,
+      indexedPages,
+      outline,
+      scorer ? (sent) => scorer(effectiveQuery, sent) : undefined
+    );
+  }, [lensOpen, lensMode, matches, lastSearchedQuery, indexedPages, outline, lmState.phase]);
 
   // Live current chapter/section breadcrumb + remaining pages in section for big textbooks
   const chapterContext = useMemo(() => {
@@ -2105,7 +2725,8 @@ export default function App() {
         }}
       />
 
-      {/* Seamless Single-Row Reader Toolbar */}
+      {/* Seamless Single-Row Reader Toolbar (tucks away in Zen / Focus mode) */}
+      {!(zenMode && pdfProxy && activeMeta) && (
       <header className="z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#e5e5e5] bg-[#ffffff] px-3 dark:border-[#262626] dark:bg-[#161616]">
         {/* Left: Contents toggle + File name + Live Chapter Breadcrumb */}
         <div className="flex items-center gap-2 min-w-0 max-w-[300px]">
@@ -2127,25 +2748,30 @@ export default function App() {
             <p className="truncate text-xs font-medium leading-tight text-[#171717] dark:text-[#ededed]">
               {activeMeta ? activeMeta.fileName : t("PDF Reader")}
             </p>
-            {chapterContext.title && (
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(true)}
-                title={`Current section: ${chapterContext.title}${
-                  chapterContext.pagesLeft !== null
-                    ? ` (${chapterContext.pagesLeft}p left in section)`
-                    : ""
-                } — click to open Table of Contents`}
-                className="flex max-w-full items-center gap-1.5 text-left text-[11px] leading-tight text-[#737373] hover:text-[#2563eb] dark:text-[#8a8a8a] dark:hover:text-[#60a5fa]"
-              >
-                <span className="truncate">{chapterContext.title}</span>
-                {chapterContext.pagesLeft !== null && (
-                  <span className="font-code shrink-0 text-[11px] opacity-75">
-                    · {chapterContext.pagesLeft === 0 ? "end" : `${chapterContext.pagesLeft}p left`}
-                  </span>
-                )}
-              </button>
-            )}
+            {chapterContext.title && (() => {
+              const estMins = estimateReadingMinutes(chapterContext.pagesLeft);
+              const sectionTip =
+                chapterContext.pagesLeft !== null && chapterContext.pagesLeft > 0
+                  ? `${t("Current section: {title}", { title: chapterContext.title })} · ${t("{n}p left", { n: chapterContext.pagesLeft })}${
+                      estMins ? ` (${t("~{n} min left", { n: estMins })})` : ""
+                    }`
+                  : t("Current section: {title}", { title: chapterContext.title });
+              return (
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(true)}
+                  title={sectionTip}
+                  className="flex max-w-full items-center gap-1.5 text-left text-[11px] leading-tight text-[#737373] hover:text-[#2563eb] dark:text-[#8a8a8a] dark:hover:text-[#60a5fa]"
+                >
+                  <span className="truncate">{chapterContext.title}</span>
+                  {chapterContext.pagesLeft !== null && (
+                    <span className="font-code shrink-0 text-[11px] opacity-75">
+                      · {chapterContext.pagesLeft === 0 ? t("End of section") : t("{n}p left", { n: chapterContext.pagesLeft })}
+                    </span>
+                  )}
+                </button>
+              );
+            })()}
           </div>
         </div>
 
@@ -2153,7 +2779,14 @@ export default function App() {
         {pdfProxy && activeMeta ? (
           <div className="flex min-w-0 flex-1 max-w-2xl items-center gap-2">
             <form
-              onSubmit={handleLocatePage}
+              onSubmit={(e) => {
+                if (searchFocused && activeDropdownIdx >= 0 && dropdownActions[activeDropdownIdx]) {
+                  e.preventDefault();
+                  dropdownActions[activeDropdownIdx].run();
+                  return;
+                }
+                handleLocatePage(e);
+              }}
               className="relative flex min-w-0 flex-1 items-center"
             >
               {searching ? (
@@ -2168,10 +2801,30 @@ export default function App() {
                 type="text"
                 value={query}
                 onFocus={() => setSearchFocused(true)}
-                onBlur={() => window.setTimeout(() => setSearchFocused(false), 140)}
+                onBlur={() =>
+                  window.setTimeout(() => {
+                    setSearchFocused(false);
+                    setActiveDropdownIdx(-1);
+                  }, 140)
+                }
+                onKeyDown={(e) => {
+                  if (!searchFocused || dropdownActions.length === 0) return;
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setActiveDropdownIdx((cur) => stepDropdownIndex(cur, 1, dropdownActions.length));
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setActiveDropdownIdx((cur) => stepDropdownIndex(cur, -1, dropdownActions.length));
+                  }
+                }}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("Describe a page… ({keys})", { keys: shortcutLabel("Mod+K", isApplePlatform(typeof navigator === "undefined" ? undefined : navigator)) })}
                 aria-label={t("Ask or describe the page to jump to")}
+                aria-activedescendant={
+                  activeDropdownIdx >= 0 && dropdownActions[activeDropdownIdx]
+                    ? `search-opt-${activeDropdownIdx}`
+                    : undefined
+                }
                 className={`h-8 w-full rounded-lg border border-[#e5e5e5] bg-[#f8f8f8] pl-8 ${isIndexing || lmState.phase === "loading" || lmState.phase === "embedding" ? "pr-8 sm:pr-44" : "pr-8 sm:pr-24"} text-xs text-[#171717] placeholder:text-[#737373] focus:border-[#2563eb] focus:bg-[#ffffff] focus:outline-none dark:border-[#2e2e2e] dark:bg-[#1f1f1f] dark:text-[#ededed] dark:placeholder:text-[#8a8a8a] dark:focus:border-[#60a5fa] dark:focus:bg-[#161616]`}
               />
 
@@ -2185,7 +2838,7 @@ export default function App() {
                   </span>
                 ) : lmState.phase === "loading" ? (
                   <span className="hidden sm:inline font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
-                    {t("Search model {pct}%", { pct: lmState.downloadPct })}
+                    {t("Preparing smart search ({pct}%)…", { pct: lmState.downloadPct })}
                   </span>
                 ) : lmState.phase === "embedding" ? (
                   <span className="hidden sm:inline font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
@@ -2198,6 +2851,7 @@ export default function App() {
                     onClick={() => {
                       cancelPendingSearch();
                       setQuery("");
+                      setDebouncedQuery("");
                       setLastSearchedQuery("");
                       setMatches([]);
                       setSearchError(null);
@@ -2211,47 +2865,135 @@ export default function App() {
                 )}
               </div>
 
-              {/* Recent Searches Dropdown (instant 1-click re-run) */}
-              {searchFocused && recentQueries.length > 0 && !query.trim() && (
-                <div
-                  onMouseDown={(e) => e.preventDefault()}
-                  className="absolute left-0 right-0 top-9 z-40 overflow-hidden rounded-lg border border-[#e5e5e5] bg-[#ffffff] py-1 shadow-lg dark:border-[#2e2e2e] dark:bg-[#1a1a1a]"
-                >
-                  <div className="flex items-center justify-between px-3 py-1 text-[11px] text-[#6b6b6b]">
-                    <span>{t("Recent searches")}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRecentQueries([]);
-                        try {
-                          const docId = activeMetaRef.current?.id;
-                          if (docId) localStorage.removeItem(recentQueriesKey(docId));
-                        } catch {
-                          // ignore
-                        }
-                      }}
-                      className="hover:text-[#171717] dark:hover:text-[#ededed]"
-                    >
-                      {t("Clear")}
-                    </button>
+              {/* Instant Live Preview (while typing) OR Book-Aware Smart Suggestions + Recent Searches */}
+              {searchFocused &&
+                (query.trim().length >= 2
+                  ? livePreviewHits.length > 0
+                  : smartSuggestions.length > 0 || recentQueries.length > 0) && (
+                  <div
+                    role="listbox"
+                    onMouseDown={(e) => e.preventDefault()}
+                    className="absolute left-0 right-0 top-9 z-40 overflow-hidden rounded-lg border border-[#e5e5e5] bg-[#ffffff] py-1 shadow-lg dark:border-[#2e2e2e] dark:bg-[#1a1a1a]"
+                  >
+                    {query.trim().length >= 2 ? (
+                      <>
+                        <div className="flex items-center justify-between px-3 py-1 text-[11px] text-[#6b6b6b]">
+                          <span>{t("Quick jump")}</span>
+                          <span>{t("Enter for full answer")}</span>
+                        </div>
+                        {livePreviewHits.map((hit, idx) => {
+                          const active = idx === activeDropdownIdx;
+                          return (
+                            <button
+                              key={`preview-${hit.page}-${idx}`}
+                              id={`search-opt-${idx}`}
+                              role="option"
+                              aria-selected={active}
+                              type="button"
+                              onMouseEnter={() => setActiveDropdownIdx(idx)}
+                              onClick={() => dropdownActions[idx]?.run()}
+                              className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-xs transition-colors ${
+                                active
+                                  ? "bg-[#eff6ff] text-[#1d4ed8] dark:bg-[#172554]/60 dark:text-[#93c5fd]"
+                                  : "text-[#262626] hover:bg-[#f4f4f4] dark:text-[#e5e5e5] dark:hover:bg-[#242424]"
+                              }`}
+                            >
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate font-medium">{hit.title}</p>
+                                {hit.snippet && hit.snippet !== hit.title && (
+                                  <p className="truncate text-[11px] text-[#737373] dark:text-[#a3a3a3]">
+                                    {hit.snippet}
+                                  </p>
+                                )}
+                              </div>
+                              <span className="font-code shrink-0 text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
+                                {t("p. {n}", { n: hit.page })}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </>
+                    ) : (
+                      <>
+                        {smartSuggestions.length > 0 && (
+                          <div className={recentQueries.length > 0 ? "border-b border-[#eeeeee] pb-1 mb-1 dark:border-[#262626]" : ""}>
+                            <div className="px-3 py-1 text-[11px] text-[#6b6b6b]">
+                              {t("Ask this PDF")}
+                            </div>
+                            {smartSuggestions.map((item, sIdx) => {
+                              const active = sIdx === activeDropdownIdx;
+                              return (
+                                <button
+                                  key={item.query}
+                                  id={`search-opt-${sIdx}`}
+                                  role="option"
+                                  aria-selected={active}
+                                  type="button"
+                                  onMouseEnter={() => setActiveDropdownIdx(sIdx)}
+                                  onClick={() => dropdownActions[sIdx]?.run()}
+                                  className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs transition-colors ${
+                                    active
+                                      ? "bg-[#eff6ff] text-[#1d4ed8] dark:bg-[#172554]/60 dark:text-[#93c5fd]"
+                                      : "text-[#262626] hover:bg-[#f4f4f4] dark:text-[#e5e5e5] dark:hover:bg-[#242424]"
+                                  }`}
+                                >
+                                  <Compass className="h-3 w-3 shrink-0 text-[#2563eb] dark:text-[#60a5fa]" />
+                                  <span className="truncate">{item.query}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {recentQueries.length > 0 && (
+                          <>
+                            <div className="flex items-center justify-between px-3 py-1 text-[11px] text-[#6b6b6b]">
+                              <span>{t("Recent searches")}</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRecentQueries([]);
+                                  try {
+                                    const docId = activeMetaRef.current?.id;
+                                    if (docId) localStorage.removeItem(recentQueriesKey(docId));
+                                  } catch {
+                                    // ignore
+                                  }
+                                }}
+                                className="hover:text-[#171717] dark:hover:text-[#ededed]"
+                              >
+                                {t("Clear")}
+                              </button>
+                            </div>
+                            {recentQueries.map((rq, rIdx) => {
+                              const optIdx = smartSuggestions.length + rIdx;
+                              const active = optIdx === activeDropdownIdx;
+                              return (
+                                <button
+                                  key={rq}
+                                  id={`search-opt-${optIdx}`}
+                                  role="option"
+                                  aria-selected={active}
+                                  type="button"
+                                  onMouseEnter={() => setActiveDropdownIdx(optIdx)}
+                                  onClick={() => dropdownActions[optIdx]?.run()}
+                                  className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs transition-colors ${
+                                    active
+                                      ? "bg-[#eff6ff] text-[#1d4ed8] dark:bg-[#172554]/60 dark:text-[#93c5fd]"
+                                      : "text-[#404040] hover:bg-[#f4f4f4] dark:text-[#d4d4d4] dark:hover:bg-[#242424]"
+                                  }`}
+                                >
+                                  <Clock className="h-3 w-3 shrink-0 text-[#6b6b6b]" />
+                                  <span className="truncate">{rq}</span>
+                                </button>
+                              );
+                            })}
+                          </>
+                        )}
+                      </>
+                    )}
                   </div>
-                  {recentQueries.map((rq) => (
-                    <button
-                      key={rq}
-                      type="button"
-                      onClick={() => {
-                        setQuery(rq);
-                        setSearchFocused(false);
-                        runNeuralLocate(rq);
-                      }}
-                      className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-[#404040] transition-colors hover:bg-[#f4f4f4] dark:text-[#d4d4d4] dark:hover:bg-[#242424]"
-                    >
-                      <Clock className="h-3 w-3 shrink-0 text-[#6b6b6b]" />
-                      <span className="truncate">{rq}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+                )}
             </form>
 
             <button
@@ -2359,8 +3101,8 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={handleFitWidth}
-                title={t("Fit page to width (0)")}
+                onClick={handleCycleFitZoom}
+                title={t("Fit page to width (0) or whole page (1)")}
                 aria-label={t("Zoom {pct}%. Fit page to width", { pct: Math.round(zoom * 100) })}
                 aria-pressed={autoFit}
                 className="hidden md:inline font-code h-7 min-w-11 rounded-md px-1 text-center text-[11px] text-[#525252] transition-colors hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
@@ -2397,6 +3139,19 @@ export default function App() {
                 }`}
               >
                 <Columns2 className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSidebarOpen(false);
+                  setZenMode(true);
+                }}
+                title={t("Focus reading mode (F)")}
+                aria-label={t("Focus reading mode")}
+                className="hidden xl:inline-flex h-8 w-8 items-center justify-center rounded-md text-[#525252] transition-colors hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#ededed]"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
               </button>
 
               <button
@@ -2458,6 +3213,7 @@ export default function App() {
                 { id: "zoom-in", label: t("Zoom in"), onSelect: () => handleWheelZoom(0.15), hideClass: "md:hidden" },
                 { id: "zoom-out", label: t("Zoom out"), onSelect: () => handleWheelZoom(-0.15), hideClass: "md:hidden" },
                 { id: "fit", label: t("Fit page to width"), onSelect: handleFitWidth, hideClass: "md:hidden" },
+                { id: "fit-page", label: t("Fit whole page"), onSelect: handleFitPage, hideClass: "xl:hidden" },
                 { id: "back", label: latestBackPage ? t("Back to p. {n}", { n: latestBackPage }) : t("Back"), onSelect: handleGoBack, disabled: backStack.length === 0, hideClass: "lg:hidden" },
                 { id: "forward", label: t("Forward"), onSelect: handleGoForward, disabled: forwardStack.length === 0, hideClass: "lg:hidden" },
                 {
@@ -2471,6 +3227,15 @@ export default function App() {
                   hideClass: "lg:hidden",
                 },
                 { id: "spread", label: twoPageSpread ? t("Single-page view") : t("Two-page spread"), onSelect: handleToggleSpread, hideClass: "xl:hidden" },
+                {
+                  id: "focus",
+                  label: t("Focus reading mode"),
+                  onSelect: () => {
+                    setSidebarOpen(false);
+                    setZenMode(true);
+                  },
+                  hideClass: "xl:hidden",
+                },
                 { id: "pin", label: isPinned ? t("Unpin this page") : t("Pin this page"), onSelect: () => togglePinPage(currentPage), hideClass: "sm:hidden" },
                 { id: "export", label: t("Export study summary"), onSelect: () => setExportOpen(true), hideClass: "sm:hidden" },
                 ...(darkMode
@@ -2533,9 +3298,29 @@ export default function App() {
           </button>
         </div>
       </header>
+      )}
+
+      {/* Floating Quiet Controls in Zen / Focus Reading Mode */}
+      {zenMode && pdfProxy && activeMeta && (
+        <div className="fixed right-4 top-3 z-30 flex items-center gap-2 rounded-lg border border-[#e0e0e0] bg-[#ffffff]/90 px-2.5 py-1.5 text-xs shadow-md backdrop-blur-md transition-opacity opacity-70 hover:opacity-100 focus-within:opacity-100 dark:border-[#2e2e2e] dark:bg-[#181818]/90">
+          <span className="font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
+            {t("p. {n}", { n: currentPage })} / {pdfProxy.numPages}
+          </span>
+          <span className="h-3 w-px bg-[#e5e5e5] dark:bg-[#333333]" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => setZenMode(false)}
+            aria-label={t("Exit focus mode")}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#171717] hover:text-[#2563eb] dark:text-[#ededed] dark:hover:text-[#60a5fa]"
+          >
+            <Minimize2 className="h-3 w-3" />
+            {t("Exit focus")}
+          </button>
+        </div>
+      )}
 
       {/* Razor-thin Interactive Reading Progress, Highlight & Bookmark Scrubber */}
-      {pdfProxy && activeMeta && (
+      {pdfProxy && activeMeta && !zenMode && (
         <ReadingScrubber
           totalPages={pdfProxy.numPages}
           currentPage={currentPage}
@@ -2571,6 +3356,17 @@ export default function App() {
           activeFileId={activeMeta?.id || null}
           noteDraftRequest={noteDraftRequest}
           highlightNoteRequest={highlightNoteRequest}
+          documentMap={documentMap}
+          relatedPages={relatedPages}
+          mapFocusRequest={mapFocusRequest}
+          onSearchConcept={(term) => {
+            const q =
+              lang === "vi"
+                ? `định nghĩa ${term.toLowerCase()} là gì?`
+                : `what is ${term.toLowerCase()}?`;
+            setQuery(q);
+            runNeuralLocate(q);
+          }}
           onJumpToPage={(page) => {
             if (Math.abs(page - currentPage) >= 2) navigateWithHistory(page);
             else jumpToPage(page);
@@ -2675,6 +3471,7 @@ export default function App() {
             highlightPhrase={viewerHighlightPhrase}
             highlightSeq={highlightSeq}
             savedHighlights={savedHighlights}
+            preferredHighlightColor={lastHighlightColor}
             onVisiblePageChange={handleVisiblePageChange}
             onInternalLinkJump={(targetPage) => navigateWithHistory(targetPage)}
             onWheelZoom={handleWheelZoom}
@@ -2690,6 +3487,10 @@ export default function App() {
             onAutoFitZoom={handleAutoFitZoom}
             onExplainSelection={(page, text) => handleExplainPageOrSelection(page, text)}
             onFindDefinition={(page, text) => handleFindDefinition(page, text)}
+            onSearchSelection={(text) => {
+              setQuery(text);
+              runNeuralLocate(text);
+            }}
           />
         ) : (
           /* Minimal Empty / Drop Screen */
@@ -2803,39 +3604,65 @@ export default function App() {
                   <p className="mb-2 text-xs font-medium text-[#737373] dark:text-[#a3a3a3]">
                     {t("Resume reading")}
                   </p>
-                  <div className="max-h-72 space-y-1 overflow-y-auto">
-                    {recentFiles.map((f) => (
-                      <div key={f.id} className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenRecent(f.id)}
-                        className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-[#eaeaea] dark:hover:bg-[#1e1e1e]"
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <FileText className="h-3.5 w-3.5 shrink-0 text-[#737373]" />
-                          <span className="truncate font-medium text-[#171717] dark:text-[#ededed]">
-                            {f.fileName}
-                          </span>
-                        </span>
-                        <span className="font-code shrink-0 text-[11px] text-[#737373] dark:text-[#a3a3a3]">
-                          {t("p. {n}", { n: f.lastPage })}/{f.pageCount} · {formatBytes(f.fileSize)}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={t("Remove {name} from this browser", { name: f.fileName })}
-                        title={t("Remove from this browser")}
-                        onClick={() => {
-                          if (window.confirm(t("Remove \"{name}\" and its highlights and notes from this browser?", { name: f.fileName }))) {
-                            void handleDeleteRecent(f.id);
-                          }
-                        }}
-                        className="shrink-0 rounded-md p-2 text-[#737373] hover:bg-[#eaeaea] hover:text-[#b91c1c] dark:hover:bg-[#1e1e1e] dark:hover:text-[#fca5a5]"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                      </div>
-                    ))}
+                  <div className="max-h-72 space-y-1.5 overflow-y-auto">
+                    {recentFiles.map((f) => {
+                      const pct = readingProgressPercent(f.lastPage, f.pageCount);
+                      const savedCount =
+                        f.pinnedPages.length +
+                        (f.highlights?.length || 0) +
+                        (f.notes?.length || 0);
+                      const confirming = confirmStartDeleteId === f.id;
+                      return (
+                        <div key={f.id} className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenRecent(f.id)}
+                            className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-lg px-3 py-2 text-left text-xs transition-colors hover:bg-[#eaeaea] dark:hover:bg-[#1e1e1e]"
+                          >
+                            <div className="flex w-full items-center justify-between gap-3">
+                              <span className="flex min-w-0 items-center gap-2">
+                                <FileText className="h-3.5 w-3.5 shrink-0 text-[#737373]" />
+                                <span className="truncate font-medium text-[#171717] dark:text-[#ededed]">
+                                  {f.fileName}
+                                </span>
+                              </span>
+                              <span className="font-code shrink-0 text-[11px] text-[#737373] dark:text-[#a3a3a3]">
+                                {t("p. {n}", { n: f.lastPage })}/{f.pageCount} · {pct}% · {formatBytes(f.fileSize)}
+                                {savedCount > 0 ? ` · ${t("{n} saved", { n: savedCount })}` : ""}
+                              </span>
+                            </div>
+                            <div className="h-0.5 w-full overflow-hidden rounded-full bg-[#e0e0e0] dark:bg-[#2a2a2a]">
+                              <div
+                                className="h-full bg-[#2563eb]/75 dark:bg-[#60a5fa]/75"
+                                style={{ width: `${Math.max(2, pct)}%` }}
+                              />
+                            </div>
+                          </button>
+                          {confirming ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setConfirmStartDeleteId(null);
+                                void handleDeleteRecent(f.id);
+                              }}
+                              className="shrink-0 rounded-md bg-[#dc2626] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#b91c1c]"
+                            >
+                              {t("Remove?")}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              aria-label={t("Remove {name} from this browser", { name: f.fileName })}
+                              title={t("Remove from this browser")}
+                              onClick={() => setConfirmStartDeleteId(f.id)}
+                              className="shrink-0 rounded-md p-2 text-[#737373] hover:bg-[#eaeaea] hover:text-[#b91c1c] dark:hover:bg-[#1e1e1e] dark:hover:text-[#fca5a5]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -2887,14 +3714,18 @@ export default function App() {
           promptLabel={lensPromptLabel}
           targetPage={lensTargetPage}
           jumpBackPage={latestBackPage}
+          toggleMinimizeSeq={lensToggleSeq}
           matches={matches}
           activeMatchIdx={activeMatchIdx}
+          extractiveAnswer={extractiveAnswer}
+          microBrief={microBrief}
           streamText={streamText}
           isStreaming={isStreaming}
           genDownloadPct={genDownloadPct}
           genError={genError}
           error={searchError}
           onSelectMatch={selectMatchIndex}
+          onJumpToCitation={(page, hl) => handleJumpToHighlight(page, hl)}
           onJumpBack={handleGoBack}
           onStop={() => {
             tinyLmRef.current?.stopGeneration();
@@ -2902,8 +3733,18 @@ export default function App() {
           }}
           onRetryGen={handleRetryGen}
           onAskFollowUp={handleAskFollowUp}
+          onAskWholeBook={(q) => {
+            setQuery(q);
+            runNeuralLocate(q);
+          }}
+          onOpenRelatedPages={(page) => {
+            if (page !== currentPage) navigateWithHistory(page);
+            setSidebarOpen(true);
+            setMapFocusRequest({ seq: ++mapFocusSeqRef.current });
+          }}
           onSaveToNotes={(page, content) => handleAddNote(page, content, "lm")}
           onExplainPage={(p) => handleExplainPageOrSelection(p, null)}
+          onRequestAiRewrite={handleRequestAiRewrite}
           modelAsk={explainAsk ? formatModelSize(EXPLAIN_MODEL_BYTES) : null}
           onAcceptModel={handleAcceptExplainModel}
           onDeclineModel={handleDeclineExplainModel}
@@ -2920,6 +3761,7 @@ export default function App() {
             cancelPendingSearch();
             setIsStreaming(false);
             setLensOpen(false);
+            setMicroBrief(null);
             setMatches([]);
             setSearchError(null);
             setGenError(null);
@@ -2927,29 +3769,35 @@ export default function App() {
         />
       )}
 
-      {/* Markdown & PDF Study Summary Export Modal */}
-      {pdfProxy && activeMeta && (
-        <ExportModal
-          open={exportOpen}
-          onClose={() => setExportOpen(false)}
-          meta={activeMeta}
-          outline={outline}
-          indexedPages={indexedPages}
-          pageLabels={pageLabels}
-          activeChapterRange={
-            chapterContext.startPage !== null && chapterContext.endPage !== null
-              ? {
-                  title: chapterContext.title,
-                  startPage: chapterContext.startPage,
-                  endPage: chapterContext.endPage,
-                }
-              : null
-          }
-        />
+      {/* Markdown & PDF Study Summary Export Modal (lazy-loaded on open) */}
+      {exportOpen && pdfProxy && activeMeta && (
+        <Suspense fallback={null}>
+          <ExportModal
+            open={exportOpen}
+            onClose={() => setExportOpen(false)}
+            meta={activeMeta}
+            outline={outline}
+            indexedPages={indexedPages}
+            pageLabels={pageLabels}
+            activeChapterRange={
+              chapterContext.startPage !== null && chapterContext.endPage !== null
+                ? {
+                    title: chapterContext.title,
+                    startPage: chapterContext.startPage,
+                    endPage: chapterContext.endPage,
+                  }
+                : null
+            }
+          />
+        </Suspense>
       )}
 
-      {/* Keyboard Shortcuts Reference Modal (?) */}
-      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      {/* Keyboard Shortcuts Reference Modal (?, lazy-loaded on open) */}
+      {shortcutsOpen && (
+        <Suspense fallback={null}>
+          <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+        </Suspense>
+      )}
       {passwordAsk && (
         <PasswordPrompt
           key={`${passwordAsk.fileName}-${passwordAsk.wrongBefore}`}
@@ -3002,7 +3850,7 @@ export default function App() {
       </div>
 
       {/* Subtle Bottom Colophon + Keyboard Shortcuts Button when reading */}
-      {pdfProxy && activeMeta && (
+      {pdfProxy && activeMeta && !zenMode && (
         <div className="fixed bottom-2.5 right-4 z-10 hidden items-center gap-2.5 text-[11px] md:flex text-[#6b6b6b]/80 dark:text-[#666666]">
           <button
             type="button"

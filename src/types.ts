@@ -20,12 +20,26 @@ export interface PageSignals {
   citationCount: number;
 }
 
+export interface ExtractedPdfTable {
+  id: string;
+  page: number;
+  caption?: string;
+  headers: string[];
+  rows: string[][];
+  bbox: { x: number; y: number; width: number; height: number };
+  confidence: number;
+  numericCellCount: number;
+  surroundingText?: string;
+}
+
 export interface IndexedPage {
   page: number;
   text: string;
   headings: string[];
   captions: string[];
   signals: PageSignals;
+  /** Deterministically reconstructed native PDF tables (borderless, multi-level headers, math/units). */
+  tables?: ExtractedPdfTable[];
   /** Set once the page's text was extracted (blank pages too), so a resumed index skips it. */
   extracted?: boolean;
 }
@@ -100,9 +114,122 @@ export interface StoredPdfRecord {
   vectors?: PageVectorEntry[];
 }
 
+export type MatchRole =
+  | "definition"
+  | "proof"
+  | "example"
+  | "table"
+  | "figure"
+  | "conclusion"
+  | "comparison"
+  | "section"
+  | "semantic";
+
 export interface PageMatch {
   page: number;
   score: number;
   reason: string;
   highlight: string;
+  role?: MatchRole;
+  section?: string;
 }
+
+export type QueryIntent =
+  | "definition"
+  | "comparison"
+  | "cause_how"
+  | "proof"
+  | "example"
+  | "conclusion"
+  | "visual"
+  | "explore";
+
+export interface ExtractiveCitation {
+  page: number;
+  sentence: string;
+  highlight: string;
+  role?: MatchRole;
+  section?: string;
+}
+
+export interface ComparisonSide {
+  label: string;
+  page: number;
+  sentence: string;
+  highlight: string;
+  section?: string;
+}
+
+export interface ExtractiveAnswer {
+  intent: QueryIntent;
+  citations: ExtractiveCitation[];
+  /** Deterministically reconstructed native PDF tables matching the reader's query. */
+  tables?: ExtractedPdfTable[];
+  comparison?: {
+    sideA: ComparisonSide;
+    sideB: ComparisonSide;
+    jointPage?: number;
+  };
+}
+
+export interface RelatedPageItem {
+  page: number;
+  score: number;
+  section: string;
+  sharedTerms: string[];
+  preview: string;
+}
+
+export type LandmarkKind = "definition" | "theorem" | "example" | "visual";
+
+export interface DocumentLandmark {
+  kind: LandmarkKind;
+  title: string;
+  page: number;
+  highlight: string;
+}
+
+export interface ConceptItem {
+  term: string;
+  pageCount: number;
+  firstPage: number;
+}
+
+export interface DocumentMap {
+  concepts: ConceptItem[];
+  landmarks: DocumentLandmark[];
+}
+
+export interface PrerequisiteRef {
+  term: string;
+  page: number;
+  snippet: string;
+  highlight: string;
+  section?: string;
+}
+
+export interface QuizCard {
+  question: string;
+  answer: string;
+  page: number;
+  highlight: string;
+  kind: "definition" | "concept" | "mechanism";
+}
+
+export interface MicroBrief {
+  kind: "page" | "selection" | "followup";
+  headline: string;
+  bullets: ExtractiveCitation[];
+  prerequisites: PrerequisiteRef[];
+  quizCards: QuizCard[];
+  /** Deterministically reconstructed tables relevant to this page brief or follow-up answer. */
+  tables?: ExtractedPdfTable[];
+  /** Auto-inferred retrieval scope ("page", explicit "crossref", or expanded "book"). */
+  scope?: "page" | "crossref" | "book";
+  /** Resolved explicit cross-reference label such as "Table 2" or "Figure 1". */
+  referencedLabel?: string;
+  /** True when the document does not contain reliable evidence to answer the question. */
+  insufficientEvidence?: boolean;
+}
+
+

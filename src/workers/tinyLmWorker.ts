@@ -133,7 +133,7 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
     }
 
     if (msg.type === "generate") {
-      // Mark this request as latest & interrupt any in-flight generation
+      // Mark this request as latest & interrupt any in-flight generation immediately
       const myGenId = ++latestGenId;
       activeStopCriteria?.interrupt();
 
@@ -166,9 +166,10 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
       });
 
       await gen(msg.messages || [], {
-        max_new_tokens: msg.maxNewTokens ?? 90,
+        max_new_tokens: msg.maxNewTokens ?? 92,
         do_sample: false,
-        repetition_penalty: 1.12,
+        repetition_penalty: 1.18,
+        no_repeat_ngram_size: 3,
         streamer,
         stopping_criteria: [stopCriteria],
       });
@@ -176,7 +177,11 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
       if (activeStopCriteria === stopCriteria) {
         activeStopCriteria = null;
       }
-      self.postMessage({ id: msg.id, ok: true, text: fullText.trim() });
+      self.postMessage({
+        id: msg.id,
+        ok: true,
+        text: myGenId === latestGenId ? fullText.trim() : "",
+      });
       return;
     }
   } catch (err) {

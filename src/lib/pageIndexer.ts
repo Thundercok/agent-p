@@ -1,4 +1,5 @@
 import type { IndexedPage, PageSignals } from "../types";
+import { buildPriorityPageOrder } from "./seamlessUx";
 
 export const EMPTY_SIGNALS: PageSignals = {
   hasAbstract: false,
@@ -24,8 +25,8 @@ export function isPageExtracted(p: IndexedPage | undefined): boolean {
 
 /**
  * Extracts every page that is not in `existingPages` yet, a batch at a time, reporting progress
- * and saving a checkpoint every 120 pages. A cached index is only treated as complete when every
- * page was really extracted, so an index interrupted near the end is finished on the next open.
+ * and saving a checkpoint every 120 pages. When `priorityPage` is given, pages radiating outward
+ * from the reader's current position are extracted first so active-chapter search is instant.
  */
 export async function indexPagesProgressively(
   total: number,
@@ -33,7 +34,8 @@ export async function indexPagesProgressively(
   extractPage: (pageNumber: number) => Promise<IndexedPage>,
   onProgress: (indexedCount: number, total: number, pages: IndexedPage[]) => void,
   signal: AbortSignal,
-  onCheckpoint?: (pages: IndexedPage[]) => void
+  onCheckpoint?: (pages: IndexedPage[]) => void,
+  priorityPage?: number
 ): Promise<IndexedPage[]> {
   const pages: IndexedPage[] = Array.from({ length: total }, (_, i) => {
     const cached = existingPages?.[i];
@@ -41,10 +43,11 @@ export async function indexPagesProgressively(
     return { page: i + 1, text: "", headings: [], captions: [], signals: EMPTY_SIGNALS };
   });
 
-  const missingPageNums: number[] = [];
+  const rawMissing: number[] = [];
   for (let p = 1; p <= total; p++) {
-    if (!isPageExtracted(pages[p - 1])) missingPageNums.push(p);
+    if (!isPageExtracted(pages[p - 1])) rawMissing.push(p);
   }
+  const missingPageNums = buildPriorityPageOrder(rawMissing, priorityPage);
   let doneCount = total - missingPageNums.length;
 
   if (missingPageNums.length === 0) {
