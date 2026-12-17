@@ -898,7 +898,7 @@ export function locatePagesLocally(
       for (const re of answerSecRes) {
         if (re.test(p.text)) {
           score += 90;
-          reasons.push(t("Answers for the section you asked about"));
+          if (!firstReason) firstReason = t("Answers for the section you asked about");
         }
       }
     }
