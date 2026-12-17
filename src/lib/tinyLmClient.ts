@@ -25,6 +25,16 @@ import {
 } from "./microBrain";
 import { fnv1aHash, getPageProfile } from "./documentCorpus";
 import { t } from "./i18n";
+import {
+  buildQueryIntelligencePlan,
+  scorePageFacetCoverage,
+} from "./queryIntelligence";
+import {
+  buildDocumentZoneGraph,
+  classifyQueryZoneIntent,
+  evaluatePageZoneCompatibility,
+} from "./documentZones";
+import { resolveQueryAliases } from "./documentGraph";
 
 interface PendingRequest {
   resolve: (data: Record<string, unknown>) => void;
@@ -710,8 +720,34 @@ export class TinyLmClient {
     }
 
     try {
+      const queryIntel = buildQueryIntelligencePlan(
+        query,
+        outline,
+        pages,
+        this.getSemanticScorer()
+      );
+      const zoneIntent = classifyQueryZoneIntent(query);
+      const zoneGraph = zoneIntent.hasStrongZoneIntent
+        ? buildDocumentZoneGraph(outline, options?.pageLabels, totalPages, pages)
+        : null;
+
       const prepared = this.getPreparedQuery(model, query);
+      const aliasRes = resolveQueryAliases(query, pages, outline);
+      const expansionStr = Array.from(
+        new Set([...queryIntel.bridgeTerms, ...queryIntel.docAlignedTerms, ...aliasRes.expandedTerms])
+      )
+        .join(" ")
+        .trim();
+      const expandedQueryText = `${queryIntel.cleanedQuery} ${expansionStr}`.trim();
+      const preparedExpanded =
+        expansionStr.length > 0 ||
+        (queryIntel.cleanedQuery.length >= 3 &&
+          queryIntel.cleanedQuery !== query.toLowerCase())
+          ? this.getPreparedQuery(model, expandedQueryText)
+          : null;
+
       const queryVec = prepared.queryVec;
+      const expVec = preparedExpanded?.queryVec ?? null;
       const dim = flat.dim;
       const data = flat.data;
       const pageIds = flat.pages;
@@ -719,7 +755,8 @@ export class TinyLmClient {
       const inv127 = 1 / 127;
 
       // Single cache-friendly linear scan keeping top-K distinct pages (zero per-chunk wrapper allocs)
-      const TOP_PAGES = lexicalMatches.length === 0 ? 10 : 8;
+      const TOP_PAGES =
+        lexicalMatches.length === 0 || queryIntel.isVagueOrConversational ? 14 : 8;
       const bestPageScores = new Map<number, { idx: number; score: number }>();
       let minTopScore = -Infinity;
       let minTopPage = -1;
@@ -730,7 +767,13 @@ export class TinyLmClient {
         const base = i * dim;
         let dot = 0;
         for (let d = 0; d < dim; d++) dot += queryVec[d] * data[base + d];
-        const biScore = dot * inv127;
+        let biScore = dot * inv127;
+        if (expVec) {
+          let dotExp = 0;
+          for (let d = 0; d < dim; d++) dotExp += expVec[d] * data[base + d];
+          const expScore = dotExp * inv127 * 0.94;
+          if (expScore > biScore) biScore = expScore;
+        }
 
         const existing = bestPageScores.get(pg);
         if (existing) {
@@ -844,12 +887,18 @@ export class TinyLmClient {
         }
       }
 
-      // Adaptive candidate depth: strong lexical+vector consensus needs fewer MaxSim reranks
+      // Adaptive candidate depth: strong lexical+vector consensus needs fewer MaxSim reranks,
+      // while vague/conversational prompts inspect a wider semantic pool.
       const topLexAgreed =
         lexicalMatches.length > 0 &&
         lexicalMatches[0].score >= 70 &&
+        !queryIntel.isVagueOrConversational &&
         topBi.slice(0, 3).some((b) => flat.entries[b.idx].page === lexicalMatches[0].page);
-      const candidateCap = topLexAgreed ? 6 : lexicalMatches.length === 0 ? 12 : 10;
+      const candidateCap = topLexAgreed
+        ? 6
+        : lexicalMatches.length === 0 || queryIntel.isVagueOrConversational
+          ? 14
+          : 10;
 
       let candidates = Array.from(byPage.values()).slice(0, candidateCap);
       if (candidates.length === 0) return lexicalMatches;
@@ -874,7 +923,12 @@ export class TinyLmClient {
       // and DEFER expensive sentence-level `pickPassageAnchor` until AFTER pruning to top 5!
       const scoredCands = candidates.map((cand) => {
         const biNorm = Math.max(0, Math.min(1, cand.biScore));
-        const maxSim = scorePreparedMaxSim(prepared, `${cand.heading} ${cand.text}`);
+        const passage = `${cand.heading} ${cand.text}`;
+        const rawMaxSim = scorePreparedMaxSim(prepared, passage);
+        const expMaxSim = preparedExpanded
+          ? scorePreparedMaxSim(preparedExpanded, passage) * 0.92
+          : 0;
+        const maxSim = Math.max(rawMaxSim, expMaxSim);
         const lexNorm = cand.lexScore > 0 ? cand.lexScore / Math.max(35, maxLex) : 0;
         const rrf =
           (cand.biRank < 50 ? 14 / (4 + cand.biRank) : 0) +
@@ -882,9 +936,34 @@ export class TinyLmClient {
         const earlyBonus = options?.preferEarlierPages
           ? (1 - cand.page / Math.max(1, totalPages)) * 10
           : 0;
+
+        const rawPage = pages[cand.page - 1];
+        let facetBonus = 0;
+        if (queryIntel.facets.length >= 2) {
+          const folded = rawPage
+            ? getPageProfile(rawPage).foldedText
+            : foldKeepingLength(passage.normalize("NFC")).replace(/\s+/g, " ");
+          const fc = scorePageFacetCoverage(folded, queryIntel.facets);
+          if (fc.matchedCount === fc.totalCount) facetBonus = 12;
+          else if (fc.matchedCount >= 2 && fc.coverage >= 0.65) facetBonus = 5;
+        }
+
+        let combinedScore =
+          biNorm * 28 + maxSim * 22 + lexNorm * 32 + rrf + earlyBonus + facetBonus;
+
+        if (zoneGraph && zoneIntent.hasStrongZoneIntent && rawPage) {
+          const compat = evaluatePageZoneCompatibility(rawPage, zoneGraph, zoneIntent);
+          if (
+            !zoneIntent.primaryKinds.includes(compat.effectiveZone) &&
+            compat.multiplier < 0.75
+          ) {
+            combinedScore *= Math.max(0.45, compat.multiplier);
+          }
+        }
+
         return {
           cand,
-          combinedScore: biNorm * 28 + maxSim * 22 + lexNorm * 32 + rrf + earlyBonus,
+          combinedScore,
         };
       });
 
@@ -928,6 +1007,45 @@ export class TinyLmClient {
     } catch {
       return lexicalMatches;
     }
+  }
+
+  /**
+   * Returns top-K semantically closest page numbers from cached Int8 page vectors (<1 ms).
+   * Used to seed book-wide follow-up QA so paraphrased questions with zero shared words still hit.
+   */
+  getTopSemanticPages(
+    query: string,
+    vectors: PageVectorEntry[],
+    limit = 8
+  ): number[] {
+    const model = this.searchModel;
+    if (!model || vectors.length === 0 || !query.trim()) return [];
+    const flat = this.getFlatVectorIndex(model, vectors);
+    if (flat.count === 0) return [];
+    const prepared = this.getPreparedQuery(model, query);
+    const qv = prepared.queryVec;
+    const dim = flat.dim;
+    const data = flat.data;
+    const pages = flat.pages;
+    const inv127 = 1 / 127;
+
+    const bestByPage = new Map<number, number>();
+    for (let i = 0; i < flat.count; i++) {
+      const base = i * dim;
+      let dot = 0;
+      for (let d = 0; d < dim; d++) dot += qv[d] * data[base + d];
+      const sc = dot * inv127;
+      if (sc < 0.24) continue;
+      const pg = pages[i];
+      const prev = bestByPage.get(pg);
+      if (prev === undefined || sc > prev) {
+        bestByPage.set(pg, sc);
+      }
+    }
+    return Array.from(bestByPage.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, limit)
+      .map(([pg]) => pg);
   }
 
   private putHybridCache(key: string, matches: PageMatch[]): void {

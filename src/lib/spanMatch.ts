@@ -101,3 +101,89 @@ export function findHighlightSpans(normSpans: string[], phrase: string): SpanRan
   }
   return null;
 }
+
+function bestUnmaskedCluster(
+  normSpans: string[],
+  words: string[],
+  used: Uint8Array
+): SpanRange | null {
+  const windowSize = Math.min(18, Math.max(2, words.length + 3));
+  const exact = words.slice(0, 3).join(" ");
+  const minNeeded = Math.min(2, words.length);
+  let best: SpanRange | null = null;
+  let bestScore = 0;
+
+  for (let i = 0; i < normSpans.length; i++) {
+    if (used[i] || !normSpans[i]) continue;
+    let combined = "";
+    let tight = "";
+    const endLimit = Math.min(normSpans.length, i + windowSize);
+    for (let j = i; j < endLimit; j++) {
+      if (used[j]) break;
+      if (!normSpans[j]) continue;
+      combined = combined ? `${combined} ${normSpans[j]}` : normSpans[j];
+      tight += normSpans[j];
+      let matched = 0;
+      for (const w of words) if (combined.includes(w) || tight.includes(w)) matched++;
+      if (matched < minNeeded) continue;
+      const coverage = matched / words.length;
+      if (words.length >= 3 && coverage < 0.55) continue;
+      const exactHit = combined.includes(exact) || tight.includes(exact.replace(/ /g, ""));
+      const score = coverage * 10 + (exactHit ? 1.5 : 0) - (j - i + 1) * 0.14;
+      if (score > bestScore) {
+        bestScore = score;
+        best = { start: i, end: j };
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * Finds ALL non-overlapping simultaneous occurrences of `phrase` across a page's normalized spans,
+ * sorted in top-to-bottom reading order. Used by ContinuousPdfViewer to render multiple simultaneous
+ * search matches with a cascading entrance animation.
+ */
+export function findAllHighlightSpans(
+  normSpans: string[],
+  phrase: string,
+  maxMatches = 12
+): SpanRange[] {
+  const words = phraseWords(phrase.trim());
+  if (words.length === 0 || normSpans.length === 0 || maxMatches <= 0) return [];
+
+  if (words.length === 1) {
+    const token = words[0];
+    const minLen = CJK_CHAR.test(token) ? 2 : 3;
+    if (token.length < minLen) return [];
+    const hits: SpanRange[] = [];
+    for (let k = 0; k < normSpans.length && hits.length < maxMatches; k++) {
+      if (normSpans[k] && normSpans[k].includes(token)) {
+        hits.push({ start: k, end: k });
+      }
+    }
+    return hits;
+  }
+
+  const primary = findHighlightSpans(normSpans, phrase);
+  if (!primary) return [];
+
+  const results: SpanRange[] = [primary];
+  const used = new Uint8Array(normSpans.length);
+  const markUsed = (r: SpanRange) => {
+    for (let k = r.start; k <= r.end && k < used.length; k++) used[k] = 1;
+  };
+  markUsed(primary);
+
+  const searchWords = words.length <= 8 ? words : words.slice(0, 6);
+  while (results.length < maxMatches) {
+    const next = bestUnmaskedCluster(normSpans, searchWords, used);
+    if (!next) break;
+    results.push(next);
+    markUsed(next);
+  }
+
+  results.sort((a, b) => a.start - b.start);
+  return results;
+}
+

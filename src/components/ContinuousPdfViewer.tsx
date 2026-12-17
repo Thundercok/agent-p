@@ -9,9 +9,9 @@ import React, {
   useState,
 } from "react";
 import type { PDFDocumentProxy, RenderTask, TextLayer } from "pdfjs-dist";
-import type { HighlightColor, SavedHighlight } from "../types";
+import type { HighlightColor, PageMatch, SavedHighlight } from "../types";
 import { loadPdfjs, resolveDestPage } from "../lib/pdfEngine";
-import { findHighlightSpans, normalizeForMatch } from "../lib/spanMatch";
+import { findAllHighlightSpans, findHighlightSpans, normalizeForMatch, type SpanRange } from "../lib/spanMatch";
 import { ZOOM_MIN } from "../lib/zoom";
 import { effectiveRotation, shouldScrollToMatch } from "../lib/viewerLayout";
 import { SELECTION_MAX_CHARS, clampBarX, pinchStep, selectionVerdict, shouldApplyFit } from "../lib/touchUi";
@@ -35,6 +35,11 @@ interface ContinuousPdfViewerProps {
   highlightPage: number | null;
   highlightPhrase: string;
   highlightSeq: number;
+  focusedHighlightId?: string | null;
+  /** Simultaneous search matches across pages for multi-match highlighting & cascading entrance. */
+  searchMatches?: PageMatch[];
+  /** Active search query used to reveal repeated occurrences on matched pages. */
+  searchQuery?: string;
   savedHighlights: SavedHighlight[];
   preferredHighlightColor?: HighlightColor;
   onVisiblePageChange: (page: number) => void;
@@ -87,19 +92,32 @@ interface PdfPageSlotProps {
   isActiveTarget: boolean;
   highlightPhrase: string;
   highlightSeq: number;
+  focusedHighlightId?: string | null;
+  secondaryPhrases: string[];
+  searchQueryFallback: string;
+  cascadeBaseIndex: number;
+  hasMultiPageMatches: boolean;
   pageHighlights: SavedHighlight[];
   registerNode: (page: number, el: HTMLDivElement | null) => void;
   onInternalLinkJump?: (targetPage: number) => void;
 }
 
 const EMPTY_HIGHLIGHTS: SavedHighlight[] = [];
+const EMPTY_PHRASES: string[] = [];
 const ALL_HL_CLASSES = [
   "pdf-match-span",
+  "pdf-match-span-secondary",
+  "pdf-match-cascade",
+  "pdf-jump-pulse",
   "pdf-hl-yellow",
   "pdf-hl-green",
   "pdf-hl-blue",
   "pdf-hl-rose",
 ];
+
+export function computeCascadeDelayMs(index: number, stepMs = 55, maxDelayMs = 550): number {
+  return Math.min(Math.max(0, index) * stepMs, maxDelayMs);
+}
 
 /**
  * Rejoins soft line-break hyphens from PDF.js TextLayer selections
@@ -137,25 +155,83 @@ function markBestSpanCluster(
   phrase: string,
   cssClass: string,
   highlightId?: string
-): HTMLElement | null {
-  if (!phrase.trim() || spans.length === 0) return null;
+): HTMLElement[] {
+  if (!phrase.trim() || spans.length === 0) return [];
   const hit = findHighlightSpans(normSpans, phrase);
-  if (!hit) return null;
-  let firstMatchEl: HTMLElement | null = null;
+  if (!hit) return [];
+  const matched: HTMLElement[] = [];
   for (let k = hit.start; k <= hit.end; k++) {
     if (!normSpans[k]) continue;
     spans[k].classList.add(cssClass);
     if (highlightId) spans[k].dataset.hlId = highlightId;
-    if (!firstMatchEl) firstMatchEl = spans[k];
+    matched.push(spans[k]);
   }
-  return firstMatchEl;
+  return matched;
+}
+
+function triggerJumpPulse(targetSpans: HTMLElement[]): void {
+  if (targetSpans.length === 0) return;
+  for (const el of targetSpans) {
+    el.classList.remove("pdf-jump-pulse");
+  }
+  // Schedule on next animation frame so CSS restarts the fade-in pulse cleanly even on same-page repeat jumps
+  if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(() => {
+      for (const el of targetSpans) {
+        if (el.isConnected) el.classList.add("pdf-jump-pulse");
+      }
+    });
+  } else {
+    for (const el of targetSpans) {
+      el.classList.add("pdf-jump-pulse");
+    }
+  }
+}
+
+function triggerCascadeEntrance(
+  clusters: HTMLElement[][],
+  baseIndex = 0
+): void {
+  if (clusters.length === 0) return;
+  for (const cluster of clusters) {
+    for (const el of cluster) {
+      el.classList.remove("pdf-match-cascade", "pdf-jump-pulse");
+    }
+  }
+  const apply = () => {
+    for (let i = 0; i < clusters.length; i++) {
+      const delayMs = computeCascadeDelayMs(baseIndex + i);
+      const cluster = clusters[i];
+      for (const el of cluster) {
+        if (!el.isConnected) continue;
+        el.style.setProperty("--match-cascade-delay", `${delayMs}ms`);
+        el.classList.add("pdf-match-cascade");
+      }
+    }
+  };
+  if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(apply);
+  } else {
+    apply();
+  }
+}
+
+function rangesOverlap(a: SpanRange, b: SpanRange): boolean {
+  return a.start <= b.end && b.start <= a.end;
 }
 
 function applyAllHighlights(
   container: HTMLElement,
   activePhrase: string,
+  focusedHighlightId: string | null | undefined,
+  secondaryPhrases: string[],
+  searchQueryFallback: string,
+  cascadeBaseIndex: number,
+  hasMultiPageMatches: boolean,
   pageHighlights: SavedHighlight[],
-  takeScroll: () => boolean
+  takeScroll: () => boolean,
+  takePulse: () => boolean,
+  takeCascade: () => boolean
 ): void {
   // Tagged PDFs wrap text spans in a "markedContent" span; only the text spans themselves count.
   const spans = Array.from(container.querySelectorAll<HTMLElement>("span:not(.markedContent)"));
@@ -163,10 +239,15 @@ function applyAllHighlights(
 
   for (const span of spans) {
     span.classList.remove(...ALL_HL_CLASSES);
+    span.style.removeProperty("--match-cascade-delay");
     delete span.dataset.hlId;
   }
 
-  if (!activePhrase.trim() && pageHighlights.length === 0) return;
+  const hasSearchWork =
+    activePhrase.trim().length > 0 ||
+    secondaryPhrases.length > 0 ||
+    searchQueryFallback.trim().length > 0;
+  if (!hasSearchWork && pageHighlights.length === 0) return;
 
   // Strip line-break hyphens from span text too so de-hyphenated highlights still match cleanly
   const normSpans = spans.map((s) =>
@@ -174,16 +255,87 @@ function applyAllHighlights(
   );
 
   // 1. Apply persistent user highlights (tagged with data-hl-id for direct click popover)
+  let focusedHlSpans: HTMLElement[] = [];
   for (const hl of pageHighlights) {
-    markBestSpanCluster(spans, normSpans, hl.text, `pdf-hl-${hl.color}`, hl.id);
+    const cluster = markBestSpanCluster(spans, normSpans, hl.text, `pdf-hl-${hl.color}`, hl.id);
+    if (focusedHighlightId && hl.id === focusedHighlightId && cluster.length > 0) {
+      focusedHlSpans = cluster;
+    }
   }
 
-  // 2. Apply active search / focus highlight and scroll directly to that passage if off-screen
-  if (activePhrase.trim()) {
-    const firstMatchEl = markBestSpanCluster(spans, normSpans, activePhrase, "pdf-match-span");
+  // 2. Apply primary active match + all simultaneous secondary matches on this page
+  let jumpTargetSpans: HTMLElement[] = focusedHlSpans;
+  const collectedRanges: Array<{ range: SpanRange; primary: boolean }> = [];
+
+  if (focusedHlSpans.length === 0) {
+    if (activePhrase.trim()) {
+      const primaryRange = findHighlightSpans(normSpans, activePhrase);
+      if (primaryRange) {
+        collectedRanges.push({ range: primaryRange, primary: true });
+      }
+    }
+
+    const candidatePhrases: string[] = [];
+    const seenPhrase = new Set<string>();
+    const addCandidate = (p: string) => {
+      const trimmed = p.trim();
+      if (!trimmed) return;
+      const key = trimmed.toLowerCase();
+      if (seenPhrase.has(key)) return;
+      seenPhrase.add(key);
+      candidatePhrases.push(trimmed);
+    };
+    if (activePhrase.trim()) addCandidate(activePhrase);
+    for (const sp of secondaryPhrases) addCandidate(sp);
+    if (searchQueryFallback.trim()) addCandidate(searchQueryFallback);
+
+    for (const phrase of candidatePhrases) {
+      if (collectedRanges.length >= 10) break;
+      const allHits = findAllHighlightSpans(normSpans, phrase, 10);
+      for (const hit of allHits) {
+        if (collectedRanges.length >= 10) break;
+        if (collectedRanges.some((prev) => rangesOverlap(prev.range, hit))) continue;
+        collectedRanges.push({ range: hit, primary: false });
+      }
+    }
+
+    // Sort all rendered match clusters in visual top-to-bottom reading order for cascading entrance
+    collectedRanges.sort((a, b) => a.range.start - b.range.start);
+
+    const renderedClusters: HTMLElement[][] = [];
+    for (const entry of collectedRanges) {
+      const cls = entry.primary ? "pdf-match-span" : "pdf-match-span-secondary";
+      const clusterEls: HTMLElement[] = [];
+      for (let k = entry.range.start; k <= entry.range.end; k++) {
+        if (!normSpans[k]) continue;
+        spans[k].classList.add(cls);
+        clusterEls.push(spans[k]);
+      }
+      if (clusterEls.length > 0) {
+        renderedClusters.push(clusterEls);
+        if (entry.primary && jumpTargetSpans.length === 0) {
+          jumpTargetSpans = clusterEls;
+        }
+      }
+    }
+
+    const isSimultaneousMultiMatch =
+      renderedClusters.length >= 2 || (renderedClusters.length >= 1 && hasMultiPageMatches);
+
+    if (isSimultaneousMultiMatch && takeCascade()) {
+      triggerCascadeEntrance(renderedClusters, cascadeBaseIndex);
+    } else if (jumpTargetSpans.length > 0 && takePulse()) {
+      triggerJumpPulse(jumpTargetSpans);
+    }
+  } else if (takePulse()) {
+    triggerJumpPulse(focusedHlSpans);
+  }
+
+  if (jumpTargetSpans.length > 0) {
+    const firstMatchEl = jumpTargetSpans[0];
     // Ask only once the match is on the page, so an early call (text layer not drawn yet)
     // doesn't use up this jump's scroll.
-    if (firstMatchEl && takeScroll()) {
+    if (takeScroll()) {
       const rect = firstMatchEl.getBoundingClientRect();
       const outOfView = rect.top < 72 || rect.bottom > window.innerHeight - 160;
       if (outOfView) {
@@ -214,6 +366,11 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
     isActiveTarget,
     highlightPhrase,
     highlightSeq,
+    focusedHighlightId,
+    secondaryPhrases,
+    searchQueryFallback,
+    cascadeBaseIndex,
+    hasMultiPageMatches,
     pageHighlights,
     registerNode,
     onInternalLinkJump,
@@ -236,26 +393,61 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
     const highlightRef = useRef<{
       active: boolean;
       phrase: string;
+      focusedHlId: string | null | undefined;
+      secondary: string[];
+      queryFallback: string;
+      cascadeBase: number;
+      multiPage: boolean;
       saved: SavedHighlight[];
     }>({
       active: isActiveTarget,
       phrase: highlightPhrase,
+      focusedHlId: focusedHighlightId,
+      secondary: secondaryPhrases,
+      queryFallback: searchQueryFallback,
+      cascadeBase: cascadeBaseIndex,
+      multiPage: hasMultiPageMatches,
       saved: pageHighlights,
     });
     highlightRef.current = {
       active: isActiveTarget,
       phrase: highlightPhrase,
+      focusedHlId: focusedHighlightId,
+      secondary: secondaryPhrases,
+      queryFallback: searchQueryFallback,
+      cascadeBase: cascadeBaseIndex,
+      multiPage: hasMultiPageMatches,
       saved: pageHighlights,
     };
 
-    // The search jump this page last scrolled to, so a later re-render doesn't scroll again.
+    // The search/highlight jump this page last scrolled, pulsed, or cascaded for, so unrelated re-renders don't replay it.
     const scrolledSeqRef = useRef<number | null>(null);
+    const pulsedSeqRef = useRef<number | null>(null);
+    const cascadedSeqRef = useRef<number | null>(null);
     const seqRef = useRef(highlightSeq);
     seqRef.current = highlightSeq;
     const takeScrollToMatch = useCallback((): boolean => {
-      const { active, phrase } = highlightRef.current;
-      if (!shouldScrollToMatch(scrolledSeqRef.current, seqRef.current, active, phrase)) return false;
+      const { active, phrase, focusedHlId } = highlightRef.current;
+      const effectivePhrase = phrase || (focusedHlId ? focusedHlId : "");
+      if (!shouldScrollToMatch(scrolledSeqRef.current, seqRef.current, active, effectivePhrase)) return false;
       scrolledSeqRef.current = seqRef.current;
+      return true;
+    }, []);
+    const takePulseToMatch = useCallback((): boolean => {
+      const { active, phrase, focusedHlId } = highlightRef.current;
+      const effectivePhrase = phrase || (focusedHlId ? focusedHlId : "");
+      if (!shouldScrollToMatch(pulsedSeqRef.current, seqRef.current, active, effectivePhrase)) return false;
+      pulsedSeqRef.current = seqRef.current;
+      return true;
+    }, []);
+    const takeCascadeToMatches = useCallback((): boolean => {
+      const { active, phrase, secondary, queryFallback } = highlightRef.current;
+      const hasAnySearch =
+        (active && phrase.trim().length > 0) ||
+        secondary.length > 0 ||
+        queryFallback.trim().length > 0;
+      if (!hasAnySearch || cascadedSeqRef.current === seqRef.current) return false;
+      cascadedSeqRef.current = seqRef.current;
       return true;
     }, []);
 
@@ -351,8 +543,15 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
           applyAllHighlights(
             textContainer,
             highlightRef.current.active ? highlightRef.current.phrase : "",
+            highlightRef.current.active ? highlightRef.current.focusedHlId : null,
+            highlightRef.current.secondary,
+            highlightRef.current.queryFallback,
+            highlightRef.current.cascadeBase,
+            highlightRef.current.multiPage,
             highlightRef.current.saved,
-            takeScrollToMatch
+            takeScrollToMatch,
+            takePulseToMatch,
+            takeCascadeToMatches
           );
 
           // Extract both internal TOC/cross-reference links AND safe external http(s) URLs
@@ -461,10 +660,31 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
       applyAllHighlights(
         textLayerRef.current,
         isActiveTarget ? highlightPhrase : "",
+        isActiveTarget ? focusedHighlightId : null,
+        secondaryPhrases,
+        searchQueryFallback,
+        cascadeBaseIndex,
+        hasMultiPageMatches,
         pageHighlights,
-        takeScrollToMatch
+        takeScrollToMatch,
+        takePulseToMatch,
+        takeCascadeToMatches
       );
-    }, [inView, isActiveTarget, highlightPhrase, highlightSeq, pageHighlights, takeScrollToMatch]);
+    }, [
+      inView,
+      isActiveTarget,
+      highlightPhrase,
+      highlightSeq,
+      focusedHighlightId,
+      secondaryPhrases,
+      searchQueryFallback,
+      cascadeBaseIndex,
+      hasMultiPageMatches,
+      pageHighlights,
+      takeScrollToMatch,
+      takePulseToMatch,
+      takeCascadeToMatches,
+    ]);
 
     return (
       <div
@@ -569,6 +789,9 @@ export const ContinuousPdfViewer = forwardRef<
       highlightPage,
       highlightPhrase,
       highlightSeq,
+      focusedHighlightId,
+      searchMatches,
+      searchQuery,
       savedHighlights,
       preferredHighlightColor = "yellow",
       onVisiblePageChange,
@@ -636,6 +859,44 @@ export const ContinuousPdfViewer = forwardRef<
 
     const highlightsByIdRef = useRef(highlightsById);
     highlightsByIdRef.current = highlightsById;
+
+    // Group simultaneous search match phrases by page & compute reading-order cascade offsets
+    const { searchPhrasesByPage, cascadeOffsetByPage, cleanQueryFallback, hasMultiPageMatches } =
+      useMemo(() => {
+        const byPage = new Map<number, string[]>();
+        if (searchMatches && searchMatches.length > 0) {
+          for (const m of searchMatches) {
+            const hl = (m.highlight || "").trim();
+            if (!hl) continue;
+            const list = byPage.get(m.page);
+            if (list) {
+              if (!list.includes(hl)) list.push(hl);
+            } else {
+              byPage.set(m.page, [hl]);
+            }
+          }
+        }
+        const trimmedQ = (searchQuery || "").trim().replace(/^["“”']+|["“”']+$/g, "");
+        const qWords = trimmedQ ? trimmedQ.split(/\s+/) : [];
+        const isFocusedPhrase =
+          trimmedQ.length >= 3 &&
+          qWords.length >= 1 &&
+          qWords.length <= 5 &&
+          !/^(?:what|why|how|which|when|where|who|does|do|is|are|can|could|compare|explain)\b/i.test(
+            trimmedQ
+          );
+        const matchedPageNums = Array.from(byPage.keys()).sort((a, b) => a - b);
+        const offsets = new Map<number, number>();
+        matchedPageNums.forEach((pg, idx) => {
+          offsets.set(pg, idx);
+        });
+        return {
+          searchPhrasesByPage: byPage,
+          cascadeOffsetByPage: offsets,
+          cleanQueryFallback: isFocusedPhrase ? trimmedQ : "",
+          hasMultiPageMatches: matchedPageNums.length >= 2,
+        };
+      }, [searchMatches, searchQuery]);
 
     // Close on-page highlight popover if that highlight was deleted
     useEffect(() => {
@@ -1195,25 +1456,35 @@ export const ContinuousPdfViewer = forwardRef<
               key={row.join("-")}
               className="flex items-start justify-center gap-4"
             >
-              {row.map((pageNum) => (
-                <PdfPageSlot
-                  key={`${pdfProxy.fingerprints[0]}-${pageNum}`}
-                  pdfProxy={pdfProxy}
-                  pageNumber={pageNum}
-                  zoom={zoom}
-                  rotation={rotation}
-                  nightPaper={nightPaper}
-                  inView={visiblePages.has(pageNum)}
-                  fallbackWidth={baseDims.w}
-                  fallbackHeight={baseDims.h}
-                  isActiveTarget={highlightPage === pageNum}
-                  highlightPhrase={highlightPhrase}
-                  highlightSeq={highlightSeq}
-                  pageHighlights={highlightsByPage.get(pageNum) || EMPTY_HIGHLIGHTS}
-                  registerNode={registerNode}
-                  onInternalLinkJump={onInternalLinkJump}
-                />
-              ))}
+              {row.map((pageNum) => {
+                const pageSecondary = searchPhrasesByPage.get(pageNum) || EMPTY_PHRASES;
+                const pageQueryFallback =
+                  highlightPage === pageNum || pageSecondary.length > 0 ? cleanQueryFallback : "";
+                return (
+                  <PdfPageSlot
+                    key={`${pdfProxy.fingerprints[0]}-${pageNum}`}
+                    pdfProxy={pdfProxy}
+                    pageNumber={pageNum}
+                    zoom={zoom}
+                    rotation={rotation}
+                    nightPaper={nightPaper}
+                    inView={visiblePages.has(pageNum)}
+                    fallbackWidth={baseDims.w}
+                    fallbackHeight={baseDims.h}
+                    isActiveTarget={highlightPage === pageNum}
+                    highlightPhrase={highlightPhrase}
+                    highlightSeq={highlightSeq}
+                    focusedHighlightId={highlightPage === pageNum ? focusedHighlightId : null}
+                    secondaryPhrases={pageSecondary}
+                    searchQueryFallback={pageQueryFallback}
+                    cascadeBaseIndex={cascadeOffsetByPage.get(pageNum) ?? 0}
+                    hasMultiPageMatches={hasMultiPageMatches}
+                    pageHighlights={highlightsByPage.get(pageNum) || EMPTY_HIGHLIGHTS}
+                    registerNode={registerNode}
+                    onInternalLinkJump={onInternalLinkJump}
+                  />
+                );
+              })}
             </div>
           ))}
         </div>

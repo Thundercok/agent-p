@@ -1,12 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useFocusTrap } from "../lib/useFocusTrap";
-import { Check, Copy, Download, FileCode2, FileText, X } from "lucide-react";
+import { Check, Copy, Download, FileCode2, FileSpreadsheet, FileText, X } from "lucide-react";
 import type { HighlightColor, IndexedPage, OutlineItem, StoredPdfMeta } from "../types";
 import { exportRange } from "../lib/pageRangeInput";
 import {
+  buildStudyCsv,
   buildStudyMarkdown,
+  buildStudyPlainText,
+  downloadStudyCsv,
   downloadStudyMarkdown,
   downloadStudyPdf,
+  downloadStudyPlainText,
   type ExportOptions,
 } from "../lib/studyExporter";
 import { t, tk, useLang } from "../lib/i18n";
@@ -52,6 +56,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [copied, setCopied] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfError, setPdfError] = useState("");
+  const [previewFormat, setPreviewFormat] = useState<"md" | "txt" | "csv">("md");
 
   // Sync default page range when switching documents
   useEffect(() => {
@@ -98,19 +103,25 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     (options.includeHighlights ? hlCount : 0) +
     (options.includeNotes ? noteCount : 0);
 
-  const previewMarkdown = useMemo(() => {
+  const previewText = useMemo(() => {
     if (!open) return "";
+    if (previewFormat === "csv") {
+      return buildStudyCsv(meta, outline, indexedPages, pageLabels, effectiveOptions).replace(/^\uFEFF/, "");
+    }
+    if (previewFormat === "txt") {
+      return buildStudyPlainText(meta, outline, indexedPages, pageLabels, effectiveOptions);
+    }
     return buildStudyMarkdown(meta, outline, indexedPages, pageLabels, effectiveOptions);
-  }, [open, meta, outline, indexedPages, pageLabels, effectiveOptions]);
+  }, [open, previewFormat, meta, outline, indexedPages, pageLabels, effectiveOptions]);
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   useFocusTrap(dialogRef, open);
 
   if (!open) return null;
 
-  const handleCopyMarkdown = () => {
+  const handleCopyPreview = () => {
     navigator.clipboard
-      ?.writeText(previewMarkdown)
+      ?.writeText(previewText)
       .then(() => {
         setCopied(true);
         window.setTimeout(() => setCopied(false), 1600);
@@ -272,15 +283,44 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           )}
         </div>
 
-        {/* Live Markdown Preview */}
-        <div className="flex-1 overflow-y-auto bg-[#fafafa] px-4 py-3 dark:bg-[#111111]">
+        {/* Format Preview Switcher */}
+        <div className="flex items-center justify-between gap-2 border-b border-[#eeeeee] bg-[#ffffff] px-4 py-2 dark:border-[#262626] dark:bg-[#16181d]">
+          <span className="text-[11px] font-medium text-[#71717a] dark:text-[#a1a1aa]">
+            {t("Preview format")}
+          </span>
+          <div className="inline-flex items-center rounded-md border border-[#e4e4e7] bg-[#f4f4f5] p-0.5 text-[11px] dark:border-[#27272a] dark:bg-[#20232b]">
+            {(
+              [
+                { id: "md", label: t("Markdown") },
+                { id: "txt", label: t("Plain text") },
+                { id: "csv", label: t("CSV") },
+              ] as const
+            ).map((fmt) => (
+              <button
+                key={fmt.id}
+                type="button"
+                onClick={() => setPreviewFormat(fmt.id)}
+                className={`rounded px-2 py-0.5 transition-colors ${
+                  previewFormat === fmt.id
+                    ? "bg-[#ffffff] font-medium text-[#18181b] shadow-xs dark:bg-[#2c303a] dark:text-[#f4f4f5]"
+                    : "text-[#71717a] hover:text-[#18181b] dark:text-[#a1a1aa] dark:hover:text-[#f4f4f5]"
+                }`}
+              >
+                {fmt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Live Format Preview */}
+        <div className="flex-1 overflow-y-auto bg-[#fafafa] px-4 py-3 dark:bg-[#111216]">
           {selectedItemCount === 0 ? (
             <div className="py-10 text-center text-xs text-[#737373] dark:text-[#a3a3a3]">
               {t("No pinned pages, highlights, or notes match this selection. Select text on any page and choose a color to highlight it, tap the pin button in the toolbar to pin a page, or use Add note in the contents panel. On a keyboard, B pins and N adds a note.")}
             </div>
           ) : (
             <pre className="font-code whitespace-pre-wrap break-words text-[11px] leading-relaxed text-[#333333] dark:text-[#d4d4d4]">
-              {previewMarkdown}
+              {previewText}
             </pre>
           )}
         </div>
@@ -295,24 +335,48 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           <button
             type="button"
             disabled={selectedItemCount === 0}
-            onClick={handleCopyMarkdown}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#e5e5e5] bg-[#ffffff] px-3 text-xs font-medium text-[#404040] transition-colors hover:bg-[#f5f5f5] disabled:opacity-40 dark:border-[#2e2e2e] dark:bg-[#1c1c1c] dark:text-[#d4d4d4] dark:hover:bg-[#262626]"
+            onClick={handleCopyPreview}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e4e4e7] bg-[#ffffff] px-3 text-xs font-medium text-[#3f3f46] transition-colors hover:bg-[#f4f4f5] disabled:opacity-40 dark:border-[#27272a] dark:bg-[#1d1f26] dark:text-[#d4d4d8] dark:hover:bg-[#252831]"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-[#16a34a]" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? t("Copied") : t("Copy Markdown")}
+            {copied ? t("Copied") : t("Copy")}
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               disabled={selectedItemCount === 0}
               onClick={() =>
                 downloadStudyMarkdown(meta, outline, indexedPages, pageLabels, effectiveOptions)
               }
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#d4d4d4] bg-[#ffffff] px-3 text-xs font-medium text-[#171717] transition-colors hover:bg-[#f5f5f5] disabled:opacity-40 dark:border-[#333333] dark:bg-[#222222] dark:text-[#ededed] dark:hover:bg-[#2d2d2d]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#d4d4d8] bg-[#ffffff] px-2.5 text-xs font-medium text-[#18181b] transition-colors hover:bg-[#f4f4f5] disabled:opacity-40 dark:border-[#333640] dark:bg-[#22252d] dark:text-[#f4f4f5] dark:hover:bg-[#2c303a]"
             >
               <FileCode2 className="h-3.5 w-3.5" />
               {t("Download .md")}
+            </button>
+
+            <button
+              type="button"
+              disabled={selectedItemCount === 0}
+              onClick={() =>
+                downloadStudyPlainText(meta, outline, indexedPages, pageLabels, effectiveOptions)
+              }
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#d4d4d8] bg-[#ffffff] px-2.5 text-xs font-medium text-[#18181b] transition-colors hover:bg-[#f4f4f5] disabled:opacity-40 dark:border-[#333640] dark:bg-[#22252d] dark:text-[#f4f4f5] dark:hover:bg-[#2c303a]"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              {t("Download .txt")}
+            </button>
+
+            <button
+              type="button"
+              disabled={selectedItemCount === 0}
+              onClick={() =>
+                downloadStudyCsv(meta, outline, indexedPages, pageLabels, effectiveOptions)
+              }
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#d4d4d8] bg-[#ffffff] px-2.5 text-xs font-medium text-[#18181b] transition-colors hover:bg-[#f4f4f5] disabled:opacity-40 dark:border-[#333640] dark:bg-[#22252d] dark:text-[#f4f4f5] dark:hover:bg-[#2c303a]"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              {t("Download .csv")}
             </button>
 
             <button
@@ -325,10 +389,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   .catch(() => setPdfError(t("Couldn't make the PDF. Try Download .md instead.")))
                   .finally(() => setPdfBusy(false));
               }}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#171717] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#333333] disabled:opacity-40 dark:bg-[#ededed] dark:text-[#111111] dark:hover:bg-[#d4d4d4]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#18181b] px-3 text-xs font-medium text-white transition-colors hover:bg-[#27272a] disabled:opacity-40 dark:bg-[#f4f4f5] dark:text-[#111216] dark:hover:bg-[#d4d4d8]"
             >
               <Download className="h-3.5 w-3.5" />
-              <FileText className="h-3.5 w-3.5" />
               {pdfBusy ? t("Preparing PDF…") : t("Download .pdf")}
             </button>
           </div>

@@ -301,6 +301,18 @@ export function buildStudyMarkdown(
   return lines.join("\n");
 }
 
+function triggerBlobDownload(content: string, mimeType: string, fileName: string): void {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function downloadStudyMarkdown(
   meta: StoredPdfMeta,
   outline: OutlineItem[],
@@ -309,15 +321,169 @@ export function downloadStudyMarkdown(
   options: ExportOptions
 ): void {
   const md = buildStudyMarkdown(meta, outline, indexedPages, pageLabels, options);
-  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${cleanFileSlug(meta.fileName)}-summary.md`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  triggerBlobDownload(md, "text/markdown;charset=utf-8", `${cleanFileSlug(meta.fileName)}-summary.md`);
+}
+
+function escapeCsvCell(value: string): string {
+  const clean = value.replace(/\r\n?/g, "\n");
+  if (/[",\n]/.test(clean)) {
+    return `"${clean.replace(/"/g, '""')}"`;
+  }
+  return clean;
+}
+
+export function buildStudyCsv(
+  meta: StoredPdfMeta,
+  outline: OutlineItem[],
+  indexedPages: IndexedPage[],
+  pageLabels: string[],
+  options: ExportOptions
+): string {
+  const { bundles } = buildBundles(meta, outline, indexedPages, pageLabels, options);
+  const header = [
+    t("Type"),
+    t("Page"),
+    t("Printed page"),
+    t("Section"),
+    t("Color"),
+    t("Text"),
+    t("Note"),
+    t("Created"),
+  ];
+  const rows: string[][] = [header];
+
+  for (const b of bundles) {
+    if (b.pinned) {
+      rows.push([
+        t("Pinned"),
+        String(b.page),
+        b.printedLabel,
+        b.sectionTitle,
+        "",
+        b.excerpt,
+        "",
+        "",
+      ]);
+    }
+    for (const hl of b.highlights) {
+      rows.push([
+        t("Highlight"),
+        String(b.page),
+        b.printedLabel,
+        b.sectionTitle,
+        t(COLOR_LABELS[hl.color]),
+        hl.text.replace(/\s+/g, " ").trim(),
+        (hl.note || "").trim(),
+        hl.createdAt ? localDateStamp(new Date(hl.createdAt)) : "",
+      ]);
+    }
+    for (const note of b.notes) {
+      rows.push([
+        note.source === "lm" ? t("On-device AI") : t("Note"),
+        String(b.page),
+        b.printedLabel,
+        b.sectionTitle,
+        "",
+        "",
+        note.content.trim(),
+        note.createdAt ? localDateStamp(new Date(note.createdAt)) : "",
+      ]);
+    }
+  }
+
+  return "\uFEFF" + rows.map((r) => r.map(escapeCsvCell).join(",")).join("\r\n");
+}
+
+export function downloadStudyCsv(
+  meta: StoredPdfMeta,
+  outline: OutlineItem[],
+  indexedPages: IndexedPage[],
+  pageLabels: string[],
+  options: ExportOptions
+): void {
+  const csv = buildStudyCsv(meta, outline, indexedPages, pageLabels, options);
+  triggerBlobDownload(csv, "text/csv;charset=utf-8", `${cleanFileSlug(meta.fileName)}-summary.csv`);
+}
+
+export function buildStudyPlainText(
+  meta: StoredPdfMeta,
+  outline: OutlineItem[],
+  indexedPages: IndexedPage[],
+  pageLabels: string[],
+  options: ExportOptions
+): string {
+  const { bundles, pinCount, hlCount, noteCount } = buildBundles(
+    meta,
+    outline,
+    indexedPages,
+    pageLabels,
+    options
+  );
+  const title = meta.fileName.replace(/\.pdf$/i, "");
+  const dateStr = localDateStamp(new Date());
+  const hasRange =
+    (options.pageFrom && options.pageFrom > 1) ||
+    (options.pageTo && options.pageTo < meta.pageCount);
+  const scopeNote = hasRange
+    ? " | " + t("Pages {from}–{to}", { from: options.pageFrom ?? 1, to: options.pageTo ?? meta.pageCount })
+    : "";
+
+  const lines: string[] = [
+    `${title} — ${t("Study Summary")}`,
+    "=".repeat(Math.min(72, Math.max(24, title.length + 16))),
+    `${t("Source:")} ${meta.fileName} (${tn(meta.pageCount, "{n} page", "{n} pages")}${scopeNote})`,
+    `${t("Exported:")} ${dateStr}`,
+    `${t("Contents:")} ${tn(pinCount, "{n} pinned page", "{n} pinned pages")} | ${tn(hlCount, "{n} highlight", "{n} highlights")} | ${tn(noteCount, "{n} note", "{n} notes")}`,
+    "",
+  ];
+
+  if (bundles.length === 0) {
+    lines.push(t("No pinned pages, highlights, or notes selected for export."));
+    return lines.join("\n");
+  }
+
+  let lastSection = "";
+  for (const b of bundles) {
+    if (b.sectionTitle && b.sectionTitle !== lastSection) {
+      lines.push(b.sectionTitle.toUpperCase());
+      lines.push("-".repeat(Math.min(60, Math.max(12, b.sectionTitle.length))));
+      lastSection = b.sectionTitle;
+    }
+
+    const pageTag = b.printedLabel
+      ? t("Page {n} (Book p.{label})", { n: b.page, label: b.printedLabel })
+      : t("Page {n}", { n: b.page });
+    lines.push(b.pinned ? `[${pageTag} · ${t("Pinned")}]` : `[${pageTag}]`);
+
+    if (b.pinned && b.excerpt) {
+      lines.push(`  ${t("Page excerpt:")} ${b.excerpt}`);
+    }
+    for (const hl of b.highlights) {
+      lines.push(`  "${hl.text.replace(/\s+/g, " ").trim()}" (${t(COLOR_LABELS[hl.color])})`);
+      if (hl.note && hl.note.trim()) {
+        lines.push(`    ${t("Note:")} ${hl.note.trim()}`);
+      }
+    }
+    for (const note of b.notes) {
+      const prefix = note.source === "lm" ? `[${t("On-device AI")}] ` : `${t("Note:")} `;
+      lines.push(`  - ${prefix}${note.content.trim()}`);
+    }
+    lines.push("");
+  }
+
+  lines.push(`${t("Exported from PDF Reader")} · Huynh Nhat Huy`);
+  return lines.join("\n");
+}
+
+export function downloadStudyPlainText(
+  meta: StoredPdfMeta,
+  outline: OutlineItem[],
+  indexedPages: IndexedPage[],
+  pageLabels: string[],
+  options: ExportOptions
+): void {
+  const txt = buildStudyPlainText(meta, outline, indexedPages, pageLabels, options);
+  triggerBlobDownload(txt, "text/plain;charset=utf-8", `${cleanFileSlug(meta.fileName)}-summary.txt`);
 }
 
 /** Lays out the study summary; jsPDF is passed in so the library loads only when exporting. */

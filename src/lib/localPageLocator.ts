@@ -1,4 +1,4 @@
-import type { IndexedPage, OutlineItem, PageMatch } from "../types";
+import type { IndexedPage, MatchRole, OutlineItem, PageMatch } from "../types";
 import { t, tk } from "./i18n";
 import {
   classifyMatchRole,
@@ -8,6 +8,19 @@ import {
   sectionTitleForPage,
 } from "./extractiveAnswer";
 import { foldText, getIncrementalBm25, getPageProfile } from "./documentCorpus";
+import {
+  buildDocumentZoneGraph,
+  classifyQueryZoneIntent,
+  evaluatePageZoneCompatibility,
+  type ZoneCompatibilityResult,
+} from "./documentZones";
+import {
+  buildQueryIntelligencePlan,
+  scorePageFacetCoverage,
+} from "./queryIntelligence";
+import { expandViaDocumentGraph, resolveQueryAliases } from "./documentGraph";
+import { rerankCandidatePagesByPassage } from "./precisionQa";
+import { repairQueryTyposAgainstDocument } from "./deepReasoning";
 
 const CAPTION_KIND_LABEL: Record<string, string> = {
   table: tk("Table {n}"),
@@ -623,16 +636,77 @@ export interface LocatePagesOptions {
  * "page" / "trang" in front, so ordinary words such as "pi" or "pill" are searched, not read as
  * "p" + a Roman page label.
  */
-const PAGE_REF_RE = /^(?:(?:p\.|page|trang)\s*|p\s+)([0-9]+|[ivxlcdm]+)$/;
+const PAGE_REF_RE = /^(?:(?:p\.|page|trang)\s*|p\s+)([0-9]+|[ivxlcdm]+|[a-z]{1,3}-?[0-9]+)$/;
+const PRINTED_LABEL_RE = /^[a-z]{1,3}-?[0-9]+$/;
 
 /** True when the query only names a page or an end of the document (no text search needed). */
-export function isPageJumpQuery(rawQuery: string): boolean {
+export function isPageJumpQuery(rawQuery: string, pageLabels?: string[]): boolean {
   const q = normalize(rawQuery.trim()).replace(/\s+/g, " ");
-  return (
+  if (
     PAGE_REF_RE.test(q) ||
     /^p?[0-9]+$/.test(q) ||
     /^(?:last page|end|trang ?cuoi|first page|cover|title page|trang ?dau|bia)$/.test(q)
-  );
+  ) {
+    return true;
+  }
+  if (pageLabels && pageLabels.length > 0 && PRINTED_LABEL_RE.test(q)) {
+    return pageLabels.some((l) => l.toLowerCase() === q);
+  }
+  return false;
+}
+
+/**
+ * Convenience helper powered by the generalized DocumentZoneGraph: returns the first
+ * detected `answers` zone range (if any) without text extraction.
+ */
+export function findAnswerKeyPageRange(
+  outline: OutlineItem[],
+  pageLabels: string[] | undefined,
+  totalPages: number
+): { start: number; end: number } | null {
+  if (totalPages <= 0) return null;
+  const graph = buildDocumentZoneGraph(outline, pageLabels, totalPages);
+  const answerZones = graph.zonesOfKind("answers");
+  if (answerZones.length === 0) return null;
+  return {
+    start: answerZones[0].startPage,
+    end: answerZones[answerZones.length - 1].endPage,
+  };
+}
+
+export interface ExerciseAnswerQuery {
+  sections: string[];
+  chapters: string[];
+  problemNum?: string;
+  wantsAnswers: boolean;
+}
+
+/**
+ * Convenience helper powered by `classifyQueryZoneIntent`: returns parsed section/chapter
+ * locators when the user asks for exercise answers/solutions (and null for worked examples).
+ */
+export function detectExerciseAnswerQuery(rawQuery: string): ExerciseAnswerQuery | null {
+  const intent = classifyQueryZoneIntent(rawQuery);
+  const wantsAnswers = intent.primaryKinds[0] === "answers";
+  const wantsExercises = intent.primaryKinds[0] === "exercises";
+  if (!wantsAnswers && !wantsExercises) return null;
+
+  const sections: string[] = [];
+  const chapters: string[] = [];
+  for (const loc of intent.locators) {
+    if (loc.kind === "section") {
+      if (loc.minor !== null) sections.push(loc.raw);
+      else chapters.push(loc.raw);
+    }
+  }
+  if (sections.length === 0 && chapters.length === 0) return null;
+
+  return {
+    sections,
+    chapters,
+    problemNum: intent.problemNum,
+    wantsAnswers,
+  };
 }
 
 /**
@@ -696,10 +770,18 @@ function locatePagesCore(
   const cleanQueryText = query.replace(/["“”]/g, " ").replace(/\s+/g, " ").trim();
   const normQ = normalize(cleanQueryText);
 
-  // 0. Instant positional shortcuts ("last page", "first page", "p. 42", "trang 42", or Roman label "iv")
+  // 0. Instant positional shortcuts ("last page", "first page", "p. 42", "trang 42", "A75", or Roman label "iv")
   const directPage = normQ.match(PAGE_REF_RE) || normQ.match(/^p?([0-9]+)$/);
-  if (directPage) {
-    const token = directPage[1];
+  const directLabelOnly =
+    !directPage &&
+    pageLabels &&
+    pageLabels.length === totalPages &&
+    PRINTED_LABEL_RE.test(normQ) &&
+    pageLabels.some((l) => l.toLowerCase() === normQ)
+      ? normQ
+      : null;
+  if (directPage || directLabelOnly) {
+    const token = directPage ? directPage[1] : directLabelOnly!;
     const results: PageMatch[] = [];
     // Check printed book page label first if it differs from physical PDF page
     if (pageLabels && pageLabels.length === totalPages) {
@@ -777,13 +859,18 @@ function locatePagesCore(
     }
   }
 
-  // Expand query with bilingual EN<->VI bridge, conceptual synonyms & fired structural intents
+  // Expand query with bilingual EN<->VI bridge, conceptual synonyms, everyday-to-academic
+  // concept bridges, document-adaptive vocabulary alignment & fired structural intents.
   const firedIntents = INTENT_RULES.filter((rule) => rule.triggers.test(normQ));
   const rawTokens = tokenize(query);
   const expandedTokens = [...rawTokens];
   const parsedComparison = parseComparisonQuery(query);
   const compTermsA = parsedComparison ? contentTerms(parsedComparison.sideA) : [];
   const compTermsB = parsedComparison ? contentTerms(parsedComparison.sideB) : [];
+
+  const queryIntel = buildQueryIntelligencePlan(cleanQueryText, outline, workingPages);
+  const relTermsA = queryIntel.relational ? contentTerms(queryIntel.relational.entityA) : [];
+  const relTermsB = queryIntel.relational ? contentTerms(queryIntel.relational.entityB) : [];
 
   for (const [pattern, additions] of CROSS_LINGUAL_BRIDGE) {
     if (pattern.test(normQ)) {
@@ -798,9 +885,51 @@ function locatePagesCore(
   for (const intent of firedIntents) {
     expandedTokens.push(...intent.synonymTerms);
   }
+  if (queryIntel.bridgeTerms.length > 0) {
+    expandedTokens.push(...queryIntel.bridgeTerms);
+  }
+  if (queryIntel.docAlignedTerms.length > 0) {
+    expandedTokens.push(...queryIntel.docAlignedTerms);
+  }
+
+  // Bidirectional Document Acronym / Alias & Knowledge-Graph Expansion
+  // e.g. searching "RAG" expands to "retrieval augmented generation" (and vice versa) using THIS PDF's aliases.
+  const aliasResolution =
+    exactPhrases.length === 0 && !options?.lightweight
+      ? resolveQueryAliases(cleanQueryText, workingPages, outline)
+      : { expandedTerms: [], resolvedAliases: [] };
+  if (aliasResolution.expandedTerms.length > 0) {
+    expandedTokens.push(...aliasResolution.expandedTerms);
+  }
+  const graphNeighbors =
+    exactPhrases.length === 0 && !options?.lightweight && (queryIntel.isVagueOrConversational || rawTokens.length <= 3)
+      ? expandViaDocumentGraph(
+          [...rawTokens, ...aliasResolution.expandedTerms],
+          workingPages,
+          outline,
+          4
+        )
+      : [];
+  if (graphNeighbors.length > 0) {
+    expandedTokens.push(...graphNeighbors);
+  }
+
+  // Document-Adaptive Typo Self-Repair: if any query word completely misses this PDF's vocabulary
+  // (e.g. "tranformer architecure" or "deadlok"), repair it against THIS PDF's own BM25 stems.
+  const typoRepair =
+    exactPhrases.length === 0 && !options?.lightweight
+      ? repairQueryTyposAgainstDocument(rawTokens, workingPages, stemmedTokens, stemToken)
+      : { repairedTokens: [], corrections: [] };
+  if (typoRepair.repairedTokens.length > 0) {
+    expandedTokens.push(...typoRepair.repairedTokens);
+  }
 
   const queryStems = Array.from(new Set(expandedTokens.map(stemToken)));
-  const coreStems = Array.from(new Set(rawTokens.map(stemToken)));
+  const coreStems = Array.from(
+    new Set(
+      [...rawTokens, ...aliasResolution.expandedTerms, ...typoRepair.repairedTokens].map(stemToken)
+    )
+  );
   const queryIntent = classifyQueryIntent(query);
 
   // Detect explicit numbered references: "chapter 6", "section 3.2", "table 2", "figure 1"
@@ -811,23 +940,62 @@ function locatePagesCore(
     if (cm[1]) chapterNums.push(cm[1]);
   }
 
-  // "odd number questions for 4.3", "answers 4.3", "đáp án 4.3": a bare dotted number plus an
-  // answers word means the "Section 4.3 (page …)" block inside the answers appendix.
-  const answerSecs: string[] = [];
-  if (/\b(?:answers?|solutions?|odd|even|exercises?|questions?|problems?|dap an|loi giai|bai tap|dap so)\b/.test(normQ)) {
-    const secRe = /(?:^|[^\d.])(\d{1,2}\.\d{1,2})(?![\d]|\.\d)/g;
-    let sm: RegExpExecArray | null;
-    while ((sm = secRe.exec(normQ)) !== null) answerSecs.push(sm[1]);
-    for (const n of chapterNums) if (n.includes(".")) answerSecs.push(n);
-  }
-  const answerSecRes = Array.from(new Set(answerSecs)).map(
-    (n) => new RegExp(`(?:^|\\n|\\s)(?:(?:section|sec\\.?|muc)\\s*${n.replace(/\./g, "\\.")}\\s*\\(\\s*(?:pages?|trang)\\b|${n.replace(/\./g, "\\.")}\\s+(?:section\\s+)?(?:exercises?|problems?|review|bai tap)\\b)`, "i")
-  );
+  // Generalized Document-Zone Intelligence:
+  // Partitions ANY PDF into structural zones (front_matter, toc, body, worked_examples, exercises,
+  // answers, appendix, glossary, references, index) and evaluates every page via the continuous
+  // Zone-Intent Compatibility Matrix instead of brittle per-book rules.
+  const zoneIntent = classifyQueryZoneIntent(cleanQueryText);
+  const zoneGraph = zoneIntent.hasStrongZoneIntent
+    ? buildDocumentZoneGraph(outline, pageLabels, totalPages, workingPages)
+    : null;
 
-  const answerHitPages = new Set<number>();
-  if (answerSecRes.length > 0) {
-    for (const wp of pages) {
-      if (wp.text && answerSecRes.some((re) => re.test(wp.text))) answerHitPages.add(wp.page);
+  const zoneCompatByPage = new Map<number, ZoneCompatibilityResult>();
+  let anyPrimaryZoneLocatorHit = false;
+  let anyPreferredZoneLocatorHit = false;
+
+  if (zoneGraph && zoneIntent.hasStrongZoneIntent) {
+    const primaryKind = zoneIntent.primaryKinds[0];
+    const pageByNum = new Map<number, IndexedPage>();
+    for (const wp of workingPages) {
+      pageByNum.set(wp.page, wp);
+      if (!wp.text && wp.headings.length === 0) continue;
+      const compat = evaluatePageZoneCompatibility(wp, zoneGraph, zoneIntent);
+      zoneCompatByPage.set(wp.page, compat);
+      if (compat.matchedLocator) {
+        if (compat.effectiveZone === primaryKind) anyPrimaryZoneLocatorHit = true;
+        if (zoneIntent.primaryKinds.includes(compat.effectiveZone)) {
+          anyPreferredZoneLocatorHit = true;
+        }
+      }
+    }
+
+    // Multi-page continuation resolver: when the user asks for a specific item number
+    // (e.g. "solution 4.3 #15") and a matched section spills onto the next 1-2 pages
+    // within the same zone, promote the continuation page containing "15.".
+    if (zoneIntent.problemNum && anyPreferredZoneLocatorHit) {
+      const probRe = new RegExp(`(?:^|\\n|\\s)${zoneIntent.problemNum}\\.\\s+`);
+      const matchedStarts = Array.from(zoneCompatByPage.entries())
+        .filter(([, c]) => c.matchedLocator && zoneIntent.primaryKinds.includes(c.effectiveZone))
+        .map(([pageNum, c]) => ({ pageNum, zone: c.effectiveZone, role: c.matchedRole, reasonKey: c.matchedReasonKey }));
+
+      for (const start of matchedStarts) {
+        for (let offset = 1; offset <= 2; offset++) {
+          const contPage = pageByNum.get(start.pageNum + offset);
+          if (!contPage || !contPage.text) break;
+          const contCompat = zoneCompatByPage.get(contPage.page);
+          if (!contCompat || contCompat.effectiveZone !== start.zone) break;
+          if (probRe.test(contPage.text) && !contCompat.matchedLocator) {
+            zoneCompatByPage.set(contPage.page, {
+              ...contCompat,
+              additiveBonus: Math.max(contCompat.additiveBonus, 185),
+              matchedLocator: true,
+              matchedLocatorQuote: `${zoneIntent.problemNum}.`,
+              matchedRole: start.role,
+              matchedReasonKey: start.reasonKey,
+            });
+          }
+        }
+      }
     }
   }
 
@@ -911,12 +1079,24 @@ function locatePagesCore(
     return { kind, rawNum, pat };
   });
 
+  // Precompile explicit numbered landmark refs ("example 2", "theorem 3.1", "definition 4", "vi du 2")
+  const compiledLandmarkRefs: RegExp[] = [];
+  const lmRefRe = /\b(?:example|vi\s*du|theorem|dinh\s*ly|definition|dinh\s*nghia|lemma|bo\s*de|corollary|proposition)\s+(\d+(?:\.\d+)?)\b/gi;
+  let lmMatch: RegExpExecArray | null;
+  while ((lmMatch = lmRefRe.exec(normQ)) !== null) {
+    const labelWord = lmMatch[0].replace(/\s+\d+(?:\.\d+)?$/, "").trim().replace(/\s+/g, "\\s+");
+    const numEsc = lmMatch[1].replace(/\./g, "\\.") + "(?!\\.?\\d)";
+    compiledLandmarkRefs.push(new RegExp(`\\b${labelWord}\\s+${numEsc}`, "i"));
+  }
+
   interface RawCandidate {
     page: number;
     pageObj: IndexedPage;
     score: number;
     reasonHint?: string;
     matchedQuote?: string;
+    zoneRole?: MatchRole;
+    isZoneHit?: boolean;
     prfTokens?: string[];
     isPrf?: boolean;
   }
@@ -949,15 +1129,12 @@ function locatePagesCore(
       }
     }
 
-    // C0. Answers appendix: the "Section 4.3 (page 142)" block for the asked section
-    if (answerSecRes.length > 0 && p.text) {
-      for (const re of answerSecRes) {
-        if (re.test(p.text)) {
-          score += 90;
-          // The answer key itself, not the exercise list: it carries an "Answer Key" / "N Answer" header.
-          if (/answer key|\b\d+\s+answers?\b|\banswers?\s+\d+\b|dap an/i.test(p.text)) score += 45;
-          if (!firstReason) firstReason = t("Answers for the section you asked about");
-        }
+    // C0. Generalized Document-Zone Compatibility Prior (answers, appendix, glossary, index, exercises, worked_examples)
+    const zoneCompat = zoneCompatByPage.get(p.page);
+    if (zoneCompat && zoneCompat.additiveBonus > 0) {
+      score += zoneCompat.additiveBonus;
+      if (!firstReason && zoneCompat.matchedReasonKey) {
+        firstReason = t(zoneCompat.matchedReasonKey);
       }
     }
 
@@ -972,6 +1149,18 @@ function locatePagesCore(
           if (!firstReason) firstReason = t(CAPTION_KIND_LABEL[kind] ?? "{n}", { n: rawNum });
         } else if (pat.test(pNorm)) {
           score += 22;
+        }
+      }
+    }
+
+    // C2. Explicit numbered Example / Theorem / Definition / Lemma match ("example 2", "theorem 3.1")
+    if (compiledLandmarkRefs.length > 0 && p.text) {
+      for (let r = 0; r < compiledLandmarkRefs.length; r++) {
+        const pat = compiledLandmarkRefs[r];
+        if (profile.headingsFolded && pat.test(profile.headingsFolded)) {
+          score += 48;
+        } else if (pat.test(profile.foldedText)) {
+          score += 28;
         }
       }
     }
@@ -1094,9 +1283,45 @@ function locatePagesCore(
           bm25 = 0;
         }
       }
+
+      // Multi-hop relational / causal bridge bonus ("how does X relate to Y?", "why does X cause Y?")
+      if (queryIntel.relational && relTermsA.length > 0 && relTermsB.length > 0) {
+        const hasA = relTermsA.some((term) => pageNormClean.includes(term));
+        const hasB = relTermsB.some((term) => pageNormClean.includes(term));
+        if (hasA && hasB) {
+          bm25 += 28;
+        }
+      }
+
+      // Hard multi-constraint facet conjunction scoring (e.g. "exercises" + "rotate" + "y-axis"):
+      // decisively rewards pages satisfying ALL constraints over single-facet hits.
+      if (queryIntel.facets.length >= 2) {
+        const fc = scorePageFacetCoverage(pageNormClean, queryIntel.facets);
+        if (fc.matchedCount === fc.totalCount) {
+          bm25 += 24 + fc.requiredMatched * 8;
+        } else if (fc.matchedCount >= 2 && fc.coverage >= 0.65) {
+          bm25 += 10;
+        } else if (fc.requiredTotal >= 2 && fc.requiredMatched < fc.requiredTotal && fc.matchedCount < 2) {
+          score *= 0.68;
+          bm25 *= 0.68;
+        }
+      }
     }
     score += bm25;
-    if (answerSecRes.length > 0 && !answerHitPages.has(p.page) && answerHitPages.size > 0) score *= 0.45;
+    if (zoneCompat && zoneIntent.hasStrongZoneIntent) {
+      const inPreferred = zoneIntent.primaryKinds.includes(zoneCompat.effectiveZone);
+      if (anyPrimaryZoneLocatorHit && !zoneCompat.matchedLocator) {
+        // Softly demote incompatible zones (e.g. worked examples or TOC) when a primary zone matched the locator
+        score *= Math.min(0.6, Math.max(0.24, zoneCompat.multiplier * 0.55));
+      } else if (anyPreferredZoneLocatorHit && !inPreferred) {
+        score *= Math.min(0.7, Math.max(0.28, zoneCompat.multiplier * 0.7));
+      } else if (!inPreferred && zoneCompat.multiplier < 0.75) {
+        score *= Math.max(0.45, zoneCompat.multiplier);
+      }
+    }
+    if (zoneCompat?.matchedLocatorQuote && !matchedQuote) {
+      matchedQuote = zoneCompat.matchedLocatorQuote;
+    }
 
     if (score >= 4) {
       scored.push({
@@ -1105,6 +1330,8 @@ function locatePagesCore(
         score,
         reasonHint: firstReason,
         matchedQuote,
+        zoneRole: zoneCompat?.matchedRole,
+        isZoneHit: Boolean(zoneCompat && zoneCompat.additiveBonus > 0),
       });
     }
   }
@@ -1185,9 +1412,80 @@ function locatePagesCore(
     }
   }
 
-  // Sort best-first, prune weak noise, slice to top K, and ONLY THEN extract anchors & roles!
+  // Progressive Relaxation Fallback:
+  // When a long, noisy, or heavily paraphrased prompt yields 0 strict matches, relax to
+  // prefix/substring hits on concept bridges, document-aligned terms, and long content tokens
+  // so hard prompts still find grounded candidates when evidence exists in the PDF.
+  if (
+    scored.length === 0 &&
+    !options?.lightweight &&
+    exactPhrases.length === 0 &&
+    (rawTokens.length >= 2 || queryIntel.bridgeTerms.length > 0 || queryIntel.docAlignedTerms.length > 0)
+  ) {
+    const relaxTerms = Array.from(
+      new Set([
+        ...queryIntel.bridgeTerms,
+        ...queryIntel.docAlignedTerms,
+        ...rawTokens.filter((tok) => tok.length >= 4),
+      ])
+    ).slice(0, 14);
+    if (relaxTerms.length > 0) {
+      for (let i = 0; i < workingPages.length; i++) {
+        const p = workingPages[i];
+        if (!p.text && p.headings.length === 0) continue;
+        const profile = getPageProfile(p);
+        let rScore = 0;
+        let distinctHits = 0;
+        for (const term of relaxTerms) {
+          const probe = term.length >= 7 ? term.slice(0, Math.max(5, term.length - 2)) : term;
+          const inHead = profile.headingsFolded.includes(probe);
+          const inBody = profile.foldedText.includes(probe);
+          if (inHead || inBody) {
+            distinctHits++;
+            rScore += inHead ? 10 : 4.5;
+          }
+        }
+        if (distinctHits >= 2 || rScore >= 9) {
+          scored.push({
+            page: p.page,
+            pageObj: p,
+            score: rScore + distinctHits * 2,
+          });
+        }
+      }
+    }
+  }
+
+  // Sort best-first, run Late-Interaction 2-Sentence Passage Reranking on top 16 candidates,
+  // then prune weak noise, slice to top K, and extract crisp anchors & roles.
   scored.sort((a, b) => b.score - a.score || a.page - b.page);
   if (scored.length === 0) return [];
+
+  let passageMap = new Map<number, { passageScore: number; bestPassage: string; bestHighlight: string }>();
+  if (
+    !options?.lightweight &&
+    exactPhrases.length === 0 &&
+    !anyPrimaryZoneLocatorHit &&
+    chapterNums.length === 0 &&
+    figTableRefs.length === 0 &&
+    scored.length >= 2 &&
+    rawTokens.length >= 2
+  ) {
+    const rerankPool = scored.slice(0, 16);
+    passageMap = rerankCandidatePagesByPassage(
+      cleanQueryText,
+      rerankPool.map((c) => c.pageObj),
+      [...rawTokens, ...aliasResolution.expandedTerms],
+      [...queryIntel.bridgeTerms, ...queryIntel.docAlignedTerms, ...graphNeighbors]
+    );
+    for (const cand of rerankPool) {
+      const pr = passageMap.get(cand.page);
+      if (pr && pr.passageScore > 0) {
+        cand.score += Math.min(26, pr.passageScore * 0.72);
+      }
+    }
+    scored.sort((a, b) => b.score - a.score || a.page - b.page);
+  }
 
   const topScore = scored[0].score;
   const threshold = Math.max(4, topScore * 0.32);
@@ -1201,22 +1499,27 @@ function locatePagesCore(
     const anchor = cand.prfTokens
       ? extractBestAnchor(p, cand.prfTokens, cand.prfTokens, firedIntents)
       : extractBestAnchor(p, rawTokens, queryStems, firedIntents);
-    const highlight = cand.matchedQuote || anchor.highlight;
-    const answersLabel = t("Answers for the section you asked about");
-    const uniqueReason =
-      cand.reasonHint === answersLabel
-        ? answersLabel
-        : anchor.reasonDetail || cand.reasonHint || t("Matched page {n}", { n: p.page });
-    const role = cand.isPrf
-      ? classifyMatchRole(p, queryIntent, highlight, true) || "semantic"
-      : classifyMatchRole(p, queryIntent, highlight);
+    const passageHit = passageMap.get(p.page);
+    const highlight =
+      cand.matchedQuote ||
+      (passageHit && passageHit.passageScore >= 12 ? passageHit.bestHighlight : anchor.highlight);
+    const isZoneMatch = Boolean(cand.isZoneHit && cand.reasonHint);
+    const uniqueReason = isZoneMatch
+      ? cand.reasonHint!
+      : anchor.reasonDetail || cand.reasonHint || t("Matched page {n}", { n: p.page });
+    const role =
+      cand.zoneRole ||
+      (cand.isPrf
+        ? classifyMatchRole(p, queryIntent, highlight, true) || "semantic"
+        : classifyMatchRole(p, queryIntent, highlight));
     const section = sectionTitleForPage(p.page, outline, p) || undefined;
     return {
       page: p.page,
       score: cand.score,
-      reason: cand.matchedQuote
-        ? t("Exact match “{q}”", { q: cand.matchedQuote })
-        : uniqueReason,
+      reason:
+        cand.matchedQuote && !isZoneMatch
+          ? t("Exact match “{q}”", { q: cand.matchedQuote })
+          : uniqueReason,
       highlight,
       role,
       section,

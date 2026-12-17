@@ -9,6 +9,15 @@ import type {
   QueryIntent,
 } from "../types";
 import { foldText, getPageProfile } from "./documentCorpus";
+import { findConceptBridgePath, resolveQueryAliases } from "./documentGraph";
+import { extractDirectAnswerFact } from "./precisionQa";
+import {
+  answerTableSuperlativeQuery,
+  synthesizeTradeoffs,
+  verifyClaimAgainstPdf,
+} from "./deepReasoning";
+import { parseRelationalPrompt } from "./queryIntelligence";
+import { t } from "./i18n";
 
 /**
  * Zero-download, zero-API-key Extractive QA & Multi-Page Synthesis Engine.
@@ -363,7 +372,8 @@ export function buildExtractiveAnswer(
   if (matches.length === 0 || pages.length === 0) return null;
 
   const intent = classifyQueryIntent(rawQuery);
-  const terms = contentTerms(rawQuery);
+  const aliasRes = resolveQueryAliases(rawQuery, pages, outline);
+  const terms = Array.from(new Set([...contentTerms(rawQuery), ...aliasRes.expandedTerms]));
   const pageByNum = new Map<number, IndexedPage>();
   for (const p of pages) {
     if (p) pageByNum.set(p.page, p);
@@ -399,6 +409,12 @@ export function buildExtractiveAnswer(
         sideB,
         jointPage: joint?.page,
       };
+    }
+  } else {
+    // Pros & Cons / Trade-offs synthesis ("pros and cons of X", "ưu nhược điểm của X")
+    const tradeoffs = synthesizeTradeoffs(rawQuery, pages, outline, aliasRes.expandedTerms);
+    if (tradeoffs) {
+      comparison = tradeoffs;
     }
   }
 
@@ -486,6 +502,13 @@ export function buildExtractiveAnswer(
 
   // Attach structured tables from top matched pages when relevant to the reader's query
   const matchedTables: NonNullable<ExtractiveAnswer["tables"]> = [];
+  const seenTableIds = new Set<string>();
+  const pushTable = (tbl: NonNullable<ExtractiveAnswer["tables"]>[number]) => {
+    if (seenTableIds.has(tbl.id) || matchedTables.length >= 2) return;
+    seenTableIds.add(tbl.id);
+    matchedTables.push(tbl);
+  };
+
   for (const m of topMatches.slice(0, 2)) {
     const pageObj = pageByNum.get(m.page);
     if (!pageObj?.tables || pageObj.tables.length === 0) continue;
@@ -501,18 +524,97 @@ export function buildExtractiveAnswer(
         if (tblFold.includes(term)) hits++;
       }
       if (intent === "visual" || hits >= 2 || (hits >= 1 && m.role === "table")) {
-        matchedTables.push(tbl);
-        if (matchedTables.length >= 2) break;
+        pushTable(tbl);
       }
     }
     if (matchedTables.length >= 2) break;
   }
 
-  if (chosen.length === 0 && !comparison && matchedTables.length === 0) return null;
+  // Precision Direct Fact Extraction: Cross-Table Superlative QA -> Direct Cell/List/Formula -> Grounded Verdict
+  const topPageObjs = topMatches
+    .map((m) => pageByNum.get(m.page))
+    .filter((p): p is IndexedPage => Boolean(p));
+  const superlativeHit = answerTableSuperlativeQuery(
+    rawQuery,
+    pages,
+    outline,
+    aliasRes.expandedTerms
+  );
+  const directHit = superlativeHit
+    ? { fact: superlativeHit.fact, matchedTable: superlativeHit.table }
+    : extractDirectAnswerFact(rawQuery, topPageObjs, pages, outline, aliasRes.expandedTerms);
+  const verdictFact =
+    !directHit?.fact
+      ? verifyClaimAgainstPdf(
+          rawQuery,
+          topPageObjs.length > 0 ? topPageObjs : pages,
+          outline,
+          aliasRes.expandedTerms
+        )
+      : null;
+  const finalDirectFact = directHit?.fact ?? verdictFact ?? undefined;
+  if (directHit?.matchedTable) {
+    pushTable(directHit.matchedTable);
+  }
+
+  // 2-Hop Multi-Hop Reasoning Chain when a relational/causal query connects concepts across pages
+  let reasoningChain: ExtractiveAnswer["reasoningChain"];
+  const relPrompt = parseRelationalPrompt(rawQuery);
+  if (relPrompt) {
+    const relA = Array.from(
+      new Set([
+        ...contentTerms(relPrompt.entityA),
+        ...resolveQueryAliases(relPrompt.entityA, pages, outline).expandedTerms,
+      ])
+    );
+    const relB = Array.from(
+      new Set([
+        ...contentTerms(relPrompt.entityB),
+        ...resolveQueryAliases(relPrompt.entityB, pages, outline).expandedTerms,
+      ])
+    );
+    const bridge = findConceptBridgePath(relA, relB, pages, outline);
+    if (bridge) {
+      const p1 = pageByNum.get(bridge.hop1.page);
+      const p2 = pageByNum.get(bridge.hop2.page);
+      reasoningChain = {
+        bridgeTerm: bridge.bridgeDisplay,
+        hops: [
+          {
+            stepLabel: `${relPrompt.entityA} → ${bridge.bridgeDisplay}`,
+            page: bridge.hop1.page,
+            sentence: bridge.hop1.sentence,
+            highlight: bridge.hop1.highlight,
+            section: sectionTitleForPage(bridge.hop1.page, outline, p1) || undefined,
+          },
+          {
+            stepLabel: `${bridge.bridgeDisplay} → ${relPrompt.entityB}`,
+            page: bridge.hop2.page,
+            sentence: bridge.hop2.sentence,
+            highlight: bridge.hop2.highlight,
+            section: sectionTitleForPage(bridge.hop2.page, outline, p2) || undefined,
+          },
+        ],
+      };
+    }
+  }
+
+  if (
+    chosen.length === 0 &&
+    !comparison &&
+    matchedTables.length === 0 &&
+    !finalDirectFact &&
+    !reasoningChain
+  ) {
+    return null;
+  }
   return {
     intent,
     citations: chosen,
     ...(matchedTables.length > 0 ? { tables: matchedTables } : {}),
+    ...(finalDirectFact ? { directFact: finalDirectFact } : {}),
+    ...(reasoningChain ? { reasoningChain } : {}),
+    ...(aliasRes.resolvedAliases.length > 0 ? { resolvedAliases: aliasRes.resolvedAliases } : {}),
     comparison,
   };
 }

@@ -4,6 +4,7 @@ import { sectionTitleForPage } from "./extractiveAnswer";
 
 export interface LivePreviewHit {
   page: number;
+  printedLabel?: string;
   title: string;
   snippet: string;
   highlight: string;
@@ -11,24 +12,67 @@ export interface LivePreviewHit {
   kind: "toc" | "match";
 }
 
+export interface PageRangeWindow {
+  start: number;
+  end: number;
+}
+
 /**
  * Orders missing page numbers radiating outward from `priorityPage` so the reader's
- * current chapter is indexed first instead of waiting for pages 1..N linearly.
+ * current chapter is indexed first. When an `extraPriorityRange` (such as a textbook's
+ * back-of-book Answers section A75–A187) is detected, those pages are indexed right after
+ * the immediate reading window so exercise-answer searches work within seconds even on
+ * 900-page textbooks.
  */
 export function buildPriorityPageOrder(
   missingPageNums: number[],
-  priorityPage?: number
+  priorityPage?: number,
+  extraPriorityRange?: PageRangeWindow | PageRangeWindow[] | null
 ): number[] {
-  if (!priorityPage || priorityPage <= 1 || missingPageNums.length <= 1) {
+  if (missingPageNums.length <= 1) {
     return [...missingPageNums];
   }
+  const hasAnchor = Boolean(priorityPage && priorityPage > 1);
+  const rawRanges = Array.isArray(extraPriorityRange)
+    ? extraPriorityRange
+    : extraPriorityRange
+      ? [extraPriorityRange]
+      : [];
+  const validRanges = rawRanges.filter((r) => r.start >= 1 && r.end >= r.start);
+  const hasExtra = validRanges.length > 0;
+  if (!hasAnchor && !hasExtra) {
+    return [...missingPageNums];
+  }
+
+  const anchor = priorityPage && priorityPage >= 1 ? priorityPage : 1;
+  const IMMEDIATE_RADIUS = 24;
+
+  const isInExtra = (p: number): boolean => {
+    for (let i = 0; i < validRanges.length; i++) {
+      if (p >= validRanges[i].start && p <= validRanges[i].end) return true;
+    }
+    return false;
+  };
+
+  const tierOf = (p: number): number => {
+    if (Math.abs(p - anchor) <= IMMEDIATE_RADIUS) return 0;
+    if (hasExtra && isInExtra(p)) return 1;
+    return 2;
+  };
+
   return [...missingPageNums].sort((a, b) => {
-    const da = Math.abs(a - priorityPage);
-    const db = Math.abs(b - priorityPage);
+    if (hasExtra) {
+      const ta = tierOf(a);
+      const tb = tierOf(b);
+      if (ta !== tb) return ta - tb;
+      if (ta === 1) return a - b;
+    }
+    const da = Math.abs(a - anchor);
+    const db = Math.abs(b - anchor);
     if (da !== db) return da - db;
-    // Prefer forward reading direction on ties (priorityPage + k before priorityPage - k)
-    const fa = a >= priorityPage ? 0 : 1;
-    const fb = b >= priorityPage ? 0 : 1;
+    // Prefer forward reading direction on ties (anchor + k before anchor - k)
+    const fa = a >= anchor ? 0 : 1;
+    const fb = b >= anchor ? 0 : 1;
     if (fa !== fb) return fa - fb;
     return a - b;
   });
@@ -71,6 +115,10 @@ export function buildLiveSearchPreview(
   const seenPages = new Set<number>();
   const out: LivePreviewHit[] = [];
   const qLower = q.toLowerCase();
+  const labelFor = (p: number): string | undefined => {
+    const lbl = pageLabels[p - 1];
+    return lbl && lbl !== String(p) ? lbl : undefined;
+  };
 
   // 1. Instant exact/substring TOC matches feel magical while typing chapter names
   if (outline.length > 0 && !/^["“]/.test(q)) {
@@ -80,6 +128,7 @@ export function buildLiveSearchPreview(
         seenPages.add(item.page);
         out.push({
           page: item.page,
+          printedLabel: labelFor(item.page),
           title: item.title,
           snippet: item.title,
           highlight: item.title.split(/\s+/).slice(0, 6).join(" "),
@@ -103,6 +152,7 @@ export function buildLiveSearchPreview(
     const section = hit.section || sectionTitleForPage(hit.page, outline, pageObj);
     out.push({
       page: hit.page,
+      printedLabel: labelFor(hit.page),
       title: section || hit.reason,
       snippet: hit.reason,
       highlight: hit.highlight,

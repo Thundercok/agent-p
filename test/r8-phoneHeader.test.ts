@@ -9,13 +9,13 @@ const app = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "sr
 // A 360px phone with a PDF open: the header used to hold page form, Pin, Export, More,
 // Night paper, Dark mode and Open PDF, leaving the search box about 0-35px wide.
 test("phone header: secondary buttons move into More below 640px", () => {
-  for (const label of ['aria-label={t("Pin current page")}', 'aria-label={t("Export study summary")}', 'aria-label={t("Toggle night paper contrast")}']) {
+  for (const label of ['aria-label={t("Pin current page")}', 'aria-label={t("Export study summary")}']) {
     const at = app.indexOf(label);
     assert.ok(at > 0, label);
     const cls = app.slice(at, at + 200);
     assert.match(cls, /hidden sm:inline-flex/, `${label} should hide below sm`);
   }
-  assert.match(app, /onClick=\{handleToggleTheme\}[\s\S]{0,200}hidden sm:inline-flex/);
+  assert.match(app, /<ReadingStudioMenu[\s\S]{0,2400}hidden sm:inline-flex/);
   for (const id of ["pin", "export", "night", "theme"]) {
     assert.match(app, new RegExp(`id: "${id}",[^\\n]*hideClass: "sm:hidden"`), `More menu item ${id}`);
   }

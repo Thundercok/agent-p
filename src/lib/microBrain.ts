@@ -25,6 +25,14 @@ import {
   splitSmartSentences,
 } from "./documentCorpus";
 import { formatTableAsMarkdown } from "./tableExtractor";
+import {
+  expandVagueConceptBridge,
+  parseRelationalPrompt,
+  type RelationalPrompt,
+} from "./queryIntelligence";
+import { findConceptBridgePath, resolveQueryAliases } from "./documentGraph";
+import { extractDirectAnswerFact } from "./precisionQa";
+import { answerTableSuperlativeQuery, verifyClaimAgainstPdf } from "./deepReasoning";
 
 export { denoisePdfProse };
 
@@ -692,6 +700,10 @@ export function explainSelectionInstantly(
 export interface FollowUpOptions {
   /** Previous follow-up question in the session for seamless pronoun / topic continuity. */
   previousQuestion?: string;
+  /** Rolling history of recent follow-up questions (newest last) for multi-turn continuity. */
+  previousQuestions?: string[];
+  /** Top page numbers from dense semantic embeddings (potion-base-2M) to enable semantic book-wide QA. */
+  semanticPageHints?: number[];
   /** Automatically expand beyond active page ± 1 when the answer lives elsewhere in the PDF. */
   allowBookFallback?: boolean;
 }
@@ -1372,13 +1384,193 @@ export function resolveDocumentReference(
 }
 
 /**
+ * Multi-hop relational & causal synthesis across the PDF:
+ * Handles hard cross-concept prompts like "how does deadlock relate to circular wait?",
+ * "why does overfitting hurt generalization?", or "mối liên hệ giữa X và Y" by finding:
+ *  1. Direct bridge sentences connecting both concepts (if any), and
+ *  2. Grounded evidence for each concept across separate pages with clickable citations.
+ * Returns null honestly if one or both concepts lack genuine grounding in the document.
+ */
+function synthesizeRelationalAnswer(
+  rel: RelationalPrompt,
+  currentPage: IndexedPage,
+  allPages: IndexedPage[],
+  outline: OutlineItem[],
+  semanticScore?: SemanticSentenceScorer
+): MicroBrief | null {
+  const pagesToScan = allPages.length > 0 ? allPages : [currentPage];
+  const aliasA = resolveQueryAliases(rel.entityA, pagesToScan, outline);
+  const aliasB = resolveQueryAliases(rel.entityB, pagesToScan, outline);
+  const resolvedAliases = [...aliasA.resolvedAliases, ...aliasB.resolvedAliases].filter(
+    (a, idx, arr) => arr.findIndex((x) => x.short === a.short) === idx
+  );
+
+  const rawTermsA = Array.from(new Set([...contentTerms(rel.entityA), ...aliasA.expandedTerms]));
+  const rawTermsB = Array.from(new Set([...contentTerms(rel.entityB), ...aliasB.expandedTerms]));
+  const termsA = rawTermsA.length > 0 ? rawTermsA : expandVagueConceptBridge(rel.entityA).slice(0, 4);
+  const termsB = rawTermsB.length > 0 ? rawTermsB : expandVagueConceptBridge(rel.entityB).slice(0, 4);
+  if (termsA.length === 0 || termsB.length === 0) return null;
+
+  const CAUSAL_CUE_RE =
+    /\b(?:because|causes?|leads?\s+to|results?\s+in|prevents?|requires?|implies?|when|since|therefore|thus|hurts?|reduces?|improves?|increases?|depends?\s+on|occurs?\s+when|enables?|replaces?|eliminates?|vi|dan\s+den|gay\s+ra|anh\s+huong|phu\s+thuoc)\b/;
+  const DEF_CUE_RE =
+    /\b(?:is\s+defined|means\s+that|refers\s+to|occurs\s+when|is\s+a|is\s+the|measures|dinh\s*nghia|la\s+mot)\b/;
+
+  interface RelHit {
+    page: IndexedPage;
+    sent: string;
+    sc: number;
+    sSet: Set<string>;
+  }
+
+  let bestBridge: RelHit | null = null;
+  let bestA: RelHit | null = null;
+  let bestB: RelHit | null = null;
+
+  for (let pIdx = 0; pIdx < pagesToScan.length; pIdx++) {
+    const p = pagesToScan[pIdx];
+    if (!p || !p.text.trim()) continue;
+    const prof = getPageProfile(p);
+    const pageHasA = termsA.some((term) => prof.foldedText.includes(term));
+    const pageHasB = termsB.some((term) => prof.foldedText.includes(term));
+    if (!pageHasA && !pageHasB) continue;
+
+    const sents = prof.denoisedSentences;
+    const sentsFolded = prof.denoisedSentencesFolded;
+    const localBonus = p.page === currentPage.page ? 2.0 : 0;
+
+    for (let i = 0; i < sents.length; i++) {
+      const sNorm = sentsFolded[i];
+      let hitsA = 0;
+      let hitsB = 0;
+      for (const term of termsA) {
+        if (sNorm.includes(term)) hitsA++;
+      }
+      for (const term of termsB) {
+        if (sNorm.includes(term)) hitsB++;
+      }
+      if (hitsA === 0 && hitsB === 0) continue;
+
+      const sent = sents[i];
+      if (sent.length < 24) continue;
+      const causalBonus = CAUSAL_CUE_RE.test(sNorm) ? 6 : 0;
+      const defBonus = DEF_CUE_RE.test(sNorm) ? 3.5 : 0;
+
+      if (hitsA > 0 && hitsB > 0) {
+        let sc = (hitsA + hitsB) * 6 + causalBonus + localBonus;
+        if (semanticScore) {
+          sc += Math.max(0, semanticScore(`${rel.entityA} ${rel.entityB}`, sent)) * 10;
+        }
+        if (!bestBridge || sc > bestBridge.sc) {
+          bestBridge = { page: p, sent, sc, sSet: termSet(sent) };
+        }
+      } else if (hitsA > 0) {
+        const sc = hitsA * 5 + defBonus + causalBonus * 0.5 + localBonus;
+        if (!bestA || sc > bestA.sc) {
+          bestA = { page: p, sent, sc, sSet: termSet(sent) };
+        }
+      } else if (hitsB > 0) {
+        const sc = hitsB * 5 + defBonus + causalBonus * 0.5 + localBonus;
+        if (!bestB || sc > bestB.sc) {
+          bestB = { page: p, sent, sc, sSet: termSet(sent) };
+        }
+      }
+    }
+  }
+
+  // Require grounded evidence connecting BOTH concepts (either a direct bridge or both A & B).
+  if (!bestBridge && !(bestA && bestB)) return null;
+
+  // True 2-Hop Knowledge-Graph Discovery when no single sentence directly connects A & B
+  let reasoningChain: MicroBrief["reasoningChain"];
+  if (!bestBridge && bestA && bestB) {
+    const graphPath = findConceptBridgePath(termsA, termsB, pagesToScan, outline);
+    if (graphPath) {
+      const p1 = pagesToScan.find((p) => p && p.page === graphPath.hop1.page);
+      const p2 = pagesToScan.find((p) => p && p.page === graphPath.hop2.page);
+      reasoningChain = {
+        bridgeTerm: graphPath.bridgeDisplay,
+        hops: [
+          {
+            stepLabel: `${rel.entityA} → ${graphPath.bridgeDisplay}`,
+            page: graphPath.hop1.page,
+            sentence: graphPath.hop1.sentence,
+            highlight: graphPath.hop1.highlight,
+            section: sectionTitleForPage(graphPath.hop1.page, outline, p1) || undefined,
+          },
+          {
+            stepLabel: `${graphPath.bridgeDisplay} → ${rel.entityB}`,
+            page: graphPath.hop2.page,
+            sentence: graphPath.hop2.sentence,
+            highlight: graphPath.hop2.highlight,
+            section: sectionTitleForPage(graphPath.hop2.page, outline, p2) || undefined,
+          },
+        ],
+      };
+    }
+  }
+
+  const picked: RelHit[] = [];
+  const pushUnique = (hit: RelHit | null) => {
+    if (!hit) return;
+    if (picked.some((prev) => jaccardOverlap(prev.sSet, hit.sSet) >= 0.6)) return;
+    picked.push(hit);
+  };
+  pushUnique(bestBridge);
+  pushUnique(bestA);
+  pushUnique(bestB);
+
+  if (picked.length === 0 && !reasoningChain) return null;
+
+  const bullets: ExtractiveCitation[] = reasoningChain
+    ? reasoningChain.hops.map((hop) => ({
+        page: hop.page,
+        sentence: hop.sentence,
+        highlight: hop.highlight,
+        role: "semantic",
+        section: hop.section,
+      }))
+    : picked.slice(0, 3).map((item) => ({
+        page: item.page.page,
+        sentence: item.sent.length > 235 ? item.sent.slice(0, 232).trimEnd() + "…" : item.sent,
+        highlight: makeHighlightAnchor(item.sent),
+        role: classifyMatchRole(item.page, "cause_how", item.sent),
+        section: sectionTitleForPage(item.page.page, outline, item.page) || undefined,
+      }));
+
+  const allOnCurrent = bullets.every((b) => b.page === currentPage.page);
+  const headline = bestBridge
+    ? bullets[0].sentence
+    : reasoningChain?.bridgeTerm
+      ? t("{a} connects to {b} via {bridge}", {
+          a: rel.entityA,
+          b: rel.entityB,
+          bridge: reasoningChain.bridgeTerm,
+        })
+      : rel.relationKind === "causal"
+        ? t("How {a} affects {b}", { a: rel.entityA, b: rel.entityB })
+        : t("How {a} connects to {b}", { a: rel.entityA, b: rel.entityB });
+
+  return {
+    kind: "followup",
+    headline,
+    bullets,
+    prerequisites: [],
+    quizCards: [],
+    ...(reasoningChain ? { reasoningChain } : {}),
+    ...(resolvedAliases.length > 0 ? { resolvedAliases } : {}),
+    scope: allOnCurrent ? "page" : "book",
+  };
+}
+
+/**
  * Instant Zero-Wait Intelligent Follow-Up QA:
  * 1. Resolves explicit ("Table 2", "Figure 1"), relative ("the previous equation"), and ordinal
  *    ("the second experiment") references across the whole book.
- * 2. Carries prior follow-up topic context for pronouns ("how does it compare?", "why does this happen?").
- * 3. Scores active page ± 1 + native tables first, then automatically expands across the whole book
- *    when local evidence is absent or the question spans sections—returning traceable multi-page
- *    citations and honestly returning null when no genuine evidence exists anywhere in the PDF.
+ * 2. Synthesizes multi-hop relational & causal answers across pages ("how does X relate to Y?").
+ * 3. Carries prior follow-up topic context for pronouns ("how does it compare?", "why does this happen?").
+ * 4. Scores active page ± 1 + native tables first, then automatically expands across the whole book
+ *    (with everyday concept-bridge rescue on vague prompts) and returns traceable multi-page citations.
  */
 export function answerQuestionInstantly(
   question: string,
@@ -1395,26 +1587,70 @@ export function answerQuestionInstantly(
   const refAnswer = resolveDocumentReference(q, page, allPages, outline, semanticScore);
   if (refAnswer) return refAnswer;
 
+  // 1b. Multi-hop relational & causal cross-page synthesis ("how does X relate to Y?", "why does X cause Y?")
+  // Returns null honestly if one or both concepts have no grounding anywhere in the PDF rather than
+  // pretending a single-concept mention answers the relationship question.
+  const relationalPrompt = parseRelationalPrompt(q);
+  if (relationalPrompt && options?.allowBookFallback !== false) {
+    return synthesizeRelationalAnswer(
+      relationalPrompt,
+      page,
+      allPages,
+      outline,
+      semanticScore
+    );
+  }
+
   const crossRef = detectCrossReference(q);
 
-  // 2. Follow-up context carry-over for pronouns ("How does it compare?", "Why does that happen?")
+  // 2. Multi-turn follow-up context carry-over + automatic document acronym/alias resolution
   let effectiveQuestion = q;
-  let terms = contentTerms(q);
+  const aliasRes = resolveQueryAliases(q, allPages.length > 0 ? allPages : [page], outline);
+  const currentTerms = Array.from(new Set([...contentTerms(q), ...aliasRes.expandedTerms]));
+  const currentTermSet = new Set(currentTerms);
+  let terms = [...currentTerms];
+  const priorHistory = [
+    ...(options?.previousQuestions ?? []),
+    ...(options?.previousQuestion ? [options.previousQuestion] : []),
+  ].filter((x, i, arr) => x.trim().length > 0 && arr.indexOf(x) === i);
+
   if (
-    options?.previousQuestion &&
-    (PRONOUN_FOLLOWUP_RE.test(q) || terms.length <= 1)
+    priorHistory.length > 0 &&
+    (PRONOUN_FOLLOWUP_RE.test(q) || currentTerms.length <= 2)
   ) {
-    const prevTerms = contentTerms(options.previousQuestion).slice(0, 4);
-    const merged = Array.from(new Set([...terms, ...prevTerms]));
-    if (merged.length > terms.length) {
-      terms = merged;
-      effectiveQuestion = `${q} (${prevTerms.join(" ")})`;
+    // Prefer subject/entity nouns from earliest anchor turn + most recent turn (avoiding glue verbs)
+    const carried: string[] = [];
+    const orderedPrior =
+      priorHistory.length > 1
+        ? [priorHistory[0], ...priorHistory.slice(1).reverse()]
+        : priorHistory;
+    for (let h = 0; h < orderedPrior.length && carried.length < 4; h++) {
+      for (const pt of contentTerms(orderedPrior[h])) {
+        if (!terms.includes(pt) && !carried.includes(pt)) {
+          carried.push(pt);
+          if (carried.length >= 4) break;
+        }
+      }
+    }
+    if (carried.length > 0) {
+      terms = Array.from(new Set([...terms, ...carried]));
+      effectiveQuestion = `${q} (${carried.join(" ")})`;
     }
   }
 
   const intent = classifyQueryIntent(q);
   const qSet = new Set(terms);
   const wantsBookScope = BROAD_BOOK_QUERY_RE.test(q);
+  const wantsQuantity = /\b(?:how\s+many|how\s+much|number\s+of|bao\s+nhieu|so\s+luong)\b/i.test(fold(q));
+
+  const termMatchesText = (textFold: string, term: string): boolean => {
+    if (textFold.includes(term)) return true;
+    if (term.length >= 6) {
+      const stem = term.replace(/(?:ing|ed|es|s|e)$/, "");
+      if (stem.length >= 4 && textFold.includes(stem)) return true;
+    }
+    return false;
+  };
 
   const scorePages = (
     candidates: { p: IndexedPage; penalty: number }[],
@@ -1438,14 +1674,22 @@ export function answerQuestionInstantly(
         const sent = sents[i];
         const sNorm = sentsFolded[i];
         let hits = 0;
+        let currentHits = 0;
         let sc = 0;
         for (const term of terms) {
-          if (sNorm.includes(term)) {
+          if (termMatchesText(sNorm, term)) {
             hits++;
-            sc += term.length >= 5 ? 5 : 3.5;
+            const isCurrent = currentTermSet.size === 0 || currentTermSet.has(term);
+            if (isCurrent) {
+              currentHits++;
+              sc += term.length >= 5 ? 6.5 : 4.5;
+            } else {
+              sc += term.length >= 5 ? 2.8 : 2.0;
+            }
           }
         }
-        if (hits >= 2) sc += hits * 3;
+        if (hits >= 2) sc += hits * 2.5 + currentHits * 2.2;
+        if (wantsQuantity && /\d/.test(sent) && currentHits > 0) sc += 5.5;
         let sem = 0;
         if (semanticScore && (!strictThreshold || hits > 0 || sents.length <= 25)) {
           sem = Math.max(0, semanticScore(effectiveQuestion, sent));
@@ -1524,8 +1768,20 @@ export function answerQuestionInstantly(
     (wantsBookScope || (scored.length === 0 && matchedTables.length === 0) || localHitIsWeak)
   ) {
     const bookCandidates: { p: IndexedPage; penalty: number }[] = [];
+    const seenBookPages = new Set<number>();
+    // First seed dense semantic vector page hints (from 2.2 MB potion-base-2M) so paraphrased
+    // questions with 0 literal shared words still find grounded answers anywhere in the book!
+    if (options?.semanticPageHints && options.semanticPageHints.length > 0) {
+      for (const hintPg of options.semanticPageHints.slice(0, 10)) {
+        const pObj = allPages.find((x) => x && x.page === hintPg);
+        if (pObj && pObj.text.trim() && !seenBookPages.has(pObj.page)) {
+          seenBookPages.add(pObj.page);
+          bookCandidates.push({ p: pObj, penalty: pObj.page === page.page ? 0 : 1.2 });
+        }
+      }
+    }
     for (const p of allPages) {
-      if (!p || !p.text.trim()) continue;
+      if (!p || !p.text.trim() || seenBookPages.has(p.page)) continue;
       // Fast page-level prefilter so 1,000-page books stay <4 ms
       const folded = getPageProfile(p).foldedText;
       let pageHits = 0;
@@ -1533,6 +1789,7 @@ export function answerQuestionInstantly(
         if (folded.includes(term)) pageHits++;
       }
       if (pageHits > 0 || (p.tables && p.tables.length > 0 && intent === "visual")) {
+        seenBookPages.add(p.page);
         bookCandidates.push({ p, penalty: p.page === page.page ? 0 : 1.5 });
       }
     }
@@ -1554,6 +1811,36 @@ export function answerQuestionInstantly(
         );
         if (matchedTables.length > 0 && matchedTables[0].page !== page.page) {
           resolvedScope = "book";
+        }
+      }
+    }
+  }
+
+  // Stage C: Everyday-to-Academic Concept Bridge rescue for vague/metaphorical prompts
+  // (e.g. "why does this freeze forever waiting on each other?" -> deadlock / circular wait).
+  // Fires ONLY when literal terms produced zero grounded hits, preserving strict refusal on off-topic prompts.
+  if (scored.length === 0 && matchedTables.length === 0) {
+    const bridgeTerms = expandVagueConceptBridge(q).filter((w) => w.length >= 3);
+    if (bridgeTerms.length > 0) {
+      terms = Array.from(new Set([...terms, ...bridgeTerms]));
+      const bridgePages: { p: IndexedPage; penalty: number }[] = [];
+      const scanPool = allowFallback && allPages.length > 0 ? allPages : localCandidates.map((c) => c.p);
+      for (const p of scanPool) {
+        if (!p || !p.text.trim()) continue;
+        const folded = getPageProfile(p).foldedText;
+        let hits = 0;
+        for (const bt of bridgeTerms) {
+          if (folded.includes(bt)) hits++;
+        }
+        if (hits >= 1) {
+          bridgePages.push({ p, penalty: p.page === page.page ? 0 : 1.5 });
+        }
+      }
+      if (bridgePages.length > 0) {
+        const bridgeScored = scorePages(bridgePages.slice(0, 30), false);
+        if (bridgeScored.length > 0) {
+          scored = bridgeScored;
+          resolvedScope = bridgeScored[0].page.page === page.page ? "page" : "book";
         }
       }
     }
@@ -1586,18 +1873,83 @@ export function answerQuestionInstantly(
     });
   }
 
+  // Precision Direct Fact Extraction (exact table cell, reconstructed enumerated list, Big-O/formula, metric)
+  const factCandidatePages: IndexedPage[] = [];
+  const seenFactPg = new Set<number>();
+  for (const item of scored.slice(0, 6)) {
+    if (!seenFactPg.has(item.page.page)) {
+      seenFactPg.add(item.page.page);
+      factCandidatePages.push(item.page);
+    }
+  }
+  for (const lc of localCandidates) {
+    if (!seenFactPg.has(lc.p.page)) {
+      seenFactPg.add(lc.p.page);
+      factCandidatePages.push(lc.p);
+    }
+  }
+  const searchScopePages = allowFallback ? allPages : localCandidates.map((c) => c.p);
+  const superlativeHit = answerTableSuperlativeQuery(
+    effectiveQuestion,
+    searchScopePages,
+    outline,
+    aliasRes.expandedTerms
+  );
+  const directHit = superlativeHit
+    ? { fact: superlativeHit.fact, matchedTable: superlativeHit.table }
+    : extractDirectAnswerFact(
+        effectiveQuestion,
+        factCandidatePages,
+        searchScopePages,
+        outline,
+        aliasRes.expandedTerms
+      );
+  const verdictFact =
+    !directHit?.fact
+      ? verifyClaimAgainstPdf(
+          q,
+          factCandidatePages.length > 0 ? factCandidatePages : searchScopePages,
+          outline,
+          aliasRes.expandedTerms
+        )
+      : null;
+  const finalDirectFact = directHit?.fact ?? verdictFact ?? undefined;
+
+  if (directHit?.matchedTable && !matchedTables.some((tb) => tb.id === directHit.matchedTable!.id)) {
+    matchedTables = [directHit.matchedTable, ...matchedTables].slice(0, 2);
+    if (directHit.matchedTable.page !== page.page) {
+      resolvedScope = "book";
+    }
+  }
+
   const prerequisites = findEarlierPrerequisites(effectiveQuestion, page.page, allPages, outline, 3);
-  if (bullets.length === 0 && prerequisites.length === 0 && matchedTables.length === 0) return null;
+  if (
+    bullets.length === 0 &&
+    prerequisites.length === 0 &&
+    matchedTables.length === 0 &&
+    !finalDirectFact
+  ) {
+    return null;
+  }
+
+  const directHeadline = finalDirectFact
+    ? finalDirectFact.value
+      ? `${finalDirectFact.label}: ${finalDirectFact.value}`
+      : finalDirectFact.label
+    : "";
 
   return {
     kind: "followup",
     headline:
+      directHeadline ||
       bullets[0]?.sentence ||
       `${prerequisites[0].term} (${t("p. {n}", { n: prerequisites[0].page })}): ${prerequisites[0].snippet}`,
     bullets,
     prerequisites,
     quizCards: [],
     ...(matchedTables.length > 0 ? { tables: matchedTables } : {}),
+    ...(finalDirectFact ? { directFact: finalDirectFact } : {}),
+    ...(aliasRes.resolvedAliases.length > 0 ? { resolvedAliases: aliasRes.resolvedAliases } : {}),
     scope: resolvedScope,
   };
 }
