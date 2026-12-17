@@ -12,6 +12,6 @@ console.log("pages", doc.numPages);
 for (const q of queries) {
   const r = locatePagesLocally(q, pages, [], doc.numPages);
   console.log(`\n? ${q}`);
-  for (const m of r.slice(0, 3)) console.log(`  p.${m.page} (${m.score.toFixed(0)}) ${m.reason.slice(0, 80)}`);
+  for (const m of r.slice(0, +(process.env.TOPN||3))) console.log(`  p.${m.page} (${m.score.toFixed(0)}) ${m.reason.slice(0, 80)}`);
   if (!r.length) console.log("  (nothing)");
 }

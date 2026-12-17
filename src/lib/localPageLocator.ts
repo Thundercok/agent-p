@@ -48,7 +48,7 @@ const STOPWORDS = new Set([
   "trang", "phan", "noi", "ve", "cua", "trong", "cai", "cho", "la", "co", "ma",
   "nhu", "khi", "thi", "den", "tu", "mot", "nhung", "cac", "vao", "ra", "o", "toi",
   "minh", "ban", "nay", "kia", "tim", "xem", "mo", "luot", "giup", "bai", "tai",
-  "lieu", "sach",
+  "lieu", "sach", "sao", "ta",
 ]);
 
 // Vietnamese query glue as written with accents. Folded, many of these collide with content
@@ -58,6 +58,9 @@ const VI_ACCENTED_STOPWORDS = new Set([
   "khi", "thì", "đến", "từ", "một", "những", "các", "vào", "ra", "ở", "tôi", "mình",
   "bạn", "này", "kia", "đó", "tìm", "xem", "mở", "lướt", "giúp", "bài", "tài", "liệu",
   "sách", "nhé", "nhỉ", "đâu", "nào",
+  // Conversational glue + "quiz" meta words (a quiz bank's every page is a quiz).
+  "tại", "sao", "người", "ta", "mấy", "câu", "trắc", "nghiệm", "chuyện", "muốn", "không",
+  "với", "để", "cách", "gì", "hơn", "được", "bị", "thế", "nhiều", "chịu",
 ]);
 
 /** `raw` is the word lowercased with its accents; `folded` is the same word with them removed. */
@@ -442,6 +445,15 @@ const CONCEPT_SYNONYMS: [RegExp, string[]][] = [
   [/\b(money|cost|budget|price|revenue|profit|financial)\b/i, ["cost", "revenue", "profit", "budget", "financial", "margin"]],
   [/\b(risk|danger|safety|security|attack\w*|vulnerab\w*)\b/i, ["security", "risk", "threat", "attack", "mitigation", "privacy"]],
   [/\b(legal|rule\w*|policy|compliance|regulation\w*|penalty)\b/i, ["policy", "requirement", "regulation", "compliance", "terms", "clause"]],
+  // Everyday English + Vietnamese (accent-folded) wording for people / work topics.
+  [/\b(noi\s*chuyen|trao\s*doi|talk\w*|communicat\w*|giao\s*tiep)\b/i, ["giao", "tiep", "communication", "communicate", "listening"]],
+  [/\b(thuong|luong|tien\s*luong|salary|pay|rewards?|incentives?|bonus|motivat\w*|dong\s*luc|chiu\s*lam)\b/i, ["dong", "luc", "motivation", "reward", "incentive", "thuong", "luong"]],
+  [/\b(sep|lanh\s*dao|leader\w*|boss|supervis\w*)\b/i, ["lanh", "dao", "leadership", "leader", "manager"]],
+  [/\b(stress\w*|cang\s*thang|ap\s*luc|burn-?out|kiet\s*suc)\b/i, ["stress", "cang", "thang", "burnout"]],
+  [/\b(thay\s*doi|changes?|changing)\b/i, ["thay", "doi", "change", "organizational", "resistance"]],
+  [/\b(quyen\s*luc|chinh\s*tri|power|politic\w*|influence)\b/i, ["quyen", "power", "politics", "influence"]],
+  [/\b(xung\s*dot|cai\s*nhau|conflict\w*|negotiat\w*|dam\s*phan)\b/i, ["xung", "dot", "conflict", "negotiation", "dam", "phan"]],
+  [/\b(lam\s*nhom|dong\s*doi|team\w*|co-?workers?|colleagues?)\b/i, ["nhom", "team", "group", "teamwork", "dong", "doi"]],
 ];
 
 function buildTrigrams(s: string): Set<string> {
@@ -775,6 +787,13 @@ export function locatePagesLocally(
     (n) => new RegExp(`(?:^|\\n|\\s)(?:(?:section|sec\\.?|muc)\\s*${n.replace(/\./g, "\\.")}\\s*\\(\\s*(?:pages?|trang)\\b|${n.replace(/\./g, "\\.")}\\s+(?:section\\s+)?(?:exercises?|problems?|review|bai tap)\\b)`, "i")
   );
 
+  const answerHitPages = new Set<number>();
+  if (answerSecRes.length > 0) {
+    for (const wp of pages) {
+      if (wp.text && answerSecRes.some((re) => re.test(wp.text))) answerHitPages.add(wp.page);
+    }
+  }
+
   const figTableRefs: string[] = [];
   const ftRe = /\b(table|tab|figure|fig|equation|eq|algorithm|bang|hinh)\.?\s*(\d+(?:\.\d+)*)(?![.\d]*\d)/gi;
   let fm: RegExpExecArray | null;
@@ -931,7 +950,9 @@ export function locatePagesLocally(
       for (let s = 0; s < queryStems.length; s++) {
         const st = queryStems[s];
         if (hStems.has(st)) {
-          score += coreStemSet.has(st) ? (st.length >= 5 ? 34 : 16) : 6;
+          score += coreStemSet.has(st) && (df.get(st) || 1) < N * 0.38 ? (st.length >= 5 ? 34 : 16) : 6;
+          // A chapter / section title that carries the idea beats a stray quiz line that merely repeats the word.
+          if (st.length >= 4 && (df.get(st) || 1) < N * 0.38 && p.headings.some((h) => /^\s*(?:chuong|chapter|part|phan|muc|section|\d+(?:\.\d+)?\s)/i.test(normalize(h)) && stemmedTokens(normalize(h)).includes(st))) score += coreStemSet.has(st) ? 12 : 26;
         }
       }
       // Word-level fuzzy typo match on headings ONLY for query words that didn't already stem-match
@@ -1038,6 +1059,7 @@ export function locatePagesLocally(
       }
     }
     score += bm25;
+    if (answerSecRes.length > 0 && !answerHitPages.has(p.page) && answerHitPages.size > 0) score *= 0.45;
 
     if (score >= 4) {
       scored.push({
