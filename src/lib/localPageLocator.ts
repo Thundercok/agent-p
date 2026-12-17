@@ -772,7 +772,7 @@ export function locatePagesLocally(
     for (const n of chapterNums) if (n.includes(".")) answerSecs.push(n);
   }
   const answerSecRes = Array.from(new Set(answerSecs)).map(
-    (n) => new RegExp(`(?:^|\\n|\\s)(?:section|sec\\.?|muc)\\s*${n.replace(/\./g, "\\.")}\\s*\\(\\s*(?:pages?|trang)\\b`, "i")
+    (n) => new RegExp(`(?:^|\\n|\\s)(?:(?:section|sec\\.?|muc)\\s*${n.replace(/\./g, "\\.")}\\s*\\(\\s*(?:pages?|trang)\\b|${n.replace(/\./g, "\\.")}\\s+(?:section\\s+)?(?:exercises?|problems?|review|bai tap)\\b)`, "i")
   );
 
   const figTableRefs: string[] = [];
@@ -898,6 +898,8 @@ export function locatePagesLocally(
       for (const re of answerSecRes) {
         if (re.test(p.text)) {
           score += 90;
+          // The answer key itself, not the exercise list: it carries an "Answer Key" / "N Answer" header.
+          if (/answer key|\b\d+\s+answers?\b|\banswers?\s+\d+\b|dap an/i.test(p.text)) score += 45;
           if (!firstReason) firstReason = t("Answers for the section you asked about");
         }
       }
@@ -1141,8 +1143,11 @@ export function locatePagesLocally(
       ? extractBestAnchor(p, cand.prfTokens, cand.prfTokens, firedIntents)
       : extractBestAnchor(p, rawTokens, queryStems, firedIntents);
     const highlight = cand.matchedQuote || anchor.highlight;
+    const answersLabel = t("Answers for the section you asked about");
     const uniqueReason =
-      anchor.reasonDetail || cand.reasonHint || t("Matched page {n}", { n: p.page });
+      cand.reasonHint === answersLabel
+        ? answersLabel
+        : anchor.reasonDetail || cand.reasonHint || t("Matched page {n}", { n: p.page });
     const role = cand.isPrf
       ? classifyMatchRole(p, queryIntent, highlight, true) || "semantic"
       : classifyMatchRole(p, queryIntent, highlight);
