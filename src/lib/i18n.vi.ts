@@ -269,6 +269,7 @@ export const VI: Record<string, string> = {
   "Proof": "Chứng minh",
   "Quick jump": "Nhảy nhanh",
   "Quiz me ({n})": "Tự kiểm tra ({n})",
+  "Answers for the section you asked about": "Đáp án của mục bạn hỏi",
   "Reading & View": "Đọc và hiển thị",
   "Reading page {n}…": "Đang đọc trang {n}…",
   "Reading pages to connect related sections…": "Đang đọc các trang để nối các mục liên quan…",
