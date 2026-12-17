@@ -42,6 +42,8 @@ export interface IndexedPage {
   tables?: ExtractedPdfTable[];
   /** Set once the page's text was extracted (blank pages too), so a resumed index skips it. */
   extracted?: boolean;
+  /** True when the page text was recovered locally via on-device OCR. */
+  ocrExtracted?: boolean;
 }
 
 export interface PageChunk {
@@ -67,6 +69,45 @@ export interface TinyLmState {
   embeddedPages: number;
   totalPages: number;
   error?: string;
+}
+
+export interface OcrState {
+  phase: "idle" | "preloading" | "scanning" | "ready" | "error";
+  downloadPct: number;
+  donePages: number;
+  totalScannedPages: number;
+  currentOcrPage: number | null;
+  engineReady: boolean;
+  error?: string;
+}
+
+export type SemanticClusterKind =
+  | "concept"
+  | "definition"
+  | "proof"
+  | "example"
+  | "comparison"
+  | "visual"
+  | "conclusion"
+  | "exercise";
+
+export interface SemanticClusterItem {
+  page: number;
+  score: number;
+  snippet: string;
+  highlight: string;
+  section?: string;
+  role?: MatchRole;
+  chapterKey: string;
+}
+
+export interface SemanticCluster {
+  id: string;
+  label: string;
+  subQuery: string;
+  kind: SemanticClusterKind;
+  chapters: string[];
+  items: SemanticClusterItem[];
 }
 
 export type HighlightColor = "yellow" | "green" | "blue" | "rose";
@@ -115,6 +156,7 @@ export interface StoredPdfRecord {
 }
 
 export type MatchRole =
+  | "answer"
   | "definition"
   | "proof"
   | "example"
@@ -160,11 +202,44 @@ export interface ComparisonSide {
   section?: string;
 }
 
+export interface ResolvedAlias {
+  short: string;
+  full: string;
+  page: number;
+}
+
+export interface DirectAnswerFact {
+  kind: "table_cell" | "metric" | "formula" | "list" | "verdict";
+  label: string;
+  value?: string;
+  items?: string[];
+  page: number;
+  highlight: string;
+  section?: string;
+}
+
+export interface ReasoningHop {
+  stepLabel: string;
+  page: number;
+  sentence: string;
+  highlight: string;
+  section?: string;
+}
+
 export interface ExtractiveAnswer {
   intent: QueryIntent;
   citations: ExtractiveCitation[];
   /** Deterministically reconstructed native PDF tables matching the reader's query. */
   tables?: ExtractedPdfTable[];
+  /** Pinpointed direct answer (exact table cell, numeric metric, Big-O/formula, or enumerated list). */
+  directFact?: DirectAnswerFact;
+  /** True multi-hop reasoning chain (A -> Bridge -> B) when concepts connect across chapters. */
+  reasoningChain?: {
+    bridgeTerm?: string;
+    hops: ReasoningHop[];
+  };
+  /** Acronyms/aliases automatically bridged from this document (e.g. RAG -> Retrieval-Augmented Generation). */
+  resolvedAliases?: ResolvedAlias[];
   comparison?: {
     sideA: ComparisonSide;
     sideB: ComparisonSide;
@@ -224,6 +299,15 @@ export interface MicroBrief {
   quizCards: QuizCard[];
   /** Deterministically reconstructed tables relevant to this page brief or follow-up answer. */
   tables?: ExtractedPdfTable[];
+  /** Pinpointed direct fact (exact table cell, numeric value, formula, or reconstructed list). */
+  directFact?: DirectAnswerFact;
+  /** True multi-hop reasoning chain (A -> Bridge Concept -> B) across pages/chapters. */
+  reasoningChain?: {
+    bridgeTerm?: string;
+    hops: ReasoningHop[];
+  };
+  /** Acronyms/aliases automatically resolved from the PDF for this answer. */
+  resolvedAliases?: ResolvedAlias[];
   /** Auto-inferred retrieval scope ("page", explicit "crossref", or expanded "book"). */
   scope?: "page" | "crossref" | "book";
   /** Resolved explicit cross-reference label such as "Table 2" or "Figure 1". */

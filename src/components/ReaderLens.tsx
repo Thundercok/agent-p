@@ -14,22 +14,154 @@ import {
   EyeOff,
   GitBranch,
   HelpCircle,
+  Layers,
   Loader2,
+  Maximize2,
+  Minimize2,
   RotateCcw,
+  ScanText,
   SendHorizontal,
   Sparkles,
   Square,
   X,
 } from "lucide-react";
 import type {
+  DirectAnswerFact,
   ExtractiveAnswer,
   ExtractedPdfTable,
   MatchRole,
   MicroBrief,
   PageMatch,
+  ReasoningHop,
+  ResolvedAlias,
+  SemanticCluster,
 } from "../types";
 import { t, tk, useLang } from "../lib/i18n";
 import { formatTableAsMarkdown } from "../lib/tableExtractor";
+
+function renderDirectFact(
+  fact: DirectAnswerFact,
+  onJump: (page: number, highlight: string) => void
+) {
+  const isVerdict = fact.kind === "verdict";
+  const factValueText = (fact.value ?? "").trim();
+  const isNegVerdict =
+    isVerdict && /^(?:no\b|không\b)/i.test(factValueText);
+  const isCondVerdict =
+    isVerdict && /^(?:conditional|có điều kiện)/i.test(factValueText);
+
+  const containerTone = isVerdict
+    ? isNegVerdict
+      ? "border-[#fecdd3] bg-[#fff1f2]/70 dark:border-[#881337]/60 dark:bg-[#2a1219]/60"
+      : isCondVerdict
+      ? "border-[#fde68a] bg-[#fffbeb]/80 dark:border-[#78350f]/60 dark:bg-[#261d0f]/60"
+      : "border-[#bbf7d0] bg-[#f0fdf4]/80 dark:border-[#14532d]/60 dark:bg-[#102418]/60"
+    : "border-[#dbeafe] bg-[#f8fafc] dark:border-[#1e3a8a]/50 dark:bg-[#1a1f2b]";
+
+  const valueTone = isVerdict
+    ? isNegVerdict
+      ? "text-[#be123c] dark:text-[#fda4af]"
+      : isCondVerdict
+      ? "text-[#b45309] dark:text-[#fcd34d]"
+      : "text-[#15803d] dark:text-[#86efac]"
+    : "text-[#111827] dark:text-[#f4f4f5]";
+
+  return (
+    <div className={`rounded-lg border px-3 py-2 ${containerTone}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-[#52525b] dark:text-[#a1a1aa]">
+            {fact.label}
+          </p>
+          {fact.value && (
+            <p className={`mt-0.5 font-code text-[15px] font-semibold tracking-tight ${valueTone}`}>
+              {fact.value}
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => onJump(fact.page, fact.highlight)}
+          title={t("Go to page {n}", { n: fact.page })}
+          className="font-code shrink-0 rounded bg-[#eff6ff] px-1.5 py-0.5 text-[11px] font-semibold text-[#1d4ed8] transition-colors hover:bg-[#dbeafe] dark:bg-[#172554]/60 dark:text-[#93c5fd] dark:hover:bg-[#1e3a8a]/70"
+        >
+          {t("p. {n}", { n: fact.page })}
+        </button>
+      </div>
+      {fact.items && fact.items.length > 0 && (
+        <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[12.5px] leading-snug text-[#1f1f1f] dark:text-[#e5e5e5]">
+          {fact.items.map((item, idx) => (
+            <li key={`${idx}-${item.slice(0, 16)}`}>{item}</li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+function renderReasoningChain(
+  chain: { bridgeTerm?: string; hops: ReasoningHop[] },
+  onJump: (page: number, highlight: string) => void
+) {
+  return (
+    <div className="space-y-1.5 rounded-lg border border-[#e4e4e7] bg-[#fafafa] p-2.5 dark:border-[#2a2d36] dark:bg-[#1a1c22]">
+      <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#52525b] dark:text-[#a1a1aa]">
+        <span>
+          {chain.bridgeTerm
+            ? t("Connected via {bridge}", { bridge: chain.bridgeTerm })
+            : t("Cross-page reasoning")}
+        </span>
+      </div>
+      <ol className="space-y-2 border-l border-[#d4d4d8] pl-3 dark:border-[#333744]">
+        {chain.hops.map((hop, idx) => (
+          <li key={`${hop.page}-${idx}`} className="space-y-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-[#1d4ed8] dark:text-[#93c5fd]">
+                {hop.stepLabel}
+              </span>
+              <button
+                type="button"
+                onClick={() => onJump(hop.page, hop.highlight)}
+                title={t("Go to page {n}", { n: hop.page })}
+                className="font-code shrink-0 rounded bg-[#eff6ff] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#1d4ed8] hover:bg-[#dbeafe] dark:bg-[#172554]/60 dark:text-[#93c5fd]"
+              >
+                {t("p. {n}", { n: hop.page })}
+              </button>
+            </div>
+            <p className="text-[12.5px] leading-relaxed text-[#27272a] dark:text-[#e4e4e7]">
+              {hop.sentence}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function renderResolvedAliases(
+  aliases: ResolvedAlias[],
+  onJump: (page: number, highlight: string) => void
+) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#71717a] dark:text-[#a1a1aa]">
+      <span>{t("Expanded from document:")}</span>
+      {aliases.map((al) => (
+        <button
+          key={al.short}
+          type="button"
+          onClick={() => onJump(al.page, al.short)}
+          className="inline-flex items-center gap-1 hover:text-[#1d4ed8] dark:hover:text-[#93c5fd]"
+        >
+          <span className="font-code font-medium text-[#3f3f46] dark:text-[#d4d4d8]">
+            {al.short}
+          </span>
+          <span>→</span>
+          <span>{al.full}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function renderExtractedTables(
   tables: ExtractedPdfTable[],
@@ -97,6 +229,7 @@ function renderExtractedTables(
 }
 
 const ROLE_LABELS: Record<MatchRole, string> = {
+  answer: tk("Answers"),
   definition: tk("Definition"),
   proof: tk("Proof"),
   example: tk("Example"),
@@ -114,6 +247,7 @@ export interface ReaderLensProps {
   promptLabel: string;
   targetPage: number | null;
   jumpBackPage: number | null;
+  pageLabels?: string[];
   matches: PageMatch[];
   activeMatchIdx: number;
   extractiveAnswer?: ExtractiveAnswer | null;
@@ -123,6 +257,9 @@ export interface ReaderLensProps {
   genDownloadPct: number | null;
   genError: string | null;
   error: string | null;
+  indexingNotice?: string | null;
+  betterMatch?: { page: number; label: string; reason: string } | null;
+  onJumpBetterMatch?: () => void;
   onSelectMatch: (idx: number) => void;
   onJumpToCitation?: (page: number, highlight: string) => void;
   onJumpBack: () => void;
@@ -149,6 +286,14 @@ export interface ReaderLensProps {
   onDeclineSearchModel?: () => void;
   /** Incrementing counter that toggles minimize/expand from keyboard shortcut (M). */
   toggleMinimizeSeq?: number;
+  /** Structured conceptual clusters for multi-intent cross-chapter discovery. */
+  semanticClusters?: SemanticCluster[];
+  /** True when the current target page appears to be an image-only scan without native text. */
+  isCurrentPageScanned?: boolean;
+  /** True while local OCR is actively downloading or scanning a page. */
+  isOcrBusy?: boolean;
+  /** Trigger one-click local OCR on the current scanned page. */
+  onRunOcrCurrentPage?: () => void;
 }
 
 export const ReaderLens: React.FC<ReaderLensProps> = ({
@@ -157,6 +302,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
   promptLabel,
   targetPage,
   jumpBackPage,
+  pageLabels = [],
   matches,
   activeMatchIdx,
   extractiveAnswer = null,
@@ -166,6 +312,9 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
   genDownloadPct,
   genError,
   error,
+  indexingNotice = null,
+  betterMatch = null,
+  onJumpBetterMatch,
   onSelectMatch,
   onJumpToCitation,
   onJumpBack,
@@ -187,12 +336,18 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
   onAcceptSearchModel,
   onDeclineSearchModel,
   toggleMinimizeSeq = 0,
+  semanticClusters = [],
+  isCurrentPageScanned = false,
+  isOcrBusy = false,
+  onRunOcrCurrentPage,
 }) => {
   useLang();
   const [followUp, setFollowUp] = useState("");
   const [copied, setCopied] = useState(false);
   const [savedNote, setSavedNote] = useState(false);
   const [minimized, setMinimized] = useState(false);
+  const [viewDepth, setViewDepth] = useState<"summary" | "deep">("summary");
+  const [activeClusterId, setActiveClusterId] = useState<string | null>(null);
   const [briefTab, setBriefTab] = useState<"takeaways" | "prereqs" | "quiz">("takeaways");
   const [revealedQuiz, setRevealedQuiz] = useState<Record<number, boolean>>({});
   const prevToggleSeqRef = useRef(toggleMinimizeSeq);
@@ -203,6 +358,8 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
     setSavedNote(false);
     setBriefTab("takeaways");
     setRevealedQuiz({});
+    setActiveClusterId(null);
+    setViewDepth("summary");
   }, [promptLabel, mode, visible, targetPage, microBrief]);
 
   // Toggle minimize/expand when triggered via keyboard shortcut (M)
@@ -220,6 +377,25 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
       return `${sideA.label} (${t("p. {n}", { n: sideA.page })}): ${sideA.sentence}\n${sideB.label} (${t("p. {n}", { n: sideB.page })}): ${sideB.sentence}`;
     }
     const parts: string[] = [];
+    if (extractiveAnswer.directFact) {
+      const df = extractiveAnswer.directFact;
+      if (df.value) {
+        parts.push(`${df.label}: ${df.value} [${t("p. {n}", { n: df.page })}]`);
+      } else if (df.items?.length) {
+        parts.push(
+          `${df.label} [${t("p. {n}", { n: df.page })}]:\n${df.items
+            .map((it, i) => `${i + 1}. ${it}`)
+            .join("\n")}`
+        );
+      }
+    }
+    if (extractiveAnswer.reasoningChain) {
+      parts.push(
+        extractiveAnswer.reasoningChain.hops
+          .map((h) => `${h.stepLabel} [${t("p. {n}", { n: h.page })}]: ${h.sentence}`)
+          .join("\n")
+      );
+    }
     if (extractiveAnswer.citations.length > 0) {
       parts.push(
         extractiveAnswer.citations
@@ -246,7 +422,25 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
         .join("\n");
     }
     const parts: string[] = [];
-    if (microBrief.bullets.length > 0) {
+    if (microBrief.directFact) {
+      const df = microBrief.directFact;
+      if (df.value) {
+        parts.push(`${df.label}: ${df.value} [${t("p. {n}", { n: df.page })}]`);
+      } else if (df.items?.length) {
+        parts.push(
+          `${df.label} [${t("p. {n}", { n: df.page })}]:\n${df.items
+            .map((it, i) => `${i + 1}. ${it}`)
+            .join("\n")}`
+        );
+      }
+    }
+    if (microBrief.reasoningChain) {
+      parts.push(
+        microBrief.reasoningChain.hops
+          .map((h) => `${h.stepLabel} [${t("p. {n}", { n: h.page })}]: ${h.sentence}`)
+          .join("\n")
+      );
+    } else if (microBrief.bullets.length > 0) {
       parts.push(
         microBrief.bullets
           .map((b) => `• ${b.sentence} [${t("p. {n}", { n: b.page })}]`)
@@ -263,6 +457,16 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
   if (!visible) return null;
 
   const activeMatch = matches[activeMatchIdx] || null;
+  const printedLabelFor = (p: number | null): string | null => {
+    if (!p) return null;
+    const lbl = pageLabels[p - 1];
+    return lbl && lbl !== String(p) ? lbl : null;
+  };
+  const formatPageChip = (p: number): string => {
+    const lbl = printedLabelFor(p);
+    return lbl ? `${lbl} · ${t("p. {n}", { n: p })}` : t("p. {n}", { n: p });
+  };
+  const targetPrinted = printedLabelFor(targetPage);
   const headingLabel =
     mode === "explain"
       ? t("Page {n}", { n: targetPage ?? "" })
@@ -281,6 +485,8 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
         (microBrief.bullets.length > 0 ||
           microBrief.prerequisites.length > 0 ||
           microBrief.quizCards.length > 0 ||
+          Boolean(microBrief.directFact) ||
+          Boolean(microBrief.reasoningChain) ||
           (microBrief.tables && microBrief.tables.length > 0) ||
           microBrief.insufficientEvidence)
     );
@@ -293,6 +499,8 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
     Boolean(
       extractiveAnswer &&
         (extractiveAnswer.comparison ||
+          Boolean(extractiveAnswer.directFact) ||
+          Boolean(extractiveAnswer.reasoningChain) ||
           extractiveAnswer.citations.length > 0 ||
           (extractiveAnswer.tables && extractiveAnswer.tables.length > 0))
     );
@@ -320,38 +528,54 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
     if (idx !== -1) onSelectMatch(idx);
   };
 
+  const hasDeepCitations =
+    semanticClusters.length >= 2 ||
+    (extractiveAnswer?.citations.length ?? 0) >= 1 ||
+    (microBrief?.bullets.length ?? 0) >= 1 ||
+    matches.length >= 2;
+  const isDeepExpanded = !minimized && viewDepth === "deep" && hasDeepCitations;
+  const springViewKey = `${viewDepth}-${briefTab}-${activeClusterId ?? "all"}`;
+
   return (
     <section
       aria-label={t("Search result and page summary")}
-      className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 rounded-xl border border-[#e0e0e0] bg-[#ffffff]/96 shadow-[0_12px_40px_rgba(0,0,0,0.12)] backdrop-blur-md dark:border-[#2e2e2e] dark:bg-[#181818]/96 dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+      data-lens-depth={isDeepExpanded ? "deep" : "summary"}
+      className={`lens-enter lens-spring-shell fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] ${
+        isDeepExpanded ? "max-w-3xl" : "max-w-2xl"
+      } -translate-x-1/2 rounded-2xl border border-[#e4e4e7] bg-[#ffffff]/96 shadow-[0_16px_48px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl dark:border-[#27272a] dark:bg-[#16181d]/96 dark:shadow-[0_18px_48px_-12px_rgba(0,0,0,0.65)]`}
     >
       {/* Top Row: Context + Jump-Back + Controls */}
       <div
-        className={`flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-3.5 py-2 ${
-          minimized ? "" : "border-b border-[#eeeeee] dark:border-[#262626]"
+        className={`flex items-center justify-between gap-2 sm:gap-3 px-3.5 py-2.5 ${
+          minimized ? "" : "border-b border-[#f0f0f2] dark:border-[#23252c]"
         }`}
       >
         <button
           type="button"
           onClick={() => setMinimized((m) => !m)}
           title={t("Click to expand or minimize (M)")}
-          className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2 rounded-md px-1 -mx-1 py-0.5 -my-0.5 text-left transition-colors hover:bg-[#f5f5f5] dark:hover:bg-[#222222]"
+          className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2 rounded-lg px-1.5 -mx-1.5 py-0.5 -my-0.5 text-left transition-colors hover:bg-[#f4f4f5] dark:hover:bg-[#22252d]"
         >
-          <span className="font-code shrink-0 text-[11px] font-medium text-[#2563eb] dark:text-[#60a5fa]">
+          <span className="font-code shrink-0 text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
             {headingLabel}
           </span>
+          {targetPrinted && (
+            <span className="font-code shrink-0 text-[11px] font-medium text-[#52525b] dark:text-[#a1a1aa]">
+              ({targetPrinted})
+            </span>
+          )}
           {activeMatch?.role && !streamText && (
-            <span className="hidden sm:inline shrink-0 rounded bg-[#f4f4f5] px-1.5 py-0.5 text-[10px] font-medium text-[#525252] dark:bg-[#262626] dark:text-[#a3a3a3]">
-              {t(ROLE_LABELS[activeMatch.role])}
+            <span className="hidden sm:inline shrink-0 text-[11px] font-medium text-[#52525b] dark:text-[#a1a1aa]">
+              · {t(ROLE_LABELS[activeMatch.role])}
             </span>
           )}
           {matches.length > 1 && (
-            <span className="font-code shrink-0 text-[11px] text-[#6b6b6b]">
+            <span className="font-code shrink-0 text-[11px] text-[#71717a] dark:text-[#71717a]">
               ({activeMatchIdx + 1}/{matches.length})
             </span>
           )}
           {promptLabel && (
-            <span className="hidden sm:inline truncate text-xs text-[#737373] dark:text-[#a3a3a3]">
+            <span className="hidden sm:inline truncate text-xs text-[#71717a] dark:text-[#a1a1aa]">
               · “{promptLabel}”
             </span>
           )}
@@ -441,6 +665,40 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
             </>
           )}
 
+          {hasDeepCitations && !minimized && !isStreaming && !modelAsk && (
+            <button
+              type="button"
+              onClick={() => setViewDepth((d) => (d === "summary" ? "deep" : "summary"))}
+              aria-pressed={viewDepth === "deep"}
+              title={
+                viewDepth === "deep"
+                  ? t("Switch to compact summary view")
+                  : t("Expand deep citations & cross-chapter clusters")
+              }
+              className={`inline-flex h-6 items-center gap-1 rounded-md border px-2 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                viewDepth === "deep"
+                  ? "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8] dark:border-[#1e3a8a] dark:bg-[#172554]/60 dark:text-[#93c5fd]"
+                  : "border-[#e4e4e7] bg-[#fafafa] text-[#52525b] hover:bg-[#f0f0f2] hover:text-[#18181b] dark:border-[#2d3039] dark:bg-[#1f222b] dark:text-[#a1a1aa] dark:hover:text-[#f4f4f5]"
+              }`}
+            >
+              {viewDepth === "deep" ? (
+                <>
+                  <Minimize2 className="h-3 w-3 shrink-0" />
+                  <span className="hidden sm:inline">{t("Summary")}</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="h-3 w-3 shrink-0" />
+                  <span className="hidden sm:inline">
+                    {semanticClusters.length >= 2
+                      ? t("Deep view ({n})", { n: semanticClusters.length })
+                      : t("Deep citations")}
+                  </span>
+                </>
+              )}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setMinimized((m) => !m)}
@@ -466,9 +724,37 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
         </div>
       </div>
 
-      {/* Body: Instant Cited Answer, Side-by-Side Comparison, or Streamed AI Brief */}
-      {!minimized && (
-        <div className="max-h-[55vh] overflow-y-auto px-4 py-3">
+      {/* Body: Spring-animated collapsible shell for Summary, Deep Citations, Clusters, or AI Brief */}
+      <div className="lens-spring-grid" data-collapsed={minimized ? "true" : "false"}>
+        <div className="lens-spring-grid-inner">
+          <div
+            className={`${
+              isDeepExpanded ? "max-h-[66vh]" : "max-h-[52vh]"
+            } overflow-y-auto px-4 py-3 transition-[max-height] duration-300`}
+          >
+            {isCurrentPageScanned && onRunOcrCurrentPage && !isStreaming && (
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e4e4e7] bg-[#fafafa] px-3 py-2 text-xs text-[#3f3f46] dark:border-[#2a2d36] dark:bg-[#1e2128] dark:text-[#d4d4d8]">
+                <span className="inline-flex items-center gap-1.5">
+                  {isOcrBusy ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2563eb] dark:text-[#60a5fa]" />
+                  ) : (
+                    <ScanText className="h-3.5 w-3.5 text-[#2563eb] dark:text-[#60a5fa]" />
+                  )}
+                  {isOcrBusy
+                    ? t("Running local OCR on this page…")
+                    : t("This page looks scanned. Run local OCR to extract text.")}
+                </span>
+                {!isOcrBusy && (
+                  <button
+                    type="button"
+                    onClick={onRunOcrCurrentPage}
+                    className="shrink-0 rounded-md bg-[#2563eb] px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-[#1d4ed8]"
+                  >
+                    {t("Scan page (OCR)")}
+                  </button>
+                )}
+              </div>
+            )}
           {searchOffer && (
             <div
               role="group"
@@ -495,6 +781,28 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                 </button>
               </span>
             </div>
+          )}
+
+          {betterMatch && onJumpBetterMatch && (
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-3 py-2 text-xs text-[#1e40af] dark:border-[#1e3a8a] dark:bg-[#172554]/50 dark:text-[#bfdbfe]">
+              <span className="min-w-0 truncate">
+                {t("Stronger match found on {label}", { label: betterMatch.label })}
+                {betterMatch.reason ? ` — ${betterMatch.reason}` : ""}
+              </span>
+              <button
+                type="button"
+                onClick={onJumpBetterMatch}
+                className="shrink-0 rounded-md bg-[#2563eb] px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-[#1d4ed8]"
+              >
+                {t("Jump there")}
+              </button>
+            </div>
+          )}
+
+          {indexingNotice && !betterMatch && !error && (
+            <p className="mb-2 text-[11px] text-[#71717a] dark:text-[#a1a1aa]">
+              {indexingNotice}
+            </p>
           )}
 
           {error ? (
@@ -645,7 +953,14 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
 
                   {briefTab === "takeaways" && (
                     <div className="space-y-2">
-                      {microBrief.insufficientEvidence ? (
+                      {microBrief.resolvedAliases &&
+                        microBrief.resolvedAliases.length > 0 &&
+                        renderResolvedAliases(microBrief.resolvedAliases, handleJumpCite)}
+                      {microBrief.directFact &&
+                        renderDirectFact(microBrief.directFact, handleJumpCite)}
+                      {microBrief.reasoningChain ? (
+                        renderReasoningChain(microBrief.reasoningChain, handleJumpCite)
+                      ) : microBrief.insufficientEvidence ? (
                         <p className="text-[13px] leading-relaxed text-[#525252] dark:text-[#b5b5b5]">
                           {microBrief.headline}
                         </p>
@@ -857,14 +1172,21 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                   </div>
                 </div>
               ) : hasExtractive && extractiveAnswer ? (
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2 text-[11px] text-[#6b6b6b] dark:text-[#a3a3a3]">
                     <span>{t("Instant answer from this PDF")}</span>
                     {activeMatch?.section && (
                       <span className="truncate max-w-[260px]">{activeMatch.section}</span>
                     )}
                   </div>
-                  {extractiveAnswer.citations.length > 0 && (
+                  {extractiveAnswer.resolvedAliases &&
+                    extractiveAnswer.resolvedAliases.length > 0 &&
+                    renderResolvedAliases(extractiveAnswer.resolvedAliases, handleJumpCite)}
+                  {extractiveAnswer.directFact &&
+                    renderDirectFact(extractiveAnswer.directFact, handleJumpCite)}
+                  {extractiveAnswer.reasoningChain &&
+                    renderReasoningChain(extractiveAnswer.reasoningChain, handleJumpCite)}
+                  {extractiveAnswer.citations.length > 0 && !extractiveAnswer.reasoningChain && (
                     <ul className="space-y-1.5">
                       {extractiveAnswer.citations.map((cite, cIdx) => (
                         <li
@@ -928,6 +1250,152 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                 </div>
               )}
 
+              {!isStreaming && !modelAsk && semanticClusters.length >= 2 && (
+                <div
+                  key={`clusters-${springViewKey}`}
+                  className="lens-view-spring space-y-2 border-t border-[#f0f0f2] pt-2.5 dark:border-[#23252c]"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#18181b] dark:text-[#f4f4f5]">
+                      <Layers className="h-3 w-3 text-[#2563eb] dark:text-[#60a5fa]" />
+                      {t("Conceptual clusters across chapters")}
+                    </span>
+                    <div
+                      role="tablist"
+                      aria-label={t("Conceptual clusters across chapters")}
+                      className="flex flex-wrap items-center gap-1 rounded-lg bg-[#f4f4f5] p-0.5 dark:bg-[#1e2128]"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeClusterId === null}
+                        onClick={() => {
+                          setActiveClusterId(null);
+                          setViewDepth("deep");
+                        }}
+                        className={`rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                          activeClusterId === null
+                            ? "bg-white text-[#18181b] shadow-xs dark:bg-[#2b2f3a] dark:text-[#fafafa]"
+                            : "text-[#52525b] hover:text-[#18181b] dark:text-[#a1a1aa] dark:hover:text-[#f4f4f5]"
+                        }`}
+                      >
+                        {t("All ({n})", { n: semanticClusters.length })}
+                      </button>
+                      {semanticClusters.map((cluster) => {
+                        const selected = activeClusterId === cluster.id;
+                        return (
+                          <button
+                            key={cluster.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={selected}
+                            onClick={() => {
+                              setActiveClusterId(selected ? null : cluster.id);
+                              setViewDepth("deep");
+                            }}
+                            className={`max-w-[170px] truncate rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                              selected
+                                ? "bg-white text-[#1d4ed8] shadow-xs dark:bg-[#2b2f3a] dark:text-[#93c5fd]"
+                                : "text-[#52525b] hover:text-[#18181b] dark:text-[#a1a1aa] dark:hover:text-[#f4f4f5]"
+                            }`}
+                          >
+                            {cluster.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {(isDeepExpanded || activeClusterId !== null) && (
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {(activeClusterId
+                        ? semanticClusters.filter((c) => c.id === activeClusterId)
+                        : semanticClusters
+                      ).map((cluster) => (
+                        <div
+                          key={cluster.id}
+                          className="rounded-xl border border-[#e4e4e7] bg-[#fafafa] p-2.5 dark:border-[#272a33] dark:bg-[#1b1e25]"
+                        >
+                          <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                            <span className="truncate text-xs font-semibold text-[#18181b] dark:text-[#f4f4f5]">
+                              {cluster.label}
+                            </span>
+                            <span className="font-code shrink-0 text-[10px] text-[#71717a] dark:text-[#a1a1aa]">
+                              {cluster.items.length} {t("hits")}
+                            </span>
+                          </div>
+                          {cluster.chapters.length > 0 && (
+                            <p className="mb-2 truncate text-[11px] text-[#71717a] dark:text-[#a1a1aa]">
+                              {cluster.chapters.join(" · ")}
+                            </p>
+                          )}
+                          <ul className="space-y-1.5">
+                            {cluster.items.map((item, iIdx) => (
+                              <li key={`${cluster.id}-${item.page}-${iIdx}`}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleJumpCite(item.page, item.highlight)}
+                                  className="group flex w-full items-start justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-[#ffffff] dark:hover:bg-[#242832]"
+                                >
+                                  <span className="line-clamp-2 min-w-0 flex-1 text-[12px] leading-snug text-[#27272a] group-hover:text-[#18181b] dark:text-[#d4d4d8] dark:group-hover:text-[#ffffff]">
+                                    {item.snippet}
+                                  </span>
+                                  <span className="font-code shrink-0 text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
+                                    {formatPageChip(item.page)}
+                                  </span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {isDeepExpanded && !isStreaming && !modelAsk && matches.length > 1 && semanticClusters.length < 2 && (
+                <div
+                  key={`deep-cites-${springViewKey}`}
+                  className="lens-view-spring space-y-1.5 border-t border-[#f0f0f2] pt-2.5 dark:border-[#23252c]"
+                >
+                  <div className="flex items-center justify-between text-[11px] text-[#71717a] dark:text-[#a1a1aa]">
+                    <span className="font-semibold text-[#18181b] dark:text-[#f4f4f5]">
+                      {t("Deep citations across pages")}
+                    </span>
+                    <span className="font-code">{matches.length}</span>
+                  </div>
+                  <div className="space-y-1">
+                    {matches.map((m, idx) => (
+                      <button
+                        key={`deep-${m.page}-${idx}`}
+                        type="button"
+                        onClick={() => onSelectMatch(idx)}
+                        className={`flex w-full items-start justify-between gap-3 rounded-lg border px-2.5 py-2 text-left transition-colors ${
+                          idx === activeMatchIdx
+                            ? "border-[#bfdbfe] bg-[#eff6ff]/70 dark:border-[#1e3a8a] dark:bg-[#172554]/35"
+                            : "border-[#ececee] bg-[#fafafa] hover:bg-[#f4f4f5] dark:border-[#252832] dark:bg-[#1b1e25] dark:hover:bg-[#222630]"
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#71717a] dark:text-[#a1a1aa]">
+                            {m.section && <span className="truncate font-medium">{m.section}</span>}
+                            {m.section && m.role && <span aria-hidden="true">·</span>}
+                            {m.role && <span className="shrink-0">{t(ROLE_LABELS[m.role])}</span>}
+                          </div>
+                          <p className="text-[12px] leading-snug text-[#18181b] dark:text-[#e4e4e7]">
+                            {m.reason}
+                          </p>
+                        </div>
+                        <span className="font-code shrink-0 text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa]">
+                          {formatPageChip(m.page)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Candidate Page Switcher + Related Pages + AI Summary */}
               {(matches.length > 0 || (targetPage && onOpenRelatedPages)) && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f0f0f0] pt-2.5 dark:border-[#242424]">
@@ -940,21 +1408,21 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                           type="button"
                           onClick={() => onSelectMatch(idx)}
                           title={m.section ? `${m.section} — ${m.reason}` : m.reason}
-                          className={`inline-flex max-w-[220px] items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] transition-colors ${
+                          className={`inline-flex max-w-[260px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] transition-colors ${
                             active
                               ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8] dark:border-[#60a5fa] dark:bg-[#172554]/50 dark:text-[#93c5fd]"
-                              : "border-[#e5e5e5] bg-[#fafafa] text-[#525252] hover:bg-[#f0f0f0] dark:border-[#2e2e2e] dark:bg-[#202020] dark:text-[#a3a3a3] dark:hover:bg-[#2a2a2a]"
+                              : "border-[#e4e4e7] bg-[#fafafa] text-[#52525b] hover:border-[#d4d4d8] hover:bg-[#f4f4f5] dark:border-[#27272a] dark:bg-[#1d1f26] dark:text-[#a1a1aa] dark:hover:border-[#3f3f46] dark:hover:bg-[#252831]"
                           }`}
                         >
                           <span className="font-code shrink-0 font-semibold">
-                            {t("p. {n}", { n: m.page })}
+                            {formatPageChip(m.page)}
                           </span>
                           {m.role && (
-                            <span className="shrink-0 text-[10px] opacity-75">
+                            <span className="shrink-0 text-[10px] font-medium opacity-80">
                               {t(ROLE_LABELS[m.role])}
                             </span>
                           )}
-                          <span className="truncate">{m.reason}</span>
+                          <span className="truncate opacity-90">{m.reason}</span>
                         </button>
                       );
                     })}
@@ -1034,8 +1502,9 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
               )}
             </div>
           )}
+          </div>
         </div>
-      )}
+      </div>
     </section>
   );
 };

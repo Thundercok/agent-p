@@ -66,7 +66,7 @@ interface ContentsSidebarProps {
   mapFocusRequest?: { seq: number } | null;
   onSearchConcept?: (term: string) => void;
   onJumpToPage: (page: number) => void;
-  onJumpToHighlight: (page: number, text: string) => void;
+  onJumpToHighlight: (page: number, text: string, highlightId?: string) => void;
   onTogglePin: (page: number) => void;
   onAddNote: (page: number, content: string) => void;
   onUpdateNote: (id: string, content: string) => void;
@@ -155,6 +155,26 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [showSidebarUrlForm, setShowSidebarUrlForm] = useState(false);
   const [sidebarUrlVal, setSidebarUrlVal] = useState("");
+  const [rendered, setRendered] = useState(open);
+  const [entered, setEntered] = useState(open);
+
+  // Smooth mount -> enter -> exit -> unmount lifecycle for slide-in/out sidebar animation
+  useEffect(() => {
+    if (open) {
+      setRendered(true);
+      let raf2 = 0;
+      const raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => setEntered(true));
+      });
+      return () => {
+        window.cancelAnimationFrame(raf1);
+        window.cancelAnimationFrame(raf2);
+      };
+    }
+    setEntered(false);
+    const timer = window.setTimeout(() => setRendered(false), 210);
+    return () => window.clearTimeout(timer);
+  }, [open]);
 
   // Quick note composer & inline editors
   const [draftText, setDraftText] = useState("");
@@ -442,7 +462,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
     );
   }, [notes, studyFilter, pageLabels]);
 
-  if (!open) return null;
+  if (!rendered) return null;
 
   return (
     <>
@@ -450,14 +470,22 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-x-0 bottom-0 top-12 z-20 bg-black/25 backdrop-blur-[1px] md:hidden"
+        className={`fixed inset-x-0 bottom-0 top-12 z-20 bg-black/25 backdrop-blur-[1px] transition-opacity duration-200 ease-out motion-reduce:transition-none md:hidden ${
+          entered ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
       />
       <aside
         aria-label={t("Document contents, study notes, and files")}
-        className="fixed bottom-0 left-0 top-12 z-30 flex w-[300px] max-w-[85vw] shrink-0 flex-col border-r border-[#e5e5e5] bg-[#ffffff] shadow-2xl md:static md:z-auto md:shadow-none dark:border-[#262626] dark:bg-[#161616]"
+        aria-hidden={!open}
+        className={`fixed bottom-0 left-0 top-12 z-30 flex w-[300px] max-w-[85vw] shrink-0 flex-col overflow-hidden border-r border-[#e4e4e7] bg-[#ffffff] shadow-2xl transition-[transform,opacity,width] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:static md:z-auto md:shadow-none dark:border-[#27272a] dark:bg-[#16181d] ${
+          entered
+            ? "translate-x-0 opacity-100 md:w-[300px]"
+            : "-translate-x-full opacity-0 md:w-0 md:translate-x-0 md:border-r-0"
+        }`}
       >
-      <div className="flex items-center justify-between border-b border-[#e5e5e5] px-2.5 py-2 dark:border-[#262626]">
-        <div className="flex items-center gap-0.5 text-[11px] font-medium">
+      <div className="flex w-[300px] max-w-[85vw] flex-1 flex-col min-h-0">
+      <div className="flex items-center justify-between border-b border-[#e4e4e7] px-2.5 py-2 dark:border-[#27272a]">
+        <div className="flex items-center gap-0.5 rounded-lg bg-[#f4f4f5] p-0.5 text-[11px] font-medium dark:bg-[#20232b]">
           {(
             [
               { id: "outline", label: t("Contents") },
@@ -470,10 +498,10 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`rounded-md px-1.5 py-1 whitespace-nowrap shrink-0 transition-colors ${
+              className={`rounded-md px-2 py-1 whitespace-nowrap shrink-0 transition-colors ${
                 tab === item.id
-                  ? "bg-[#f0f0f0] text-[#171717] dark:bg-[#262626] dark:text-[#f5f5f5]"
-                  : "text-[#737373] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:text-[#f5f5f5]"
+                  ? "bg-[#ffffff] text-[#18181b] shadow-xs dark:bg-[#2c303a] dark:text-[#f4f4f5]"
+                  : "text-[#71717a] hover:text-[#18181b] dark:text-[#a1a1aa] dark:hover:text-[#f4f4f5]"
               }`}
             >
               {item.label}
@@ -485,7 +513,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
           type="button"
           onClick={onClose}
           aria-label={t("Close sidebar")}
-          className="rounded p-1 text-[#737373] hover:bg-[#f0f0f0] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:bg-[#262626] dark:hover:text-[#f5f5f5]"
+          className="rounded-md p-1 text-[#71717a] transition-colors hover:bg-[#f4f4f5] hover:text-[#18181b] dark:text-[#a1a1aa] dark:hover:bg-[#252831] dark:hover:text-[#f4f4f5]"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -938,7 +966,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                             <button
                               type="button"
                               onClick={() =>
-                                jumpAndMaybeClose(() => onJumpToHighlight(hl.page, hl.text))
+                                jumpAndMaybeClose(() => onJumpToHighlight(hl.page, hl.text, hl.id))
                               }
                               title={t("Go to this highlighted passage")}
                               className="min-w-0 flex-1 text-left"
@@ -1265,6 +1293,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
             )}
           </div>
         )}
+      </div>
       </div>
     </aside>
     </>

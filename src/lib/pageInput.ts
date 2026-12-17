@@ -6,13 +6,14 @@
 export function resolvePageInput(raw: string, totalPages: number, labels: string[]): number | null {
   const clean = raw.trim();
   if (!clean || totalPages <= 0) return null;
-  const numbered = clean.match(/^(?:p\.?\s*|page\s+)?(\d+)$/i);
+  const numbered = clean.match(/^(?:p\.?\s*|page\s+|trang\s+)?(\d+)$/i);
   if (numbered) {
     const n = Number(numbered[1]);
     return n >= 1 && n <= totalPages ? n : null;
   }
   if (labels.length === totalPages) {
-    const idx = labels.findIndex((l) => l.toLowerCase() === clean.toLowerCase());
+    const stripped = clean.replace(/^(?:p\.?\s*|page\s+|trang\s+)/i, "").trim().toLowerCase();
+    const idx = labels.findIndex((l) => l.toLowerCase() === stripped);
     if (idx !== -1) return idx + 1;
   }
   return null;

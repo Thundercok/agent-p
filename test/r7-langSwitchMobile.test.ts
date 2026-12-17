@@ -6,8 +6,9 @@ import { readFileSync } from "node:fs";
 // language switch moves into the More menu there.
 test("phones reach the language switch through the More menu while a PDF is open", () => {
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
-  assert.match(app, /\{ id: "lang", [^\n]*setLang\([^\n]*hideClass: "md:hidden" \}/);
-  assert.match(app, /pdfProxy && activeMeta \? "hidden md:inline-flex" : "inline-flex"\} h-8 min-w-8/);
+  assert.match(app, /\{ id: "lang", [^\n]*setLang\([^\n]*hideClass: "sm:hidden" \}/);
+  assert.match(app, /<ReadingStudioMenu[\s\S]{0,2400}onChangeLang=\{[^}]*setLang/);
+  assert.match(app, /<ReadingStudioMenu[\s\S]{0,2400}hidden sm:inline-flex/);
 });
 
 test("a language switch in another tab reaches this tab", async () => {

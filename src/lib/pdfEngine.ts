@@ -1,12 +1,15 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import type { IndexedPage, OutlineItem, PageSignals } from "../types";
+import type { IndexedPage, OutlineItem } from "../types";
 import { pdfDocumentParams } from "./pdfAssets";
 import { indexPagesProgressively } from "./pageIndexer";
 import { joinPageLines } from "./pageText";
 import { openWithPassword, type AskPdfPassword, type PasswordTask } from "./pdfPassword";
 import { foldText } from "./documentCorpus";
 import { extractTablesFromSpans, type RawSpanGeometry } from "./tableExtractor";
+import { computePageSignals, buildIndexedPageFromRawText } from "./pageSignals";
+
+export { buildIndexedPageFromRawText };
 
 type PdfjsModule = typeof import("pdfjs-dist");
 let pdfjsPromise: Promise<PdfjsModule> | null = null;
@@ -131,62 +134,6 @@ interface ReconstructedLine {
 
 function normalizeAscii(s: string): string {
   return foldText(s);
-}
-
-function computePageSignals(
-  headings: string[],
-  captions: string[],
-  text: string
-): PageSignals {
-  const hNorm = headings.map(normalizeAscii).join(" \n ");
-  const textNorm = normalizeAscii(text);
-
-  const testHeadingOrStart = (re: RegExp) =>
-    re.test(hNorm) || re.test(textNorm.slice(0, 650));
-
-  const tableMatches = textNorm.match(/\b(?:table|tab\.|bang)\s*\d+/gi) || [];
-  const figMatches = textNorm.match(/\b(?:figure|fig\.|hinh|diagram)\s*\d+/gi) || [];
-  const captionTables = captions.filter((c) => /^(?:table|tab\.|bang)\b/i.test(normalizeAscii(c))).length;
-  const captionFigs = captions.filter((c) => /^(?:figure|fig\.|hinh)\b/i.test(normalizeAscii(c))).length;
-
-  const mathSymbols =
-    (text.match(/[=∑∏∫√≈≠≤≥∈∀∃∞αβγδεθλμσπτφω]|softmax|argmax|argmin|\(\d{1,2}\)\s*$/gm) || [])
-      .length;
-  const citationMatches = text.match(/\[\d+(?:\s*,\s*\d+)*\]/g) || [];
-
-  return {
-    hasAbstract: testHeadingOrStart(/\b(?:abstract|tom tat)\b/),
-    hasIntro: testHeadingOrStart(
-      /(?:^|\b)(?:1\.?\s+)?(?:introduction|overview|mo dau|gioi thieu)\b/
-    ),
-    hasMethod: testHeadingOrStart(
-      /\b(?:method|methodology|model architecture|architecture|approach|proposed|algorithm|framework|phuong phap|kien truc|mo hinh)\b/
-    ),
-    hasExperiments: testHeadingOrStart(
-      /\b(?:experiment|experiments|results|evaluation|training|benchmark|ablation|thuc nghiem|ket qua|danh gia)\b/
-    ),
-    hasConclusion:
-      /\b(?:conclusion|conclusions|concluding|final remarks|summary and conclusion|ket luan|tong ket)\b/.test(
-        hNorm
-      ) ||
-      /(?:^|\n)\s*(?:\d+\.?\s+)?(?:conclusion|conclusions|concluding remarks|ket luan|tong ket)\b/.test(
-        textNorm
-      ),
-    hasLimitations: testHeadingOrStart(
-      /\b(?:limitation|limitations|future work|discussion|weakness|broader impact|han che|thao luan)\b/
-    ),
-    hasRelatedWork: testHeadingOrStart(
-      /\b(?:related work|background|prior work|literature review|previous work|nghien cuu lien quan)\b/
-    ),
-    hasReferences:
-      /\b(?:references|bibliography|works cited|tai lieu tham khao)\b/.test(hNorm) ||
-      /(?:^|\n)\s*(?:\d+\.?\s+)?(?:references|bibliography|tai lieu tham khao)\b/.test(textNorm),
-    hasAppendix: testHeadingOrStart(/\b(?:appendix|appendices|supplementary|phu luc)\b/),
-    tableCount: Math.max(captionTables, new Set(tableMatches.map((m) => m.toLowerCase())).size),
-    figureCount: Math.max(captionFigs, new Set(figMatches.map((m) => m.toLowerCase())).size),
-    equationScore: mathSymbols,
-    citationCount: citationMatches.length,
-  };
 }
 
 export async function extractIndexedPage(
@@ -336,13 +283,16 @@ export async function extractIndexedPage(
   };
 }
 
+
+
 export async function indexPdfProgressively(
   pdf: PDFDocumentProxy,
   existingPages: IndexedPage[] | undefined,
   onProgress: (indexedCount: number, total: number, pages: IndexedPage[]) => void,
   signal: AbortSignal,
   onCheckpoint?: (pages: IndexedPage[]) => void,
-  priorityPage?: number
+  priorityPage?: number,
+  extraPriorityRange?: { start: number; end: number } | Array<{ start: number; end: number }> | null
 ): Promise<IndexedPage[]> {
   return indexPagesProgressively(
     pdf.numPages,
@@ -351,7 +301,8 @@ export async function indexPdfProgressively(
     onProgress,
     signal,
     onCheckpoint,
-    priorityPage
+    priorityPage,
+    extraPriorityRange
   );
 }
 

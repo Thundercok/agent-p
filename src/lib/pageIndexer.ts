@@ -1,5 +1,5 @@
 import type { IndexedPage, PageSignals } from "../types";
-import { buildPriorityPageOrder } from "./seamlessUx";
+import { buildPriorityPageOrder, type PageRangeWindow } from "./seamlessUx";
 
 export const EMPTY_SIGNALS: PageSignals = {
   hasAbstract: false,
@@ -26,7 +26,8 @@ export function isPageExtracted(p: IndexedPage | undefined): boolean {
 /**
  * Extracts every page that is not in `existingPages` yet, a batch at a time, reporting progress
  * and saving a checkpoint every 120 pages. When `priorityPage` is given, pages radiating outward
- * from the reader's current position are extracted first so active-chapter search is instant.
+ * from the reader's current position are extracted first, followed by any `extraPriorityRange`
+ * (such as back-of-book Answer Keys) so exercise-answer lookups work within seconds.
  */
 export async function indexPagesProgressively(
   total: number,
@@ -35,7 +36,8 @@ export async function indexPagesProgressively(
   onProgress: (indexedCount: number, total: number, pages: IndexedPage[]) => void,
   signal: AbortSignal,
   onCheckpoint?: (pages: IndexedPage[]) => void,
-  priorityPage?: number
+  priorityPage?: number,
+  extraPriorityRange?: PageRangeWindow | PageRangeWindow[] | null
 ): Promise<IndexedPage[]> {
   const pages: IndexedPage[] = Array.from({ length: total }, (_, i) => {
     const cached = existingPages?.[i];
@@ -47,7 +49,7 @@ export async function indexPagesProgressively(
   for (let p = 1; p <= total; p++) {
     if (!isPageExtracted(pages[p - 1])) rawMissing.push(p);
   }
-  const missingPageNums = buildPriorityPageOrder(rawMissing, priorityPage);
+  const missingPageNums = buildPriorityPageOrder(rawMissing, priorityPage, extraPriorityRange);
   let doneCount = total - missingPageNums.length;
 
   if (missingPageNums.length === 0) {
@@ -63,15 +65,16 @@ export async function indexPagesProgressively(
     if (signal.aborted) return pages;
     const slice = missingPageNums.slice(idx, idx + BATCH_SIZE);
     await Promise.all(
-      slice.map((p) =>
-        extractPage(p)
+      slice.map((p) => {
+        if (isPageExtracted(pages[p - 1])) return Promise.resolve();
+        return extractPage(p)
           .then((indexed) => {
             pages[p - 1] = { ...indexed, extracted: true };
           })
           .catch(() => {
             // keep the empty placeholder; it is retried on the next open
-          })
-      )
+          });
+      })
     );
     if (signal.aborted) return pages;
     doneCount = Math.min(total, doneCount + slice.length);

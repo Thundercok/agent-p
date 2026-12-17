@@ -8,6 +8,12 @@ export type ModelConsent = "yes" | "no" | "unset";
 /** public/models/potion-base-2M: model.bin 2,007,920 + vocab.txt 219,690. */
 export const SEARCH_MODEL_BYTES = 2_227_610;
 
+/** Lightweight local OCR (tesseract.js SIMD WASM + tessdata_fast eng traineddata, ~7.2 MB total). */
+export const OCR_ENGINE_BYTES = 7_200_000;
+
+/** Auto-preload threshold: modules under 30 MB can preload quietly with live reading progress. */
+export const LIGHTWEIGHT_MODULE_LIMIT_BYTES = 30_000_000;
+
 /**
  * SmolLM2-135M-Instruct q4f16 weights (117,691,126) + tokenizer.json (2,104,556) + the ONNX
  * runtime WebAssembly file (26,861,777 in this build). Small config files are not counted.
