@@ -18,6 +18,7 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  PanelRight,
   RotateCcw,
   ScanText,
   SendHorizontal,
@@ -26,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import type {
+  ConfidenceBand,
   DirectAnswerFact,
   ExtractiveAnswer,
   ExtractedPdfTable,
@@ -39,9 +41,98 @@ import type {
 import { t, tk, useLang } from "../lib/i18n";
 import { formatTableAsMarkdown } from "../lib/tableExtractor";
 
+function ConfidenceIndicator({
+  band,
+  confidence,
+}: {
+  band: ConfidenceBand;
+  confidence?: number;
+}) {
+  const pct = typeof confidence === "number" ? Math.round(confidence * 100) : null;
+  const label =
+    band === "high"
+      ? t("High confidence")
+      : band === "medium"
+      ? t("Medium confidence")
+      : t("Low confidence");
+  const dotCls =
+    band === "high"
+      ? "bg-[#16a34a] dark:bg-[#4ade80]"
+      : band === "medium"
+      ? "bg-[#d97706] dark:bg-[#fbbf24]"
+      : "bg-[#71717a] dark:bg-[#a1a1aa]";
+  const textCls =
+    band === "high"
+      ? "text-[#15803d] dark:text-[#86efac]"
+      : band === "medium"
+      ? "text-[#b45309] dark:text-[#fcd34d]"
+      : "text-[#52525b] dark:text-[#a1a1aa]";
+
+  return (
+    <span
+      title={
+        pct !== null
+          ? t("Evidence confidence estimated from document grounding ({pct}%)", { pct })
+          : label
+      }
+      className={`inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium ${textCls}`}
+    >
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dotCls}`} />
+      <span>{label}</span>
+    </span>
+  );
+}
+
+function CitationChip({
+  page,
+  highlight,
+  section,
+  onJump,
+  onOpenInSplitView,
+  compact = false,
+}: {
+  page: number;
+  highlight: string;
+  section?: string;
+  onJump: (page: number, highlight: string) => void;
+  onOpenInSplitView?: (page: number) => void;
+  compact?: boolean;
+}) {
+  const jumpTitle = section
+    ? `${t("Jump & highlight on p. {n}", { n: page })} · ${section}`
+    : t("Jump & highlight on p. {n}", { n: page });
+
+  return (
+    <span className="inline-flex shrink-0 items-center gap-0.5 align-baseline">
+      <button
+        type="button"
+        onClick={() => onJump(page, highlight)}
+        title={jumpTitle}
+        className={`font-code inline-flex items-center rounded bg-[#eff6ff] px-1.5 py-0.5 font-semibold text-[#1d4ed8] transition-colors hover:bg-[#dbeafe] dark:bg-[#172554]/60 dark:text-[#93c5fd] dark:hover:bg-[#1e3a8a]/70 ${
+          compact ? "text-[10px]" : "text-[11px]"
+        }`}
+      >
+        {t("p. {n}", { n: page })}
+      </button>
+      {onOpenInSplitView && (
+        <button
+          type="button"
+          onClick={() => onOpenInSplitView(page)}
+          title={t("Open p. {n} in split view", { n: page })}
+          aria-label={t("Open p. {n} in split view", { n: page })}
+          className="inline-flex h-5 w-5 items-center justify-center rounded text-[#71717a] transition-colors hover:bg-[#eff6ff] hover:text-[#1d4ed8] dark:text-[#8a8a8a] dark:hover:bg-[#172554]/60 dark:hover:text-[#93c5fd]"
+        >
+          <PanelRight className="h-3 w-3" />
+        </button>
+      )}
+    </span>
+  );
+}
+
 function renderDirectFact(
   fact: DirectAnswerFact,
-  onJump: (page: number, highlight: string) => void
+  onJump: (page: number, highlight: string) => void,
+  onOpenInSplitView?: (page: number) => void
 ) {
   const isVerdict = fact.kind === "verdict";
   const factValueText = (fact.value ?? "").trim();
@@ -79,14 +170,13 @@ function renderDirectFact(
             </p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => onJump(fact.page, fact.highlight)}
-          title={t("Go to page {n}", { n: fact.page })}
-          className="font-code shrink-0 rounded bg-[#eff6ff] px-1.5 py-0.5 text-[11px] font-semibold text-[#1d4ed8] transition-colors hover:bg-[#dbeafe] dark:bg-[#172554]/60 dark:text-[#93c5fd] dark:hover:bg-[#1e3a8a]/70"
-        >
-          {t("p. {n}", { n: fact.page })}
-        </button>
+        <CitationChip
+          page={fact.page}
+          highlight={fact.highlight}
+          section={fact.section}
+          onJump={onJump}
+          onOpenInSplitView={onOpenInSplitView}
+        />
       </div>
       {fact.items && fact.items.length > 0 && (
         <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[12.5px] leading-snug text-[#1f1f1f] dark:text-[#e5e5e5]">
@@ -101,7 +191,8 @@ function renderDirectFact(
 
 function renderReasoningChain(
   chain: { bridgeTerm?: string; hops: ReasoningHop[] },
-  onJump: (page: number, highlight: string) => void
+  onJump: (page: number, highlight: string) => void,
+  onOpenInSplitView?: (page: number) => void
 ) {
   return (
     <div className="space-y-1.5 rounded-lg border border-[#e4e4e7] bg-[#fafafa] p-2.5 dark:border-[#2a2d36] dark:bg-[#1a1c22]">
@@ -119,14 +210,14 @@ function renderReasoningChain(
               <span className="text-[11px] font-semibold text-[#1d4ed8] dark:text-[#93c5fd]">
                 {hop.stepLabel}
               </span>
-              <button
-                type="button"
-                onClick={() => onJump(hop.page, hop.highlight)}
-                title={t("Go to page {n}", { n: hop.page })}
-                className="font-code shrink-0 rounded bg-[#eff6ff] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#1d4ed8] hover:bg-[#dbeafe] dark:bg-[#172554]/60 dark:text-[#93c5fd]"
-              >
-                {t("p. {n}", { n: hop.page })}
-              </button>
+              <CitationChip
+                page={hop.page}
+                highlight={hop.highlight}
+                section={hop.section}
+                onJump={onJump}
+                onOpenInSplitView={onOpenInSplitView}
+                compact
+              />
             </div>
             <p className="text-[12.5px] leading-relaxed text-[#27272a] dark:text-[#e4e4e7]">
               {hop.sentence}
@@ -165,7 +256,8 @@ function renderResolvedAliases(
 
 function renderExtractedTables(
   tables: ExtractedPdfTable[],
-  onJump: (page: number, highlight: string) => void
+  onJump: (page: number, highlight: string) => void,
+  onOpenInSplitView?: (page: number) => void
 ) {
   return (
     <div className="space-y-2 pt-1">
@@ -180,14 +272,13 @@ function renderExtractedTables(
               <span className="truncate text-[11px] font-medium text-[#333333] dark:text-[#e0e0e0]">
                 {tbl.caption || t("Extracted table")}
               </span>
-              <button
-                type="button"
-                onClick={() => onJump(tbl.page, tbl.caption || tbl.headers.join(" "))}
-                title={t("Go to page {n}", { n: tbl.page })}
-                className="font-code shrink-0 rounded bg-[#eff6ff] px-1.5 py-0.5 text-[10px] font-semibold text-[#1d4ed8] hover:bg-[#dbeafe] dark:bg-[#172554]/60 dark:text-[#93c5fd]"
-              >
-                {t("p. {n}", { n: tbl.page })}
-              </button>
+              <CitationChip
+                page={tbl.page}
+                highlight={tbl.caption || tbl.headers.join(" ")}
+                onJump={onJump}
+                onOpenInSplitView={onOpenInSplitView}
+                compact
+              />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-[11px]">
@@ -294,6 +385,8 @@ export interface ReaderLensProps {
   isOcrBusy?: boolean;
   /** Trigger one-click local OCR on the current scanned page. */
   onRunOcrCurrentPage?: () => void;
+  /** Pin the current search target page side-by-side in the Split Reference Pane. */
+  onOpenInSplitView?: (page: number) => void;
 }
 
 export const ReaderLens: React.FC<ReaderLensProps> = ({
@@ -340,6 +433,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
   isCurrentPageScanned = false,
   isOcrBusy = false,
   onRunOcrCurrentPage,
+  onOpenInSplitView,
 }) => {
   useLang();
   const [followUp, setFollowUp] = useState("");
@@ -590,6 +684,18 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
             >
               <ArrowLeft className="h-3 w-3" />
               {t("Back to p. {n}", { n: jumpBackPage })}
+            </button>
+          )}
+
+          {onOpenInSplitView && targetPage !== null && (
+            <button
+              type="button"
+              onClick={() => onOpenInSplitView(targetPage)}
+              title={t("Pin p. {n} side-by-side", { n: targetPage })}
+              aria-label={t("Pin p. {n} side-by-side", { n: targetPage })}
+              className="inline-flex h-6 w-6 items-center justify-center rounded text-[#52525b] transition-colors hover:bg-[#f0f0f0] hover:text-[#18181b] dark:text-[#a1a1aa] dark:hover:bg-[#262626] dark:hover:text-[#f4f4f5]"
+            >
+              <PanelRight className="h-3.5 w-3.5" />
             </button>
           )}
 
@@ -879,22 +985,30 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                 </p>
               ) : hasMicroBrief && microBrief ? (
                 <div className="space-y-2.5">
-                  {/* Top context label + sleek instant mode tabs (Takeaways / Prerequisites / Quiz) */}
+                  {/* Top context label + calibrated confidence + sleek instant mode tabs */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] text-[#6b6b6b] dark:text-[#a3a3a3]">
-                      {microBrief.kind === "selection"
-                        ? t("Instant passage breakdown")
-                        : microBrief.kind === "followup"
-                        ? microBrief.scope === "crossref" && microBrief.referencedLabel
-                          ? t("Found {label} on p. {n}", {
-                              label: microBrief.referencedLabel,
-                              n: microBrief.bullets[0]?.page ?? microBrief.tables?.[0]?.page ?? targetPage ?? "",
-                            })
-                          : microBrief.scope === "book"
-                          ? t("Found across this PDF")
-                          : t("Instant answer from p. {n}", { n: targetPage ?? "" })
-                        : t("Instant page brief")}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <span className="text-[11px] text-[#6b6b6b] dark:text-[#a3a3a3]">
+                        {microBrief.kind === "selection"
+                          ? t("Instant passage breakdown")
+                          : microBrief.kind === "followup"
+                          ? microBrief.scope === "crossref" && microBrief.referencedLabel
+                            ? t("Found {label} on p. {n}", {
+                                label: microBrief.referencedLabel,
+                                n: microBrief.bullets[0]?.page ?? microBrief.tables?.[0]?.page ?? targetPage ?? "",
+                              })
+                            : microBrief.scope === "book"
+                            ? t("Found across this PDF")
+                            : t("Instant answer from p. {n}", { n: targetPage ?? "" })
+                          : t("Instant page brief")}
+                      </span>
+                      {microBrief.confidenceBand && !microBrief.insufficientEvidence && (
+                        <ConfidenceIndicator
+                          band={microBrief.confidenceBand}
+                          confidence={microBrief.confidence}
+                        />
+                      )}
+                    </div>
 
                     {(microBrief.prerequisites.length > 0 || microBrief.quizCards.length > 0) && (
                       <div
@@ -957,13 +1071,64 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                         microBrief.resolvedAliases.length > 0 &&
                         renderResolvedAliases(microBrief.resolvedAliases, handleJumpCite)}
                       {microBrief.directFact &&
-                        renderDirectFact(microBrief.directFact, handleJumpCite)}
+                        renderDirectFact(microBrief.directFact, handleJumpCite, onOpenInSplitView)}
                       {microBrief.reasoningChain ? (
-                        renderReasoningChain(microBrief.reasoningChain, handleJumpCite)
+                        renderReasoningChain(microBrief.reasoningChain, handleJumpCite, onOpenInSplitView)
                       ) : microBrief.insufficientEvidence ? (
-                        <p className="text-[13px] leading-relaxed text-[#525252] dark:text-[#b5b5b5]">
-                          {microBrief.headline}
-                        </p>
+                        <div className="space-y-2.5">
+                          <p className="text-[13px] leading-relaxed text-[#525252] dark:text-[#b5b5b5]">
+                            {microBrief.headline}
+                          </p>
+                          {microBrief.closestPages && microBrief.closestPages.length > 0 && (
+                            <div className="space-y-1.5 border-t border-[#f0f0f0] pt-2 dark:border-[#242424]">
+                              <p className="text-[11px] font-medium text-[#737373] dark:text-[#8a8a8a]">
+                                {t("Closest pages in this PDF")}
+                              </p>
+                              <div className="space-y-1">
+                                {microBrief.closestPages.map((cp) => (
+                                  <div
+                                    key={`closest-${cp.page}`}
+                                    className="flex w-full items-start gap-1.5 rounded-lg border border-[#ebebeb] bg-[#fafafa] px-2.5 py-1.5 transition-colors hover:border-[#2563eb] hover:bg-[#eff6ff]/40 dark:border-[#2a2a2a] dark:bg-[#1e1e1e] dark:hover:border-[#60a5fa] dark:hover:bg-[#172554]/25"
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => handleJumpCite(cp.page, cp.highlight || "")}
+                                      title={t("Jump & highlight on p. {n}", { n: cp.page })}
+                                      className="flex min-w-0 flex-1 items-start gap-2 text-left"
+                                    >
+                                      <span className="font-code mt-0.5 shrink-0 rounded bg-[#eff6ff] px-1.5 py-0.5 text-[10px] font-semibold text-[#1d4ed8] dark:bg-[#172554]/60 dark:text-[#93c5fd]">
+                                        {t("p. {n}", { n: cp.page })}
+                                      </span>
+                                      <span className="min-w-0 flex-1">
+                                        {cp.section && (
+                                          <span className="block truncate text-[11px] font-medium text-[#262626] dark:text-[#e5e5e5]">
+                                            {cp.section}
+                                          </span>
+                                        )}
+                                        {cp.snippet && (
+                                          <span className="block line-clamp-1 text-[11px] text-[#666666] dark:text-[#9a9a9a]">
+                                            {cp.snippet}
+                                          </span>
+                                        )}
+                                      </span>
+                                    </button>
+                                    {onOpenInSplitView && (
+                                      <button
+                                        type="button"
+                                        onClick={() => onOpenInSplitView(cp.page)}
+                                        title={t("Open p. {n} in split view", { n: cp.page })}
+                                        aria-label={t("Open p. {n} in split view", { n: cp.page })}
+                                        className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#71717a] transition-colors hover:bg-[#eff6ff] hover:text-[#1d4ed8] dark:text-[#8a8a8a] dark:hover:bg-[#172554]/60 dark:hover:text-[#93c5fd]"
+                                      >
+                                        <PanelRight className="h-3 w-3" />
+                                      </button>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       ) : microBrief.bullets.length > 0 ? (
                         <ul className="space-y-1.5">
                           {microBrief.bullets.map((item, bIdx) => (
@@ -972,14 +1137,13 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                               className="text-[13px] leading-relaxed text-[#1f1f1f] dark:text-[#e5e5e5]"
                             >
                               <span>{item.sentence}</span>{" "}
-                              <button
-                                type="button"
-                                onClick={() => handleJumpCite(item.page, item.highlight)}
-                                title={t("Go to page {n}", { n: item.page })}
-                                className="font-code inline-flex items-center rounded bg-[#eff6ff] px-1.5 py-0.5 align-baseline text-[11px] font-semibold text-[#1d4ed8] transition-colors hover:bg-[#dbeafe] dark:bg-[#172554]/60 dark:text-[#93c5fd] dark:hover:bg-[#1e3a8a]/70"
-                              >
-                                {t("p. {n}", { n: item.page })}
-                              </button>
+                              <CitationChip
+                                page={item.page}
+                                highlight={item.highlight}
+                                section={item.section}
+                                onJump={handleJumpCite}
+                                onOpenInSplitView={onOpenInSplitView}
+                              />
                               {item.role && (
                                 <span className="ml-1.5 text-[11px] text-[#737373] dark:text-[#8a8a8a]">
                                   {t(ROLE_LABELS[item.role])}
@@ -992,7 +1156,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
 
                       {microBrief.tables &&
                         microBrief.tables.length > 0 &&
-                        renderExtractedTables(microBrief.tables, handleJumpCite)}
+                        renderExtractedTables(microBrief.tables, handleJumpCite, onOpenInSplitView)}
 
                       {microBrief.prerequisites.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5 border-t border-[#f0f0f0] pt-2 text-[11px] dark:border-[#242424]">
@@ -1122,7 +1286,15 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
               ) : hasExtractive && extractiveAnswer?.comparison ? (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6b6b6b] dark:text-[#a3a3a3]">
-                    <span>{t("Side-by-side from this PDF")}</span>
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <span>{t("Side-by-side from this PDF")}</span>
+                      {extractiveAnswer.confidenceBand && (
+                        <ConfidenceIndicator
+                          band={extractiveAnswer.confidenceBand}
+                          confidence={extractiveAnswer.confidence}
+                        />
+                      )}
+                    </div>
                     {extractiveAnswer.comparison.jointPage && (
                       <button
                         type="button"
@@ -1149,14 +1321,13 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                             <span className="truncate text-xs font-semibold text-[#171717] dark:text-[#ededed]">
                               {side.label}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => handleJumpCite(side.page, side.highlight)}
-                              title={t("Go to page {n}", { n: side.page })}
-                              className="font-code shrink-0 rounded bg-[#eff6ff] px-1.5 py-0.5 text-[11px] font-semibold text-[#1d4ed8] hover:bg-[#dbeafe] dark:bg-[#172554]/60 dark:text-[#93c5fd] dark:hover:bg-[#1e3a8a]/70"
-                            >
-                              {t("p. {n}", { n: side.page })}
-                            </button>
+                            <CitationChip
+                              page={side.page}
+                              highlight={side.highlight}
+                              section={side.section}
+                              onJump={handleJumpCite}
+                              onOpenInSplitView={onOpenInSplitView}
+                            />
                           </div>
                           {side.section && (
                             <p className="mb-1 truncate text-[10px] text-[#737373] dark:text-[#8a8a8a]">
@@ -1173,8 +1344,16 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                 </div>
               ) : hasExtractive && extractiveAnswer ? (
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#6b6b6b] dark:text-[#a3a3a3]">
-                    <span>{t("Instant answer from this PDF")}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6b6b6b] dark:text-[#a3a3a3]">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <span>{t("Instant answer from this PDF")}</span>
+                      {extractiveAnswer.confidenceBand && (
+                        <ConfidenceIndicator
+                          band={extractiveAnswer.confidenceBand}
+                          confidence={extractiveAnswer.confidence}
+                        />
+                      )}
+                    </div>
                     {activeMatch?.section && (
                       <span className="truncate max-w-[260px]">{activeMatch.section}</span>
                     )}
@@ -1183,9 +1362,9 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                     extractiveAnswer.resolvedAliases.length > 0 &&
                     renderResolvedAliases(extractiveAnswer.resolvedAliases, handleJumpCite)}
                   {extractiveAnswer.directFact &&
-                    renderDirectFact(extractiveAnswer.directFact, handleJumpCite)}
+                    renderDirectFact(extractiveAnswer.directFact, handleJumpCite, onOpenInSplitView)}
                   {extractiveAnswer.reasoningChain &&
-                    renderReasoningChain(extractiveAnswer.reasoningChain, handleJumpCite)}
+                    renderReasoningChain(extractiveAnswer.reasoningChain, handleJumpCite, onOpenInSplitView)}
                   {extractiveAnswer.citations.length > 0 && !extractiveAnswer.reasoningChain && (
                     <ul className="space-y-1.5">
                       {extractiveAnswer.citations.map((cite, cIdx) => (
@@ -1194,18 +1373,13 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                           className="text-[13px] leading-relaxed text-[#1f1f1f] dark:text-[#e5e5e5]"
                         >
                           <span>{cite.sentence}</span>{" "}
-                          <button
-                            type="button"
-                            onClick={() => handleJumpCite(cite.page, cite.highlight)}
-                            title={
-                              cite.section
-                                ? `${t("Go to page {n}", { n: cite.page })} · ${cite.section}`
-                                : t("Go to page {n}", { n: cite.page })
-                            }
-                            className="font-code inline-flex items-center rounded bg-[#eff6ff] px-1.5 py-0.5 align-baseline text-[11px] font-semibold text-[#1d4ed8] transition-colors hover:bg-[#dbeafe] dark:bg-[#172554]/60 dark:text-[#93c5fd] dark:hover:bg-[#1e3a8a]/70"
-                          >
-                            {t("p. {n}", { n: cite.page })}
-                          </button>
+                          <CitationChip
+                            page={cite.page}
+                            highlight={cite.highlight}
+                            section={cite.section}
+                            onJump={handleJumpCite}
+                            onOpenInSplitView={onOpenInSplitView}
+                          />
                           {cite.role && (
                             <span className="ml-1.5 text-[11px] text-[#737373] dark:text-[#8a8a8a]">
                               {t(ROLE_LABELS[cite.role])}
@@ -1217,7 +1391,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                   )}
                   {extractiveAnswer.tables &&
                     extractiveAnswer.tables.length > 0 &&
-                    renderExtractedTables(extractiveAnswer.tables, handleJumpCite)}
+                    renderExtractedTables(extractiveAnswer.tables, handleJumpCite, onOpenInSplitView)}
                 </div>
               ) : activeMatch && !modelAsk ? (
                 <p className="text-[13px] leading-relaxed text-[#404040] dark:text-[#d4d4d4]">

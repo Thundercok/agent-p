@@ -6,8 +6,10 @@ import {
   Maximize2,
   Minus,
   Moon,
+  PanelRight,
   Plus,
   RotateCw,
+  Scissors,
   SlidersHorizontal,
   Sun,
 } from "lucide-react";
@@ -36,6 +38,11 @@ interface ReadingStudioMenuProps {
   onToggleSpread: () => void;
   onRotate: () => void;
   onEnterFocusMode: () => void;
+  splitOpen?: boolean;
+  snipMode?: boolean;
+  snipCount?: number;
+  onToggleSplitView?: () => void;
+  onToggleSnipMode?: () => void;
   onSelectAppearance: (mode: "light" | "dark" | "night") => void;
   onChangeUiScale: (scale: UiFontScale) => void;
   onChangeLang: (lang: Lang) => void;
@@ -65,6 +72,11 @@ export const ReadingStudioMenu: React.FC<ReadingStudioMenuProps> = ({
   onToggleSpread,
   onRotate,
   onEnterFocusMode,
+  splitOpen = false,
+  snipMode = false,
+  snipCount = 0,
+  onToggleSplitView,
+  onToggleSnipMode,
   onSelectAppearance,
   onChangeUiScale,
   onChangeLang,
@@ -84,7 +96,7 @@ export const ReadingStudioMenu: React.FC<ReadingStudioMenuProps> = ({
       : "dark";
 
   const hasCustomView =
-    uiScale !== "md" || (hasDocument && (twoPageSpread || rotation !== 0));
+    uiScale !== "md" || (hasDocument && (twoPageSpread || rotation !== 0 || splitOpen || snipMode));
 
   useEffect(() => {
     if (!open) return;
@@ -264,6 +276,50 @@ export const ReadingStudioMenu: React.FC<ReadingStudioMenuProps> = ({
                   <span className="whitespace-nowrap">{t("Focus")}</span>
                 </button>
               </div>
+
+              {(onToggleSplitView || onToggleSnipMode) && (
+                <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  {onToggleSplitView && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        onToggleSplitView();
+                      }}
+                      aria-pressed={splitOpen}
+                      className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                        splitOpen
+                          ? "border-[#bfdbfe] bg-[#eff6ff] text-[#2563eb] dark:border-[#1e3a8a] dark:bg-[#1e3a8a]/35 dark:text-[#93c5fd]"
+                          : "border-[#e4e4e7] bg-[#fafafa] text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b] dark:border-[#2d3039] dark:bg-[#1f222b] dark:text-[#a1a1aa] dark:hover:text-[#f4f4f5]"
+                      }`}
+                    >
+                      <PanelRight className="h-3.5 w-3.5 shrink-0" />
+                      <span>{t("Split reference")}</span>
+                    </button>
+                  )}
+
+                  {onToggleSnipMode && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        onToggleSnipMode();
+                      }}
+                      aria-pressed={snipMode}
+                      className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                        snipMode
+                          ? "border-[#2563eb] bg-[#2563eb] text-white dark:border-[#3b82f6] dark:bg-[#3b82f6]"
+                          : "border-[#e4e4e7] bg-[#fafafa] text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b] dark:border-[#2d3039] dark:bg-[#1f222b] dark:text-[#a1a1aa] dark:hover:text-[#f4f4f5]"
+                      }`}
+                    >
+                      <Scissors className="h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        {snipCount > 0 ? t("Snip ({n})", { n: snipCount }) : t("Snip region")}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
 

@@ -15,6 +15,12 @@ import { findAllHighlightSpans, findHighlightSpans, normalizeForMatch, type Span
 import { ZOOM_MIN } from "../lib/zoom";
 import { effectiveRotation, shouldScrollToMatch } from "../lib/viewerLayout";
 import { SELECTION_MAX_CHARS, clampBarX, pinchStep, selectionVerdict, shouldApplyFit } from "../lib/touchUi";
+import {
+  cropCanvasRegionToDataUrl,
+  isValidSnipRect,
+  normalizeSelectionRect,
+  type CssRect,
+} from "../lib/snipTools";
 import { t, tk, useLang } from "../lib/i18n";
 
 export interface ContinuousPdfViewerHandle {
@@ -57,6 +63,10 @@ interface ContinuousPdfViewerProps {
   onExplainSelection?: (page: number, selectedText: string) => void;
   onFindDefinition?: (page: number, selectedText: string) => void;
   onSearchSelection?: (selectedText: string) => void;
+  /** When true, dragging over any rendered PDF page snips that figure/equation directly from the canvas. */
+  snipMode?: boolean;
+  onCaptureSnip?: (page: number, dataUrl: string, width: number, height: number) => void;
+  onCancelSnipMode?: () => void;
 }
 
 type PdfLinkBox =
@@ -97,9 +107,11 @@ interface PdfPageSlotProps {
   searchQueryFallback: string;
   cascadeBaseIndex: number;
   hasMultiPageMatches: boolean;
+  snipMode: boolean;
   pageHighlights: SavedHighlight[];
   registerNode: (page: number, el: HTMLDivElement | null) => void;
   onInternalLinkJump?: (targetPage: number) => void;
+  onCaptureSnip?: (page: number, dataUrl: string, width: number, height: number) => void;
 }
 
 const EMPTY_HIGHLIGHTS: SavedHighlight[] = [];
@@ -371,15 +383,19 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
     searchQueryFallback,
     cascadeBaseIndex,
     hasMultiPageMatches,
+    snipMode,
     pageHighlights,
     registerNode,
     onInternalLinkJump,
+    onCaptureSnip,
   }) => {
     useLang();
     const slotRef = useRef<HTMLDivElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const textLayerRef = useRef<HTMLDivElement | null>(null);
     const [links, setLinks] = useState<PdfLinkBox[]>([]);
+    const [snipDragRect, setSnipDragRect] = useState<CssRect | null>(null);
+    const snipOriginRef = useRef<{ x: number; y: number } | null>(null);
     /** A page that failed to draw shows a message and a retry, not a blank sheet. */
     const [renderFailed, setRenderFailed] = useState(false);
     const [renderAttempt, setRenderAttempt] = useState(0);
@@ -756,6 +772,77 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
                 )}
               </div>
             )}
+            {snipMode && (
+              <div
+                onPointerDown={(e) => {
+                  if (e.button !== 0 || !slotRef.current) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  const box = slotRef.current.getBoundingClientRect();
+                  const x = e.clientX - box.left;
+                  const y = e.clientY - box.top;
+                  snipOriginRef.current = { x, y };
+                  setSnipDragRect({ left: x, top: y, width: 0, height: 0 });
+                }}
+                onPointerMove={(e) => {
+                  const origin = snipOriginRef.current;
+                  if (!origin || !slotRef.current) return;
+                  const box = slotRef.current.getBoundingClientRect();
+                  setSnipDragRect(
+                    normalizeSelectionRect(
+                      origin.x,
+                      origin.y,
+                      e.clientX - box.left,
+                      e.clientY - box.top,
+                      box.width,
+                      box.height
+                    )
+                  );
+                }}
+                onPointerUp={(e) => {
+                  const origin = snipOriginRef.current;
+                  snipOriginRef.current = null;
+                  if (!origin || !slotRef.current || !canvasRef.current) {
+                    setSnipDragRect(null);
+                    return;
+                  }
+                  const box = slotRef.current.getBoundingClientRect();
+                  const finalRect = normalizeSelectionRect(
+                    origin.x,
+                    origin.y,
+                    e.clientX - box.left,
+                    e.clientY - box.top,
+                    box.width,
+                    box.height
+                  );
+                  setSnipDragRect(null);
+                  if (!isValidSnipRect(finalRect)) return;
+                  const cropped = cropCanvasRegionToDataUrl(
+                    canvasRef.current,
+                    finalRect,
+                    box.width,
+                    box.height
+                  );
+                  if (cropped) {
+                    onCaptureSnip?.(pageNumber, cropped.dataUrl, cropped.width, cropped.height);
+                  }
+                }}
+                className="absolute inset-0 z-[5] cursor-crosshair select-none bg-[#2563eb]/[0.03] ring-1 ring-inset ring-[#2563eb]/35"
+              >
+                {snipDragRect && snipDragRect.width > 2 && snipDragRect.height > 2 && (
+                  <div
+                    style={{
+                      left: snipDragRect.left,
+                      top: snipDragRect.top,
+                      width: snipDragRect.width,
+                      height: snipDragRect.height,
+                    }}
+                    className="pointer-events-none absolute border-2 border-dashed border-[#2563eb] bg-[#2563eb]/14 dark:border-[#60a5fa] dark:bg-[#60a5fa]/18"
+                  />
+                )}
+              </div>
+            )}
           </>
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs font-code text-[#737373]">
@@ -806,6 +893,9 @@ export const ContinuousPdfViewer = forwardRef<
       onExplainSelection,
       onFindDefinition,
       onSearchSelection,
+      snipMode = false,
+      onCaptureSnip,
+      onCancelSnipMode,
       autoFitWidth,
       onAutoFitZoom,
     },
@@ -1450,6 +1540,20 @@ export const ContinuousPdfViewer = forwardRef<
           isPanning ? "cursor-grabbing select-none" : ""
         }`}
       >
+        {snipMode && (
+          <div className="sticky top-2 z-30 mx-auto mb-3 flex w-fit max-w-[calc(100%-16px)] items-center gap-3 rounded-lg border border-[#bfdbfe] bg-[#eff6ff]/95 px-3 py-1.5 text-xs text-[#1e3a8a] shadow-md backdrop-blur-xs dark:border-[#1e3a8a] dark:bg-[#172554]/95 dark:text-[#dbeafe]">
+            <span>{t("Drag over any figure, equation, or table to snip")}</span>
+            {onCancelSnipMode && (
+              <button
+                type="button"
+                onClick={onCancelSnipMode}
+                className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-[#1d4ed8] hover:bg-[#dbeafe] dark:text-[#93c5fd] dark:hover:bg-[#1e3a8a]"
+              >
+                {t("Cancel")}
+              </button>
+            )}
+          </div>
+        )}
         <div className="flex min-w-max flex-col items-center gap-5 pb-56">
           {pageRows.map((row) => (
             <div
@@ -1479,9 +1583,11 @@ export const ContinuousPdfViewer = forwardRef<
                     searchQueryFallback={pageQueryFallback}
                     cascadeBaseIndex={cascadeOffsetByPage.get(pageNum) ?? 0}
                     hasMultiPageMatches={hasMultiPageMatches}
+                    snipMode={snipMode}
                     pageHighlights={highlightsByPage.get(pageNum) || EMPTY_HIGHLIGHTS}
                     registerNode={registerNode}
                     onInternalLinkJump={onInternalLinkJump}
+                    onCaptureSnip={onCaptureSnip}
                   />
                 );
               })}

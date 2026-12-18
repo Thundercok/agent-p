@@ -1,0 +1,705 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-18T10:44:02.900Z",
+  "totalDocuments": 12,
+  "totalPages": 556,
+  "totalPdfBytes": 14636619,
+  "documents": [
+    {
+      "id": "rfc9110_http",
+      "title": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.pdf",
+      "domain": "technical_manual",
+      "structureFamiliarity": "unfamiliar",
+      "layout": "single_column",
+      "language": "en",
+      "license": "IETF Trust / Public RFC",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 2858365,
+      "pdfSha256": "60b30efa1048900833d1758440247fe8ac85a3134f2327388dcb24e07d814c89",
+      "pageCount": 194,
+      "ingestMs": 2153.2,
+      "stats": {
+        "totalChars": 459815,
+        "avgCharsPerPage": 2370,
+        "headingCount": 712,
+        "captionCount": 0,
+        "tableCount": 23,
+        "pagesWithTables": 20,
+        "pagesWithEquations": 26,
+        "emptyPages": 0,
+        "outlineCount": 296
+      },
+      "sampleOutline": [
+        {
+          "title": "RFC 9110",
+          "page": 1,
+          "level": 0
+        },
+        {
+          "title": "HTTP Semantics",
+          "page": 1,
+          "level": 0
+        },
+        {
+          "title": "Abstract",
+          "page": 1,
+          "level": 1
+        },
+        {
+          "title": "Status of This Memo",
+          "page": 1,
+          "level": 1
+        },
+        {
+          "title": "Copyright Notice",
+          "page": 1,
+          "level": 1
+        },
+        {
+          "title": "Table of Contents",
+          "page": 2,
+          "level": 1
+        },
+        {
+          "title": "1. Introduction",
+          "page": 12,
+          "level": 1
+        },
+        {
+          "title": "1.1. Purpose",
+          "page": 12,
+          "level": 2
+        },
+        {
+          "title": "1.2. History and Evolution",
+          "page": 13,
+          "level": 2
+        },
+        {
+          "title": "1.3. Core Semantics",
+          "page": 14,
+          "level": 2
+        },
+        {
+          "title": "1.4. Specifications Obsoleted by This Document",
+          "page": 14,
+          "level": 2
+        },
+        {
+          "title": "2. Conformance",
+          "page": 15,
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "bubeck_convex_opt",
+      "title": "Convex Optimization: Algorithms and Complexity (Bubeck, 2015)",
+      "url": "https://arxiv.org/pdf/1405.4980.pdf",
+      "domain": "math_textbook",
+      "structureFamiliarity": "familiar",
+      "layout": "single_column",
+      "language": "en",
+      "license": "arXiv non-exclusive open access",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 1163209,
+      "pdfSha256": "f6ce8bec9af0b47e098469cbe27b4820614fed0904d58028c9e05cc2e8e4ece3",
+      "pageCount": 130,
+      "ingestMs": 1235,
+      "stats": {
+        "totalChars": 193584,
+        "avgCharsPerPage": 1489,
+        "headingCount": 244,
+        "captionCount": 10,
+        "tableCount": 125,
+        "pagesWithTables": 64,
+        "pagesWithEquations": 110,
+        "emptyPages": 0,
+        "outlineCount": 41
+      },
+      "sampleOutline": [
+        {
+          "title": "1 Introduction",
+          "page": 5,
+          "level": 0
+        },
+        {
+          "title": "1.1 Some convex optimization problems in machine learning",
+          "page": 6,
+          "level": 1
+        },
+        {
+          "title": "1.2 Basic properties of convexity",
+          "page": 7,
+          "level": 1
+        },
+        {
+          "title": "1.3 Why convexity?",
+          "page": 10,
+          "level": 1
+        },
+        {
+          "title": "1.4 Black-box model",
+          "page": 11,
+          "level": 1
+        },
+        {
+          "title": "1.5 Structured optimization",
+          "page": 13,
+          "level": 1
+        },
+        {
+          "title": "1.6 Overview of the results and disclaimer",
+          "page": 13,
+          "level": 1
+        },
+        {
+          "title": "2 Convex optimization in finite dimension",
+          "page": 17,
+          "level": 0
+        },
+        {
+          "title": "2.1 The center of gravity method",
+          "page": 18,
+          "level": 1
+        },
+        {
+          "title": "2.2 The ellipsoid method",
+          "page": 20,
+          "level": 1
+        },
+        {
+          "title": "2.3 Vaidya's cutting plane method",
+          "page": 23,
+          "level": 1
+        },
+        {
+          "title": "2.4 Conjugate gradient",
+          "page": 31,
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "matrix_calculus",
+      "title": "The Matrix Calculus You Need For Deep Learning (Parr & Howard, 2018)",
+      "url": "https://arxiv.org/pdf/1802.01528.pdf",
+      "domain": "math_tutorial",
+      "structureFamiliarity": "familiar",
+      "layout": "single_column",
+      "language": "en",
+      "license": "arXiv non-exclusive open access",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 761311,
+      "pdfSha256": "5ec0f6fc76751527bbcf9ec076a82a490ad2f6fde05f2c140b181386bbeffbd8",
+      "pageCount": 33,
+      "ingestMs": 362.4,
+      "stats": {
+        "totalChars": 67050,
+        "avgCharsPerPage": 2032,
+        "headingCount": 58,
+        "captionCount": 0,
+        "tableCount": 62,
+        "pagesWithTables": 25,
+        "pagesWithEquations": 29,
+        "emptyPages": 0,
+        "outlineCount": 25
+      },
+      "sampleOutline": [
+        {
+          "title": "1 Introduction",
+          "page": 3,
+          "level": 0
+        },
+        {
+          "title": "2 Review: Scalar derivative rules",
+          "page": 4,
+          "level": 0
+        },
+        {
+          "title": "3 Introduction to vector calculus and partial derivatives",
+          "page": 5,
+          "level": 0
+        },
+        {
+          "title": "4 Matrix calculus",
+          "page": 6,
+          "level": 0
+        },
+        {
+          "title": "4.1 Generalization of the Jacobian",
+          "page": 7,
+          "level": 1
+        },
+        {
+          "title": "4.2 Derivatives of vector element-wise binary operators",
+          "page": 9,
+          "level": 1
+        },
+        {
+          "title": "4.3 Derivatives involving scalar expansion",
+          "page": 11,
+          "level": 1
+        },
+        {
+          "title": "4.4 Vector sum reduction",
+          "page": 12,
+          "level": 1
+        },
+        {
+          "title": "4.5 The Chain Rules",
+          "page": 14,
+          "level": 1
+        },
+        {
+          "title": "4.5.1 Single-variable chain rule",
+          "page": 14,
+          "level": 2
+        },
+        {
+          "title": "4.5.2 Single-variable total-derivative chain rule",
+          "page": 18,
+          "level": 2
+        },
+        {
+          "title": "4.5.3 Vector chain rule",
+          "page": 21,
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "vaswani_transformer",
+      "title": "Attention Is All You Need (Vaswani et al., 2017)",
+      "url": "https://arxiv.org/pdf/1706.03762.pdf",
+      "domain": "scientific_paper_1col",
+      "structureFamiliarity": "familiar",
+      "layout": "single_column",
+      "language": "en",
+      "license": "arXiv non-exclusive open access",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 2215244,
+      "pdfSha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+      "pageCount": 15,
+      "ingestMs": 424.6,
+      "stats": {
+        "totalChars": 39611,
+        "avgCharsPerPage": 2641,
+        "headingCount": 41,
+        "captionCount": 10,
+        "tableCount": 4,
+        "pagesWithTables": 4,
+        "pagesWithEquations": 5,
+        "emptyPages": 0,
+        "outlineCount": 22
+      },
+      "sampleOutline": [
+        {
+          "title": "Introduction",
+          "page": 2,
+          "level": 0
+        },
+        {
+          "title": "Background",
+          "page": 2,
+          "level": 0
+        },
+        {
+          "title": "Model Architecture",
+          "page": 2,
+          "level": 0
+        },
+        {
+          "title": "Encoder and Decoder Stacks",
+          "page": 3,
+          "level": 1
+        },
+        {
+          "title": "Attention",
+          "page": 3,
+          "level": 1
+        },
+        {
+          "title": "Scaled Dot-Product Attention",
+          "page": 4,
+          "level": 2
+        },
+        {
+          "title": "Multi-Head Attention",
+          "page": 4,
+          "level": 2
+        },
+        {
+          "title": "Applications of Attention in our Model",
+          "page": 5,
+          "level": 2
+        },
+        {
+          "title": "Position-wise Feed-Forward Networks",
+          "page": 5,
+          "level": 1
+        },
+        {
+          "title": "Embeddings and Softmax",
+          "page": 5,
+          "level": 1
+        },
+        {
+          "title": "Positional Encoding",
+          "page": 6,
+          "level": 1
+        },
+        {
+          "title": "Why Self-Attention",
+          "page": 6,
+          "level": 0
+        }
+      ]
+    },
+    {
+      "id": "hu_lora",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., 2021)",
+      "url": "https://arxiv.org/pdf/2106.09685.pdf",
+      "domain": "scientific_paper_1col",
+      "structureFamiliarity": "familiar",
+      "layout": "single_column",
+      "language": "en",
+      "license": "arXiv non-exclusive open access",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 1609513,
+      "pdfSha256": "e9a0d3128767db616085dc0f4e6e455e672e89af823e8ed1282793682787395a",
+      "pageCount": 26,
+      "ingestMs": 880.7,
+      "stats": {
+        "totalChars": 82932,
+        "avgCharsPerPage": 3190,
+        "headingCount": 70,
+        "captionCount": 27,
+        "tableCount": 29,
+        "pagesWithTables": 15,
+        "pagesWithEquations": 15,
+        "emptyPages": 0,
+        "outlineCount": 37
+      },
+      "sampleOutline": [
+        {
+          "title": "1 Introduction",
+          "page": 1,
+          "level": 0
+        },
+        {
+          "title": "2 Problem Statement",
+          "page": 2,
+          "level": 0
+        },
+        {
+          "title": "3 Aren't Existing Solutions Good Enough?",
+          "page": 3,
+          "level": 0
+        },
+        {
+          "title": "4 Our Method",
+          "page": 4,
+          "level": 0
+        },
+        {
+          "title": "4.1 Low-Rank-Parametrized Update Matrices",
+          "page": 4,
+          "level": 1
+        },
+        {
+          "title": "4.2 Applying LoRA to Transformer",
+          "page": 5,
+          "level": 1
+        },
+        {
+          "title": "5 Empirical Experiments",
+          "page": 5,
+          "level": 0
+        },
+        {
+          "title": "5.1 Baselines",
+          "page": 5,
+          "level": 1
+        },
+        {
+          "title": "5.2 RoBERTa base/large",
+          "page": 7,
+          "level": 1
+        },
+        {
+          "title": "5.3 DeBERTa XXL",
+          "page": 7,
+          "level": 1
+        },
+        {
+          "title": "5.4 GPT-2 medium/large",
+          "page": 7,
+          "level": 1
+        },
+        {
+          "title": "5.5 Scaling up to GPT-3 175B",
+          "page": 8,
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "lewis_rag",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)",
+      "url": "https://arxiv.org/pdf/2005.11401.pdf",
+      "domain": "scientific_paper_1col",
+      "structureFamiliarity": "familiar",
+      "layout": "single_column",
+      "language": "en",
+      "license": "arXiv non-exclusive open access",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 885323,
+      "pdfSha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+      "pageCount": 19,
+      "ingestMs": 328.5,
+      "stats": {
+        "totalChars": 69225,
+        "avgCharsPerPage": 3643,
+        "headingCount": 67,
+        "captionCount": 15,
+        "tableCount": 6,
+        "pagesWithTables": 5,
+        "pagesWithEquations": 3,
+        "emptyPages": 0,
+        "outlineCount": 29
+      },
+      "sampleOutline": [
+        {
+          "title": "1 Introduction",
+          "page": 1,
+          "level": 0
+        },
+        {
+          "title": "2 Methods",
+          "page": 2,
+          "level": 0
+        },
+        {
+          "title": "2.1 Models",
+          "page": 3,
+          "level": 1
+        },
+        {
+          "title": "2.2 Retriever: DPR",
+          "page": 3,
+          "level": 1
+        },
+        {
+          "title": "2.3 Generator: BART",
+          "page": 3,
+          "level": 1
+        },
+        {
+          "title": "2.4 Training",
+          "page": 3,
+          "level": 1
+        },
+        {
+          "title": "2.5 Decoding",
+          "page": 4,
+          "level": 1
+        },
+        {
+          "title": "3 Experiments",
+          "page": 4,
+          "level": 0
+        },
+        {
+          "title": "3.1 Open-domain Question Answering",
+          "page": 4,
+          "level": 1
+        },
+        {
+          "title": "3.2 Abstractive Question Answering",
+          "page": 4,
+          "level": 1
+        },
+        {
+          "title": "3.3 Jeopardy Question Generation",
+          "page": 5,
+          "level": 1
+        },
+        {
+          "title": "3.4 Fact Verification",
+          "page": 5,
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "devlin_bert",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers (Devlin et al., 2018)",
+      "url": "https://arxiv.org/pdf/1810.04805.pdf",
+      "domain": "scientific_paper_2col",
+      "structureFamiliarity": "familiar",
+      "layout": "two_column",
+      "language": "en",
+      "license": "arXiv non-exclusive open access",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 775166,
+      "pdfSha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+      "pageCount": 16,
+      "ingestMs": 290.6,
+      "stats": {
+        "totalChars": 63703,
+        "avgCharsPerPage": 3981,
+        "headingCount": 105,
+        "captionCount": 16,
+        "tableCount": 14,
+        "pagesWithTables": 8,
+        "pagesWithEquations": 7,
+        "emptyPages": 0,
+        "outlineCount": 0
+      },
+      "sampleOutline": []
+    },
+    {
+      "id": "nguyen_phobert",
+      "title": "PhoBERT: Pre-trained language models for Vietnamese (Nguyen & Nguyen, 2020)",
+      "url": "https://arxiv.org/pdf/2003.00744.pdf",
+      "domain": "scientific_paper_2col",
+      "structureFamiliarity": "familiar",
+      "layout": "two_column",
+      "language": "en-vi",
+      "license": "arXiv non-exclusive open access",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 216294,
+      "pdfSha256": "a125bee31d51587e147067accde30da98815a185d5e0741080b72c99680d7a48",
+      "pageCount": 6,
+      "ingestMs": 102.9,
+      "stats": {
+        "totalChars": 22930,
+        "avgCharsPerPage": 3822,
+        "headingCount": 18,
+        "captionCount": 4,
+        "tableCount": 3,
+        "pagesWithTables": 3,
+        "pagesWithEquations": 0,
+        "emptyPages": 0,
+        "outlineCount": 0
+      },
+      "sampleOutline": []
+    },
+    {
+      "id": "vi_hoc_may",
+      "title": "Học máy (Wikipedia Tiếng Việt)",
+      "url": "https://vi.wikipedia.org/api/rest_v1/page/pdf/H%E1%BB%8Dc_m%C3%A1y",
+      "domain": "vietnamese_technical",
+      "structureFamiliarity": "unfamiliar",
+      "layout": "single_column",
+      "language": "vi",
+      "license": "CC BY-SA 4.0",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 922727,
+      "pdfSha256": "621bd71683ff94f915b1907869b5c1c1f7aa53fa32696e194f390133d9f20794",
+      "pageCount": 11,
+      "ingestMs": 162.9,
+      "stats": {
+        "totalChars": 31997,
+        "avgCharsPerPage": 2909,
+        "headingCount": 70,
+        "captionCount": 0,
+        "tableCount": 0,
+        "pagesWithTables": 0,
+        "pagesWithEquations": 0,
+        "emptyPages": 0,
+        "outlineCount": 0
+      },
+      "sampleOutline": []
+    },
+    {
+      "id": "vi_csdl",
+      "title": "Cơ sở dữ liệu (Wikipedia Tiếng Việt)",
+      "url": "https://vi.wikipedia.org/api/rest_v1/page/pdf/C%C6%A1_s%E1%BB%9F_d%E1%BB%AF_li%E1%BB%87u",
+      "domain": "vietnamese_technical",
+      "structureFamiliarity": "unfamiliar",
+      "layout": "single_column",
+      "language": "vi",
+      "license": "CC BY-SA 4.0",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 873734,
+      "pdfSha256": "10f9f314143cce6d7ffe537c2b755af6defd1d2b0d6831c0366d359cbbfb60e0",
+      "pageCount": 20,
+      "ingestMs": 816,
+      "stats": {
+        "totalChars": 59087,
+        "avgCharsPerPage": 2954,
+        "headingCount": 55,
+        "captionCount": 0,
+        "tableCount": 0,
+        "pagesWithTables": 0,
+        "pagesWithEquations": 1,
+        "emptyPages": 0,
+        "outlineCount": 0
+      },
+      "sampleOutline": []
+    },
+    {
+      "id": "vi_thuat_toan",
+      "title": "Thuật toán (Wikipedia Tiếng Việt)",
+      "url": "https://vi.wikipedia.org/api/rest_v1/page/pdf/Thu%E1%BA%ADt_to%C3%A1n",
+      "domain": "vietnamese_technical",
+      "structureFamiliarity": "unfamiliar",
+      "layout": "single_column",
+      "language": "vi",
+      "license": "CC BY-SA 4.0",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 875189,
+      "pdfSha256": "fec45b26b2ebc3c0ba1b7b837d738642420c02c85b835e4fcf8ab2e04c7dd7e8",
+      "pageCount": 14,
+      "ingestMs": 237,
+      "stats": {
+        "totalChars": 38309,
+        "avgCharsPerPage": 2736,
+        "headingCount": 94,
+        "captionCount": 0,
+        "tableCount": 1,
+        "pagesWithTables": 1,
+        "pagesWithEquations": 3,
+        "emptyPages": 0,
+        "outlineCount": 0
+      },
+      "sampleOutline": []
+    },
+    {
+      "id": "un_udhr_policy",
+      "title": "Universal Declaration of Human Rights (United Nations Booklet)",
+      "url": "https://www.un.org/en/udhrbook/pdf/udhr_booklet_en_web.pdf",
+      "domain": "policy_legal",
+      "structureFamiliarity": "unfamiliar",
+      "layout": "single_column",
+      "language": "en",
+      "license": "United Nations Public Document",
+      "sourceType": "real_external_pdf",
+      "pdfBytes": 1480544,
+      "pdfSha256": "a9182e4a37aaf7bbba55895945c0d374d6d9dbb15710f4f268278a8950bf2d4a",
+      "pageCount": 72,
+      "ingestMs": 203.1,
+      "stats": {
+        "totalChars": 18761,
+        "avgCharsPerPage": 261,
+        "headingCount": 105,
+        "captionCount": 0,
+        "tableCount": 0,
+        "pagesWithTables": 0,
+        "pagesWithEquations": 0,
+        "emptyPages": 33,
+        "outlineCount": 1
+      },
+      "sampleOutline": [
+        {
+          "title": "Foreword",
+          "page": 4,
+          "level": 0
+        }
+      ]
+    }
+  ]
+}

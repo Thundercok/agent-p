@@ -21,6 +21,8 @@ import {
 import { expandViaDocumentGraph, resolveQueryAliases } from "./documentGraph";
 import { rerankCandidatePagesByPassage } from "./precisionQa";
 import { repairQueryTyposAgainstDocument } from "./deepReasoning";
+import { documentLooksVietnamese } from "./aiText";
+import { expandCrossLingualQuery } from "./crossLingual";
 
 const CAPTION_KIND_LABEL: Record<string, string> = {
   table: tk("Table {n}"),
@@ -872,6 +874,11 @@ function locatePagesCore(
   const relTermsA = queryIntel.relational ? contentTerms(queryIntel.relational.entityA) : [];
   const relTermsB = queryIntel.relational ? contentTerms(queryIntel.relational.entityB) : [];
 
+  const docIsVi = documentLooksVietnamese(workingPages);
+  const crossLingual = expandCrossLingualQuery(query, docIsVi);
+  if (crossLingual.terms.length > 0) {
+    expandedTokens.push(...crossLingual.terms);
+  }
   for (const [pattern, additions] of CROSS_LINGUAL_BRIDGE) {
     if (pattern.test(normQ)) {
       expandedTokens.push(...additions);
@@ -927,7 +934,12 @@ function locatePagesCore(
   const queryStems = Array.from(new Set(expandedTokens.map(stemToken)));
   const coreStems = Array.from(
     new Set(
-      [...rawTokens, ...aliasResolution.expandedTerms, ...typoRepair.repairedTokens].map(stemToken)
+      [
+        ...rawTokens,
+        ...aliasResolution.expandedTerms,
+        ...typoRepair.repairedTokens,
+        ...(crossLingual.isCrossLingual ? crossLingual.terms : []),
+      ].map(stemToken)
     )
   );
   const queryIntent = classifyQueryIntent(query);
@@ -1013,9 +1025,16 @@ function locatePagesCore(
     figTableRefs.push(`${kind} ${fm[2]}`);
   }
 
-  // Build outline page -> title lookup & chapter range scores
+  // Reuse incremental BM25 inverted index across queries & progressive `[...pages]` snapshots
+  const { N, avgDocLen, df, pageStemFreqs, pageDocLens } = getIncrementalBm25(
+    workingPages,
+    stemmedTokens
+  );
+
+  // Build outline page -> title lookup & IDF-aware chapter range scores
   const outlineTitleByPage = new Map<number, string>();
   const outlineBoost = new Map<number, number>();
+  const outlineExactNumPages = new Set<number>();
   for (let i = 0; i < outline.length; i++) {
     const item = outline[i];
     if (!outlineTitleByPage.has(item.page)) {
@@ -1023,41 +1042,56 @@ function locatePagesCore(
     }
     const oNorm = normalize(item.title);
     const oStems = new Set(stemmedTokens(item.title));
-    let boost = 0;
+    let numBoost = 0;
+    let topicBoost = 0;
+    let hasRareStem = false;
 
     for (const num of chapterNums) {
-      if (titleStartsWithSectionNumber(oNorm, num)) boost += 42;
+      if (titleStartsWithSectionNumber(oNorm, num)) {
+        numBoost += 42;
+        outlineExactNumPages.add(item.page);
+      }
     }
     for (const st of queryStems) {
       if (oStems.has(st) || (st.length >= 4 && oNorm.includes(st))) {
-        boost += coreStems.includes(st) ? 14 : 6;
+        const docFreq = df.get(st) || 1;
+        const dfRatio = docFreq / Math.max(1, N);
+        if (dfRatio >= 0.35) {
+          // Ubiquitous theme word (e.g. "matrix", "derivative", "http"): small tie-break only
+          topicBoost += 2;
+        } else if (dfRatio >= 0.2) {
+          topicBoost += coreStems.includes(st) ? 6 : 3;
+        } else {
+          hasRareStem = true;
+          topicBoost += coreStems.includes(st) ? 14 : 6;
+        }
       }
     }
     const oWords = tokenize(item.title);
     for (const rawTok of rawTokens) {
       if (rawTok.length >= 5 && oWords.some((w) => fuzzyTokenMatch(rawTok, w))) {
-        boost += 12;
+        const st = stemToken(rawTok);
+        const dfRatio = (df.get(st) || 1) / Math.max(1, N);
+        topicBoost += dfRatio >= 0.3 ? 3 : 10;
+        if (dfRatio < 0.2) hasRareStem = true;
       }
     }
+    const boost = numBoost + topicBoost;
     if (boost > 0) {
       outlineBoost.set(item.page, (outlineBoost.get(item.page) || 0) + boost);
-      // Light bleed into next few pages of that chapter when user also gave topic keywords
-      if (coreStems.length > 1) {
+      // Light chapter bleed ONLY for explicit section numbers or rare-IDF section titles
+      if (coreStems.length > 1 && (numBoost > 0 || (hasRareStem && topicBoost >= 8))) {
         const nextStart =
-          i + 1 < outline.length ? outline[i + 1].page : Math.min(totalPages + 1, item.page + 12);
-        const span = Math.min(nextStart - 1, item.page + 8);
+          i + 1 < outline.length ? outline[i + 1].page : Math.min(totalPages + 1, item.page + 8);
+        const span = Math.min(nextStart - 1, item.page + 5);
+        const bleedFactor = numBoost > 0 ? 0.3 : 0.18;
         for (let p = item.page + 1; p <= span; p++) {
-          outlineBoost.set(p, (outlineBoost.get(p) || 0) + boost * 0.35);
+          outlineBoost.set(p, (outlineBoost.get(p) || 0) + boost * bleedFactor);
         }
       }
     }
   }
 
-  // Reuse incremental BM25 inverted index across queries & progressive `[...pages]` snapshots
-  const { N, avgDocLen, df, pageStemFreqs, pageDocLens } = getIncrementalBm25(
-    workingPages,
-    stemmedTokens
-  );
   const k1 = 1.4;
   const b = 0.72;
   const coreStemSet = new Set(coreStems);
@@ -1093,6 +1127,7 @@ function locatePagesCore(
     page: number;
     pageObj: IndexedPage;
     score: number;
+    coreHits?: number;
     reasonHint?: string;
     matchedQuote?: string;
     zoneRole?: MatchRole;
@@ -1109,10 +1144,9 @@ function locatePagesCore(
     let score = 0;
     let firstReason: string | undefined;
 
-    // A. Outline boost
+    // A. Outline boost (deferred & capped relative to BM25 below unless exact section number)
     const oBoost = outlineBoost.get(p.page) || 0;
     if (oBoost > 0) {
-      score += oBoost;
       const oTitle = outlineTitleByPage.get(p.page);
       if (oTitle && !firstReason) firstReason = oTitle;
     }
@@ -1165,6 +1199,20 @@ function locatePagesCore(
       }
     }
 
+    // C3. Cross-lingual multi-word concept phrase bonus (e.g. EN "supervised learning" -> VI "hoc co giam sat")
+    if (crossLingual.isCrossLingual && crossLingual.phrases.length > 0 && p.text) {
+      let phraseBonus = 0;
+      for (let cp = 0; cp < crossLingual.phrases.length; cp++) {
+        const ph = crossLingual.phrases[cp];
+        if (profile.headingsFolded && profile.headingsFolded.includes(ph)) {
+          phraseBonus += 26;
+        } else if (profile.foldedText.includes(ph)) {
+          phraseBonus += 14;
+        }
+      }
+      score += Math.min(42, phraseBonus);
+    }
+
     // D. Heading & Caption exact/stemmed match
     if (p.headings.length > 0) {
       const hNorm = profile.headingsFolded;
@@ -1210,9 +1258,9 @@ function locatePagesCore(
     // E. Okapi BM25 on page body text
     const freqMap = pageStemFreqs.get(p.page);
     let bm25 = 0;
+    let distinctCoreHits = 0;
     if (freqMap && queryStems.length > 0) {
       const docLen = pageDocLens.get(p.page) || 1;
-      let distinctCoreHits = 0;
 
       for (let s = 0; s < queryStems.length; s++) {
         const term = queryStems[s];
@@ -1307,6 +1355,15 @@ function locatePagesCore(
         }
       }
     }
+    if (oBoost > 0) {
+      if (outlineExactNumPages.has(p.page) || p.text.length === 0) {
+        score += oBoost;
+      } else {
+        // Cap topic-only outline boost relative to body BM25 so generic section headers don't steamroll body hits
+        const cappedOutline = bm25 > 0 ? Math.min(oBoost, Math.max(10, bm25 * 0.55)) : Math.min(oBoost, 12);
+        score += cappedOutline;
+      }
+    }
     score += bm25;
     if (zoneCompat && zoneIntent.hasStrongZoneIntent) {
       const inPreferred = zoneIntent.primaryKinds.includes(zoneCompat.effectiveZone);
@@ -1328,6 +1385,7 @@ function locatePagesCore(
         page: p.page,
         pageObj: p,
         score,
+        coreHits: distinctCoreHits,
         reasonHint: firstReason,
         matchedQuote,
         zoneRole: zoneCompat?.matchedRole,
@@ -1337,7 +1395,8 @@ function locatePagesCore(
   }
 
   // Pass-2 Document-Internal Pseudo-Relevance Feedback (PRF):
-  // Skipped in lightweight keystroke-preview mode; operates on raw scores before anchor extraction.
+  // Gated to fire ONLY when Pass-1 top coverage or margin is weak so crisp queries on long
+  // technical specs avoid boilerplate drift and run faster.
   if (
     !options?.lightweight &&
     exactPhrases.length === 0 &&
@@ -1347,66 +1406,81 @@ function locatePagesCore(
     workingPages.length >= 6
   ) {
     scored.sort((a, b) => b.score - a.score || a.page - b.page);
-    const seedPages = scored.slice(0, 2);
-    const queryStemSet = new Set(queryStems);
-    const prfWeights = new Map<string, number>();
+    const topCand = scored[0];
+    const secondCand = scored[1];
+    const topCoverage =
+      coreStems.length > 0 ? (topCand.coreHits || 0) / coreStems.length : 1;
+    const topMargin =
+      secondCand && topCand.score > 0
+        ? (topCand.score - secondCand.score) / topCand.score
+        : 1;
+    const needsPrf =
+      topCoverage < 0.6 ||
+      (topMargin < 0.14 && topCand.score < 32) ||
+      scored.length < 3;
 
-    for (let sIdx = 0; sIdx < seedPages.length; sIdx++) {
-      const seed = seedPages[sIdx];
-      const seedWeight = sIdx === 0 ? 1.0 : 0.45;
-      const freq = pageStemFreqs.get(seed.page);
-      if (!freq) continue;
-      freq.forEach((tf, term) => {
-        if (term.length < 4 || queryStemSet.has(term) || /^\d+$/.test(term)) return;
-        const docFreq = df.get(term) || 1;
-        if (docFreq < 2 || docFreq > Math.max(3, N * 0.4)) return;
-        const idf = Math.log((N - docFreq + 0.5) / (docFreq + 0.5) + 1);
-        prfWeights.set(term, (prfWeights.get(term) || 0) + Math.min(3, tf) * idf * seedWeight);
-      });
-    }
+    if (needsPrf) {
+      const seedPages = scored.slice(0, 2);
+      const queryStemSet = new Set(queryStems);
+      const prfWeights = new Map<string, number>();
 
-    const expansionTerms = Array.from(prfWeights.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8);
-
-    if (expansionTerms.length >= 2) {
-      const seedPageSet = new Set<number>(seedPages.map((s) => s.page));
-      const existingByPage = new Map<number, RawCandidate>(scored.map((m) => [m.page, m]));
-      const topSeedScore = scored[0].score;
-      const maxPrfBonus = Math.max(18, topSeedScore * 0.46);
-      const prfTokens = expansionTerms.map(([term]) => term);
-
-      for (let i = 0; i < workingPages.length; i++) {
-        const p = workingPages[i];
-        if (seedPageSet.has(p.page) || p.text.length === 0 || p.signals.hasReferences) continue;
-        const freq = pageStemFreqs.get(p.page);
+      for (let sIdx = 0; sIdx < seedPages.length; sIdx++) {
+        const seed = seedPages[sIdx];
+        const seedWeight = sIdx === 0 ? 1.0 : 0.45;
+        const freq = pageStemFreqs.get(seed.page);
         if (!freq) continue;
-        let matchedExp = 0;
-        let expScore = 0;
-        for (let e = 0; e < expansionTerms.length; e++) {
-          const [term, w] = expansionTerms[e];
-          const tf = freq.get(term) || 0;
-          if (tf > 0) {
-            matchedExp++;
-            expScore += Math.min(2.5, 1 + Math.log(tf)) * Math.min(4.5, w * 0.45);
+        freq.forEach((tf, term) => {
+          if (term.length < 4 || queryStemSet.has(term) || /^\d+$/.test(term)) return;
+          const docFreq = df.get(term) || 1;
+          if (docFreq < 2 || docFreq > Math.max(3, N * 0.28)) return;
+          const idf = Math.log((N - docFreq + 0.5) / (docFreq + 0.5) + 1);
+          prfWeights.set(term, (prfWeights.get(term) || 0) + Math.min(3, tf) * idf * seedWeight);
+        });
+      }
+
+      const expansionTerms = Array.from(prfWeights.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8);
+
+      if (expansionTerms.length >= 2) {
+        const seedPageSet = new Set<number>(seedPages.map((s) => s.page));
+        const existingByPage = new Map<number, RawCandidate>(scored.map((m) => [m.page, m]));
+        const topSeedScore = scored[0].score;
+        const maxPrfBonus = Math.max(14, topSeedScore * 0.36);
+        const prfTokens = expansionTerms.map(([term]) => term);
+
+        for (let i = 0; i < workingPages.length; i++) {
+          const p = workingPages[i];
+          if (seedPageSet.has(p.page) || p.text.length === 0 || p.signals.hasReferences) continue;
+          const freq = pageStemFreqs.get(p.page);
+          if (!freq) continue;
+          let matchedExp = 0;
+          let expScore = 0;
+          for (let e = 0; e < expansionTerms.length; e++) {
+            const [term, w] = expansionTerms[e];
+            const tf = freq.get(term) || 0;
+            if (tf > 0) {
+              matchedExp++;
+              expScore += Math.min(2.5, 1 + Math.log(tf)) * Math.min(4.5, w * 0.45);
+            }
           }
-        }
-        if (matchedExp < 2) continue;
-        const rawBonus = Math.min(maxPrfBonus, expScore * 1.6);
-        const existing = existingByPage.get(p.page);
-        if (existing) {
-          existing.score += Math.min(12, rawBonus * 0.4);
-        } else if (rawBonus >= 5.5) {
-          const prfScore = Math.min(topSeedScore * 0.55, Math.max(rawBonus, topSeedScore * 0.34));
-          const added: RawCandidate = {
-            page: p.page,
-            pageObj: p,
-            score: prfScore,
-            prfTokens,
-            isPrf: true,
-          };
-          scored.push(added);
-          existingByPage.set(p.page, added);
+          if (matchedExp < 2) continue;
+          const rawBonus = Math.min(maxPrfBonus, expScore * 1.4);
+          const existing = existingByPage.get(p.page);
+          if (existing) {
+            existing.score += Math.min(7, rawBonus * 0.28);
+          } else if (rawBonus >= 6.0) {
+            const prfScore = Math.min(topSeedScore * 0.52, Math.max(rawBonus, topSeedScore * 0.32));
+            const added: RawCandidate = {
+              page: p.page,
+              pageObj: p,
+              score: prfScore,
+              prfTokens,
+              isPrf: true,
+            };
+            scored.push(added);
+            existingByPage.set(p.page, added);
+          }
         }
       }
     }
