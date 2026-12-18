@@ -29,6 +29,7 @@ const SHORTCUT_GROUPS: { title: string; items: { keys: string[]; label: string }
       { keys: ["0"], label: tk("Fit page to width") },
       { keys: ["1"], label: tk("Fit whole page in view") },
       { keys: ["2"], label: tk("Toggle single page / two-page spread") },
+      { keys: ["V"], label: tk("Toggle split reference view") },
       { keys: ["F"], label: tk("Toggle focus reading mode") },
       { keys: ["M"], label: tk("Minimize / expand answer panel") },
       { keys: ["Mod++", "Mod+-"], label: tk("Zoom the PDF in / out (or Ctrl + scroll)") },
@@ -40,6 +41,7 @@ const SHORTCUT_GROUPS: { title: string; items: { keys: string[]; label: string }
     items: [
       { keys: ["B"], label: tk("Pin / unpin current page") },
       { keys: ["N"], label: tk("Add a note for current page") },
+      { keys: ["C"], label: tk("Snip figure or equation") },
       { keys: ["H"], label: tk("Highlight selected text (remembers last color)") },
       { keys: ["Esc"], label: tk("Close modal, lens, or clear search") },
     ],

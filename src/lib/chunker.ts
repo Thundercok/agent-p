@@ -12,8 +12,10 @@ export function buildPageChunks(
   pages: IndexedPage[],
   outline: OutlineItem[]
 ): PageChunk[] {
-  const maxChunksPerPage = pages.length > 250 ? 2 : 6;
-  const maxChars = pages.length > 250 ? 820 : MAX_CHUNK_CHARS;
+  // Keep 3 evenly spaced windows (start, middle, tail) for 251–1,000p textbooks so middle-of-page
+  // concepts are never dropped, while staying <210 KB of Int8 vectors even at 1,000 pages.
+  const maxChunksPerPage = pages.length > 1000 ? 2 : pages.length > 250 ? 3 : 6;
+  const maxChars = pages.length > 250 ? 780 : MAX_CHUNK_CHARS;
   const sortedOutline = [...outline].sort((a, b) => a.page - b.page);
   const chunks: PageChunk[] = [];
   let activeOutlineTitle = "";

@@ -8,6 +8,9 @@ export type ModelConsent = "yes" | "no" | "unset";
 /** public/models/potion-base-2M: model.bin 2,007,920 + vocab.txt 219,690. */
 export const SEARCH_MODEL_BYTES = 2_227_610;
 
+/** Optional compact multilingual static table ceiling (<10 MB) for native non-English neural search. */
+export const MULTILINGUAL_SEARCH_MODEL_MAX_BYTES = 9_500_000;
+
 /** Lightweight local OCR (tesseract.js SIMD WASM + tessdata_fast eng traineddata, ~7.2 MB total). */
 export const OCR_ENGINE_BYTES = 7_200_000;
 

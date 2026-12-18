@@ -2,7 +2,7 @@
  * Highlights, notes and pinned pages live only in this browser. These helpers write them to a
  * small JSON file (no PDF bytes) and merge such a file back in, on this device or another one.
  */
-import type { PageNote, SavedHighlight, StoredPdfMeta } from "../types";
+import type { PageNote, SavedHighlight, SavedSnip, StoredPdfMeta } from "../types";
 import { t } from "./i18n";
 
 export const BACKUP_APP = "agent-p";
@@ -17,6 +17,7 @@ export interface BackupDocument {
   pinnedPages: number[];
   highlights: SavedHighlight[];
   notes: PageNote[];
+  snips?: SavedSnip[];
 }
 
 export interface BackupFile {
@@ -40,6 +41,7 @@ export function buildBackup(metas: StoredPdfMeta[], now = new Date()): BackupFil
       pinnedPages: [...(m.pinnedPages || [])],
       highlights: [...(m.highlights || [])],
       notes: [...(m.notes || [])],
+      ...(m.snips && m.snips.length > 0 ? { snips: [...m.snips] } : {}),
     })),
   };
 }
@@ -78,6 +80,33 @@ function cleanNote(v: unknown, pageCount: number): PageNote | null {
   };
 }
 
+function cleanSnip(v: unknown, pageCount: number): SavedSnip | null {
+  if (!isObj(v)) return null;
+  const { id, page, label, dataUrl, width, height, pinned, createdAt } = v;
+  if (
+    typeof id !== "string" ||
+    typeof label !== "string" ||
+    typeof dataUrl !== "string" ||
+    !Number.isInteger(page)
+  ) {
+    return null;
+  }
+  if ((page as number) < 1 || (page as number) > pageCount) return null;
+  if (!/^data:image\/(?:webp|png|jpeg);base64,/i.test(dataUrl) || dataUrl.length > 260_000) {
+    return null;
+  }
+  return {
+    id,
+    page: page as number,
+    label: label.slice(0, 140),
+    dataUrl,
+    width: typeof width === "number" && width > 0 ? Math.round(width) : 320,
+    height: typeof height === "number" && height > 0 ? Math.round(height) : 180,
+    ...(pinned === true ? { pinned: true } : {}),
+    createdAt: typeof createdAt === "number" && Number.isFinite(createdAt) ? createdAt : 0,
+  };
+}
+
 /** Reads a backup file's text; throws a plain-language error for anything else. */
 export function parseBackup(text: string): BackupFile {
   let raw: unknown;
@@ -98,6 +127,10 @@ export function parseBackup(text: string): BackupFile {
     const pageCount = Number.isInteger(d.pageCount) && (d.pageCount as number) > 0 ? (d.pageCount as number) : 0;
     if (!pageCount) continue;
     const list = (v: unknown) => (Array.isArray(v) ? v.slice(0, 100_000) : []);
+    const snips = list(d.snips)
+      .slice(0, 40)
+      .map((s) => cleanSnip(s, pageCount))
+      .filter((s): s is SavedSnip => !!s);
     documents.push({
       id: d.id,
       fileName: d.fileName,
@@ -109,6 +142,7 @@ export function parseBackup(text: string): BackupFile {
       ),
       highlights: list(d.highlights).map((h) => cleanHighlight(h, pageCount)).filter((h): h is SavedHighlight => !!h),
       notes: list(d.notes).map((n) => cleanNote(n, pageCount)).filter((n): n is PageNote => !!n),
+      ...(snips.length > 0 ? { snips } : {}),
     });
   }
   return { app: BACKUP_APP, version: raw.version as number, exportedAt: String(raw.exportedAt ?? ""), documents };
@@ -171,9 +205,29 @@ export function mergeBackup(local: StoredPdfMeta[], backup: BackupFile): MergeRe
     const before = pins.size;
     doc.pinnedPages.filter(inRange).forEach((p) => pins.add(p));
     added.pins += pins.size - before;
-    const changed = highlights.length !== (target.highlights || []).length || notesChanged || pins.size !== before;
+    const snips = [...(target.snips || [])];
+    const sIds = new Set(snips.map((s) => s.id));
+    let snipsChanged = false;
+    for (const s of doc.snips || []) {
+      if (!sIds.has(s.id) && inRange(s.page) && snips.length < 40) {
+        snips.push(s);
+        sIds.add(s.id);
+        snipsChanged = true;
+      }
+    }
+    const changed =
+      highlights.length !== (target.highlights || []).length ||
+      notesChanged ||
+      pins.size !== before ||
+      snipsChanged;
     if (changed) {
-      working.set(target.id, { ...target, highlights, notes, pinnedPages: [...pins].sort((a, b) => a - b) });
+      working.set(target.id, {
+        ...target,
+        highlights,
+        notes,
+        pinnedPages: [...pins].sort((a, b) => a - b),
+        ...(snips.length > 0 ? { snips } : {}),
+      });
     }
   }
   updated.push(...working.values());
@@ -181,7 +235,7 @@ export function mergeBackup(local: StoredPdfMeta[], backup: BackupFile): MergeRe
 }
 
 /**
- * Another tab saved this document: take its highlights, notes and pins (the latest saved state)
+ * Another tab saved this document: take its highlights, notes, snips and pins (the latest saved state)
  * and keep this tab's own view (page, zoom, rotation), so neither tab overwrites the other.
  */
 export function adoptRemoteMeta(local: StoredPdfMeta, remote: StoredPdfMeta): StoredPdfMeta {
@@ -191,6 +245,7 @@ export function adoptRemoteMeta(local: StoredPdfMeta, remote: StoredPdfMeta): St
     highlights: remote.highlights,
     notes: remote.notes,
     pinnedPages: remote.pinnedPages,
+    snips: remote.snips,
   };
 }
 

@@ -29,6 +29,7 @@ import type {
   PageNote,
   PageVectorEntry,
   SavedHighlight,
+  SavedSnip,
   StoredPdfMeta,
   TinyLmState,
 } from "./types";
@@ -93,6 +94,7 @@ import { initialDarkMode, systemPrefersDark } from "./lib/theme";
 import { documentLooksVietnamese, friendlyModelError, looksVietnamese, trimToSentence } from "./lib/aiText";
 import {
   answerQuestionInstantly,
+  collectClosestCandidatePages,
   explainSelectionInstantly,
   resolveDocumentReference,
   synthesizePageBrief,
@@ -137,7 +139,9 @@ import {
 import { ReaderLens } from "./components/ReaderLens";
 import { HeaderMoreMenu } from "./components/HeaderMoreMenu";
 import { ReadingStudioMenu } from "./components/ReadingStudioMenu";
+import { SplitReferencePane, type SplitPaneTab } from "./components/SplitReferencePane";
 import { ModuleLoadStrip } from "./components/ModuleLoadStrip";
+import { DEFAULT_SPLIT_RATIO, MAX_SNIPS_PER_DOC, defaultSnipLabel } from "./lib/snipTools";
 import { PasswordPrompt } from "./components/PasswordPrompt";
 import { friendlyOpenError, normalizeLinkInput, openingLabel } from "./lib/openText";
 import { pushToast, removeToast } from "./lib/toastQueue";
@@ -281,6 +285,11 @@ export default function App() {
   const [toasts, setToasts] = useState<ToastState[]>([]);
   const [dragOver, setDragOver] = useState(false);
   const [zenMode, setZenMode] = useState(false);
+  const [splitOpen, setSplitOpen] = useState(false);
+  const [splitTab, setSplitTab] = useState<SplitPaneTab>("page");
+  const [splitPage, setSplitPage] = useState(1);
+  const [splitRatio, setSplitRatio] = useState(DEFAULT_SPLIT_RATIO);
+  const [snipMode, setSnipMode] = useState(false);
   const [lensToggleSeq, setLensToggleSeq] = useState(0);
   const [confirmStartDeleteId, setConfirmStartDeleteId] = useState<string | null>(null);
   const [lastHighlightColor, setLastHighlightColor] = useState<HighlightColor>(() => {
@@ -1532,6 +1541,111 @@ export default function App() {
     [rememberHighlightColor, scheduleMetaSave, showToast]
   );
 
+  // Reset split pane & snip mode cleanly whenever the user switches or closes documents
+  const activeDocId = activeMeta?.id ?? null;
+  useEffect(() => {
+    setSnipMode(false);
+    setSplitOpen(false);
+    setSplitTab("page");
+    if (activeMetaRef.current) {
+      setSplitPage(activeMetaRef.current.lastPage || 1);
+    }
+  }, [activeDocId]);
+
+  const handleToggleSplitView = useCallback(() => {
+    if (!pdfProxy) return;
+    setSplitOpen((wasOpen) => {
+      if (!wasOpen) {
+        setSplitPage(currentPage);
+        setSplitTab("page");
+        return true;
+      }
+      return false;
+    });
+  }, [pdfProxy, currentPage]);
+
+  const handleOpenSplitPage = useCallback(
+    (page: number) => {
+      if (!pdfProxy) return;
+      const clamped = Math.max(1, Math.min(pdfProxy.numPages, page));
+      setSplitPage(clamped);
+      setSplitTab("page");
+      setSplitOpen(true);
+    },
+    [pdfProxy]
+  );
+
+  const handleToggleSnipMode = useCallback(() => {
+    if (!pdfProxy) return;
+    setSnipMode((v) => !v);
+  }, [pdfProxy]);
+
+  const handleCaptureSnip = useCallback(
+    (page: number, dataUrl: string, width: number, height: number) => {
+      const current = activeMetaRef.current;
+      if (!current) return;
+      const prev = current.snips || [];
+      if (prev.length >= MAX_SNIPS_PER_DOC) {
+        setSnipMode(false);
+        showToast(t("Maximum {n} snips saved for this PDF. Delete an old snip first.", { n: MAX_SNIPS_PER_DOC }));
+        return;
+      }
+      const countOnPage = prev.filter((s) => s.page === page).length + 1;
+      const entry: SavedSnip = {
+        id: `snip-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        page,
+        label: defaultSnipLabel(page, countOnPage, pageLabels[page - 1]),
+        dataUrl,
+        width,
+        height,
+        pinned: prev.filter((s) => s.pinned).length === 0,
+        createdAt: Date.now(),
+      };
+      const next = [entry, ...prev];
+      scheduleMetaSave({ snips: next }, true);
+      setSnipMode(false);
+      setSplitOpen(true);
+      setSplitTab("snips");
+      showToast(t("Saved snip from p. {n}", { n: page }));
+    },
+    [pageLabels, scheduleMetaSave, showToast]
+  );
+
+  const handleRenameSnip = useCallback(
+    (id: string, label: string) => {
+      const current = activeMetaRef.current;
+      if (!current) return;
+      const trimmed = label.trim().slice(0, 140);
+      if (!trimmed) return;
+      const next = (current.snips || []).map((s) => (s.id === id ? { ...s, label: trimmed } : s));
+      scheduleMetaSave({ snips: next }, true);
+    },
+    [scheduleMetaSave]
+  );
+
+  const handleTogglePinSnip = useCallback(
+    (id: string) => {
+      const current = activeMetaRef.current;
+      if (!current) return;
+      const next = (current.snips || []).map((s) =>
+        s.id === id ? { ...s, pinned: !s.pinned } : s
+      );
+      scheduleMetaSave({ snips: next }, true);
+    },
+    [scheduleMetaSave]
+  );
+
+  const handleDeleteSnip = useCallback(
+    (id: string) => {
+      const current = activeMetaRef.current;
+      if (!current) return;
+      const next = (current.snips || []).filter((s) => s.id !== id);
+      scheduleMetaSave({ snips: next }, true);
+      showToast(t("Deleted snip"));
+    },
+    [scheduleMetaSave, showToast]
+  );
+
   const handleRecolorHighlight = useCallback(
     (id: string, color: HighlightColor) => {
       const current = activeMetaRef.current;
@@ -1752,6 +1866,14 @@ export default function App() {
         lastFollowUpQuestionRef.current = promptText;
         followUpHistoryRef.current = [...followUpHistoryRef.current.slice(-2), promptText];
         if (!instant && !forceAi) {
+          const closestPages = collectClosestCandidatePages(
+            promptText,
+            indexedPagesRef.current,
+            outlineRef.current,
+            semHints,
+            pageLabelsRef.current,
+            3
+          );
           instant = {
             kind: "followup",
             headline: t(
@@ -1762,6 +1884,7 @@ export default function App() {
             quizCards: [],
             scope: "book",
             insufficientEvidence: true,
+            ...(closestPages.length > 0 ? { closestPages } : {}),
           };
         }
       }
@@ -2503,6 +2626,10 @@ export default function App() {
           setExportOpen(false);
           return;
         }
+        if (snipMode) {
+          setSnipMode(false);
+          return;
+        }
         if (zenMode) {
           setZenMode(false);
           return;
@@ -2642,6 +2769,12 @@ export default function App() {
         e.preventDefault();
         if (zenMode) setZenMode(false);
         setSidebarOpen((v) => !v);
+      } else if (e.key.toLowerCase() === "v") {
+        e.preventDefault();
+        handleToggleSplitView();
+      } else if (e.key.toLowerCase() === "c") {
+        e.preventDefault();
+        handleToggleSnipMode();
       } else if (e.key.toLowerCase() === "e") {
         e.preventDefault();
         handleExplainPageOrSelection(currentPage, null);
@@ -2653,7 +2786,10 @@ export default function App() {
     pdfProxy,
     shortcutsOpen,
     exportOpen,
+    snipMode,
     zenMode,
+    handleToggleSplitView,
+    handleToggleSnipMode,
     searchFocused,
     lensOpen,
     matches.length,
@@ -2756,6 +2892,7 @@ export default function App() {
   const isPinned = Boolean(activeMeta?.pinnedPages.includes(currentPage));
   const savedHighlights = activeMeta?.highlights || [];
   const savedNotes = activeMeta?.notes || [];
+  const savedSnips = activeMeta?.snips || [];
   const studyItemCount =
     (activeMeta?.pinnedPages.length || 0) + savedHighlights.length + savedNotes.length;
   const annotatedPages = useMemo(() => {
@@ -3521,6 +3658,11 @@ export default function App() {
               setSidebarOpen(false);
               setZenMode(true);
             }}
+            splitOpen={splitOpen}
+            snipMode={snipMode}
+            snipCount={savedSnips.length}
+            onToggleSplitView={handleToggleSplitView}
+            onToggleSnipMode={handleToggleSnipMode}
             onSelectAppearance={(mode) => {
               themeChosenRef.current = true;
               if (mode === "light") {
@@ -3724,42 +3866,87 @@ export default function App() {
             )}
           </div>
         ) : pdfProxy && activeMeta ? (
-          <ContinuousPdfViewer
-            ref={viewerRef}
-            pdfProxy={pdfProxy}
-            zoom={zoom}
-            rotation={rotation}
-            nightPaper={darkMode && nightPaper}
-            twoPageSpread={twoPageSpread}
-            initialPage={activeMeta.lastPage}
-            highlightPage={viewerHighlightPage}
-            highlightPhrase={viewerHighlightPhrase}
-            highlightSeq={highlightSeq}
-            focusedHighlightId={viewerFocusedHighlightId}
-            searchMatches={lensOpen && matches.length > 0 ? matches : undefined}
-            searchQuery={lensOpen && matches.length > 0 ? lastSearchedQuery : undefined}
-            savedHighlights={savedHighlights}
-            preferredHighlightColor={lastHighlightColor}
-            onVisiblePageChange={handleVisiblePageChange}
-            onInternalLinkJump={(targetPage) => navigateWithHistory(targetPage)}
-            onWheelZoom={handleWheelZoom}
-            onAddHighlight={handleAddHighlight}
-            onRecolorHighlight={handleRecolorHighlight}
-            onDeleteHighlight={handleDeleteHighlight}
-            onEditHighlightNote={handleEditHighlightNote}
-            onAddNoteFromSelection={(page, text) =>
-              handleOpenNoteComposer(page, `"${text.slice(0, 260)}"\n`)
-            }
-            onCopiedText={() => showToast(t("Copied to clipboard"))}
-            autoFitWidth={autoFit}
-            onAutoFitZoom={handleAutoFitZoom}
-            onExplainSelection={(page, text) => handleExplainPageOrSelection(page, text)}
-            onFindDefinition={(page, text) => handleFindDefinition(page, text)}
-            onSearchSelection={(text) => {
-              setQuery(text);
-              runNeuralLocate(text);
-            }}
-          />
+          <>
+            <ContinuousPdfViewer
+              ref={viewerRef}
+              pdfProxy={pdfProxy}
+              zoom={zoom}
+              rotation={rotation}
+              nightPaper={darkMode && nightPaper}
+              twoPageSpread={twoPageSpread}
+              initialPage={activeMeta.lastPage}
+              highlightPage={viewerHighlightPage}
+              highlightPhrase={viewerHighlightPhrase}
+              highlightSeq={highlightSeq}
+              focusedHighlightId={viewerFocusedHighlightId}
+              searchMatches={lensOpen && matches.length > 0 ? matches : undefined}
+              searchQuery={lensOpen && matches.length > 0 ? lastSearchedQuery : undefined}
+              savedHighlights={savedHighlights}
+              preferredHighlightColor={lastHighlightColor}
+              onVisiblePageChange={handleVisiblePageChange}
+              onInternalLinkJump={(targetPage) => navigateWithHistory(targetPage)}
+              onWheelZoom={handleWheelZoom}
+              onAddHighlight={handleAddHighlight}
+              onRecolorHighlight={handleRecolorHighlight}
+              onDeleteHighlight={handleDeleteHighlight}
+              onEditHighlightNote={handleEditHighlightNote}
+              onAddNoteFromSelection={(page, text) =>
+                handleOpenNoteComposer(page, `"${text.slice(0, 260)}"\n`)
+              }
+              onCopiedText={() => showToast(t("Copied to clipboard"))}
+              autoFitWidth={autoFit}
+              onAutoFitZoom={handleAutoFitZoom}
+              onExplainSelection={(page, text) => handleExplainPageOrSelection(page, text)}
+              onFindDefinition={(page, text) => handleFindDefinition(page, text)}
+              onSearchSelection={(text) => {
+                setQuery(text);
+                runNeuralLocate(text);
+              }}
+              snipMode={snipMode}
+              onCaptureSnip={handleCaptureSnip}
+              onCancelSnipMode={() => setSnipMode(false)}
+            />
+            <SplitReferencePane
+              open={splitOpen}
+              tab={splitTab}
+              pdfProxy={pdfProxy}
+              referencePage={splitPage}
+              mainPage={currentPage}
+              pageLabels={pageLabels}
+              rotation={rotation}
+              nightPaper={darkMode && nightPaper}
+              snips={savedSnips}
+              snipMode={snipMode}
+              splitRatio={splitRatio}
+              onChangeTab={setSplitTab}
+              onChangeReferencePage={(p) =>
+                setSplitPage(Math.max(1, Math.min(pdfProxy.numPages, p)))
+              }
+              onSwapWithMain={() => {
+                const prevSplit = splitPage;
+                const prevMain = currentPage;
+                setSplitPage(prevMain);
+                if (prevSplit !== prevMain) navigateWithHistory(prevSplit);
+              }}
+              onJumpMainToPage={(p) => {
+                if (p !== currentPage) navigateWithHistory(p);
+              }}
+              onSyncFromMain={() => setSplitPage(currentPage)}
+              onToggleSnipMode={handleToggleSnipMode}
+              onCaptureSnip={handleCaptureSnip}
+              onRenameSnip={handleRenameSnip}
+              onTogglePinSnip={handleTogglePinSnip}
+              onDeleteSnip={handleDeleteSnip}
+              onCopySnipFeedback={(copied) =>
+                showToast(copied ? t("Copied snip image") : t("Couldn't copy image in this browser"))
+              }
+              onResizeRatio={setSplitRatio}
+              onClose={() => {
+                setSplitOpen(false);
+                setSnipMode(false);
+              }}
+            />
+          </>
         ) : (
           /* Clean Modern Empty / Drop Screen */
           <main className="flex flex-1 flex-col items-center justify-between overflow-y-auto px-5 py-10 sm:py-14">
@@ -4048,6 +4235,7 @@ export default function App() {
           }}
           onSaveToNotes={(page, content) => handleAddNote(page, content, "lm")}
           onExplainPage={(p) => handleExplainPageOrSelection(p, null)}
+          onOpenInSplitView={(p) => handleOpenSplitPage(p)}
           onRequestAiRewrite={handleRequestAiRewrite}
           modelAsk={explainAsk ? formatModelSize(EXPLAIN_MODEL_BYTES) : null}
           onAcceptModel={handleAcceptExplainModel}

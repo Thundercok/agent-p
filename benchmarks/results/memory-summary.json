@@ -1,0 +1,167 @@
+{
+  "environment": {
+    "timestampIso": "2026-12-18T10:51:53.763Z",
+    "seed": 42,
+    "gitCommit": "unavailable (no .git directory in workspace snapshot)",
+    "sourceTreeSha256": "4f0784a94f911f5834ddcdad95fbb830a79404906a9e45ab82506f35cc280843",
+    "potionModelBinSha256": "7076628fb5ecae7aff0652fbcf826b5a83a9b76ff0ca5a4e178c9d7aa93f03f9",
+    "potionVocabSha256": "1394523a67ddd404a825428018c0582a6998bcfa044ecbcbf1f4d71adb94c61c",
+    "potionTotalBytes": 2227610,
+    "nodeVersion": "v22.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "cpuCount": 4,
+    "totalMemoryMB": 4295
+  },
+  "gcExposed": true,
+  "v8HeapLimitMB": 3271.56,
+  "summary": {
+    "potionOnDiskMB": 2.228,
+    "potionHeapDeltaMB": 2.1,
+    "potionRssDeltaMB": 2.29,
+    "totalPagesEmbedded": 556,
+    "totalChunks": 2272,
+    "packedVectorBytes": 154496,
+    "packedVectorMB": 0.154,
+    "avgVectorBytesPerPage": 278,
+    "peakHeapUsedMB": 93.73,
+    "peakRssMB": 306.91,
+    "projected1000PageVectorMB": 0.136
+  },
+  "perDocVectors": [
+    {
+      "docId": "rfc9110_http",
+      "pages": 194,
+      "chunks": 936,
+      "vectorBytes": 63648,
+      "bytesPerPage": 328
+    },
+    {
+      "docId": "bubeck_convex_opt",
+      "pages": 130,
+      "chunks": 408,
+      "vectorBytes": 27744,
+      "bytesPerPage": 213
+    },
+    {
+      "docId": "matrix_calculus",
+      "pages": 33,
+      "chunks": 141,
+      "vectorBytes": 9588,
+      "bytesPerPage": 291
+    },
+    {
+      "docId": "vaswani_transformer",
+      "pages": 15,
+      "chunks": 75,
+      "vectorBytes": 5100,
+      "bytesPerPage": 340
+    },
+    {
+      "docId": "hu_lora",
+      "pages": 26,
+      "chunks": 144,
+      "vectorBytes": 9792,
+      "bytesPerPage": 377
+    },
+    {
+      "docId": "lewis_rag",
+      "pages": 19,
+      "chunks": 109,
+      "vectorBytes": 7412,
+      "bytesPerPage": 390
+    },
+    {
+      "docId": "devlin_bert",
+      "pages": 16,
+      "chunks": 95,
+      "vectorBytes": 6460,
+      "bytesPerPage": 404
+    },
+    {
+      "docId": "nguyen_phobert",
+      "pages": 6,
+      "chunks": 34,
+      "vectorBytes": 2312,
+      "bytesPerPage": 385
+    },
+    {
+      "docId": "vi_hoc_may",
+      "pages": 11,
+      "chunks": 63,
+      "vectorBytes": 4284,
+      "bytesPerPage": 389
+    },
+    {
+      "docId": "vi_csdl",
+      "pages": 20,
+      "chunks": 112,
+      "vectorBytes": 7616,
+      "bytesPerPage": 381
+    },
+    {
+      "docId": "vi_thuat_toan",
+      "pages": 14,
+      "chunks": 76,
+      "vectorBytes": 5168,
+      "bytesPerPage": 369
+    },
+    {
+      "docId": "un_udhr_policy",
+      "pages": 72,
+      "chunks": 79,
+      "vectorBytes": 5372,
+      "bytesPerPage": 75
+    }
+  ],
+  "timeline": [
+    {
+      "stage": "1_baseline_node_process",
+      "rssMB": 262.43,
+      "heapUsedMB": 60.15,
+      "heapTotalMB": 96.01,
+      "externalMB": 10.49,
+      "arrayBuffersMB": 5.3
+    },
+    {
+      "stage": "2_after_potion_base_2m_load",
+      "rssMB": 264.72,
+      "heapUsedMB": 62.25,
+      "heapTotalMB": 97.9,
+      "externalMB": 11.63,
+      "arrayBuffersMB": 7.31
+    },
+    {
+      "stage": "3_after_loading_12_docs_556_pages",
+      "rssMB": 264.72,
+      "heapUsedMB": 64.96,
+      "heapTotalMB": 101.04,
+      "externalMB": 38.89,
+      "arrayBuffersMB": 7.31
+    },
+    {
+      "stage": "4_after_embedding_all_556_pages",
+      "rssMB": 269.6,
+      "heapUsedMB": 69.09,
+      "heapTotalMB": 111.21,
+      "externalMB": 10.08,
+      "arrayBuffersMB": 7.62
+    },
+    {
+      "stage": "5_after_hybrid_search_all_12_docs",
+      "rssMB": 306.91,
+      "heapUsedMB": 93.73,
+      "heapTotalMB": 134.18,
+      "externalMB": 10.27,
+      "arrayBuffersMB": 7.96
+    },
+    {
+      "stage": "6_after_client_dispose",
+      "rssMB": 306.91,
+      "heapUsedMB": 93.54,
+      "heapTotalMB": 132.87,
+      "externalMB": 10.27,
+      "arrayBuffersMB": 7.8
+    }
+  ]
+}

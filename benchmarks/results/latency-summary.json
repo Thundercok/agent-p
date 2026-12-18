@@ -1,0 +1,448 @@
+{
+  "environment": {
+    "timestampIso": "2026-12-18T16:19:48.439Z",
+    "seed": 42,
+    "gitCommit": "unavailable (no .git directory in workspace snapshot)",
+    "sourceTreeSha256": "06598fcb1774a3ee53a7f2495d3cb7c65780bf30f8df2def7f9dd34f328009bd",
+    "potionModelBinSha256": "7076628fb5ecae7aff0652fbcf826b5a83a9b76ff0ca5a4e178c9d7aa93f03f9",
+    "potionVocabSha256": "1394523a67ddd404a825428018c0582a6998bcfa044ecbcbf1f4d71adb94c61c",
+    "potionTotalBytes": 2227610,
+    "nodeVersion": "v22.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "cpuCount": 4,
+    "totalMemoryMB": 4295
+  },
+  "potionColdLoadMs": {
+    "samples": 5,
+    "minMs": 11.233,
+    "medianMs": 15.164,
+    "meanMs": 15.566,
+    "p95Ms": 21.134,
+    "p99Ms": 21.134,
+    "maxMs": 21.134
+  },
+  "potionModelBytes": 2007920,
+  "potionVocabBytes": 219690,
+  "realDocuments": {
+    "small_15p": {
+      "docId": "vaswani_transformer",
+      "pageCount": 15,
+      "pdfBytes": 2215244,
+      "pdfParseMs": 1057.33,
+      "pdfParseMsPerPage": 70.49,
+      "bm25IndexBuildMs": 8.06,
+      "potionEmbedMs": 60.07,
+      "potionEmbedMsPerPage": 4.004,
+      "chunkCount": 75,
+      "vectorBytes": 5100,
+      "searchColdMs": {
+        "A0_bm25": {
+          "samples": 3,
+          "minMs": 0.095,
+          "medianMs": 0.097,
+          "meanMs": 1.77,
+          "p95Ms": 5.119,
+          "p99Ms": 5.119,
+          "maxMs": 5.119
+        },
+        "A1_lexical_prod": {
+          "samples": 3,
+          "minMs": 6.704,
+          "medianMs": 12.095,
+          "meanMs": 42.842,
+          "p95Ms": 109.729,
+          "p99Ms": 109.729,
+          "maxMs": 109.729
+        },
+        "B_semantic_potion": {
+          "samples": 3,
+          "minMs": 0.078,
+          "medianMs": 0.121,
+          "meanMs": 0.395,
+          "p95Ms": 0.988,
+          "p99Ms": 0.988,
+          "maxMs": 0.988
+        },
+        "B2_semantic_maxsim": {
+          "samples": 3,
+          "minMs": 7.929,
+          "medianMs": 10.785,
+          "meanMs": 14.395,
+          "p95Ms": 24.471,
+          "p99Ms": 24.471,
+          "maxMs": 24.471
+        },
+        "E_full_retrieval": {
+          "samples": 3,
+          "minMs": 7.762,
+          "medianMs": 12.767,
+          "meanMs": 20.277,
+          "p95Ms": 40.303,
+          "p99Ms": 40.303,
+          "maxMs": 40.303
+        }
+      },
+      "searchWarmMs": {
+        "A0_bm25": {
+          "samples": 15,
+          "minMs": 0.016,
+          "medianMs": 0.022,
+          "meanMs": 0.024,
+          "p95Ms": 0.049,
+          "p99Ms": 0.049,
+          "maxMs": 0.049
+        },
+        "A1_lexical_prod": {
+          "samples": 15,
+          "minMs": 4.383,
+          "medianMs": 7.914,
+          "meanMs": 9.087,
+          "p95Ms": 27.305,
+          "p99Ms": 27.305,
+          "maxMs": 27.305
+        },
+        "B_semantic_potion": {
+          "samples": 15,
+          "minMs": 0.042,
+          "medianMs": 0.059,
+          "meanMs": 0.143,
+          "p95Ms": 0.389,
+          "p99Ms": 0.389,
+          "maxMs": 0.389
+        },
+        "B2_semantic_maxsim": {
+          "samples": 15,
+          "minMs": 7.176,
+          "medianMs": 7.881,
+          "meanMs": 8.508,
+          "p95Ms": 11.82,
+          "p99Ms": 11.82,
+          "maxMs": 11.82
+        },
+        "E_full_retrieval": {
+          "samples": 15,
+          "minMs": 0.006,
+          "medianMs": 0.017,
+          "meanMs": 0.029,
+          "p95Ms": 0.153,
+          "p99Ms": 0.153,
+          "maxMs": 0.153
+        }
+      },
+      "microBrainBriefMs": {
+        "samples": 5,
+        "minMs": 0.002,
+        "medianMs": 0.003,
+        "meanMs": 2.033,
+        "p95Ms": 10.145,
+        "p99Ms": 10.145,
+        "maxMs": 10.145
+      },
+      "microBrainQaMs": {
+        "samples": 3,
+        "minMs": 11.756,
+        "medianMs": 37.471,
+        "meanMs": 30.336,
+        "p95Ms": 41.782,
+        "p99Ms": 41.782,
+        "maxMs": 41.782
+      }
+    },
+    "medium_72p": {
+      "docId": "un_udhr_policy",
+      "pageCount": 72,
+      "pdfBytes": 1480544,
+      "pdfParseMs": 209.04,
+      "pdfParseMsPerPage": 2.9,
+      "bm25IndexBuildMs": 1.35,
+      "potionEmbedMs": 9.03,
+      "potionEmbedMsPerPage": 0.125,
+      "chunkCount": 79,
+      "vectorBytes": 5372,
+      "searchColdMs": {
+        "A0_bm25": {
+          "samples": 3,
+          "minMs": 0.101,
+          "medianMs": 0.118,
+          "meanMs": 0.557,
+          "p95Ms": 1.451,
+          "p99Ms": 1.451,
+          "maxMs": 1.451
+        },
+        "A1_lexical_prod": {
+          "samples": 3,
+          "minMs": 5.439,
+          "medianMs": 5.465,
+          "meanMs": 10.475,
+          "p95Ms": 20.521,
+          "p99Ms": 20.521,
+          "maxMs": 20.521
+        },
+        "B_semantic_potion": {
+          "samples": 3,
+          "minMs": 0.079,
+          "medianMs": 0.094,
+          "meanMs": 0.097,
+          "p95Ms": 0.12,
+          "p99Ms": 0.12,
+          "maxMs": 0.12
+        },
+        "B2_semantic_maxsim": {
+          "samples": 3,
+          "minMs": 3.351,
+          "medianMs": 3.789,
+          "meanMs": 4.781,
+          "p95Ms": 7.203,
+          "p99Ms": 7.203,
+          "maxMs": 7.203
+        },
+        "E_full_retrieval": {
+          "samples": 3,
+          "minMs": 6.386,
+          "medianMs": 6.563,
+          "meanMs": 6.686,
+          "p95Ms": 7.108,
+          "p99Ms": 7.108,
+          "maxMs": 7.108
+        }
+      },
+      "searchWarmMs": {
+        "A0_bm25": {
+          "samples": 15,
+          "minMs": 0.019,
+          "medianMs": 0.026,
+          "meanMs": 0.026,
+          "p95Ms": 0.036,
+          "p99Ms": 0.036,
+          "maxMs": 0.036
+        },
+        "A1_lexical_prod": {
+          "samples": 15,
+          "minMs": 5.264,
+          "medianMs": 5.79,
+          "meanMs": 5.957,
+          "p95Ms": 8.308,
+          "p99Ms": 8.308,
+          "maxMs": 8.308
+        },
+        "B_semantic_potion": {
+          "samples": 15,
+          "minMs": 0.038,
+          "medianMs": 0.042,
+          "meanMs": 0.045,
+          "p95Ms": 0.079,
+          "p99Ms": 0.079,
+          "maxMs": 0.079
+        },
+        "B2_semantic_maxsim": {
+          "samples": 15,
+          "minMs": 2.655,
+          "medianMs": 2.887,
+          "meanMs": 3.068,
+          "p95Ms": 4.83,
+          "p99Ms": 4.83,
+          "maxMs": 4.83
+        },
+        "E_full_retrieval": {
+          "samples": 15,
+          "minMs": 0.005,
+          "medianMs": 0.008,
+          "meanMs": 0.015,
+          "p95Ms": 0.062,
+          "p99Ms": 0.062,
+          "maxMs": 0.062
+        }
+      },
+      "microBrainBriefMs": {
+        "samples": 5,
+        "minMs": 0.001,
+        "medianMs": 0.003,
+        "meanMs": 0.376,
+        "p95Ms": 1.867,
+        "p99Ms": 1.867,
+        "maxMs": 1.867
+      },
+      "microBrainQaMs": {
+        "samples": 3,
+        "minMs": 10.148,
+        "medianMs": 12.781,
+        "meanMs": 12.078,
+        "p95Ms": 13.305,
+        "p99Ms": 13.305,
+        "maxMs": 13.305
+      }
+    },
+    "large_194p": {
+      "docId": "rfc9110_http",
+      "pageCount": 194,
+      "pdfBytes": 2858365,
+      "pdfParseMs": 1556.07,
+      "pdfParseMsPerPage": 8.02,
+      "bm25IndexBuildMs": 27.29,
+      "potionEmbedMs": 193.36,
+      "potionEmbedMsPerPage": 0.997,
+      "chunkCount": 936,
+      "vectorBytes": 63648,
+      "searchColdMs": {
+        "A0_bm25": {
+          "samples": 3,
+          "minMs": 0.186,
+          "medianMs": 0.405,
+          "meanMs": 10.27,
+          "p95Ms": 30.218,
+          "p99Ms": 30.218,
+          "maxMs": 30.218
+        },
+        "A1_lexical_prod": {
+          "samples": 3,
+          "minMs": 20.342,
+          "medianMs": 45.42,
+          "meanMs": 151.659,
+          "p95Ms": 389.214,
+          "p99Ms": 389.214,
+          "maxMs": 389.214
+        },
+        "B_semantic_potion": {
+          "samples": 3,
+          "minMs": 0.508,
+          "medianMs": 0.55,
+          "meanMs": 0.579,
+          "p95Ms": 0.678,
+          "p99Ms": 0.678,
+          "maxMs": 0.678
+        },
+        "B2_semantic_maxsim": {
+          "samples": 3,
+          "minMs": 7.474,
+          "medianMs": 8.451,
+          "meanMs": 8.357,
+          "p95Ms": 9.147,
+          "p99Ms": 9.147,
+          "maxMs": 9.147
+        },
+        "E_full_retrieval": {
+          "samples": 3,
+          "minMs": 45.163,
+          "medianMs": 53.846,
+          "meanMs": 54.413,
+          "p95Ms": 64.23,
+          "p99Ms": 64.23,
+          "maxMs": 64.23
+        }
+      },
+      "searchWarmMs": {
+        "A0_bm25": {
+          "samples": 15,
+          "minMs": 0.021,
+          "medianMs": 0.106,
+          "meanMs": 0.131,
+          "p95Ms": 0.346,
+          "p99Ms": 0.346,
+          "maxMs": 0.346
+        },
+        "A1_lexical_prod": {
+          "samples": 15,
+          "minMs": 20.925,
+          "medianMs": 29.861,
+          "meanMs": 32.333,
+          "p95Ms": 50.04,
+          "p99Ms": 50.04,
+          "maxMs": 50.04
+        },
+        "B_semantic_potion": {
+          "samples": 15,
+          "minMs": 0.426,
+          "medianMs": 0.509,
+          "meanMs": 0.765,
+          "p95Ms": 4.009,
+          "p99Ms": 4.009,
+          "maxMs": 4.009
+        },
+        "B2_semantic_maxsim": {
+          "samples": 15,
+          "minMs": 6.033,
+          "medianMs": 7.383,
+          "meanMs": 7.059,
+          "p95Ms": 8.522,
+          "p99Ms": 8.522,
+          "maxMs": 8.522
+        },
+        "E_full_retrieval": {
+          "samples": 15,
+          "minMs": 0.006,
+          "medianMs": 0.009,
+          "meanMs": 0.017,
+          "p95Ms": 0.097,
+          "p99Ms": 0.097,
+          "maxMs": 0.097
+        }
+      },
+      "microBrainBriefMs": {
+        "samples": 5,
+        "minMs": 0.003,
+        "medianMs": 0.01,
+        "meanMs": 1.273,
+        "p95Ms": 6.195,
+        "p99Ms": 6.195,
+        "maxMs": 6.195
+      },
+      "microBrainQaMs": {
+        "samples": 3,
+        "minMs": 48.144,
+        "medianMs": 53.935,
+        "meanMs": 59.151,
+        "p95Ms": 75.374,
+        "p99Ms": 75.374,
+        "maxMs": 75.374
+      }
+    }
+  },
+  "scaled1000PageStressTest": {
+    "note": "Real text pages tiled from RFC 9110 to 1,000 pages to benchmark chunker >250p cap and O(N) scan scaling.",
+    "pageCount": 1000,
+    "bm25IndexBuildMs": 185.04,
+    "potionEmbedMs": 557.95,
+    "potionEmbedMsPerPage": 0.558,
+    "chunkCount": 2822,
+    "vectorBytes": 191896,
+    "searchWarmMs": {
+      "A0_bm25": {
+        "samples": 5,
+        "minMs": 1.705,
+        "medianMs": 1.913,
+        "meanMs": 32.732,
+        "p95Ms": 156.114,
+        "p99Ms": 156.114,
+        "maxMs": 156.114
+      },
+      "A1_lexical_prod": {
+        "samples": 5,
+        "minMs": 105.081,
+        "medianMs": 119.626,
+        "meanMs": 465.25,
+        "p95Ms": 1865.616,
+        "p99Ms": 1865.616,
+        "maxMs": 1865.616
+      },
+      "B_semantic_potion": {
+        "samples": 5,
+        "minMs": 1.358,
+        "medianMs": 1.449,
+        "meanMs": 1.548,
+        "p95Ms": 1.999,
+        "p99Ms": 1.999,
+        "maxMs": 1.999
+      },
+      "E_full_retrieval": {
+        "samples": 5,
+        "minMs": 0.009,
+        "medianMs": 0.013,
+        "meanMs": 27.801,
+        "p95Ms": 138.804,
+        "p99Ms": 138.804,
+        "maxMs": 138.804
+      }
+    }
+  }
+}

@@ -340,7 +340,7 @@ function buildTableFromBand(
     }
   }
 
-  // Guard against false positives (e.g. 2-column prose or bullet lists without tabular evidence)
+  // Guard against false positives (2-column prose, bullet lists, or aligned multi-line math derivations)
   const fillRatio = filledCells / Math.max(1, totalCells);
   const numericRatio = numericCellCount / Math.max(1, filledCells);
   const isCompactTabular = avgCellLen <= 36;
@@ -348,6 +348,45 @@ function buildTableFromBand(
   if (!caption) {
     if (cols.length === 2 && numericRatio < 0.2 && avgCellLen > 24) return null;
     if (fillRatio < 0.55 || (!isCompactTabular && numericRatio < 0.25)) return null;
+
+    // Filter out aligned math equations, derivations, and right-aligned equation numbers like "(3.12)"
+    // while keeping ± error bars and × scientific notation intact in real data tables.
+    const MATH_DERIVATION_RE =
+      /[=≤≥≠≈≡∑∫∂∇∈∉⊂⊆∪∩→⇒⇔‖∀∃∞√α-ωΑ-Ω]|\b(?:arg\s*min|arg\s*max|s\.t\.|lim|iff|inf|sup)\b/i;
+    const EQ_TAG_RE = /^\(\d+(?:\.\d+)*[a-z]?\)$/;
+
+    const allNonEmpty = grid.flat().filter(Boolean);
+    if (allNonEmpty.length > 0) {
+      let mathCells = 0;
+      let tinyMathTokens = 0;
+      for (const cell of allNonEmpty) {
+        if (MATH_DERIVATION_RE.test(cell)) mathCells++;
+        if (cell.length <= 3 && !/^\d+$/.test(cell) && /[a-zA-Z=+\-<>()[\]{}|]/.test(cell)) {
+          tinyMathTokens++;
+        }
+      }
+      const mathRatio = mathCells / allNonEmpty.length;
+      if (mathRatio >= 0.28) return null;
+
+      const rightColCells = grid.map((r) => r[r.length - 1]).filter(Boolean);
+      const eqTagCount = rightColCells.filter((c) => EQ_TAG_RE.test(c)).length;
+      if (eqTagCount >= 2 && eqTagCount / Math.max(1, rightColCells.length) >= 0.4) {
+        return null;
+      }
+
+      if (
+        cols.length <= 3 &&
+        headers.some((h) => /[=≤≥∑∫∂∇→]/.test(h)) &&
+        mathCells >= 2
+      ) {
+        return null;
+      }
+
+      // Reject pure single-symbol matrix/derivation layouts (e.g. rows of `x`, `y`, `A`, `+`, `=`)
+      if (tinyMathTokens / allNonEmpty.length >= 0.48 && numericRatio < 0.35) {
+        return null;
+      }
+    }
   }
 
   const minX = Math.min(...bandRows.map((r) => r.minX));

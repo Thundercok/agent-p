@@ -152,6 +152,34 @@ export function extractDirectTableCellAnswer(
         // Require genuine signal on BOTH the row entity AND the column header (or caption)
         if (bestCol === -1 || (colScores[bestCol] < 2 && capScore < 2)) continue;
 
+        // Guard against cross-entity table mismatches: require at least half of specific query terms
+        // (excluding generic table/metric request words) to appear in the matched caption/row/headers.
+        const tableGenericStop = new Set([
+          "table", "score", "value", "number", "total", "metric", "result", "results",
+          "model", "models", "method", "methods", "system", "paper", "report", "reported",
+          "achieve", "achieved", "produce", "produced", "what", "which", "how", "many",
+          "much", "compare", "comparison", "row", "column", "best", "highest", "lowest",
+          "performance", "benchmark", "dataset", "cost", "rate", "time", "size",
+        ]);
+        const specificQueryTerms = baseTerms.filter(
+          (w) => w.length >= 3 && !tableGenericStop.has(w)
+        );
+        if (specificQueryTerms.length >= 2) {
+          const tableContextFold = foldText(
+            `${tbl.caption || ""} ${rowLabel} ${tbl.headers[bestCol] || ""} ${tbl.headers.join(" ")}`
+          );
+          let matchedSpec = 0;
+          for (const st of specificQueryTerms) {
+            if (
+              tableContextFold.includes(st) ||
+              (st.length >= 6 && tableContextFold.includes(st.slice(0, st.length - 1)))
+            ) {
+              matchedSpec++;
+            }
+          }
+          if (matchedSpec / specificQueryTerms.length < 0.5) continue;
+        }
+
         const total = rowScore + bestColSc + capScore + (tbl.confidence >= 0.6 ? 1.5 : 0);
         if (!best || total > best.score) {
           const colHeader = tbl.headers[bestCol]?.trim() || "";

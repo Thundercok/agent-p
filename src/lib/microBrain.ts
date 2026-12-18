@@ -1,4 +1,6 @@
 import type {
+  ClosestPageHint,
+  ConfidenceBand,
   ExtractedPdfTable,
   ExtractiveCitation,
   IndexedPage,
@@ -14,8 +16,10 @@ import {
   contentTerms,
   sectionTitleForPage,
 } from "./extractiveAnswer";
-import { trimToSentence } from "./aiText";
+import { documentLooksVietnamese, trimToSentence } from "./aiText";
+import { expandCrossLingualQuery } from "./crossLingual";
 import { t } from "./i18n";
+import { locatePagesLocally } from "./localPageLocator";
 import {
   denoisePdfProse,
   foldText,
@@ -74,11 +78,22 @@ export function splitMicroSentences(text: string): string[] {
 }
 
 function makeHighlightAnchor(sentence: string): string {
+  // Keep up to 24 clean words so spanMatch.ts can pulse-highlight the entire exact cited sentence
+  // (contiguous match for <=14 words, head+tail edge match for longer sentences).
   return sentence
     .replace(/^["“'(\[]+/, "")
+    .replace(/…+$/, "")
+    .replace(/\s+/g, " ")
+    .trim()
     .split(/\s+/)
-    .slice(0, 7)
+    .slice(0, 24)
     .join(" ");
+}
+
+export function bandForConfidence(conf: number): ConfidenceBand {
+  if (conf >= 0.72) return "high";
+  if (conf >= 0.48) return "medium";
+  return "low";
 }
 
 function termSet(text: string): Set<string> {
@@ -797,13 +812,15 @@ function summarizeTableOneLine(table: ExtractedPdfTable): string {
 function matchTablesForQuery(
   pages: IndexedPage[],
   terms: string[],
-  crossRef: DetectedCrossRef | null
+  crossRef: DetectedCrossRef | null,
+  explicitTableIntent = false
 ): ExtractedPdfTable[] {
   const scored: { table: ExtractedPdfTable; score: number }[] = [];
   for (const p of pages) {
     if (!p?.tables || p.tables.length === 0) continue;
     for (const tbl of p.tables) {
       const capFold = fold(tbl.caption || "");
+      const headFold = fold(`${tbl.caption || ""} ${tbl.headers.join(" ")}`);
       const bodyFold = fold(
         `${tbl.caption || ""} ${tbl.headers.join(" ")} ${tbl.rows
           .slice(0, 8)
@@ -816,13 +833,25 @@ function matchTablesForQuery(
         else if (crossRef.mentionRe.test(capFold)) sc += 45;
       }
       let termHits = 0;
+      let headHits = 0;
       for (const term of terms) {
         if (bodyFold.includes(term)) {
           termHits++;
-          sc += capFold.includes(term) ? 8 : 4;
+          if (headFold.includes(term)) {
+            headHits++;
+            sc += capFold.includes(term) ? 10 : 7;
+          } else {
+            sc += 4;
+          }
         }
       }
-      if (sc >= 40 || termHits >= 2 || (termHits >= 1 && terms.length <= 2)) {
+      const minRequiredHits = Math.max(2, Math.min(3, Math.ceil(terms.length * 0.5)));
+      const strongMatch =
+        sc >= 45 ||
+        (explicitTableIntent && termHits >= 2) ||
+        (termHits >= minRequiredHits && (headHits >= 1 || termHits >= 3)) ||
+        (explicitTableIntent && termHits >= 1 && terms.length <= 2);
+      if (strongMatch) {
         scored.push({ table: tbl, score: sc });
       }
     }
@@ -982,6 +1011,7 @@ function resolveCrossReferenceAnswer(
 
   if (bullets.length === 0 && matchedTables.length === 0) return null;
 
+  const refConf = ownerScore >= 80 ? 0.9 : 0.82;
   return {
     kind: "followup",
     headline: bullets[0]?.sentence || summarizeTableOneLine(matchedTables[0]),
@@ -991,6 +1021,8 @@ function resolveCrossReferenceAnswer(
     ...(matchedTables.length > 0 ? { tables: matchedTables.slice(0, 2) } : {}),
     scope: "crossref",
     referencedLabel: ref.label,
+    confidence: refConf,
+    confidenceBand: bandForConfidence(refConf),
   };
 }
 
@@ -1551,6 +1583,7 @@ function synthesizeRelationalAnswer(
         ? t("How {a} affects {b}", { a: rel.entityA, b: rel.entityB })
         : t("How {a} connects to {b}", { a: rel.entityA, b: rel.entityB });
 
+  const relConf = bestBridge ? 0.84 : reasoningChain ? 0.78 : 0.68;
   return {
     kind: "followup",
     headline,
@@ -1560,6 +1593,8 @@ function synthesizeRelationalAnswer(
     ...(reasoningChain ? { reasoningChain } : {}),
     ...(resolvedAliases.length > 0 ? { resolvedAliases } : {}),
     scope: allOnCurrent ? "page" : "book",
+    confidence: relConf,
+    confidenceBand: bandForConfidence(relConf),
   };
 }
 
@@ -1572,6 +1607,531 @@ function synthesizeRelationalAnswer(
  * 4. Scores active page ± 1 + native tables first, then automatically expands across the whole book
  *    (with everyday concept-bridge rescue on vague prompts) and returns traceable multi-page citations.
  */
+const LOCAL_DEICTIC_RE =
+  /\b(?:this\s+page|on\s+this\s+page|here|above|below|this\s+section|this\s+paragraph|this\s+equation|this\s+figure|this\s+table|this\s+proof|this\s+example|trang\s+nay|o\s+day|doan\s+nay|muc\s+nay)\b/i;
+
+const VI_DIACRITIC_RE =
+  /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
+
+const QUESTION_START_WORDS = new Set([
+  "what", "why", "how", "when", "where", "which", "who", "whom", "whose",
+  "does", "do", "did", "is", "are", "was", "were", "can", "could", "will",
+  "would", "should", "has", "have", "had", "must", "may", "might",
+  "explain", "describe", "compare", "contrast", "list", "name", "define",
+  "show", "find", "give", "state", "prove", "summarize", "discuss", "tell",
+  "according", "based", "under", "within", "during", "between", "after",
+  "before", "using", "given", "suppose", "consider", "assume", "the", "a",
+  "an", "in", "on", "for", "of", "to", "from", "by", "at", "with", "about",
+]);
+
+const GENERIC_PROPER_NOUNS = new Set([
+  "table", "figure", "section", "chapter", "theorem", "lemma", "proof",
+  "definition", "corollary", "proposition", "algorithm", "appendix", "page",
+  "equation", "example", "exercise", "problem", "model", "models", "method",
+  "methods", "system", "systems", "paper", "document", "author", "authors",
+  "study", "experiment", "experiments", "result", "results", "benchmark",
+  "dataset", "datasets", "training", "learning", "network", "networks",
+  "layer", "layers", "attention", "matrix", "vector", "function", "server",
+  "client", "request", "response", "header", "status", "code", "protocol",
+  "part", "step", "steps", "type", "types", "rule", "rules", "note",
+  "abstract", "introduction", "conclusion", "summary", "overview",
+]);
+
+const GENERIC_ACRONYMS = new Set([
+  "pdf", "ai", "qa", "vs", "eg", "ie", "etc", "ok", "us", "uk", "eu", "id",
+  "ii", "iii", "iv", "vi", "vii", "viii", "ix", "xi", "xii",
+]);
+
+const GENERIC_QUERY_GLUE = new Set([
+  ...COMMON_GLUE,
+  "paper", "document", "report", "mention", "mentions", "mentioned", "discuss",
+  "discusses", "discussed", "describe", "describes", "described", "explain",
+  "explains", "explained", "provide", "provides", "provided", "achieve",
+  "achieves", "achieved", "produce", "produces", "produced", "measure",
+  "percentage", "percent", "fraction", "proportion", "ratio", "amount", "count",
+  "number", "value", "score", "metric", "during", "benchmark", "result", "results",
+  "measures", "measured", "evaluate", "evaluates", "evaluated", "compare",
+  "compares", "compared", "difference", "differences", "relationship", "work",
+  "works", "working", "score", "scores", "rate", "rates", "total", "cost",
+  "time", "size", "type", "types", "kind", "kinds", "method", "methods",
+  "approach", "model", "models", "performance", "training", "data", "input",
+  "output", "main", "key", "best", "high", "low", "higher", "lower", "highest",
+  "lowest", "largest", "smallest", "fastest", "slowest", "exact", "specific",
+  "typical", "default", "standard", "primary", "required", "require", "requires",
+  "support", "supports", "supported", "allow", "allows", "allowed", "enable",
+  "enables", "enabled", "cause", "causes", "caused", "prevent", "prevents",
+  "avoid", "avoids", "reduce", "reduces", "improve", "improves", "increase",
+  "increases", "decrease", "decreases", "change", "changes", "effect", "effects",
+  "impact", "affect", "affects", "role", "purpose", "reason", "reasons", "way",
+  "ways", "process", "step", "steps", "condition", "conditions", "property",
+  "properties", "feature", "features", "advantage", "advantages", "limitation",
+  "limitations", "drawback", "drawbacks", "benefit", "benefits", "problem",
+  "problems", "issue", "issues", "behavior", "behaviour", "mechanism", "detail",
+  "details", "information", "evidence", "claim", "claims", "state", "states",
+  "say", "says", "said", "tell", "tells", "mean", "means", "refer", "refers",
+  "bao", "nhieu", "nao", "sao", "tai", "nhu", "cua", "cho", "trong", "voi", "khi",
+  "get", "gets", "got", "take", "takes", "took", "need", "needs", "want", "wants",
+  "become", "becomes", "happen", "happens", "occur", "occurs", "exist", "exists",
+  "look", "looks", "seem", "seems", "come", "comes", "goes", "put", "set", "run", "runs",
+]);
+
+function termVariants(rawTerm: string): string[] {
+  const f = fold(rawTerm).trim();
+  if (!f) return [];
+  const out = new Set<string>([f]);
+  if (f.includes("-")) {
+    out.add(f.replace(/-/g, ""));
+    out.add(f.replace(/-/g, " "));
+  }
+  if (f.includes("/")) {
+    out.add(f.replace(/\//g, " "));
+    out.add(f.replace(/\//g, ""));
+  }
+  if (f.length >= 6) {
+    const stem = f.replace(/(?:ing|ed|es|s|e)$/, "");
+    if (stem.length >= 4) out.add(stem);
+  }
+  return Array.from(out);
+}
+
+function isReferencesOnlyPage(p: IndexedPage): boolean {
+  if (!p.signals.hasReferences) return false;
+  if (
+    p.signals.hasAbstract ||
+    p.signals.hasIntro ||
+    p.signals.hasMethod ||
+    p.signals.hasExperiments ||
+    p.signals.hasConclusion ||
+    p.signals.hasAppendix ||
+    (p.tables && p.tables.length > 0)
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function constraintMatchesText(hay: string, variants: string[]): boolean {
+  for (let v = 0; v < variants.length; v++) {
+    const needle = variants[v];
+    if (!needle) continue;
+    if (needle.length <= 3 && /^[a-z0-9]+$/.test(needle)) {
+      const re = new RegExp(
+        `(?:^|[^a-z0-9])${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$|[^a-z0-9])`
+      );
+      if (re.test(hay)) return true;
+    } else if (hay.includes(needle)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function docContainsConstraint(
+  pages: IndexedPage[],
+  rawConstraint: string,
+  isNumericPct = false,
+  excludeReferencesOnly = false
+): boolean {
+  const variants = termVariants(rawConstraint);
+  if (isNumericPct) {
+    const numOnly = rawConstraint.replace(/%$/, "");
+    variants.push(`${numOnly}%`, `${numOnly} %`, `${numOnly} percent`, `${numOnly} per cent`);
+  }
+  for (let i = 0; i < pages.length; i++) {
+    const p = pages[i];
+    if (!p || (!p.text && p.headings.length === 0 && (!p.tables || p.tables.length === 0))) continue;
+    if (excludeReferencesOnly && pages.length > 3 && isReferencesOnlyPage(p)) continue;
+    const prof = getPageProfile(p);
+    let hay = `${prof.headingsFolded} ${prof.foldedText}`;
+    if (p.tables && p.tables.length > 0) {
+      const tableText = p.tables
+        .map(
+          (tb) =>
+            `${tb.caption || ""} ${tb.headers.join(" ")} ${tb.rows.map((r) => r.join(" ")).join(" ")}`
+        )
+        .join(" ");
+      hay = `${hay} ${fold(tableText)}`;
+    }
+    if (constraintMatchesText(hay, variants)) return true;
+  }
+  return false;
+}
+
+/**
+ * Checks whether a presupposed numeric/percentage constraint (e.g. "50%" in "why did BERT mask 50%
+ * instead of 15%" or "512" in "why did LoRA conclude rank r must be at least 512") actually
+ * co-occurs on any non-references page in the same sentence or local 220-char window as at least
+ * one paired subject/action term from the question. Prevents false-premise questions from passing
+ * just because "50%" or "512" happened to appear in a completely unrelated sentence elsewhere.
+ */
+function docContainsNumericWithContext(
+  pages: IndexedPage[],
+  rawConstraint: string,
+  pairedTerms: string[],
+  isNumericPct: boolean
+): boolean {
+  if (pairedTerms.length === 0) {
+    return docContainsConstraint(pages, rawConstraint, isNumericPct, true);
+  }
+  const variants = termVariants(rawConstraint);
+  if (isNumericPct) {
+    const numOnly = rawConstraint.replace(/%$/, "");
+    variants.push(`${numOnly}%`, `${numOnly} %`, `${numOnly} percent`, `${numOnly} per cent`);
+  }
+
+  // Filter out document-wide subject words (e.g. "bert", "lora", "gpt", "token") that appear on
+  // >40% of pages so co-occurrence verifies the specific paired predicate/parameter (e.g. "mask", "rank").
+  let specificPaired = pairedTerms;
+  if (pages.length >= 6 && pairedTerms.length >= 2) {
+    const filtered = pairedTerms.filter((pt) => {
+      const pv = termVariants(pt);
+      let df = 0;
+      for (let i = 0; i < pages.length; i++) {
+        const p = pages[i];
+        if (!p || !p.text) continue;
+        if (constraintMatchesText(getPageProfile(p).foldedText, pv)) df++;
+      }
+      return df / pages.length <= 0.40;
+    });
+    if (filtered.length > 0) specificPaired = filtered;
+  }
+
+  const pairedVariants = specificPaired.map((pt) => termVariants(pt));
+
+  for (let i = 0; i < pages.length; i++) {
+    const p = pages[i];
+    if (!p || !p.text) continue;
+    if (pages.length > 3 && isReferencesOnlyPage(p)) continue;
+    const prof = getPageProfile(p);
+    // Quick page-level filter
+    if (!constraintMatchesText(prof.foldedText, variants)) continue;
+
+    // Same-sentence co-occurrence check (prevents unrelated numbers elsewhere on the page from passing)
+    const sents = prof.denoisedSentencesFolded;
+    for (let s = 0; s < sents.length; s++) {
+      const sent = sents[s];
+      if (!constraintMatchesText(sent, variants)) continue;
+      if (pairedVariants.some((pv) => constraintMatchesText(sent, pv))) {
+        return true;
+      }
+    }
+    // Check structured tables on the page as well (requiring caption/header/row co-occurrence)
+    if (p.tables && p.tables.length > 0) {
+      for (const tb of p.tables) {
+        const tbText = fold(
+          `${tb.caption || ""} ${tb.headers.join(" ")} ${tb.rows.map((r) => r.join(" ")).join(" ")}`
+        );
+        if (
+          constraintMatchesText(tbText, variants) &&
+          pairedVariants.some((pv) => constraintMatchesText(tbText, pv))
+        ) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+const PRESUPPOSITION_WHY_RE = /\b(?:why\s+(?:did|does|do|is|are|was|were|must|should)|instead\s+of|rather\s+than)\b/i;
+const PRESUPPOSITION_THRESHOLD_RE =
+  /\b(?:at\s+least|at\s+most|more\s+than|greater\s+than|fewer\s+than|less\s+than|must\s+be|require(?:s|d)?\s+(?:at\s+least|over)?|instead\s+of|rather\s+than)\b/i;
+const REFERENCE_ASK_RE = /\b(?:reference|references|bibliography|cited|citation|citations|tai\s*lieu\s*tham\s*khao)\b/i;
+
+const PREMISE_CONTEXT_STOP = new Set([
+  "why", "did", "does", "do", "the", "a", "an", "of", "in", "on", "to", "for", "with",
+  "instead", "rather", "than", "at", "least", "most", "more", "less", "fewer", "must",
+  "be", "is", "are", "was", "were", "that", "this", "author", "authors", "paper", "study",
+  "conclude", "concluded", "claim", "claimed", "use", "used", "using", "need", "needed",
+  "have", "has", "had", "from", "into", "over", "under", "about", "only", "just", "all",
+]);
+
+function extractLocalPairedTerms(rawQuery: string, matchIdx: number, matchLen: number): string[] {
+  // Prefer content words in the 65-char clause window around the number/percentage
+  const left = rawQuery.slice(Math.max(0, matchIdx - 65), matchIdx);
+  const right = rawQuery.slice(matchIdx + matchLen, Math.min(rawQuery.length, matchIdx + matchLen + 45));
+  const localTerms = contentTerms(`${left} ${right}`).filter(
+    (w) => w.length >= 3 && !/^\d+$/.test(w) && !PREMISE_CONTEXT_STOP.has(w)
+  );
+  if (localTerms.length > 0) return Array.from(new Set(localTerms));
+  return contentTerms(rawQuery).filter(
+    (w) => w.length >= 3 && !/^\d+$/.test(w) && !PREMISE_CONTEXT_STOP.has(w)
+  );
+}
+
+interface QuerySufficiencyReport {
+  sufficient: boolean;
+  missingHardConstraints: string[];
+  distinctiveTerms: string[];
+  docMissingTerms: string[];
+  bridgeGrounded: boolean;
+  crossLingualGrounded: boolean;
+}
+
+/**
+ * Deterministic Evidence Sufficiency Gate:
+ * Detects high-specificity hard constraints in the user's question (acronyms/codes like CO2, QLoRA,
+ * QUIC, HotpotQA; mid-sentence proper entities like Chinese, Shor, PostgreSQL; explicit percentages
+ * or multi-digit numeric premises like 50%, 512) and verifies whether they have genuine grounding
+ * in the searchable PDF (including local co-occurrence for false-premise numeric presuppositions
+ * and excluding References-only mentions for benchmark/method entities) before emitting an answer.
+ */
+function evaluateQueryEvidenceSufficiency(
+  rawQuery: string,
+  scopePages: IndexedPage[],
+  aliasExpandedTerms: string[]
+): QuerySufficiencyReport {
+  const missingHardConstraints: string[] = [];
+  if (scopePages.length === 0) {
+    return {
+      sufficient: false,
+      missingHardConstraints: [],
+      distinctiveTerms: [],
+      docMissingTerms: [],
+      bridgeGrounded: false,
+      crossLingualGrounded: false,
+    };
+  }
+
+  const aliasSet = new Set(aliasExpandedTerms.map((w) => fold(w)));
+  const seenHard = new Set<string>();
+  const asksAboutRefs = REFERENCE_ASK_RE.test(fold(rawQuery));
+  const isPresuppositionQuery = PRESUPPOSITION_WHY_RE.test(rawQuery);
+  const hasThresholdPremise = PRESUPPOSITION_THRESHOLD_RE.test(rawQuery);
+
+  // 1. Explicit percentages (e.g. "50%", "15%") — strict quantitative constraint
+  const pctRe = /\b(\d+(?:\.\d+)?)%/g;
+  let pm: RegExpExecArray | null;
+  while ((pm = pctRe.exec(rawQuery)) !== null) {
+    const pct = pm[0];
+    const key = pct.toLowerCase();
+    if (seenHard.has(key)) continue;
+    seenHard.add(key);
+    const grounded =
+      isPresuppositionQuery || hasThresholdPremise
+        ? docContainsNumericWithContext(
+            scopePages,
+            pct,
+            extractLocalPairedTerms(rawQuery, pm.index, pct.length),
+            true
+          )
+        : docContainsConstraint(scopePages, pct, true, !asksAboutRefs);
+    if (!grounded) {
+      missingHardConstraints.push(pct);
+    }
+  }
+
+  // 2. Explicit multi-digit numbers (>= 10, excluding section/table/figure/page/chapter refs)
+  const numRe = /\b(\d{2,}(?:\.\d+)?)\b/g;
+  let nm: RegExpExecArray | null;
+  while ((nm = numRe.exec(rawQuery)) !== null) {
+    const val = nm[1];
+    const before = rawQuery.slice(Math.max(0, nm.index - 22), nm.index).toLowerCase();
+    if (/(?:page|p\.|pp\.|section|sec\.|chapter|ch\.|table|tab\.|figure|fig\.|equation|eq\.|article|top|first|last)\s*$/.test(before)) {
+      continue;
+    }
+    if (rawQuery[nm.index + val.length] === "%") continue; // already checked above
+    const key = `num:${val}`;
+    if (seenHard.has(key)) continue;
+    seenHard.add(key);
+    const localBefore = rawQuery.slice(Math.max(0, nm.index - 24), nm.index);
+    const needsCooccurrence =
+      (isPresuppositionQuery && hasThresholdPremise) ||
+      PRESUPPOSITION_THRESHOLD_RE.test(localBefore);
+    const grounded = needsCooccurrence
+      ? docContainsNumericWithContext(
+          scopePages,
+          val,
+          extractLocalPairedTerms(rawQuery, nm.index, val.length),
+          false
+        )
+      : docContainsConstraint(scopePages, val, false, !asksAboutRefs);
+    if (!grounded) {
+      missingHardConstraints.push(val);
+    }
+  }
+
+  // 3. Acronyms, mixed-case technical identifiers (QLoRA, HotpotQA, CO2, HTTP/3), & mid-sentence proper nouns
+  const rawTokens = rawQuery.match(/[A-Za-z0-9][A-Za-z0-9\-/+.']*[A-Za-z0-9]|[A-Za-z0-9]/g) ?? [];
+  for (let idx = 0; idx < rawTokens.length; idx++) {
+    const raw = rawTokens[idx].replace(/^['"]+|['".,?!:;)]+$/g, "").replace(/'s$/i, "");
+    if (raw.length < 2) continue;
+    const lowered = raw.toLowerCase();
+    const folded = fold(raw);
+    if (GENERIC_ACRONYMS.has(folded) || QUESTION_START_WORDS.has(lowered)) continue;
+
+    // Handle hyphenated proper compounds like "English-to-Chinese" -> inspect capitalized sub-parts too
+    const subParts = raw.includes("-") ? raw.split("-").filter((s) => s.length >= 2) : [raw];
+    for (let sIdx = 0; sIdx < subParts.length; sIdx++) {
+      const part = subParts[sIdx];
+      const pLow = part.toLowerCase();
+      const pFold = fold(part);
+      if (
+        pFold.length < 2 ||
+        GENERIC_ACRONYMS.has(pFold) ||
+        GENERIC_PROPER_NOUNS.has(pLow) ||
+        QUESTION_START_WORDS.has(pLow) ||
+        aliasSet.has(pFold)
+      ) {
+        continue;
+      }
+
+      const isAcronymOrTechCode =
+        (/[A-Z]{2,}/.test(part) && /[A-Z]/.test(part)) ||
+        /[a-z][A-Z]/.test(part) ||
+        (/[A-Za-z]/.test(part) && /\d/.test(part) && part.length >= 3);
+      const isMidSentenceProper =
+        (idx > 0 || sIdx > 0) &&
+        /^[A-Z][a-z]{3,}$/.test(part) &&
+        !GENERIC_PROPER_NOUNS.has(pLow);
+
+      if (isAcronymOrTechCode || isMidSentenceProper) {
+        if (seenHard.has(pFold)) continue;
+        seenHard.add(pFold);
+        // Require grounding in non-references body/tables (unless user explicitly asked about references)
+        const excludeRefs = !asksAboutRefs;
+        const found =
+          docContainsConstraint(scopePages, part, false, excludeRefs) ||
+          (subParts.length > 1 && docContainsConstraint(scopePages, raw, false, excludeRefs)) ||
+          (aliasExpandedTerms.length > 0 &&
+            aliasExpandedTerms.some((at) => docContainsConstraint(scopePages, at, false, excludeRefs)));
+        if (!found) {
+          missingHardConstraints.push(part);
+        }
+      }
+    }
+  }
+
+  // 4. Lowercase distinctive content-term document grounding (skips cross-lingual EN<->VI queries)
+  const rawContent = contentTerms(rawQuery);
+  const distinctiveTerms = rawContent.filter(
+    (w) => w.length >= 3 && !GENERIC_QUERY_GLUE.has(w) && !/^\d+$/.test(w)
+  );
+  const docMissingTerms: string[] = [];
+  const docIsVi = documentLooksVietnamese(scopePages);
+  const crossLingual = expandCrossLingualQuery(rawQuery, docIsVi);
+  const crossLingualGrounded =
+    crossLingual.isCrossLingual &&
+    crossLingual.terms.some((ct) => docContainsConstraint(scopePages, ct, false, false));
+  const isCrossLingualQuery =
+    crossLingual.isCrossLingual ||
+    (VI_DIACRITIC_RE.test(rawQuery.normalize("NFC")) && !docIsVi);
+
+  if (!isCrossLingualQuery) {
+    for (const dt of distinctiveTerms) {
+      if (!docContainsConstraint(scopePages, dt, false, false)) {
+        docMissingTerms.push(dt);
+      }
+    }
+  }
+
+  // Check if everyday-to-academic concept bridge grounds this query in the document
+  const bridgeTerms = expandVagueConceptBridge(rawQuery).filter((w) => w.length >= 3);
+  const bridgeGrounded =
+    bridgeTerms.length > 0 &&
+    bridgeTerms.some((bt) => docContainsConstraint(scopePages, bt, false, false));
+
+  // Hard constraint missing -> always abstain honestly!
+  if (missingHardConstraints.length > 0) {
+    return {
+      sufficient: false,
+      missingHardConstraints,
+      distinctiveTerms,
+      docMissingTerms,
+      bridgeGrounded,
+      crossLingualGrounded,
+    };
+  }
+
+  // If >= 2 distinctive lowercase terms are completely absent from the entire document and form >= 50%
+  // of distinctive terms (and no concept bridge grounded the query), abstain honestly!
+  if (
+    !isCrossLingualQuery &&
+    !bridgeGrounded &&
+    distinctiveTerms.length >= 2 &&
+    docMissingTerms.length >= 2 &&
+    docMissingTerms.length / distinctiveTerms.length >= 0.5
+  ) {
+    return {
+      sufficient: false,
+      missingHardConstraints,
+      distinctiveTerms,
+      docMissingTerms,
+      bridgeGrounded,
+      crossLingualGrounded,
+    };
+  }
+
+  return {
+    sufficient: true,
+    missingHardConstraints,
+    distinctiveTerms,
+    docMissingTerms,
+    bridgeGrounded,
+    crossLingualGrounded,
+  };
+}
+
+/**
+ * Collects up to `limit` closest candidate pages when the document lacks sufficient evidence
+ * for a direct answer, so Reader Lens can abstain honestly while letting the reader inspect
+ * the nearest pages in one click.
+ */
+export function collectClosestCandidatePages(
+  question: string,
+  allPages: IndexedPage[],
+  outline: OutlineItem[],
+  semanticPageHints?: number[],
+  pageLabels?: string[],
+  limit = 3
+): ClosestPageHint[] {
+  const q = question.trim();
+  if (!q || allPages.length === 0) return [];
+
+  const hints: ClosestPageHint[] = [];
+  const seen = new Set<number>();
+
+  const lexHits = locatePagesLocally(q, allPages, outline, allPages.length, pageLabels, {
+    limit: Math.max(limit, 4),
+    lightweight: true,
+  });
+
+  for (const hit of lexHits) {
+    if (hints.length >= limit || seen.has(hit.page)) continue;
+    seen.add(hit.page);
+    const pObj = allPages.find((p) => p && p.page === hit.page);
+    const snippet =
+      hit.reason ||
+      (pObj ? getPageProfile(pObj).denoisedSentences[0] || pObj.text.slice(0, 140) : "");
+    hints.push({
+      page: hit.page,
+      section: hit.section || sectionTitleForPage(hit.page, outline, pObj) || undefined,
+      snippet: snippet.length > 140 ? snippet.slice(0, 137).trimEnd() + "…" : snippet,
+      highlight: hit.highlight || undefined,
+    });
+  }
+
+  if (hints.length < limit && semanticPageHints && semanticPageHints.length > 0) {
+    for (const pg of semanticPageHints) {
+      if (hints.length >= limit) break;
+      if (seen.has(pg)) continue;
+      const pObj = allPages.find((p) => p && p.page === pg);
+      if (!pObj || !pObj.text.trim()) continue;
+      seen.add(pg);
+      const prof = getPageProfile(pObj);
+      const firstSent = prof.denoisedSentences[0] || pObj.text.slice(0, 140);
+      hints.push({
+        page: pg,
+        section: sectionTitleForPage(pg, outline, pObj) || undefined,
+        snippet: firstSent.length > 140 ? firstSent.slice(0, 137).trimEnd() + "…" : firstSent,
+        highlight: makeHighlightAnchor(firstSent),
+      });
+    }
+  }
+
+  return hints;
+}
+
 export function answerQuestionInstantly(
   question: string,
   page: IndexedPage,
@@ -1584,6 +2144,13 @@ export function answerQuestionInstantly(
   if (!q) return null;
 
   // 1. Explicit, relative, or ordinal cross-reference resolution across the whole document
+  // Guard: if the user asks a substantive presupposition/causal question ("why did X replace Y in Table 1"),
+  // verify evidence sufficiency first so a Table/Figure mention never bypasses false-premise abstention.
+  const preRefPool = allPages.length > 0 ? allPages : [page];
+  if (PRESUPPOSITION_WHY_RE.test(q) && contentTerms(q).length >= 5) {
+    const preSuff = evaluateQueryEvidenceSufficiency(q, preRefPool, []);
+    if (!preSuff.sufficient) return null;
+  }
   const refAnswer = resolveDocumentReference(q, page, allPages, outline, semanticScore);
   if (refAnswer) return refAnswer;
 
@@ -1603,10 +2170,19 @@ export function answerQuestionInstantly(
 
   const crossRef = detectCrossReference(q);
 
-  // 2. Multi-turn follow-up context carry-over + automatic document acronym/alias resolution
+  // 2. Multi-turn follow-up context carry-over + automatic document acronym/alias + EN<->VI bridge
   let effectiveQuestion = q;
-  const aliasRes = resolveQueryAliases(q, allPages.length > 0 ? allPages : [page], outline);
-  const currentTerms = Array.from(new Set([...contentTerms(q), ...aliasRes.expandedTerms]));
+  const searchPoolAll = allPages.length > 0 ? allPages : [page];
+  const aliasRes = resolveQueryAliases(q, searchPoolAll, outline);
+  const docIsVi = documentLooksVietnamese(searchPoolAll);
+  const crossLingual = expandCrossLingualQuery(q, docIsVi);
+  const currentTerms = Array.from(
+    new Set([
+      ...contentTerms(q),
+      ...aliasRes.expandedTerms,
+      ...(crossLingual.isCrossLingual ? crossLingual.terms : []),
+    ])
+  );
   const currentTermSet = new Set(currentTerms);
   let terms = [...currentTerms];
   const priorHistory = [
@@ -1614,10 +2190,11 @@ export function answerQuestionInstantly(
     ...(options?.previousQuestion ? [options.previousQuestion] : []),
   ].filter((x, i, arr) => x.trim().length > 0 && arr.indexOf(x) === i);
 
-  if (
+  const isPronounFollowUp =
     priorHistory.length > 0 &&
-    (PRONOUN_FOLLOWUP_RE.test(q) || currentTerms.length <= 2)
-  ) {
+    (PRONOUN_FOLLOWUP_RE.test(q) || currentTerms.length <= 2);
+
+  if (isPronounFollowUp) {
     // Prefer subject/entity nouns from earliest anchor turn + most recent turn (avoiding glue verbs)
     const carried: string[] = [];
     const orderedPrior =
@@ -1638,13 +2215,49 @@ export function answerQuestionInstantly(
     }
   }
 
+  const allowFallback = options?.allowBookFallback !== false;
+  const localCandidates: { p: IndexedPage; penalty: number }[] = [{ p: page, penalty: 0 }];
+  const prevPage = allPages[page.page - 2];
+  const nextPage = allPages[page.page];
+  if (prevPage && prevPage.page === page.page - 1 && prevPage.text.trim()) {
+    localCandidates.push({ p: prevPage, penalty: 2.2 });
+  }
+  if (nextPage && nextPage.page === page.page + 1 && nextPage.text.trim()) {
+    localCandidates.push({ p: nextPage, penalty: 2.2 });
+  }
+  const searchScopePages = allowFallback ? searchPoolAll : localCandidates.map((c) => c.p);
+
+  // 2b. Evidence Sufficiency & Hard Constraint Grounding Gate:
+  // Abstain honestly when specific entities, acronyms, percentages, or multi-digit numeric premises
+  // asked about do not exist anywhere in the searchable scope of this PDF.
+  const sufficiency = evaluateQueryEvidenceSufficiency(
+    q,
+    searchScopePages,
+    aliasRes.expandedTerms
+  );
+  if (!sufficiency.sufficient) {
+    return null;
+  }
+
   const intent = classifyQueryIntent(q);
   const qSet = new Set(terms);
-  const wantsBookScope = BROAD_BOOK_QUERY_RE.test(q);
+  const isLocalDeictic = LOCAL_DEICTIC_RE.test(fold(q));
+  const wantsBookScope = BROAD_BOOK_QUERY_RE.test(q) || (!isLocalDeictic && allowFallback && allPages.length > 3);
   const wantsQuantity = /\b(?:how\s+many|how\s+much|number\s+of|bao\s+nhieu|so\s+luong)\b/i.test(fold(q));
+  const explicitTableIntent =
+    crossRef?.kind === "table" ||
+    intent === "visual" ||
+    /\b(?:table|tab\.|score|bleu|f1|accuracy|perplexity|metric|benchmark|rate|latency|memory|speed|parameter|parameters|compare|comparison|result|results|bang|diem|do\s+chinh\s+xac|ket\s+qua)\b/i.test(
+      fold(q)
+    );
 
   const termMatchesText = (textFold: string, term: string): boolean => {
     if (textFold.includes(term)) return true;
+    if (term.includes("-")) {
+      if (textFold.includes(term.replace(/-/g, "")) || textFold.includes(term.replace(/-/g, " "))) {
+        return true;
+      }
+    }
     if (term.length >= 6) {
       const stem = term.replace(/(?:ing|ed|es|s|e)$/, "");
       if (stem.length >= 4 && textFold.includes(stem)) return true;
@@ -1696,9 +2309,9 @@ export function answerQuestionInstantly(
           sc += sem * 13;
         }
 
-        // Guard: require genuine lexical OR strong semantic relevance before adding intent
-        // discourse bonuses so irrelevant questions cleanly refuse instead of grabbing any Definition.
-        const minSem = strictThreshold ? 0.42 : 0.34;
+        // Guard: require genuine lexical coverage OR very strong semantic similarity (0.56+)
+        // when zero lexical terms matched, preventing unrelated cosine noise from bypassing abstention.
+        const minSem = hits === 0 && terms.length >= 1 ? 0.56 : strictThreshold ? 0.48 : 0.42;
         const minHits = strictThreshold && terms.length >= 2 ? 2 : 1;
         const hasTopicEvidence =
           hits >= minHits || sem >= minSem || (!strictThreshold && qSet.size === 0);
@@ -1737,80 +2350,123 @@ export function answerQuestionInstantly(
     return scored;
   };
 
-  // Stage A: Local page ± 1 scope
-  const localCandidates: { p: IndexedPage; penalty: number }[] = [{ p: page, penalty: 0 }];
-  const prevPage = allPages[page.page - 2];
-  const nextPage = allPages[page.page];
-  if (prevPage && prevPage.page === page.page - 1 && prevPage.text.trim()) {
-    localCandidates.push({ p: prevPage, penalty: 2.5 });
-  }
-  if (nextPage && nextPage.page === page.page + 1 && nextPage.text.trim()) {
-    localCandidates.push({ p: nextPage, penalty: 2.5 });
-  }
-
+  // Stage A: Local page ± 1 scope (used primarily for local deictic queries or small docs)
   let scored = wantsBookScope ? [] : scorePages(localCandidates, false);
   let resolvedScope: "page" | "book" = "page";
   let matchedTables = matchTablesForQuery(
     localCandidates.map((c) => c.p),
     terms,
-    crossRef
+    crossRef,
+    explicitTableIntent
   );
 
-  // Stage B: Automatic whole-book fallback when active page lacks strong evidence or user asks broadly
-  const allowFallback = options?.allowBookFallback !== false;
+  // Stage B: Whole-book candidate scoring (seeded by BM25/structure locatePagesLocally +
+  // semanticPageHints + lexical page prefilter) with fair tie-break for the active page so
+  // Page 1 abstracts never hijack answers living deeper in the book.
   const localHitIsWeak =
     scored.length > 0 &&
     terms.length >= 2 &&
     scored[0].hits < 2 &&
-    scored[0].sem < 0.45;
+    scored[0].sem < 0.52;
   if (
     allowFallback &&
     (wantsBookScope || (scored.length === 0 && matchedTables.length === 0) || localHitIsWeak)
   ) {
     const bookCandidates: { p: IndexedPage; penalty: number }[] = [];
     const seenBookPages = new Set<number>();
-    // First seed dense semantic vector page hints (from 2.2 MB potion-base-2M) so paraphrased
-    // questions with 0 literal shared words still find grounded answers anywhere in the book!
+    const addBookCandidate = (pObj: IndexedPage | undefined, basePenalty: number) => {
+      if (!pObj || !pObj.text.trim() || seenBookPages.has(pObj.page)) return;
+      seenBookPages.add(pObj.page);
+      bookCandidates.push({
+        p: pObj,
+        penalty: pObj.page === page.page ? 0 : basePenalty,
+      });
+    };
+
+    // Always include active page with 0 penalty so genuine active-page answers stay #1 on ties
+    addBookCandidate(page, 0);
+
+    // Seed top ranked pages from production BM25 + structural locator (preserving rank priority!)
+    const lexSeedHits = locatePagesLocally(
+      effectiveQuestion,
+      allPages,
+      outline,
+      allPages.length,
+      undefined,
+      { limit: 10, lightweight: true }
+    );
+    lexSeedHits.forEach((lh, rankIdx) => {
+      const pObj = allPages.find((x) => x && x.page === lh.page);
+      if (!pObj) return;
+      // Top lexical/structural pages earn a clean rank bonus (negative penalty) so Appendix/References
+      // sentences don't hijack answers found on the top-ranked section page; stay neutral on pronoun
+      // follow-ups where prior-turn carried terms may dominate lexical page ranking.
+      const rankPenalty = isPronounFollowUp
+        ? 0.4
+        : rankIdx === 0
+        ? -2.4
+        : rankIdx === 1
+        ? -1.4
+        : rankIdx === 2
+        ? -0.6
+        : 0.4 + rankIdx * 0.25;
+      const refAdj = isReferencesOnlyPage(pObj) ? 6.0 : 0;
+      addBookCandidate(pObj, rankPenalty + refAdj);
+    });
+
+    // Seed dense semantic vector page hints (from 2.2 MB potion-base-2M) for paraphrases
     if (options?.semanticPageHints && options.semanticPageHints.length > 0) {
-      for (const hintPg of options.semanticPageHints.slice(0, 10)) {
+      options.semanticPageHints.slice(0, 10).forEach((hintPg, semIdx) => {
         const pObj = allPages.find((x) => x && x.page === hintPg);
-        if (pObj && pObj.text.trim() && !seenBookPages.has(pObj.page)) {
-          seenBookPages.add(pObj.page);
-          bookCandidates.push({ p: pObj, penalty: pObj.page === page.page ? 0 : 1.2 });
+        if (!pObj) return;
+        const semPenalty = semIdx === 0 ? -1.4 : semIdx === 1 ? -0.6 : 0.6 + semIdx * 0.2;
+        const refAdj = isReferencesOnlyPage(pObj) ? 6.0 : 0;
+        addBookCandidate(pObj, semPenalty + refAdj);
+      });
+    }
+
+    // Supplement with direct page-level term overlap hits (keeping pool <= 32 pages for <4ms speed)
+    if (bookCandidates.length < 28) {
+      const overlapScored: { p: IndexedPage; pageHits: number }[] = [];
+      for (const p of allPages) {
+        if (!p || !p.text.trim() || seenBookPages.has(p.page)) continue;
+        const folded = getPageProfile(p).foldedText;
+        let pageHits = 0;
+        for (const term of terms) {
+          if (termMatchesText(folded, term)) pageHits++;
+        }
+        if (pageHits > 0 || (p.tables && p.tables.length > 0 && intent === "visual")) {
+          overlapScored.push({ p, pageHits });
         }
       }
-    }
-    for (const p of allPages) {
-      if (!p || !p.text.trim() || seenBookPages.has(p.page)) continue;
-      // Fast page-level prefilter so 1,000-page books stay <4 ms
-      const folded = getPageProfile(p).foldedText;
-      let pageHits = 0;
-      for (const term of terms) {
-        if (folded.includes(term)) pageHits++;
-      }
-      if (pageHits > 0 || (p.tables && p.tables.length > 0 && intent === "visual")) {
-        seenBookPages.add(p.page);
-        bookCandidates.push({ p, penalty: p.page === page.page ? 0 : 1.5 });
+      overlapScored.sort((a, b) => b.pageHits - a.pageHits || a.p.page - b.p.page);
+      for (const item of overlapScored.slice(0, 28 - bookCandidates.length)) {
+        const refAdj = isReferencesOnlyPage(item.p) ? 6.0 : 0;
+        addBookCandidate(item.p, 2.2 + refAdj);
       }
     }
 
     if (bookCandidates.length > 0) {
-      const bookScored = scorePages(bookCandidates.slice(0, 40), !wantsBookScope);
+      const bookScored = scorePages(bookCandidates.slice(0, 32), false);
       if (
         bookScored.length > 0 &&
-        (scored.length === 0 || bookScored[0].sc > scored[0].sc * 1.35)
+        (scored.length === 0 || bookScored[0].sc > scored[0].sc * 1.05)
       ) {
         scored = bookScored;
         resolvedScope = bookScored[0].page.page === page.page ? "page" : "book";
       }
-      if (matchedTables.length === 0) {
-        matchedTables = matchTablesForQuery(
+      if (matchedTables.length === 0 || wantsBookScope) {
+        const bookTables = matchTablesForQuery(
           bookCandidates.map((c) => c.p),
           terms,
-          crossRef
+          crossRef,
+          explicitTableIntent
         );
-        if (matchedTables.length > 0 && matchedTables[0].page !== page.page) {
-          resolvedScope = "book";
+        if (bookTables.length > 0) {
+          matchedTables = bookTables;
+          if (matchedTables[0].page !== page.page) {
+            resolvedScope = "book";
+          }
         }
       }
     }
@@ -1819,6 +2475,7 @@ export function answerQuestionInstantly(
   // Stage C: Everyday-to-Academic Concept Bridge rescue for vague/metaphorical prompts
   // (e.g. "why does this freeze forever waiting on each other?" -> deadlock / circular wait).
   // Fires ONLY when literal terms produced zero grounded hits, preserving strict refusal on off-topic prompts.
+  let usedConceptBridge = false;
   if (scored.length === 0 && matchedTables.length === 0) {
     const bridgeTerms = expandVagueConceptBridge(q).filter((w) => w.length >= 3);
     if (bridgeTerms.length > 0) {
@@ -1833,26 +2490,88 @@ export function answerQuestionInstantly(
           if (folded.includes(bt)) hits++;
         }
         if (hits >= 1) {
-          bridgePages.push({ p, penalty: p.page === page.page ? 0 : 1.5 });
+          bridgePages.push({ p, penalty: p.page === page.page ? 0 : 0.8 });
         }
       }
       if (bridgePages.length > 0) {
         const bridgeScored = scorePages(bridgePages.slice(0, 30), false);
         if (bridgeScored.length > 0) {
           scored = bridgeScored;
+          usedConceptBridge = true;
           resolvedScope = bridgeScored[0].page.page === page.page ? "page" : "book";
         }
       }
     }
   }
 
+  // Stage D: Post-Retrieval Grounding Verification
+  // Abstain honestly when:
+  //  (a) >= 1 distinctive term is missing from the PDF and top evidence fails to cover >=45% of terms, OR
+  //  (b) in a multi-constraint query (>=4 distinctive terms), the words were merely scattered across
+  //      unrelated pages so the winning sentences cover <30% of distinctive terms with low semantic fit.
+  if (
+    !usedConceptBridge &&
+    !sufficiency.bridgeGrounded &&
+    !sufficiency.crossLingualGrounded &&
+    !crossLingual.isCrossLingual &&
+    !isPronounFollowUp &&
+    matchedTables.length === 0 &&
+    scored.length > 0
+  ) {
+    const topEvidenceText = fold(
+      scored
+        .slice(0, 3)
+        .map((s) => s.sent)
+        .join(" ")
+    );
+    let covered = 0;
+    for (const dt of sufficiency.distinctiveTerms) {
+      if (termMatchesText(topEvidenceText, dt)) covered++;
+    }
+    const evidenceCov =
+      sufficiency.distinctiveTerms.length > 0 ? covered / sufficiency.distinctiveTerms.length : 1;
+    const topSem = scored[0].sem;
+    if (
+      sufficiency.docMissingTerms.length >= 1 &&
+      sufficiency.distinctiveTerms.length >= 2 &&
+      evidenceCov < 0.45 &&
+      topSem < 0.56
+    ) {
+      return null;
+    }
+    if (
+      sufficiency.distinctiveTerms.length >= 4 &&
+      evidenceCov < 0.30 &&
+      topSem < 0.54
+    ) {
+      return null;
+    }
+  }
+
+  // Tighter cross-page citation selection:
+  // Always keep the winning sentence on `primaryPage`, allow strong same-page supporting context,
+  // and admit a secondary page ONLY when it genuinely matches the winning evidence strength (fixing
+  // over-citation bleed across tangential pages while preserving multi-page comparisons).
   const bullets: ExtractiveCitation[] = [];
   const chosenSets: Set<string>[] = [];
+  const citedPagesUsed = new Set<number>();
+  const primaryPage = scored[0]?.page.page;
   for (const item of scored) {
     if (bullets.length >= 3) break;
     if (chosenSets.some((prev) => jaccardOverlap(prev, item.sSet) >= 0.6)) continue;
-    if (bullets.length > 0 && item.sc < scored[0].sc * 0.42) continue;
+    if (bullets.length > 0) {
+      const samePage = item.page.page === primaryPage;
+      const scoreRatio = samePage ? 0.48 : intent === "comparison" ? 0.60 : 0.78;
+      if (item.sc < scored[0].sc * scoreRatio) continue;
+      if (!samePage) {
+        const strongOverlap =
+          item.hits >= Math.min(2, Math.max(1, currentTerms.length)) || item.sem >= 0.56;
+        if (!strongOverlap) continue;
+        if (citedPagesUsed.size >= 2 && intent !== "comparison") continue;
+      }
+    }
     chosenSets.push(item.sSet);
+    citedPagesUsed.add(item.page.page);
     bullets.push({
       page: item.page.page,
       sentence: item.sent.length > 235 ? item.sent.slice(0, 232).trimEnd() + "…" : item.sent,
@@ -1860,6 +2579,11 @@ export function answerQuestionInstantly(
       role: classifyMatchRole(item.page, intent, item.sent),
       section: sectionTitleForPage(item.page.page, outline, item.page) || undefined,
     });
+  }
+
+  // Keep off-page tables only when the query explicitly asks for table/metric data or prose was empty
+  if (bullets.length > 0 && matchedTables.length > 0 && !explicitTableIntent && scored[0]?.sc >= 14) {
+    matchedTables = matchedTables.filter((tb) => citedPagesUsed.has(tb.page));
   }
 
   if (bullets.length === 0 && matchedTables.length > 0) {
@@ -1871,6 +2595,7 @@ export function answerQuestionInstantly(
       role: "table",
       section: sectionTitleForPage(tbl.page, outline, allPages[tbl.page - 1]) || undefined,
     });
+    citedPagesUsed.add(tbl.page);
   }
 
   // Precision Direct Fact Extraction (exact table cell, reconstructed enumerated list, Big-O/formula, metric)
@@ -1888,7 +2613,6 @@ export function answerQuestionInstantly(
       factCandidatePages.push(lc.p);
     }
   }
-  const searchScopePages = allowFallback ? allPages : localCandidates.map((c) => c.p);
   const superlativeHit = answerTableSuperlativeQuery(
     effectiveQuestion,
     searchScopePages,
@@ -1922,15 +2646,12 @@ export function answerQuestionInstantly(
     }
   }
 
-  const prerequisites = findEarlierPrerequisites(effectiveQuestion, page.page, allPages, outline, 3);
-  if (
-    bullets.length === 0 &&
-    prerequisites.length === 0 &&
-    matchedTables.length === 0 &&
-    !finalDirectFact
-  ) {
+  // Never let earlier-page prerequisites alone fabricate an answer when no grounded evidence matched!
+  if (bullets.length === 0 && matchedTables.length === 0 && !finalDirectFact) {
     return null;
   }
+
+  const prerequisites = findEarlierPrerequisites(effectiveQuestion, page.page, allPages, outline, 3);
 
   const directHeadline = finalDirectFact
     ? finalDirectFact.value
@@ -1938,12 +2659,47 @@ export function answerQuestionInstantly(
       : finalDirectFact.label
     : "";
 
+  // Calibrated evidence confidence (combining lexical term coverage, score strength, page margin,
+  // semantic confirmation, and direct/table grounding — aligned with empirical accuracy).
+  const topSentScore = scored[0]?.sc ?? (finalDirectFact ? 18 : 10);
+  const topSentSem = scored[0]?.sem ?? 0;
+  const secondOtherPage = scored.find((s) => s.page.page !== primaryPage);
+  const pageMargin =
+    topSentScore > 0 && secondOtherPage
+      ? Math.max(0, (topSentScore - secondOtherPage.sc) / topSentScore)
+      : topSentScore > 0
+      ? 0.65
+      : 0;
+  const evidenceFold = fold(
+    [directHeadline, ...bullets.map((b) => b.sentence)].filter(Boolean).join(" ")
+  );
+  const checkTerms =
+    sufficiency.distinctiveTerms.length > 0 && !sufficiency.crossLingualGrounded
+      ? sufficiency.distinctiveTerms
+      : currentTerms;
+  let coveredCheck = 0;
+  for (const ct of checkTerms) {
+    if (termMatchesText(evidenceFold, ct)) coveredCheck++;
+  }
+  const termCov = checkTerms.length > 0 ? coveredCheck / checkTerms.length : 0.72;
+  const hasSemantic = Boolean(semanticScore);
+  const rawConf =
+    (hasSemantic ? 0.38 : 0.44) * termCov +
+    (hasSemantic ? 0.28 : 0.32) * (1 - Math.exp(-topSentScore / 16)) +
+    (finalDirectFact ? 0.16 : matchedTables.length > 0 ? 0.08 : 0) +
+    (hasSemantic ? 0.10 * Math.min(1, topSentSem / 0.62) : 0) +
+    0.08 * pageMargin -
+    (usedConceptBridge ? 0.06 : 0) -
+    0.14 * Math.min(2, sufficiency.docMissingTerms.length);
+  const confidence = Math.round(Math.max(0.18, Math.min(0.94, rawConf)) * 1000) / 1000;
+  const confidenceBand = bandForConfidence(confidence);
+
   return {
     kind: "followup",
     headline:
       directHeadline ||
       bullets[0]?.sentence ||
-      `${prerequisites[0].term} (${t("p. {n}", { n: prerequisites[0].page })}): ${prerequisites[0].snippet}`,
+      `${prerequisites[0]?.term ?? ""} (${t("p. {n}", { n: prerequisites[0]?.page ?? page.page })}): ${prerequisites[0]?.snippet ?? ""}`,
     bullets,
     prerequisites,
     quizCards: [],
@@ -1951,6 +2707,8 @@ export function answerQuestionInstantly(
     ...(finalDirectFact ? { directFact: finalDirectFact } : {}),
     ...(aliasRes.resolvedAliases.length > 0 ? { resolvedAliases: aliasRes.resolvedAliases } : {}),
     scope: resolvedScope,
+    confidence,
+    confidenceBand,
   };
 }
 

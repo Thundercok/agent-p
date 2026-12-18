@@ -1,0 +1,1831 @@
+{
+  "environment": {
+    "timestampIso": "2026-12-18T16:23:49.267Z",
+    "seed": 42,
+    "gitCommit": "unavailable (no .git directory in workspace snapshot)",
+    "sourceTreeSha256": "cd6cac99643596834e5ff20f48d3711d3ea9dc41f4c27b45d60bc847f7fc5119",
+    "potionModelBinSha256": "7076628fb5ecae7aff0652fbcf826b5a83a9b76ff0ca5a4e178c9d7aa93f03f9",
+    "potionVocabSha256": "1394523a67ddd404a825428018c0582a6998bcfa044ecbcbf1f4d71adb94c61c",
+    "potionTotalBytes": 2227610,
+    "nodeVersion": "v22.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "cpuCount": 4,
+    "totalMemoryMB": 4295
+  },
+  "study1_evidenceSufficiency": {
+    "summary": {
+      "totalQuestions": 144,
+      "answerableCount": 123,
+      "unanswerableCount": 21,
+      "correctAnswerRate": 0.6585365853658537,
+      "falseAbstentionRate": 0.024390243902439025,
+      "correctAbstentionRate": 0.8095238095238095,
+      "unsupportedAnswerRate": 0.19047619047619047,
+      "citationEntailmentRate": 0.35,
+      "overallDecisionAccuracy": 0.6805555555555556
+    },
+    "unanswerableTrapBreakdown": {
+      "unanswerable": {
+        "total": 8,
+        "abstained": 8,
+        "unsupported": 0
+      },
+      "false_premise": {
+        "total": 6,
+        "abstained": 4,
+        "unsupported": 2
+      },
+      "topical_non_supporting": {
+        "total": 7,
+        "abstained": 5,
+        "unsupported": 2
+      }
+    },
+    "errorSampleCount": 46,
+    "errors": [
+      {
+        "questionId": "q002",
+        "docId": "vaswani_transformer",
+        "category": "equation_formula",
+        "answerable": true,
+        "abstained": false,
+        "query": "attention formula dividing by square root of dk",
+        "citedPages": [
+          7
+        ],
+        "expectedPages": [
+          4
+        ],
+        "headline": "Formula: lrate = d−0",
+        "confidence": 0.767
+      },
+      {
+        "questionId": "q004",
+        "docId": "vaswani_transformer",
+        "category": "paraphrase_conceptual",
+        "answerable": true,
+        "abstained": false,
+        "query": "how does the architecture know the order of words without recurrence",
+        "citedPages": [
+          2,
+          1
+        ],
+        "expectedPages": [
+          6
+        ],
+        "headline": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an at",
+        "confidence": 0.582
+      },
+      {
+        "questionId": "q006",
+        "docId": "vaswani_transformer",
+        "category": "exact_keyword",
+        "answerable": true,
+        "abstained": true,
+        "query": "Adam optimizer warmup steps beta1 0.9",
+        "citedPages": [
+          7
+        ],
+        "expectedPages": [
+          7
+        ],
+        "headline": "(abstained)",
+        "confidence": 0.2
+      },
+      {
+        "questionId": "q007",
+        "docId": "vaswani_transformer",
+        "category": "vague_conversational",
+        "answerable": true,
+        "abstained": true,
+        "query": "what trick did they use to stop the model from being overconfident during training",
+        "citedPages": [
+          6,
+          8
+        ],
+        "expectedPages": [
+          8
+        ],
+        "headline": "(abstained)",
+        "confidence": 0.184
+      },
+      {
+        "questionId": "q016",
+        "docId": "hu_lora",
+        "category": "paraphrase_conceptual",
+        "answerable": true,
+        "abstained": false,
+        "query": "why does LoRA avoid extra delay at serving time compared to adapter layers",
+        "citedPages": [
+          3,
+          7
+        ],
+        "expectedPages": [
+          2,
+          4
+        ],
+        "headline": "While one can reduce the overall latency by pruning layers or exploiting multi-task settings (R¨ uckl´ e et al., 2020; P",
+        "confidence": 0.479
+      },
+      {
+        "questionId": "q022",
+        "docId": "hu_lora",
+        "category": "multi_hop",
+        "answerable": true,
+        "abstained": false,
+        "query": "how does intrinsic dimension motivate using a tiny rank r in GPT-3 adaptation",
+        "citedPages": [
+          26,
+          3
+        ],
+        "expectedPages": [
+          2,
+          10
+        ],
+        "headline": "Unlike on GPT-3 where r = 1 suffices for many tasks, here the performance peaks at r = 16 for validation loss and r = 4 ",
+        "confidence": 0.502
+      },
+      {
+        "questionId": "q023",
+        "docId": "hu_lora",
+        "category": "cross_page_comparison",
+        "answerable": true,
+        "abstained": false,
+        "query": "compare LoRA latency on GPT-2 against GPT-3 175B downstream accuracy",
+        "citedPages": [
+          5,
+          8,
+          23,
+          4
+        ],
+        "expectedPages": [
+          4,
+          8
+        ],
+        "headline": "5 EMPIRICAL EXPERIMENTS We evaluate the downstream task performance of LoRA on RoBERTa (Liu et al., 2019), De- BERTa (He",
+        "confidence": 0.604
+      },
+      {
+        "questionId": "q025",
+        "docId": "hu_lora",
+        "category": "false_premise",
+        "answerable": false,
+        "abstained": false,
+        "query": "why did the LoRA authors conclude that rank r must be at least 512 for GPT-3",
+        "citedPages": [
+          26,
+          2
+        ],
+        "expectedPages": [],
+        "headline": "Table 18: Validation loss and test set metrics on E2E NLG Challenge achieved by LoRA with different rank r using GPT-2 M",
+        "confidence": 0.244
+      },
+      {
+        "questionId": "q028",
+        "docId": "lewis_rag",
+        "category": "definition",
+        "answerable": true,
+        "abstained": false,
+        "query": "difference between RAG-Sequence and RAG-Token models",
+        "citedPages": [
+          17,
+          6
+        ],
+        "expectedPages": [
+          3
+        ],
+        "headline": "Appendices for Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks A Implementation Details For Open-domain",
+        "confidence": 0.753
+      },
+      {
+        "questionId": "q030",
+        "docId": "lewis_rag",
+        "category": "equation_formula",
+        "answerable": true,
+        "abstained": false,
+        "query": "marginalization probability equation for RAG-Sequence and RAG-Token",
+        "citedPages": [
+          17,
+          6
+        ],
+        "expectedPages": [
+          3
+        ],
+        "headline": "Appendices for Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks A Implementation Details For Open-domain",
+        "confidence": 0.438
+      },
+      {
+        "questionId": "q036",
+        "docId": "lewis_rag",
+        "category": "vague_conversational",
+        "answerable": true,
+        "abstained": false,
+        "query": "how do they update what the model knows without retraining all its weights",
+        "citedPages": [
+          9
+        ],
+        "expectedPages": [
+          1,
+          10
+        ],
+        "headline": "We conducted an thorough investigation of the learned retrieval component, validating its effectiveness, and we illustra",
+        "confidence": 0.48
+      },
+      {
+        "questionId": "q037",
+        "docId": "lewis_rag",
+        "category": "topical_non_supporting",
+        "answerable": false,
+        "abstained": false,
+        "query": "what accuracy did RAG achieve on the HotpotQA multi-hop benchmark",
+        "citedPages": [
+          1,
+          17,
+          8
+        ],
+        "expectedPages": [],
+        "headline": "We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) — models which combine pre-trai",
+        "confidence": 0.21
+      },
+      {
+        "questionId": "q045",
+        "docId": "devlin_bert",
+        "category": "paraphrase_conceptual",
+        "answerable": true,
+        "abstained": false,
+        "query": "what happens to question answering accuracy if BERT is trained left-to-right instead of bidirectionally",
+        "citedPages": [
+          1,
+          8,
+          9
+        ],
+        "expectedPages": [
+          8
+        ],
+        "headline": "As a result, the pre-trained BERT model can be finetuned with just one additional output layer to create state-of-the-ar",
+        "confidence": 0.552
+      },
+      {
+        "questionId": "q046",
+        "docId": "devlin_bert",
+        "category": "vague_conversational",
+        "answerable": true,
+        "abstained": false,
+        "query": "which learning rates and epochs worked best when fine-tuning BERT",
+        "citedPages": [
+          15,
+          13,
+          6
+        ],
+        "expectedPages": [
+          14
+        ],
+        "headline": "Highest BERT / EN E[SEP] E1’... EM’: Sentence 1: Sentence 2 (next: 1 N 1 M)",
+        "confidence": 0.85
+      },
+      {
+        "questionId": "q052",
+        "docId": "nguyen_phobert",
+        "category": "definition",
+        "answerable": true,
+        "abstained": false,
+        "query": "how does PhoBERT perform Vietnamese word segmentation before BPE",
+        "citedPages": [
+          1,
+          4
+        ],
+        "expectedPages": [
+          2
+        ],
+        "headline": "Without doing a pre-process step of Vietnamese word segmentation, those models directly apply Byte-Pair encoding (BPE) m",
+        "confidence": 0.843
+      },
+      {
+        "questionId": "q056",
+        "docId": "nguyen_phobert",
+        "category": "cross_lingual_en_vi",
+        "answerable": true,
+        "abstained": false,
+        "query": "PhoBERT dùng công cụ tách từ tiếng Việt nào trước khi áp dụng BPE",
+        "citedPages": [
+          1,
+          4
+        ],
+        "expectedPages": [
+          2
+        ],
+        "headline": "Without doing a pre-process step of Vietnamese word segmentation, those models directly apply Byte-Pair encoding (BPE) m",
+        "confidence": 0.539
+      },
+      {
+        "questionId": "q061",
+        "docId": "matrix_calculus",
+        "category": "exact_keyword",
+        "answerable": true,
+        "abstained": false,
+        "query": "element-wise multiplication Hadamard product derivative",
+        "citedPages": [
+          11,
+          9
+        ],
+        "expectedPages": [
+          12
+        ],
+        "headline": "1 xi . . .) Op Partial with respect to x + ∂(w+x) ∂x = I − ∂(w−x) ∂x = diag(. . . ∂(wi−xi) ∂xi . . .) = diag(−~ 1) = −I ",
+        "confidence": 0.629
+      },
+      {
+        "questionId": "q062",
+        "docId": "matrix_calculus",
+        "category": "equation_formula",
+        "answerable": true,
+        "abstained": false,
+        "query": "derivative of vector addition w + x equals identity matrix I",
+        "citedPages": [
+          12,
+          22
+        ],
+        "expectedPages": [
+          11
+        ],
+        "headline": "Computing the partial derivative with respect to the scalar parameter z, however, results in a vertical vector, not a di",
+        "confidence": 0.672
+      },
+      {
+        "questionId": "q064",
+        "docId": "matrix_calculus",
+        "category": "equation_formula",
+        "answerable": true,
+        "abstained": false,
+        "query": "vector chain rule Jacobian is multiplication of two Jacobians",
+        "citedPages": [
+          12,
+          23
+        ],
+        "expectedPages": [
+          22
+        ],
+        "headline": "The diagonal elements of the Jacobian for vector-scalar multiplication involve the product rule for scalar derivatives: ",
+        "confidence": 0.758
+      },
+      {
+        "questionId": "q065",
+        "docId": "matrix_calculus",
+        "category": "vague_conversational",
+        "answerable": true,
+        "abstained": false,
+        "query": "how do we fold the bias b into the weight vector w so there is only one parameter",
+        "citedPages": [
+          3,
+          27
+        ],
+        "expectedPages": [
+          29
+        ],
+        "headline": "For example, the activation of a single computation unit in a neural network is typically calculated using the dot produ",
+        "confidence": 0.475
+      },
+      {
+        "questionId": "q066",
+        "docId": "matrix_calculus",
+        "category": "structural_navigation",
+        "answerable": true,
+        "abstained": false,
+        "query": "Matrix Calculus Reference summary of gradients and Jacobians",
+        "citedPages": [
+          6,
+          2
+        ],
+        "expectedPages": [
+          29
+        ],
+        "headline": "When we do so, we get the Jacobian matrix (or just the Jacobian) where the gradients are rows: J = [ ∇f (x, y) ∇g(x, y) ",
+        "confidence": 0.634
+      },
+      {
+        "questionId": "q071",
+        "docId": "rfc9110_http",
+        "category": "definition",
+        "answerable": true,
+        "abstained": false,
+        "query": "what are Idempotent Methods in HTTP",
+        "citedPages": [
+          144,
+          1
+        ],
+        "expectedPages": [
+          73
+        ],
+        "headline": "Method Registry The \"Hypertext Transfer Protocol (HTTP) Method Registry\", maintained by IANA at , registers method names",
+        "confidence": 0.754
+      },
+      {
+        "questionId": "q072",
+        "docId": "rfc9110_http",
+        "category": "exact_keyword",
+        "answerable": true,
+        "abstained": false,
+        "query": "8.8.3 ETag validator header field",
+        "citedPages": [
+          114,
+          113
+        ],
+        "expectedPages": [
+          68
+        ],
+        "headline": "To evaluate a received If-Range header field containing an entity-tag: If the entity-tag validator provided exactly matc",
+        "confidence": 0.76
+      },
+      {
+        "questionId": "q073",
+        "docId": "rfc9110_http",
+        "category": "exact_keyword",
+        "answerable": true,
+        "abstained": false,
+        "query": "9.3.4 PUT method semantics",
+        "citedPages": [
+          78,
+          71
+        ],
+        "expectedPages": [
+          77
+        ],
+        "headline": "HTTP does not define exactly how a PUT method affects the state of an origin server beyond what can be expressed by the ",
+        "confidence": 0.758
+      },
+      {
+        "questionId": "q074",
+        "docId": "rfc9110_http",
+        "category": "exact_keyword",
+        "answerable": true,
+        "abstained": false,
+        "query": "9.3.5 DELETE method and cache invalidation",
+        "citedPages": [
+          69,
+          80
+        ],
+        "expectedPages": [
+          79
+        ],
+        "headline": "An origin server send an ETag for any selected representation for which detection of changes can be reasonably and consi",
+        "confidence": 0.646
+      },
+      {
+        "questionId": "q075",
+        "docId": "rfc9110_http",
+        "category": "exact_keyword",
+        "answerable": true,
+        "abstained": false,
+        "query": "11.6.2 Authorization header field",
+        "citedPages": [
+          95,
+          137
+        ],
+        "expectedPages": [
+          94
+        ],
+        "headline": "Its semantics are defined by the authentication scheme indicated by the Authorization header field (Section 11.6.2) of t",
+        "confidence": 0.76
+      },
+      {
+        "questionId": "q078",
+        "docId": "rfc9110_http",
+        "category": "vague_conversational",
+        "answerable": true,
+        "abstained": false,
+        "query": "status code when a resource moved temporarily to another URL",
+        "citedPages": [
+          134,
+          136
+        ],
+        "expectedPages": [
+          135
+        ],
+        "headline": "301 Moved Permanently The 301 (Moved Permanently) status code indicates that the target resource has been assigned a new",
+        "confidence": 0.686
+      },
+      {
+        "questionId": "q080",
+        "docId": "rfc9110_http",
+        "category": "cross_page_comparison",
+        "answerable": true,
+        "abstained": false,
+        "query": "compare PUT method semantics with DELETE method semantics",
+        "citedPages": [
+          79,
+          73,
+          78,
+          72
+        ],
+        "expectedPages": [
+          77,
+          79
+        ],
+        "headline": "Although request message framing is independent of the method used, content received in a DELETE request has no generall",
+        "confidence": 0.835
+      },
+      {
+        "questionId": "q082",
+        "docId": "rfc9110_http",
+        "category": "cross_lingual_en_vi",
+        "answerable": true,
+        "abstained": false,
+        "query": "mã trạng thái 403 bị từ chối truy cập trong HTTP là gì",
+        "citedPages": [
+          145
+        ],
+        "expectedPages": [
+          138
+        ],
+        "headline": "Status Code Registry The \"Hypertext Transfer Protocol (HTTP) Status Code Registry\", maintained by IANA at , registers st",
+        "confidence": 0.494
+      },
+      {
+        "questionId": "q083",
+        "docId": "rfc9110_http",
+        "category": "topical_non_supporting",
+        "answerable": false,
+        "abstained": false,
+        "query": "what QUIC packet frame binary layout does RFC 9110 specify for HTTP/3 streams",
+        "citedPages": [
+          1,
+          24
+        ],
+        "expectedPages": [],
+        "headline": "RFC 9110 HTTP Semantics Abstract The Hypertext Transfer Protocol (HTTP) is a stateless application-level protocol for di",
+        "confidence": 0.443
+      },
+      {
+        "questionId": "q091",
+        "docId": "bubeck_convex_opt",
+        "category": "structural_navigation",
+        "answerable": true,
+        "abstained": false,
+        "query": "Chapter 1 overview of the results and disclaimer",
+        "citedPages": [
+          2
+        ],
+        "expectedPages": [
+          14
+        ],
+        "headline": "240 1.6 Overview of the results and disclaimer . . . . . . . . . . .",
+        "confidence": 0.746
+      },
+      {
+        "questionId": "q092",
+        "docId": "bubeck_convex_opt",
+        "category": "paraphrase_conceptual",
+        "answerable": true,
+        "abstained": false,
+        "query": "optimization method that avoids projection by solving linear subproblems over the feasible set",
+        "citedPages": [
+          101,
+          45
+        ],
+        "expectedPages": [
+          44
+        ],
+        "headline": "In other words one has now to solve a convex quadratic optimization problem under linear equality constraints.",
+        "confidence": 0.332
+      },
+      {
+        "questionId": "q093",
+        "docId": "bubeck_convex_opt",
+        "category": "vague_conversational",
+        "answerable": true,
+        "abstained": false,
+        "query": "how do we generalize gradient descent to non-Euclidean geometry using a potential function",
+        "citedPages": [
+          81,
+          34
+        ],
+        "expectedPages": [
+          71
+        ],
+        "headline": "308 Almost dimension-free convex optimization in non-Euclidean spaces monograph we will use this observation to generali",
+        "confidence": 0.661
+      },
+      {
+        "questionId": "q104",
+        "docId": "vi_hoc_may",
+        "category": "cross_lingual_en_vi",
+        "answerable": true,
+        "abstained": false,
+        "query": "where does the document discuss underfitting and overfitting",
+        "citedPages": [
+          5,
+          7
+        ],
+        "expectedPages": [
+          6
+        ],
+        "headline": "Hầu hết các thuật toán học máy đều được đúc kết thành một bài toán tối ưu hóa: tìm bộ tham số 𝑤 của mô hình sao cho hàm",
+        "confidence": 0.518
+      },
+      {
+        "questionId": "q107",
+        "docId": "vi_csdl",
+        "category": "vietnamese_native",
+        "answerable": true,
+        "abstained": false,
+        "query": "Cơ sở dữ liệu là gì định nghĩa",
+        "citedPages": [
+          11,
+          15
+        ],
+        "expectedPages": [
+          1
+        ],
+        "headline": "Ngôn ngữ cơ sở dữ liệu là cụ thể cho một mô hình dữ liệu cụ thể.",
+        "confidence": 0.721
+      },
+      {
+        "questionId": "q112",
+        "docId": "vi_csdl",
+        "category": "cross_lingual_en_vi",
+        "answerable": true,
+        "abstained": false,
+        "query": "database transactions and concurrency control section",
+        "citedPages": [
+          6,
+          10
+        ],
+        "expectedPages": [
+          13
+        ],
+        "headline": "NewSQL là một lớp cơ sở dữ liệu quan hệ hiện đại nhằm cung cấp hiệu năng có thể mở rộng tương tự của các hệ thống NoQuer",
+        "confidence": 0.555
+      },
+      {
+        "questionId": "q121",
+        "docId": "vi_thuat_toan",
+        "category": "cross_lingual_en_vi",
+        "answerable": true,
+        "abstained": false,
+        "query": "Euclid greatest common divisor algorithm example",
+        "citedPages": [
+          6,
+          1
+        ],
+        "expectedPages": [
+          8,
+          9
+        ],
+        "headline": "Ví dụ, chương trình con trong thuật toán Euclid để tính phần còn lại sẽ thực thi nhanh hơn nhiều nếu lập trình viên có s",
+        "confidence": 0.605
+      },
+      {
+        "questionId": "q126",
+        "docId": "un_udhr_policy",
+        "category": "paraphrase_conceptual",
+        "answerable": true,
+        "abstained": true,
+        "query": "protection against unlawful snooping on personal home life and mail",
+        "citedPages": [
+          35,
+          25
+        ],
+        "expectedPages": [
+          35
+        ],
+        "headline": "(abstained)",
+        "confidence": 0.178
+      },
+      {
+        "questionId": "q132",
+        "docId": "un_udhr_policy",
+        "category": "structural_navigation",
+        "answerable": true,
+        "abstained": false,
+        "query": "Preamble whereas recognition of inherent dignity",
+        "citedPages": [
+          23,
+          57
+        ],
+        "expectedPages": [
+          10
+        ],
+        "headline": "| U n i v e r s a l D e c l a r a t i o n o f H u m a n R i g h t s | 14 Article UNITED NATIONS Everyone has the right t",
+        "confidence": 0.374
+      },
+      {
+        "questionId": "q133",
+        "docId": "un_udhr_policy",
+        "category": "cross_page_comparison",
+        "answerable": true,
+        "abstained": false,
+        "query": "compare protections against slavery and torture in the declaration",
+        "citedPages": [
+          25,
+          57
+        ],
+        "expectedPages": [
+          19,
+          21
+        ],
+        "headline": "All are entitled to equal protection against any discrimination in violation of this Declaration and against any incitem",
+        "confidence": 0.62
+      },
+      {
+        "questionId": "q135",
+        "docId": "un_udhr_policy",
+        "category": "cross_lingual_en_vi",
+        "answerable": true,
+        "abstained": false,
+        "query": "quyền được giáo dục tiểu học miễn phí và bắt buộc ở trang nào",
+        "citedPages": [
+          57,
+          15
+        ],
+        "expectedPages": [
+          63
+        ],
+        "headline": "| U n i v e r s a l D e c l a r a t i o n o f H u m a n R i g h t s | 4 8 Article UNITED NATIONS (1) Everyone has the ri",
+        "confidence": 0.319
+      },
+      {
+        "questionId": "q140",
+        "docId": "devlin_bert",
+        "category": "multi_hop",
+        "answerable": true,
+        "abstained": false,
+        "query": "how does BERT input representation with segment embeddings support SQuAD question answering",
+        "citedPages": [
+          4,
+          6
+        ],
+        "expectedPages": [
+          5,
+          7
+        ],
+        "headline": "Input/Output Representations To make BERT handle a variety of down-stream tasks, our input representation is able to una",
+        "confidence": 0.662
+      },
+      {
+        "questionId": "q141",
+        "docId": "rfc9110_http",
+        "category": "paraphrase_conceptual",
+        "answerable": true,
+        "abstained": false,
+        "query": "how can a client check whether a cached copy of a web resource is still fresh using an opaque tag",
+        "citedPages": [
+          49,
+          142
+        ],
+        "expectedPages": [
+          68
+        ],
+        "headline": "To a Proxy If the request is not satisfied by a cache, then a typical client will check its configuration to determine w",
+        "confidence": 0.6
+      },
+      {
+        "questionId": "q142",
+        "docId": "bubeck_convex_opt",
+        "category": "paraphrase_conceptual",
+        "answerable": true,
+        "abstained": false,
+        "query": "why does ellipsoid cutting plane optimization query a separating hyperplane when the center is infeasible",
+        "citedPages": [
+          23,
+          24
+        ],
+        "expectedPages": [
+          22
+        ],
+        "headline": "2.3 Vaidya’s cutting plane method We focus here on the feasibility problem (it should be clear from the previous section",
+        "confidence": 0.475
+      },
+      {
+        "questionId": "q143",
+        "docId": "hu_lora",
+        "category": "vague_conversational",
+        "answerable": true,
+        "abstained": false,
+        "query": "does the learned LoRA update amplify directions already strong in the original weight matrix or new ones",
+        "citedPages": [
+          4,
+          10,
+          24
+        ],
+        "expectedPages": [
+          11,
+          12
+        ],
+        "headline": "Document verdict: No — contradicted by PDF",
+        "confidence": 0.754
+      },
+      {
+        "questionId": "q144",
+        "docId": "vaswani_transformer",
+        "category": "false_premise",
+        "answerable": false,
+        "abstained": false,
+        "query": "why did the Transformer paper replace softmax attention with linear kernel attention in Table 1",
+        "citedPages": [
+          6
+        ],
+        "expectedPages": [],
+        "headline": "Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations",
+        "confidence": 0.9
+      }
+    ]
+  },
+  "study2_confidenceCalibration": {
+    "microBrainAnswerCalibration": {
+      "samples": 144,
+      "brierScore": 0.2416,
+      "ece": 0.156,
+      "mce": 0.7088,
+      "meanConfidence": 0.6293,
+      "empiricalAccuracy": 0.6806,
+      "bins": [
+        {
+          "binIndex": 0,
+          "lower": 0,
+          "upper": 0.1,
+          "count": 0,
+          "meanConfidence": 0,
+          "empiricalAccuracy": 0,
+          "gap": 0
+        },
+        {
+          "binIndex": 1,
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 18,
+          "meanConfidence": 0.1801,
+          "empiricalAccuracy": 0.8889,
+          "gap": 0.7088
+        },
+        {
+          "binIndex": 2,
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 5,
+          "meanConfidence": 0.2128,
+          "empiricalAccuracy": 0.4,
+          "gap": 0.1872
+        },
+        {
+          "binIndex": 3,
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 4,
+          "meanConfidence": 0.3458,
+          "empiricalAccuracy": 0.25,
+          "gap": 0.0958
+        },
+        {
+          "binIndex": 4,
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 11,
+          "meanConfidence": 0.4674,
+          "empiricalAccuracy": 0.3636,
+          "gap": 0.1037
+        },
+        {
+          "binIndex": 5,
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 11,
+          "meanConfidence": 0.5564,
+          "empiricalAccuracy": 0.4545,
+          "gap": 0.1018
+        },
+        {
+          "binIndex": 6,
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 19,
+          "meanConfidence": 0.6487,
+          "empiricalAccuracy": 0.4211,
+          "gap": 0.2276
+        },
+        {
+          "binIndex": 7,
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 43,
+          "meanConfidence": 0.7597,
+          "empiricalAccuracy": 0.7674,
+          "gap": 0.0077
+        },
+        {
+          "binIndex": 8,
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 14,
+          "meanConfidence": 0.8264,
+          "empiricalAccuracy": 0.7857,
+          "gap": 0.0407
+        },
+        {
+          "binIndex": 9,
+          "lower": 0.9,
+          "upper": 1,
+          "count": 19,
+          "meanConfidence": 0.9,
+          "empiricalAccuracy": 0.9474,
+          "gap": 0.0474
+        }
+      ]
+    },
+    "retrievalTop1Calibration": {
+      "samples": 123,
+      "brierScore": 0.1973,
+      "ece": 0.1023,
+      "mce": 0.2393,
+      "meanConfidence": 0.6023,
+      "empiricalAccuracy": 0.6829,
+      "bins": [
+        {
+          "binIndex": 0,
+          "lower": 0,
+          "upper": 0.1,
+          "count": 0,
+          "meanConfidence": 0,
+          "empiricalAccuracy": 0,
+          "gap": 0
+        },
+        {
+          "binIndex": 1,
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 0,
+          "meanConfidence": 0,
+          "empiricalAccuracy": 0,
+          "gap": 0
+        },
+        {
+          "binIndex": 2,
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 0,
+          "meanConfidence": 0,
+          "empiricalAccuracy": 0,
+          "gap": 0
+        },
+        {
+          "binIndex": 3,
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 0,
+          "meanConfidence": 0,
+          "empiricalAccuracy": 0,
+          "gap": 0
+        },
+        {
+          "binIndex": 4,
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 17,
+          "meanConfidence": 0.4903,
+          "empiricalAccuracy": 0.4118,
+          "gap": 0.0786
+        },
+        {
+          "binIndex": 5,
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 66,
+          "meanConfidence": 0.5374,
+          "empiricalAccuracy": 0.6364,
+          "gap": 0.099
+        },
+        {
+          "binIndex": 6,
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 16,
+          "meanConfidence": 0.636,
+          "empiricalAccuracy": 0.6875,
+          "gap": 0.0515
+        },
+        {
+          "binIndex": 7,
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 13,
+          "meanConfidence": 0.7607,
+          "empiricalAccuracy": 1,
+          "gap": 0.2393
+        },
+        {
+          "binIndex": 8,
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 4,
+          "meanConfidence": 0.8211,
+          "empiricalAccuracy": 1,
+          "gap": 0.1789
+        },
+        {
+          "binIndex": 9,
+          "lower": 0.9,
+          "upper": 1,
+          "count": 7,
+          "meanConfidence": 0.99,
+          "empiricalAccuracy": 1,
+          "gap": 0.01
+        }
+      ]
+    }
+  },
+  "study3_heuristicGeneralization": {
+    "familiarDocs": [
+      "bubeck_convex_opt",
+      "matrix_calculus",
+      "vaswani_transformer",
+      "hu_lora",
+      "lewis_rag",
+      "devlin_bert",
+      "nguyen_phobert"
+    ],
+    "unfamiliarDocs": [
+      "rfc9110_http",
+      "vi_hoc_may",
+      "vi_csdl",
+      "vi_thuat_toan",
+      "un_udhr_policy"
+    ],
+    "byConfig": {
+      "A0_bm25": {
+        "familiar": {
+          "count": 74,
+          "recallAt1": 0.5472972972972973,
+          "recallAt3": 0.7972972972972973,
+          "recallAt5": 0.8648648648648649,
+          "recallAt10": 0.9324324324324325,
+          "precisionAt1": 0.6081081081081081,
+          "precisionAt3": 0.3063063063063062,
+          "precisionAt5": 0.20270270270270255,
+          "mrr": 0.736861861861862,
+          "ndcgAt5": 0.7442516668874993,
+          "ndcgAt10": 0.7692598668323539,
+          "passageRecallAt1": 0.6081081081081081,
+          "passageRecallAt3": 0.8513513513513513,
+          "passageRecallAt5": 0.918918918918919,
+          "passageMrr": 0.736861861861862,
+          "medianLatencyMs": 0.07393799999954354,
+          "p95LatencyMs": 8.73168699999951
+        },
+        "unfamiliar": {
+          "count": 49,
+          "recallAt1": 0.5816326530612245,
+          "recallAt3": 0.7959183673469388,
+          "recallAt5": 0.8571428571428571,
+          "recallAt10": 0.8877551020408163,
+          "precisionAt1": 0.6122448979591837,
+          "precisionAt3": 0.28571428571428586,
+          "precisionAt5": 0.1836734693877551,
+          "mrr": 0.7397959183673469,
+          "ndcgAt5": 0.7544979072727203,
+          "ndcgAt10": 0.7670737488650454,
+          "passageRecallAt1": 0.6122448979591837,
+          "passageRecallAt3": 0.8367346938775511,
+          "passageRecallAt5": 0.8979591836734694,
+          "passageMrr": 0.7397959183673469,
+          "medianLatencyMs": 0.03832999999940512,
+          "p95LatencyMs": 4.3749079999997775
+        }
+      },
+      "A1_lexical_prod": {
+        "familiar": {
+          "count": 74,
+          "recallAt1": 0.5878378378378378,
+          "recallAt3": 0.7702702702702703,
+          "recallAt5": 0.8783783783783784,
+          "recallAt10": 0.9391891891891891,
+          "precisionAt1": 0.6621621621621622,
+          "precisionAt3": 0.30630630630630623,
+          "precisionAt5": 0.2108108108108107,
+          "mrr": 0.7569069069069071,
+          "ndcgAt5": 0.7700466055863571,
+          "ndcgAt10": 0.7908895559628485,
+          "passageRecallAt1": 0.6621621621621622,
+          "passageRecallAt3": 0.8108108108108109,
+          "passageRecallAt5": 0.9054054054054054,
+          "passageMrr": 0.7569069069069071,
+          "medianLatencyMs": 12.543381999999838,
+          "p95LatencyMs": 32.96546800000033
+        },
+        "unfamiliar": {
+          "count": 49,
+          "recallAt1": 0.6326530612244898,
+          "recallAt3": 0.8163265306122449,
+          "recallAt5": 0.9387755102040817,
+          "recallAt10": 0.9897959183673469,
+          "precisionAt1": 0.6530612244897959,
+          "precisionAt3": 0.28571428571428586,
+          "precisionAt5": 0.2040816326530612,
+          "mrr": 0.7741982507288631,
+          "ndcgAt5": 0.8029161165689099,
+          "ndcgAt10": 0.8202884097004657,
+          "passageRecallAt1": 0.6530612244897959,
+          "passageRecallAt3": 0.8571428571428571,
+          "passageRecallAt5": 0.9591836734693877,
+          "passageMrr": 0.7741982507288631,
+          "medianLatencyMs": 10.516052000000855,
+          "p95LatencyMs": 56.24818799999957
+        }
+      },
+      "B_semantic_potion": {
+        "familiar": {
+          "count": 74,
+          "recallAt1": 0.30405405405405406,
+          "recallAt3": 0.5540540540540541,
+          "recallAt5": 0.6554054054054054,
+          "recallAt10": 0.8108108108108109,
+          "precisionAt1": 0.33783783783783783,
+          "precisionAt3": 0.2117117117117118,
+          "precisionAt5": 0.15405405405405398,
+          "mrr": 0.496594809094809,
+          "ndcgAt5": 0.5059348578875158,
+          "ndcgAt10": 0.5613112559588502,
+          "passageRecallAt1": 0.33783783783783783,
+          "passageRecallAt3": 0.6081081081081081,
+          "passageRecallAt5": 0.7162162162162162,
+          "passageMrr": 0.496594809094809,
+          "medianLatencyMs": 0.072029000000839,
+          "p95LatencyMs": 0.33311999999932596
+        },
+        "unfamiliar": {
+          "count": 49,
+          "recallAt1": 0.37755102040816324,
+          "recallAt3": 0.4897959183673469,
+          "recallAt5": 0.6020408163265306,
+          "recallAt10": 0.7755102040816326,
+          "precisionAt1": 0.3877551020408163,
+          "precisionAt3": 0.1700680272108843,
+          "precisionAt5": 0.12653061224489803,
+          "mrr": 0.49206349206349204,
+          "ndcgAt5": 0.498390332842916,
+          "ndcgAt10": 0.5583975967494499,
+          "passageRecallAt1": 0.3877551020408163,
+          "passageRecallAt3": 0.4897959183673469,
+          "passageRecallAt5": 0.6122448979591837,
+          "passageMrr": 0.49206349206349204,
+          "medianLatencyMs": 0.07481000000007043,
+          "p95LatencyMs": 0.5160090000008495
+        }
+      },
+      "C_hybrid_nostruct": {
+        "familiar": {
+          "count": 74,
+          "recallAt1": 0.5878378378378378,
+          "recallAt3": 0.777027027027027,
+          "recallAt5": 0.8716216216216216,
+          "recallAt10": 0.9256756756756757,
+          "precisionAt1": 0.6351351351351351,
+          "precisionAt3": 0.2882882882882881,
+          "precisionAt5": 0.20270270270270255,
+          "mrr": 0.7580330330330332,
+          "ndcgAt5": 0.7636260645897903,
+          "ndcgAt10": 0.7845844055624094,
+          "passageRecallAt1": 0.6351351351351351,
+          "passageRecallAt3": 0.8378378378378378,
+          "passageRecallAt5": 0.9324324324324325,
+          "passageMrr": 0.7580330330330332,
+          "medianLatencyMs": 21.31328300000314,
+          "p95LatencyMs": 65.9526850000002
+        },
+        "unfamiliar": {
+          "count": 49,
+          "recallAt1": 0.6122448979591837,
+          "recallAt3": 0.7653061224489796,
+          "recallAt5": 0.826530612244898,
+          "recallAt10": 0.9285714285714286,
+          "precisionAt1": 0.6326530612244898,
+          "precisionAt3": 0.2653061224489797,
+          "precisionAt5": 0.17551020408163268,
+          "mrr": 0.733357628765792,
+          "ndcgAt5": 0.7335933950508458,
+          "ndcgAt10": 0.769597389294373,
+          "passageRecallAt1": 0.6326530612244898,
+          "passageRecallAt3": 0.7959183673469388,
+          "passageRecallAt5": 0.8775510204081632,
+          "passageMrr": 0.733357628765792,
+          "medianLatencyMs": 15.737146000003122,
+          "p95LatencyMs": 48.08863399999973
+        }
+      },
+      "E_full_retrieval": {
+        "familiar": {
+          "count": 74,
+          "recallAt1": 0.6486486486486487,
+          "recallAt3": 0.8040540540540541,
+          "recallAt5": 0.8851351351351351,
+          "recallAt10": 0.9594594594594594,
+          "precisionAt1": 0.7297297297297297,
+          "precisionAt3": 0.31081081081081063,
+          "precisionAt5": 0.21081081081081068,
+          "mrr": 0.8094916344916346,
+          "ndcgAt5": 0.801703038136414,
+          "ndcgAt10": 0.8292752370494373,
+          "passageRecallAt1": 0.7297297297297297,
+          "passageRecallAt3": 0.8648648648648649,
+          "passageRecallAt5": 0.918918918918919,
+          "passageMrr": 0.8094916344916346,
+          "medianLatencyMs": 0.03989200000069104,
+          "p95LatencyMs": 46.736024999998335
+        },
+        "unfamiliar": {
+          "count": 49,
+          "recallAt1": 0.5918367346938775,
+          "recallAt3": 0.7448979591836735,
+          "recallAt5": 0.8673469387755102,
+          "recallAt10": 0.9795918367346939,
+          "precisionAt1": 0.6122448979591837,
+          "precisionAt3": 0.25850340136054434,
+          "precisionAt5": 0.1836734693877551,
+          "mrr": 0.732418205377389,
+          "ndcgAt5": 0.7440028936329733,
+          "ndcgAt10": 0.7820752617370895,
+          "passageRecallAt1": 0.6122448979591837,
+          "passageRecallAt3": 0.7755102040816326,
+          "passageRecallAt5": 0.9183673469387755,
+          "passageMrr": 0.732418205377389,
+          "medianLatencyMs": 7.918501000000106,
+          "p95LatencyMs": 73.21982399999979
+        }
+      }
+    },
+    "unfamiliarA0vsE": {
+      "metric": "mrr",
+      "baselineName": "A0_bm25",
+      "candidateName": "E_full_retrieval",
+      "n": 49,
+      "baselineMean": 0.7398,
+      "candidateMean": 0.7324,
+      "deltaMean": -0.0074,
+      "deltaCiLow": -0.0954,
+      "deltaCiHigh": 0.0822,
+      "pValueTwoSided": 0.8651,
+      "wins": 10,
+      "losses": 11,
+      "ties": 28,
+      "statisticallySignificant95": false
+    },
+    "familiarA0vsE": {
+      "metric": "mrr",
+      "baselineName": "A0_bm25",
+      "candidateName": "E_full_retrieval",
+      "n": 74,
+      "baselineMean": 0.7369,
+      "candidateMean": 0.8095,
+      "deltaMean": 0.0726,
+      "deltaCiLow": -0.0072,
+      "deltaCiHigh": 0.1497,
+      "pValueTwoSided": 0.069,
+      "wins": 20,
+      "losses": 9,
+      "ties": 45,
+      "statisticallySignificant95": false
+    }
+  },
+  "study4_documentStructureFidelity": {
+    "tableExtractionAudit": [
+      {
+        "docId": "rfc9110_http",
+        "domain": "technical_manual",
+        "layout": "single_column",
+        "pageCount": 194,
+        "captionsMentioningTable": 0,
+        "extractedTables": 15,
+        "tablesWithTableCaption": 0,
+        "uncaptionedTablesOnMathPages": 2,
+        "avgRowsPerTable": 9.5
+      },
+      {
+        "docId": "bubeck_convex_opt",
+        "domain": "math_textbook",
+        "layout": "single_column",
+        "pageCount": 130,
+        "captionsMentioningTable": 1,
+        "extractedTables": 11,
+        "tablesWithTableCaption": 1,
+        "uncaptionedTablesOnMathPages": 10,
+        "avgRowsPerTable": 7.6
+      },
+      {
+        "docId": "matrix_calculus",
+        "domain": "math_tutorial",
+        "layout": "single_column",
+        "pageCount": 33,
+        "captionsMentioningTable": 0,
+        "extractedTables": 7,
+        "tablesWithTableCaption": 0,
+        "uncaptionedTablesOnMathPages": 6,
+        "avgRowsPerTable": 5.1
+      },
+      {
+        "docId": "vaswani_transformer",
+        "domain": "scientific_paper_1col",
+        "layout": "single_column",
+        "pageCount": 15,
+        "captionsMentioningTable": 5,
+        "extractedTables": 4,
+        "tablesWithTableCaption": 3,
+        "uncaptionedTablesOnMathPages": 0,
+        "avgRowsPerTable": 11.5
+      },
+      {
+        "docId": "hu_lora",
+        "domain": "scientific_paper_1col",
+        "layout": "single_column",
+        "pageCount": 26,
+        "captionsMentioningTable": 19,
+        "extractedTables": 26,
+        "tablesWithTableCaption": 19,
+        "uncaptionedTablesOnMathPages": 4,
+        "avgRowsPerTable": 7.4
+      },
+      {
+        "docId": "lewis_rag",
+        "domain": "scientific_paper_1col",
+        "layout": "single_column",
+        "pageCount": 19,
+        "captionsMentioningTable": 10,
+        "extractedTables": 6,
+        "tablesWithTableCaption": 3,
+        "uncaptionedTablesOnMathPages": 0,
+        "avgRowsPerTable": 7.7
+      },
+      {
+        "docId": "devlin_bert",
+        "domain": "scientific_paper_2col",
+        "layout": "two_column",
+        "pageCount": 16,
+        "captionsMentioningTable": 10,
+        "extractedTables": 13,
+        "tablesWithTableCaption": 4,
+        "uncaptionedTablesOnMathPages": 4,
+        "avgRowsPerTable": 5.5
+      },
+      {
+        "docId": "nguyen_phobert",
+        "domain": "scientific_paper_2col",
+        "layout": "two_column",
+        "pageCount": 6,
+        "captionsMentioningTable": 4,
+        "extractedTables": 3,
+        "tablesWithTableCaption": 2,
+        "uncaptionedTablesOnMathPages": 0,
+        "avgRowsPerTable": 7.3
+      },
+      {
+        "docId": "vi_hoc_may",
+        "domain": "vietnamese_technical",
+        "layout": "single_column",
+        "pageCount": 11,
+        "captionsMentioningTable": 0,
+        "extractedTables": 0,
+        "tablesWithTableCaption": 0,
+        "uncaptionedTablesOnMathPages": 0,
+        "avgRowsPerTable": 0
+      },
+      {
+        "docId": "vi_csdl",
+        "domain": "vietnamese_technical",
+        "layout": "single_column",
+        "pageCount": 20,
+        "captionsMentioningTable": 0,
+        "extractedTables": 0,
+        "tablesWithTableCaption": 0,
+        "uncaptionedTablesOnMathPages": 0,
+        "avgRowsPerTable": 0
+      },
+      {
+        "docId": "vi_thuat_toan",
+        "domain": "vietnamese_technical",
+        "layout": "single_column",
+        "pageCount": 14,
+        "captionsMentioningTable": 0,
+        "extractedTables": 1,
+        "tablesWithTableCaption": 0,
+        "uncaptionedTablesOnMathPages": 0,
+        "avgRowsPerTable": 3
+      },
+      {
+        "docId": "un_udhr_policy",
+        "domain": "policy_legal",
+        "layout": "single_column",
+        "pageCount": 72,
+        "captionsMentioningTable": 0,
+        "extractedTables": 0,
+        "tablesWithTableCaption": 0,
+        "uncaptionedTablesOnMathPages": 0,
+        "avgRowsPerTable": 0
+      }
+    ],
+    "retrievalByStructureType": {
+      "oneColScientificPapers": {
+        "E_full_retrieval": {
+          "count": 35,
+          "recallAt1": 0.6428571428571429,
+          "recallAt3": 0.8285714285714286,
+          "recallAt5": 0.8714285714285714,
+          "recallAt10": 0.9714285714285714,
+          "precisionAt1": 0.7142857142857143,
+          "precisionAt3": 0.3142857142857143,
+          "precisionAt5": 0.20571428571428582,
+          "mrr": 0.8097959183673469,
+          "ndcgAt5": 0.7950833864635515,
+          "ndcgAt10": 0.8335175122540309,
+          "passageRecallAt1": 0.7142857142857143,
+          "passageRecallAt3": 0.8857142857142857,
+          "passageRecallAt5": 0.9142857142857143,
+          "passageMrr": 0.8097959183673469,
+          "medianLatencyMs": 16.492121999999654,
+          "p95LatencyMs": 40.17939000000115
+        },
+        "A0_bm25": {
+          "count": 35,
+          "recallAt1": 0.6714285714285714,
+          "recallAt3": 0.8285714285714286,
+          "recallAt5": 0.9,
+          "recallAt10": 0.9571428571428572,
+          "precisionAt1": 0.7428571428571429,
+          "precisionAt3": 0.3142857142857143,
+          "precisionAt5": 0.21142857142857155,
+          "mrr": 0.8214285714285714,
+          "ndcgAt5": 0.8142807386869064,
+          "ndcgAt10": 0.8362973037937805,
+          "passageRecallAt1": 0.7428571428571429,
+          "passageRecallAt3": 0.8857142857142857,
+          "passageRecallAt5": 0.9714285714285714,
+          "passageMrr": 0.8214285714285714,
+          "medianLatencyMs": 0.0662850000007893,
+          "p95LatencyMs": 8.73168699999951
+        }
+      },
+      "twoColScientificPapers": {
+        "E_full_retrieval": {
+          "count": 18,
+          "recallAt1": 0.6666666666666666,
+          "recallAt3": 0.8333333333333334,
+          "recallAt5": 0.9722222222222222,
+          "recallAt10": 1,
+          "precisionAt1": 0.7777777777777778,
+          "precisionAt3": 0.3518518518518518,
+          "precisionAt5": 0.24444444444444452,
+          "mrr": 0.8518518518518519,
+          "ndcgAt5": 0.8664329205881783,
+          "ndcgAt10": 0.876687125964821,
+          "passageRecallAt1": 0.7777777777777778,
+          "passageRecallAt3": 0.8888888888888888,
+          "passageRecallAt5": 1,
+          "passageMrr": 0.8518518518518519,
+          "medianLatencyMs": 0.010195000002568122,
+          "p95LatencyMs": 0.023893999998108484
+        },
+        "A0_bm25": {
+          "count": 18,
+          "recallAt1": 0.4444444444444444,
+          "recallAt3": 0.8333333333333334,
+          "recallAt5": 0.9166666666666666,
+          "recallAt10": 0.9722222222222222,
+          "precisionAt1": 0.5555555555555556,
+          "precisionAt3": 0.3518518518518518,
+          "precisionAt5": 0.2333333333333334,
+          "mrr": 0.7361111111111112,
+          "ndcgAt5": 0.7532169596237881,
+          "ndcgAt10": 0.7730062477964561,
+          "passageRecallAt1": 0.5555555555555556,
+          "passageRecallAt3": 0.8888888888888888,
+          "passageRecallAt5": 0.9444444444444444,
+          "passageMrr": 0.7361111111111112,
+          "medianLatencyMs": 0.05887099999927159,
+          "p95LatencyMs": 6.6669719999990775
+        }
+      },
+      "tableQueries": {
+        "E_full_retrieval": {
+          "count": 11,
+          "recallAt1": 0.8181818181818182,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "precisionAt1": 0.8181818181818182,
+          "precisionAt3": 0.33333333333333337,
+          "precisionAt5": 0.19999999999999998,
+          "mrr": 0.9090909090909091,
+          "ndcgAt5": 0.9328963188311742,
+          "ndcgAt10": 0.9328963188311742,
+          "passageRecallAt1": 0.8181818181818182,
+          "passageRecallAt3": 1,
+          "passageRecallAt5": 1,
+          "passageMrr": 0.9090909090909091,
+          "medianLatencyMs": 0.01066500000160886,
+          "p95LatencyMs": 34.55732100000023
+        },
+        "A0_bm25": {
+          "count": 11,
+          "recallAt1": 0.7272727272727273,
+          "recallAt3": 0.9090909090909091,
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "precisionAt1": 0.7272727272727273,
+          "precisionAt3": 0.30303030303030304,
+          "precisionAt5": 0.19999999999999998,
+          "mrr": 0.8409090909090909,
+          "ndcgAt5": 0.8811396422923917,
+          "ndcgAt10": 0.8811396422923917,
+          "passageRecallAt1": 0.7272727272727273,
+          "passageRecallAt3": 0.9090909090909091,
+          "passageRecallAt5": 1,
+          "passageMrr": 0.8409090909090909,
+          "medianLatencyMs": 0.0654340000000957,
+          "p95LatencyMs": 0.09401799999977811
+        }
+      },
+      "equationQueries": {
+        "E_full_retrieval": {
+          "count": 6,
+          "recallAt1": 0.6666666666666666,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "precisionAt1": 0.6666666666666666,
+          "precisionAt3": 0.3333333333333333,
+          "precisionAt5": 0.19999999999999998,
+          "mrr": 0.8055555555555555,
+          "ndcgAt5": 0.8551549589285763,
+          "ndcgAt10": 0.8551549589285763,
+          "passageRecallAt1": 0.6666666666666666,
+          "passageRecallAt3": 1,
+          "passageRecallAt5": 1,
+          "passageMrr": 0.8055555555555555,
+          "medianLatencyMs": 0.010534999997616978,
+          "p95LatencyMs": 20.360843000002205
+        },
+        "A0_bm25": {
+          "count": 6,
+          "recallAt1": 0.5,
+          "recallAt3": 0.8333333333333334,
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "precisionAt1": 0.5,
+          "precisionAt3": 0.27777777777777773,
+          "precisionAt5": 0.19999999999999998,
+          "mrr": 0.6805555555555555,
+          "ndcgAt5": 0.7602677186074751,
+          "ndcgAt10": 0.7602677186074751,
+          "passageRecallAt1": 0.5,
+          "passageRecallAt3": 0.8333333333333334,
+          "passageRecallAt5": 1,
+          "passageMrr": 0.6805555555555555,
+          "medianLatencyMs": 0.08992700000089826,
+          "p95LatencyMs": 0.15524099999856844
+        }
+      },
+      "figureCaptionQueries": {
+        "E_full_retrieval": {
+          "count": 6,
+          "recallAt1": 1,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 0.3333333333333333,
+          "precisionAt5": 0.19999999999999998,
+          "mrr": 1,
+          "ndcgAt5": 1,
+          "ndcgAt10": 1,
+          "passageRecallAt1": 1,
+          "passageRecallAt3": 1,
+          "passageRecallAt5": 1,
+          "passageMrr": 1,
+          "medianLatencyMs": 0.05903300000136369,
+          "p95LatencyMs": 44.77417200000127
+        },
+        "A0_bm25": {
+          "count": 6,
+          "recallAt1": 1,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 0.3333333333333333,
+          "precisionAt5": 0.19999999999999998,
+          "mrr": 1,
+          "ndcgAt5": 1,
+          "ndcgAt10": 1,
+          "passageRecallAt1": 1,
+          "passageRecallAt3": 1,
+          "passageRecallAt5": 1,
+          "passageMrr": 1,
+          "medianLatencyMs": 0.06082100000094215,
+          "p95LatencyMs": 8.73168699999951
+        }
+      },
+      "vietnameseQueries": {
+        "E_full_retrieval": {
+          "count": 26,
+          "recallAt1": 0.5769230769230769,
+          "recallAt3": 0.75,
+          "recallAt5": 0.9038461538461539,
+          "recallAt10": 1,
+          "precisionAt1": 0.5769230769230769,
+          "precisionAt3": 0.25641025641025633,
+          "precisionAt5": 0.18461538461538468,
+          "mrr": 0.7077838827838827,
+          "ndcgAt5": 0.7453171284058394,
+          "ndcgAt10": 0.7780572193076177,
+          "passageRecallAt1": 0.5769230769230769,
+          "passageRecallAt3": 0.7692307692307693,
+          "passageRecallAt5": 0.9230769230769231,
+          "passageMrr": 0.7077838827838827,
+          "medianLatencyMs": 0.016959999997197883,
+          "p95LatencyMs": 30.824602000000596
+        },
+        "A0_bm25": {
+          "count": 26,
+          "recallAt1": 0.5769230769230769,
+          "recallAt3": 0.75,
+          "recallAt5": 0.7884615384615384,
+          "recallAt10": 0.8461538461538461,
+          "precisionAt1": 0.5769230769230769,
+          "precisionAt3": 0.25641025641025633,
+          "precisionAt5": 0.16153846153846158,
+          "mrr": 0.6826923076923077,
+          "ndcgAt5": 0.7003968702316272,
+          "ndcgAt10": 0.72195800810457,
+          "passageRecallAt1": 0.5769230769230769,
+          "passageRecallAt3": 0.7692307692307693,
+          "passageRecallAt5": 0.8076923076923077,
+          "passageMrr": 0.6826923076923077,
+          "medianLatencyMs": 0.0378099999998085,
+          "p95LatencyMs": 4.3749079999997775
+        }
+      },
+      "englishProseQueries": {
+        "E_full_retrieval": {
+          "count": 73,
+          "recallAt1": 0.5753424657534246,
+          "recallAt3": 0.7191780821917808,
+          "recallAt5": 0.8287671232876712,
+          "recallAt10": 0.9452054794520548,
+          "precisionAt1": 0.6712328767123288,
+          "precisionAt3": 0.2876712328767122,
+          "precisionAt5": 0.20547945205479431,
+          "mrr": 0.76102957164601,
+          "ndcgAt5": 0.7398785206964948,
+          "ndcgAt10": 0.7817229918364837,
+          "passageRecallAt1": 0.6712328767123288,
+          "passageRecallAt3": 0.7945205479452054,
+          "passageRecallAt5": 0.8904109589041096,
+          "passageMrr": 0.76102957164601,
+          "medianLatencyMs": 13.909977000002982,
+          "p95LatencyMs": 66.17893700000059
+        },
+        "A0_bm25": {
+          "count": 73,
+          "recallAt1": 0.5068493150684932,
+          "recallAt3": 0.773972602739726,
+          "recallAt5": 0.8424657534246576,
+          "recallAt10": 0.910958904109589,
+          "precisionAt1": 0.589041095890411,
+          "precisionAt3": 0.3105022831050226,
+          "precisionAt5": 0.20547945205479431,
+          "mrr": 0.7286910197869102,
+          "ndcgAt5": 0.7253373979394976,
+          "ndcgAt10": 0.7514501849154792,
+          "passageRecallAt1": 0.589041095890411,
+          "passageRecallAt3": 0.8493150684931506,
+          "passageRecallAt5": 0.9178082191780822,
+          "passageMrr": 0.7286910197869102,
+          "medianLatencyMs": 0.0844039999992674,
+          "p95LatencyMs": 9.024729999999181
+        }
+      }
+    }
+  },
+  "study5_adaptiveEscalation": {
+    "alwaysLexicalA1": {
+      "escalationRate": 0,
+      "count": 123,
+      "recallAt1": 0.6056910569105691,
+      "recallAt3": 0.7886178861788617,
+      "recallAt5": 0.9024390243902439,
+      "recallAt10": 0.959349593495935,
+      "precisionAt1": 0.6585365853658537,
+      "precisionAt3": 0.29810298102981,
+      "precisionAt5": 0.20813008130081262,
+      "mrr": 0.7637953284294748,
+      "ndcgAt5": 0.7831409636200565,
+      "ndcgAt10": 0.8026012944436872,
+      "passageRecallAt1": 0.6585365853658537,
+      "passageRecallAt3": 0.8292682926829268,
+      "passageRecallAt5": 0.926829268292683,
+      "passageMrr": 0.7637953284294748,
+      "medianLatencyMs": 10.835962999997719,
+      "p95LatencyMs": 33.9519990000008,
+      "latencyMs": {
+        "samples": 123,
+        "minMs": 3.857,
+        "medianMs": 10.836,
+        "meanMs": 15.022,
+        "p95Ms": 33.952,
+        "p99Ms": 56.688,
+        "maxMs": 65.695
+      }
+    },
+    "alwaysFullHybridE": {
+      "escalationRate": 1,
+      "count": 123,
+      "recallAt1": 0.6260162601626016,
+      "recallAt3": 0.7804878048780488,
+      "recallAt5": 0.8780487804878049,
+      "recallAt10": 0.967479674796748,
+      "precisionAt1": 0.6829268292682927,
+      "precisionAt3": 0.28997289972899704,
+      "precisionAt5": 0.1999999999999996,
+      "mrr": 0.7787875854949026,
+      "ndcgAt5": 0.7787168017082137,
+      "ndcgAt10": 0.8104719948518349,
+      "passageRecallAt1": 0.6829268292682927,
+      "passageRecallAt3": 0.8292682926829268,
+      "passageRecallAt5": 0.9186991869918699,
+      "passageMrr": 0.7787875854949026,
+      "medianLatencyMs": 0.0406379999985802,
+      "p95LatencyMs": 0.06469500000093831,
+      "latencyMs": {
+        "samples": 123,
+        "minMs": 0.022,
+        "medianMs": 0.041,
+        "meanMs": 0.044,
+        "p95Ms": 0.065,
+        "p99Ms": 0.089,
+        "maxMs": 0.114
+      }
+    },
+    "adaptivePolicies": [
+      {
+        "policy": "conservative_high_escalate",
+        "scoreMin": 35,
+        "marginMin": 0.25,
+        "escalationRate": 0.6585,
+        "escalatedCount": 81,
+        "totalQueries": 123,
+        "recallAt1": 0.6301,
+        "recallAt5": 0.878,
+        "mrr": 0.7842,
+        "ndcgAt5": 0.7812,
+        "latencyMs": {
+          "samples": 123,
+          "minMs": 3.857,
+          "medianMs": 10.836,
+          "meanMs": 15.053,
+          "p95Ms": 34.016,
+          "p99Ms": 56.752,
+          "maxMs": 65.777
+        }
+      },
+      {
+        "policy": "balanced_adaptive",
+        "scoreMin": 22,
+        "marginMin": 0.15,
+        "escalationRate": 0.5203,
+        "escalatedCount": 64,
+        "totalQueries": 123,
+        "recallAt1": 0.6179,
+        "recallAt5": 0.878,
+        "mrr": 0.7713,
+        "ndcgAt5": 0.7728,
+        "latencyMs": {
+          "samples": 123,
+          "minMs": 3.857,
+          "medianMs": 10.836,
+          "meanMs": 15.047,
+          "p95Ms": 34.016,
+          "p99Ms": 56.752,
+          "maxMs": 65.777
+        }
+      },
+      {
+        "policy": "frugal_low_escalate",
+        "scoreMin": 12,
+        "marginMin": 0.08,
+        "escalationRate": 0.439,
+        "escalatedCount": 54,
+        "totalQueries": 123,
+        "recallAt1": 0.626,
+        "recallAt5": 0.878,
+        "mrr": 0.7733,
+        "ndcgAt5": 0.7741,
+        "latencyMs": {
+          "samples": 123,
+          "minMs": 3.857,
+          "medianMs": 10.836,
+          "meanMs": 15.043,
+          "p95Ms": 34.016,
+          "p99Ms": 56.688,
+          "maxMs": 65.777
+        }
+      }
+    ]
+  }
+}

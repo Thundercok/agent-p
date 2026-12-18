@@ -130,6 +130,17 @@ export interface PageNote {
   updatedAt: number;
 }
 
+export interface SavedSnip {
+  id: string;
+  page: number;
+  label: string;
+  dataUrl: string;
+  width: number;
+  height: number;
+  pinned?: boolean;
+  createdAt: number;
+}
+
 export interface StoredPdfMeta {
   id: string;
   fileName: string;
@@ -142,6 +153,7 @@ export interface StoredPdfMeta {
   pinnedPages: number[];
   highlights?: SavedHighlight[];
   notes?: PageNote[];
+  snips?: SavedSnip[];
   openedAt: number;
   sourceUrl?: string;
   /** Page rotation in degrees (0, 90, 180, 270). */
@@ -226,6 +238,8 @@ export interface ReasoningHop {
   section?: string;
 }
 
+export type ConfidenceBand = "high" | "medium" | "low";
+
 export interface ExtractiveAnswer {
   intent: QueryIntent;
   citations: ExtractiveCitation[];
@@ -245,6 +259,10 @@ export interface ExtractiveAnswer {
     sideB: ComparisonSide;
     jointPage?: number;
   };
+  /** Calibrated evidence confidence in [0, 1]. */
+  confidence?: number;
+  /** Reader-facing calibrated confidence band ("high" | "medium" | "low"). */
+  confidenceBand?: ConfidenceBand;
 }
 
 export interface RelatedPageItem {
@@ -291,6 +309,13 @@ export interface QuizCard {
   kind: "definition" | "concept" | "mechanism";
 }
 
+export interface ClosestPageHint {
+  page: number;
+  section?: string;
+  snippet?: string;
+  highlight?: string;
+}
+
 export interface MicroBrief {
   kind: "page" | "selection" | "followup";
   headline: string;
@@ -314,6 +339,12 @@ export interface MicroBrief {
   referencedLabel?: string;
   /** True when the document does not contain reliable evidence to answer the question. */
   insufficientEvidence?: boolean;
+  /** Nearest candidate pages to inspect when insufficientEvidence is true. */
+  closestPages?: ClosestPageHint[];
+  /** Calibrated evidence confidence in [0, 1]. */
+  confidence?: number;
+  /** Reader-facing calibrated confidence band ("high" | "medium" | "low"). */
+  confidenceBand?: ConfidenceBand;
 }
 
 

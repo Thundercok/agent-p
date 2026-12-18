@@ -338,7 +338,12 @@ export class PageProfile {
   private _wordFreqs?: Map<string, number>;
   private _landmarks?: DocumentLandmark[];
   private _definedConcepts?: DefinedConceptEntry[];
+  private _stemStatsTok?: (text: string) => string[];
   private _stemStats?: { freqs: Map<string, number>; docLen: number };
+  private _stemStatsExtra?: Map<
+    (text: string) => string[],
+    { freqs: Map<string, number>; docLen: number }
+  >;
 
   constructor(page: IndexedPage) {
     this.page = page;
@@ -502,16 +507,27 @@ export class PageProfile {
   }
 
   getStemStats(stemTokenizer: (text: string) => string[]): { freqs: Map<string, number>; docLen: number } {
-    if (!this._stemStats) {
-      const toks = this.page.text.length > 0 ? stemTokenizer(this.page.text) : [];
-      const freqs = new Map<string, number>();
-      for (let i = 0; i < toks.length; i++) {
-        const tok = toks[i];
-        freqs.set(tok, (freqs.get(tok) || 0) + 1);
-      }
-      this._stemStats = { freqs, docLen: toks.length };
+    if (this._stemStats && this._stemStatsTok === stemTokenizer) {
+      return this._stemStats;
     }
-    return this._stemStats;
+    const extraHit = this._stemStatsExtra?.get(stemTokenizer);
+    if (extraHit) return extraHit;
+
+    const toks = this.page.text.length > 0 ? stemTokenizer(this.page.text) : [];
+    const freqs = new Map<string, number>();
+    for (let i = 0; i < toks.length; i++) {
+      const tok = toks[i];
+      freqs.set(tok, (freqs.get(tok) || 0) + 1);
+    }
+    const stats = { freqs, docLen: toks.length };
+    if (!this._stemStats) {
+      this._stemStatsTok = stemTokenizer;
+      this._stemStats = stats;
+    } else {
+      if (!this._stemStatsExtra) this._stemStatsExtra = new Map();
+      this._stemStatsExtra.set(stemTokenizer, stats);
+    }
+    return stats;
   }
 }
 
@@ -541,6 +557,7 @@ export interface IncrementalBm25Index {
 interface Bm25Bucket extends IncrementalBm25Index {
   slots: (IndexedPage | undefined)[];
   totalDocLen: number;
+  tokenizer: (text: string) => string[];
 }
 
 const MAX_BOOK_BUCKETS = 4;
@@ -548,7 +565,8 @@ const bm25Buckets: Bm25Bucket[] = [];
 
 function findMatchingBucket<T extends { slots: (IndexedPage | undefined)[] }>(
   buckets: T[],
-  pages: IndexedPage[]
+  pages: IndexedPage[],
+  predicate?: (cand: T) => boolean
 ): T | null {
   const len = pages.length;
   if (len === 0) return null;
@@ -563,6 +581,7 @@ function findMatchingBucket<T extends { slots: (IndexedPage | undefined)[] }>(
   for (let b = 0; b < buckets.length; b++) {
     const cand = buckets[b];
     if (cand.slots.length !== len) continue;
+    if (predicate && !predicate(cand)) continue;
     if (anchorIdx === -1) {
       if (cand.slots[0] === pages[0]) return cand;
     } else if (cand.slots[anchorIdx] === pages[anchorIdx]) {
@@ -592,10 +611,15 @@ export function getIncrementalBm25(
   pages: IndexedPage[],
   stemTokenizer: (text: string) => string[]
 ): IncrementalBm25Index {
-  let bucket = findMatchingBucket(bm25Buckets, pages);
+  let bucket = findMatchingBucket(
+    bm25Buckets,
+    pages,
+    (cand) => cand.tokenizer === stemTokenizer
+  );
   if (!bucket) {
     bucket = {
       slots: new Array<IndexedPage | undefined>(pages.length),
+      tokenizer: stemTokenizer,
       nonEmptyCount: 0,
       N: 1,
       avgDocLen: 1,

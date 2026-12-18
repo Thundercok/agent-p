@@ -6,10 +6,15 @@ import { indexPagesProgressively } from "./pageIndexer";
 import { joinPageLines } from "./pageText";
 import { openWithPassword, type AskPdfPassword, type PasswordTask } from "./pdfPassword";
 import { foldText } from "./documentCorpus";
-import { extractTablesFromSpans, type RawSpanGeometry } from "./tableExtractor";
+import { extractTablesFromSpans } from "./tableExtractor";
 import { computePageSignals, buildIndexedPageFromRawText } from "./pageSignals";
+import {
+  reconstructLinesWithColumnOrder,
+  type RawTextItem,
+  type ReconstructedLine,
+} from "./pdfColumnLayout";
 
-export { buildIndexedPageFromRawText };
+export { buildIndexedPageFromRawText, reconstructLinesWithColumnOrder, type RawTextItem, type ReconstructedLine };
 
 type PdfjsModule = typeof import("pdfjs-dist");
 let pdfjsPromise: Promise<PdfjsModule> | null = null;
@@ -118,19 +123,7 @@ export async function extractPdfPageLabels(pdf: PDFDocumentProxy): Promise<strin
   }
 }
 
-interface RawTextItem {
-  str?: string;
-  hasEOL?: boolean;
-  transform?: number[];
-  fontName?: string;
-  width?: number;
-}
-
-interface ReconstructedLine {
-  text: string;
-  fontSize: number;
-  y: number;
-}
+// Line reconstruction & two-column reading order de-interleaving live in ./pdfColumnLayout.ts
 
 function normalizeAscii(s: string): string {
   return foldText(s);
@@ -144,85 +137,7 @@ export async function extractIndexedPage(
   const content = await page.getTextContent();
   const items = content.items as RawTextItem[];
 
-  const lines: ReconstructedLine[] = [];
-  const fontSizes: number[] = [];
-  const rawSpans: RawSpanGeometry[] = [];
-
-  let currentText = "";
-  let currentY: number | null = null;
-  let currentMaxFont = 0;
-  // Where the previous piece of horizontal text ended, to tell a word split across two pieces
-  // (a font change mid-word) from two words. pdf.js already emits a " " item for a real gap.
-  let prevEndX: number | null = null;
-
-  const flushLine = () => {
-    const clean = currentText.replace(/[ \t]{2,}/g, " ").trim();
-    if (clean) {
-      lines.push({
-        text: clean,
-        fontSize: currentMaxFont || 10,
-        y: currentY ?? 0,
-      });
-    }
-    currentText = "";
-    currentMaxFont = 0;
-  };
-
-  for (const item of items) {
-    if (typeof item.str !== "string") continue;
-    const tr = Array.isArray(item.transform) ? item.transform : null;
-    const fontSize = tr ? Math.hypot(tr[0] || 0, tr[1] || 0) || Math.abs(tr[3] || 0) : 10;
-    const y = tr ? Math.round(tr[5] || 0) : null;
-
-    if (item.str.trim().length > 0 && fontSize > 3) {
-      fontSizes.push(Math.round(fontSize * 10) / 10);
-    }
-
-    if (currentY !== null && y !== null && Math.abs(y - currentY) > 4) {
-      flushLine();
-      prevEndX = null;
-    }
-
-    const horizontal = tr !== null && Math.abs(tr[1] || 0) < 1e-6 && Math.abs(tr[2] || 0) < 1e-6;
-    const x = horizontal ? tr![4] || 0 : null;
-    if (horizontal && x !== null && y !== null && item.str.trim().length > 0) {
-      rawSpans.push({
-        str: item.str,
-        x,
-        y: tr![5] || y,
-        width: typeof item.width === "number" ? item.width : 0,
-        height: fontSize,
-        fontSize,
-      });
-    }
-    const touchesPrevious =
-      x !== null && prevEndX !== null && Math.abs(x - prevEndX) <= Math.max(0.5, fontSize * 0.12);
-
-    if (
-      currentText &&
-      item.str &&
-      !currentText.endsWith(" ") &&
-      !item.str.startsWith(" ") &&
-      !touchesPrevious
-    ) {
-      currentText += " " + item.str;
-    } else {
-      currentText += item.str;
-    }
-    prevEndX = x !== null && typeof item.width === "number" && item.width > 0 ? x + item.width : null;
-    if (fontSize > currentMaxFont && item.str.trim()) {
-      currentMaxFont = fontSize;
-    }
-
-    if (item.hasEOL) {
-      flushLine();
-      prevEndX = null;
-      currentY = null;
-    } else if (y !== null) {
-      currentY = y;
-    }
-  }
-  flushLine();
+  const { lines, rawSpans, fontSizes } = reconstructLinesWithColumnOrder(items);
 
   // Median body font size for accurate heading detection
   let medianFont = 10;

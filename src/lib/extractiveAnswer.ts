@@ -1,5 +1,6 @@
 import type {
   ComparisonSide,
+  ConfidenceBand,
   ExtractiveAnswer,
   ExtractiveCitation,
   IndexedPage,
@@ -238,11 +239,22 @@ function sentenceOverlapRatio(a: string, b: string): number {
 }
 
 function makeHighlightAnchor(sentence: string): string {
+  // Keep up to 24 words so spanMatch.ts can highlight the entire exact cited sentence
+  // (using contiguous matching for <=14 words and head+tail edge matching for longer sentences).
   return sentence
     .replace(/^["“'(\[]+/, "")
+    .replace(/…+$/, "")
+    .replace(/\s+/g, " ")
+    .trim()
     .split(/\s+/)
-    .slice(0, 7)
+    .slice(0, 24)
     .join(" ");
+}
+
+function bandForConfidence(conf: number): ConfidenceBand {
+  if (conf >= 0.72) return "high";
+  if (conf >= 0.48) return "medium";
+  return "low";
 }
 
 function scoreSentenceForIntent(
@@ -429,12 +441,15 @@ export function buildExtractiveAnswer(
 
   const candidates: ScoredSent[] = [];
   const topMatches = matches.slice(0, 4);
+  const topPageMatchScore = topMatches[0]?.score || 1;
 
   topMatches.forEach((m, rank) => {
     const pageObj = pageByNum.get(m.page);
     if (!pageObj || !pageObj.text.trim()) return;
     const section = m.section || sectionTitleForPage(m.page, outline, pageObj) || undefined;
     const sentences = getPageProfile(pageObj).sentences;
+    const pageScoreRatio = Math.max(0, Math.min(1, m.score / topPageMatchScore));
+    const pageWeight = 0.62 + 0.38 * pageScoreRatio;
 
     for (const rawSent of sentences) {
       let sent = rawSent;
@@ -456,7 +471,8 @@ export function buildExtractiveAnswer(
       }
       if (sent.length < 18) continue;
       const semBonus = semanticScore ? Math.max(0, semanticScore(sent)) * 12 : 0;
-      const sc = scoreSentenceForIntent(sent, terms, intent, rank, semBonus);
+      const rawSc = scoreSentenceForIntent(sent, terms, intent, rank, semBonus);
+      const sc = rawSc * pageWeight;
       if (sc < 4) continue;
       candidates.push({
         page: m.page,
@@ -468,10 +484,11 @@ export function buildExtractiveAnswer(
     }
   });
 
-  // Sort & pick up to 3 diverse sentences via MMR (preferring multi-page synthesis when relevant)
+  // Sort & pick up to 3 diverse sentences via MMR, keeping cross-page citations tight
   candidates.sort((a, b) => b.score - a.score || a.page - b.page);
   const chosen: ExtractiveCitation[] = [];
   const pageUsage = new Map<number, number>();
+  const primaryPage = candidates[0]?.page;
 
   for (const cand of candidates) {
     if (chosen.length >= 3) break;
@@ -483,9 +500,16 @@ export function buildExtractiveAnswer(
     const used = pageUsage.get(cand.page) || 0;
     if (used >= 2) continue;
 
-    // Require strong relevance for 2nd and 3rd citations
-    if (chosen.length > 0 && cand.score < candidates[0].score * 0.45) {
-      continue;
+    // Tighter admission for secondary citations on different pages to avoid over-citing tangential pages
+    if (chosen.length > 0) {
+      const samePage = cand.page === primaryPage;
+      const ratio = samePage ? 0.50 : intent === "comparison" ? 0.58 : 0.72;
+      if (cand.score < candidates[0].score * ratio) {
+        continue;
+      }
+      if (!samePage && pageUsage.size >= 2 && intent !== "comparison") {
+        continue;
+      }
     }
 
     pageUsage.set(cand.page, used + 1);
@@ -608,6 +632,26 @@ export function buildExtractiveAnswer(
   ) {
     return null;
   }
+  // Compute calibrated confidence score from evidence coverage, top score strength, and margin
+  const topCandScore = candidates[0]?.score ?? 0;
+  const otherPageCand = candidates.find((c) => c.page !== primaryPage);
+  const scoreMargin =
+    topCandScore > 0 && otherPageCand
+      ? Math.max(0, (topCandScore - otherPageCand.score) / topCandScore)
+      : topCandScore > 0
+      ? 0.65
+      : 0;
+  const citedFold = fold(chosen.map((c) => c.sentence).join(" "));
+  const coveredTerms =
+    terms.length > 0 ? terms.filter((term) => citedFold.includes(term)).length / terms.length : 0.7;
+  const rawConf =
+    0.36 * coveredTerms +
+    0.30 * (1 - Math.exp(-topCandScore / 18)) +
+    (finalDirectFact ? 0.16 : matchedTables.length > 0 || comparison ? 0.10 : 0) +
+    0.10 * scoreMargin;
+  const confidence = Math.round(Math.max(0.18, Math.min(0.94, rawConf)) * 1000) / 1000;
+  const confidenceBand = bandForConfidence(confidence);
+
   return {
     intent,
     citations: chosen,
@@ -616,5 +660,7 @@ export function buildExtractiveAnswer(
     ...(reasoningChain ? { reasoningChain } : {}),
     ...(aliasRes.resolvedAliases.length > 0 ? { resolvedAliases: aliasRes.resolvedAliases } : {}),
     comparison,
+    confidence,
+    confidenceBand,
   };
 }
