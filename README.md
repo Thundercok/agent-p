@@ -1,6 +1,6 @@
 # PDF Reader — Describe to Flip
 
-A minimal, fast web PDF reader built by **Huynh Nhat Huy**, powered by on-device small language models running right in your browser — zero API keys, zero cloud costs.
+A minimal, fast web PDF reader powered by small language models running in the browser — no API keys or cloud inference required.
 
 ## What it does
 
