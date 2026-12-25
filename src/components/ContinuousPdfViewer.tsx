@@ -14,7 +14,14 @@ import { loadPdfjs, resolveDestPage } from "../lib/pdfEngine";
 import { findAllHighlightSpans, findHighlightSpans, normalizeForMatch, type SpanRange } from "../lib/spanMatch";
 import { ZOOM_MIN } from "../lib/zoom";
 import { effectiveRotation, shouldScrollToMatch } from "../lib/viewerLayout";
-import { SELECTION_MAX_CHARS, clampBarX, pinchStep, selectionVerdict, shouldApplyFit } from "../lib/touchUi";
+import { SELECTION_MAX_CHARS, clampBarX, pinchStep, selectionVerdict, shouldApplyFit, isPanPress, movedFrom } from "../lib/touchUi";
+import {
+  buildPageLayoutFromTextContent,
+  createPdfSelection,
+  type PdfSelectionController,
+  type RegisteredPageHandle,
+} from "textglide";
+import "textglide/styles.css";
 import {
   cropCanvasRegionToDataUrl,
   isValidSnipRect,
@@ -91,6 +98,7 @@ type PdfLinkBox =
     };
 
 interface PdfPageSlotProps {
+  registerTextPage: (handle: RegisteredPageHandle) => () => void;
   pdfProxy: PDFDocumentProxy;
   pageNumber: number;
   zoom: number;
@@ -388,6 +396,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
     registerNode,
     onInternalLinkJump,
     onCaptureSnip,
+    registerTextPage,
   }) => {
     useLang();
     const slotRef = useRef<HTMLDivElement | null>(null);
@@ -489,6 +498,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
       let cancelled = false;
       let renderTask: RenderTask | null = null;
       let textLayerInstance: TextLayer | null = null;
+      let unregisterTextPage: (() => void) | null = null;
       // React clears canvasRef before this effect's cleanup when the canvas unmounts, so keep it here.
       const canvasEl = canvasRef.current;
 
@@ -555,6 +565,17 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
           });
           await textLayerInstance.render();
           if (cancelled) return;
+          if (slotRef.current) {
+            unregisterTextPage = registerTextPage({
+              page: pageNumber,
+              pageElement: slotRef.current,
+              textLayer: textContainer,
+              canvas,
+              items: textContent.items as RegisteredPageHandle["items"],
+              styles: textContent.styles as RegisteredPageHandle["styles"],
+              textDivs: textLayerInstance.textDivs,
+            });
+          }
 
           applyAllHighlights(
             textContainer,
@@ -647,6 +668,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
 
       return () => {
         cancelled = true;
+        unregisterTextPage?.();
         if (renderTask) {
           try {
             renderTask.cancel();
@@ -668,7 +690,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
           canvasEl.height = 0;
         }
       };
-    }, [inView, pdfProxy, pageNumber, zoom, rotation, renderAttempt]);
+    }, [inView, pdfProxy, pageNumber, zoom, rotation, renderAttempt, registerTextPage]);
 
     // Zero-flash highlight update when search match, highlightSeq, OR saved highlights change
     useEffect(() => {
@@ -774,6 +796,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
             )}
             {snipMode && (
               <div
+                data-selection-ui
                 onPointerDown={(e) => {
                   if (e.button !== 0 || !slotRef.current) return;
                   e.preventDefault();
@@ -933,6 +956,53 @@ export const ContinuousPdfViewer = forwardRef<
       placeBelow: boolean;
     } | null>(null);
     const [isPanning, setIsPanning] = useState(false);
+
+    // textglide picks text by position on the page, so a drag into a margin or gutter stays in its column.
+    const textSelectionRef = useRef<PdfSelectionController | null>(null);
+    const onTextSelectedRef = useRef<() => void>(() => undefined);
+    const rotationRef = useRef(rotation);
+    rotationRef.current = rotation;
+    const registerTextPage = useCallback(
+      (handle: RegisteredPageHandle) => textSelectionRef.current?.registerPage(handle) ?? (() => undefined),
+      []
+    );
+    const readTextSelection = useCallback(() => {
+      const picked = textSelectionRef.current?.getSelection();
+      return picked ? { text: cleanPdfSelectionText(picked.text), page: picked.start.page } : null;
+    }, []);
+    const clearTextSelection = useCallback(() => {
+      textSelectionRef.current?.clear();
+      window.getSelection()?.removeAllRanges();
+    }, []);
+
+    useEffect(() => {
+      const scroller = containerRef.current;
+      if (!scroller) return;
+      const controller = createPdfSelection({
+        scroller,
+        pageCount: pdfProxy.numPages,
+        shouldIgnoreTarget: (target) =>
+          target instanceof Element && target.closest("[data-selection-ui]") !== null,
+        async loadPageLayout(pageNumber) {
+          try {
+            const page = await pdfProxy.getPage(pageNumber);
+            const viewport = page.getViewport({
+              scale: 1,
+              rotation: effectiveRotation(page.rotate, rotationRef.current),
+            });
+            return buildPageLayoutFromTextContent(pageNumber, (await page.getTextContent()) as never, viewport);
+          } catch {
+            return null; // The document was closed while a selection still wanted this page.
+          }
+        },
+        onComplete: () => onTextSelectedRef.current(),
+      });
+      textSelectionRef.current = controller;
+      return () => {
+        textSelectionRef.current = null;
+        controller.destroy();
+      };
+    }, [pdfProxy]);
 
     // Group saved highlights by page & index by id for O(1) click lookup
     const { highlightsByPage, highlightsById } = useMemo(() => {
@@ -1124,26 +1194,15 @@ export const ContinuousPdfViewer = forwardRef<
     const highlightCurrentSelection = useCallback(
       (color: HighlightColor = preferredHighlightColor): boolean => {
         if (!onAddHighlight) return false;
-        const scroller = containerRef.current;
-        const sel = window.getSelection();
-        if (!scroller || !sel || sel.isCollapsed) return false;
-        const anchorNode = sel.anchorNode;
-        if (!anchorNode || !scroller.contains(anchorNode)) return false;
-        const text = cleanPdfSelectionText(sel.toString());
+        const picked = readTextSelection();
         // Same limits as the selection bar: the H shortcut must not save a 5,000-character highlight.
-        if (selectionVerdict(text) !== "ok") return false;
-        const anchorEl =
-          anchorNode.nodeType === Node.ELEMENT_NODE
-            ? (anchorNode as HTMLElement)
-            : anchorNode.parentElement;
-        const pageHost = anchorEl?.closest("[data-page-number]") as HTMLElement | null;
-        const pageNum = pageHost ? parseInt(pageHost.dataset.pageNumber || "1", 10) : visiblePageRef.current;
+        if (!picked || selectionVerdict(picked.text) !== "ok") return false;
         setSelectionBar(null);
-        sel.removeAllRanges();
-        onAddHighlight(pageNum, text, color);
+        clearTextSelection();
+        onAddHighlight(picked.page, picked.text, color);
         return true;
       },
-      [onAddHighlight, preferredHighlightColor]
+      [onAddHighlight, preferredHighlightColor, readTextSelection, clearTextSelection]
     );
 
     useImperativeHandle(
@@ -1294,10 +1353,9 @@ export const ContinuousPdfViewer = forwardRef<
       let startLeft = 0;
       let startTop = 0;
 
-      const onMouseDown = (e: MouseEvent) => {
-        const isMiddle = e.button === 1;
-        const isAltLeft = e.button === 0 && e.altKey;
-        if (!isMiddle && !isAltLeft) return;
+      // Capture phase, so a cancelled Alt press never reaches textglide's own pointerdown.
+      const onPointerDown = (e: PointerEvent) => {
+        if (e.pointerType === "touch" || !isPanPress(e)) return;
         e.preventDefault();
         panActive = true;
         setIsPanning(true);
@@ -1307,7 +1365,7 @@ export const ContinuousPdfViewer = forwardRef<
         startTop = scroller.scrollTop;
       };
 
-      const onMouseMove = (e: MouseEvent) => {
+      const onPointerMove = (e: PointerEvent) => {
         if (!panActive) return;
         scroller.scrollLeft = startLeft - (e.clientX - startX);
         scroller.scrollTop = startTop - (e.clientY - startY);
@@ -1319,13 +1377,15 @@ export const ContinuousPdfViewer = forwardRef<
         setIsPanning(false);
       };
 
-      scroller.addEventListener("mousedown", onMouseDown);
-      window.addEventListener("mousemove", onMouseMove);
-      window.addEventListener("mouseup", stopPan);
+      scroller.addEventListener("pointerdown", onPointerDown, true);
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", stopPan);
+      window.addEventListener("pointercancel", stopPan);
       return () => {
-        scroller.removeEventListener("mousedown", onMouseDown);
-        window.removeEventListener("mousemove", onMouseMove);
-        window.removeEventListener("mouseup", stopPan);
+        scroller.removeEventListener("pointerdown", onPointerDown, true);
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", stopPan);
+        window.removeEventListener("pointercancel", stopPan);
       };
     }, []);
 
@@ -1336,24 +1396,22 @@ export const ContinuousPdfViewer = forwardRef<
 
       let lastPointerType = "mouse";
       let selectionTimer: ReturnType<typeof setTimeout> | null = null;
+      let openedAt = { left: 0, top: 0 };
+      const markOpened = () => {
+        openedAt = { left: scroller.scrollLeft, top: scroller.scrollTop };
+      };
 
       const showBarForSelection = (fromTouch: boolean): boolean => {
         const sel = window.getSelection();
-        if (!sel || sel.isCollapsed) return false;
+        const picked = readTextSelection();
+        if (!sel || !picked) return false;
         setClickedHighlight(null);
-        const text = cleanPdfSelectionText(sel.toString());
+        const { text, page: pageNum } = picked;
         const verdict = selectionVerdict(text);
-        const anchorNode = sel.anchorNode;
-        if (verdict === "tooShort" || !anchorNode || !scroller.contains(anchorNode)) {
+        if (verdict === "tooShort") {
           setSelectionBar(null);
           return true;
         }
-        const anchorEl =
-          anchorNode.nodeType === Node.ELEMENT_NODE
-            ? (anchorNode as HTMLElement)
-            : anchorNode.parentElement;
-        const pageHost = anchorEl?.closest("[data-page-number]") as HTMLElement | null;
-        const pageNum = pageHost ? parseInt(pageHost.dataset.pageNumber || "1", 10) : 1;
 
         try {
           const rect = sel.getRangeAt(0).getBoundingClientRect();
@@ -1366,6 +1424,7 @@ export const ContinuousPdfViewer = forwardRef<
           // On touch screens the system copy/select menu sits above the selection, so go below it.
           const placeBelow = fromTouch || rect.top < 110;
           const y = placeBelow ? Math.min(window.innerHeight - 56, rect.bottom + (fromTouch ? 16 : 10)) : rect.top - 10;
+          markOpened();
           setSelectionBar({ text, page: pageNum, x, y, placeBelow, tooLong: verdict === "tooLong" });
         } catch {
           setSelectionBar(null);
@@ -1377,45 +1436,34 @@ export const ContinuousPdfViewer = forwardRef<
         lastPointerType = e.pointerType || "mouse";
       };
 
-      const handleMouseUp = (e: MouseEvent) => {
-        if (lastPointerType !== "mouse") return;
-        if (showBarForSelection(false)) return;
-
-        // Collapsed click: check if user clicked directly on an existing persistent highlight
+      // A finished mouse drag, or a plain press that cleared the selection. Touch and pen select without
+      // a finished drag, so they follow the selection itself below.
+      onTextSelectedRef.current = () => {
+        if (lastPointerType !== "mouse" || showBarForSelection(false)) return;
         setSelectionBar(null);
-        const target = e.target as HTMLElement | null;
-        const hlSpan = target?.closest?.("[data-hl-id]") as HTMLElement | null;
-        if (hlSpan && hlSpan.dataset.hlId) {
-          const hl = highlightsByIdRef.current.get(hlSpan.dataset.hlId);
-          if (hl) {
-            const rect = hlSpan.getBoundingClientRect();
-            const x = clampBarX(rect.left + rect.width / 2, Math.min(260, window.innerWidth - 16), window.innerWidth);
-            const placeBelow = rect.top < 110;
-            const y = placeBelow ? rect.bottom + 8 : rect.top - 8;
-            setClickedHighlight({ hl, x, y, placeBelow });
-            return;
-          }
-        }
         setClickedHighlight(null);
       };
 
-      // Touch and pen: a long press selects text without any mouseup, so follow the selection
-      // itself and show the bar once the handles stop moving.
-      const handleTouchTap = (e: Event) => {
-        if (lastPointerType === "mouse") return;
-        const sel = window.getSelection();
-        if (sel && !sel.isCollapsed) return;
+      const handleClick = (e: Event) => {
         const target = e.target as HTMLElement | null;
+        if (target?.closest?.("[data-selection-ui]") || readTextSelection()) return;
+        const fromTouch = lastPointerType !== "mouse";
         const hlSpan = target?.closest?.("[data-hl-id]") as HTMLElement | null;
-        if (!hlSpan?.dataset.hlId) return;
-        const hl = highlightsByIdRef.current.get(hlSpan.dataset.hlId);
-        if (!hl) return;
+        const hl = hlSpan?.dataset.hlId ? highlightsByIdRef.current.get(hlSpan.dataset.hlId) : undefined;
+        if (!hlSpan || !hl) {
+          if (!fromTouch) setClickedHighlight(null);
+          return;
+        }
         const rect = hlSpan.getBoundingClientRect();
         const x = clampBarX(rect.left + rect.width / 2, Math.min(260, window.innerWidth - 16), window.innerWidth);
-        setClickedHighlight({ hl, x, y: rect.bottom + 8, placeBelow: true });
+        const placeBelow = fromTouch || rect.top < 110;
+        markOpened();
+        setClickedHighlight({ hl, x, y: placeBelow ? rect.bottom + 8 : rect.top - 8, placeBelow });
       };
 
       const clearPopovers = () => {
+        // The last step of a drag's own auto-scroll is reported after the release that opened the bar.
+        if (!movedFrom(openedAt, scroller)) return;
         setSelectionBar(null);
         setClickedHighlight(null);
       };
@@ -1436,16 +1484,14 @@ export const ContinuousPdfViewer = forwardRef<
       };
 
       scroller.addEventListener("pointerdown", handlePointerDown);
-      scroller.addEventListener("mouseup", handleMouseUp);
-      scroller.addEventListener("click", handleTouchTap);
+      scroller.addEventListener("click", handleClick);
       scroller.addEventListener("scroll", clearPopovers, { passive: true });
       document.addEventListener("selectionchange", handleSelectionChange);
 
       return () => {
         if (selectionTimer) clearTimeout(selectionTimer);
         scroller.removeEventListener("pointerdown", handlePointerDown);
-        scroller.removeEventListener("click", handleTouchTap);
-        scroller.removeEventListener("mouseup", handleMouseUp);
+        scroller.removeEventListener("click", handleClick);
         scroller.removeEventListener("scroll", clearPopovers);
         document.removeEventListener("selectionchange", handleSelectionChange);
       };
@@ -1588,6 +1634,7 @@ export const ContinuousPdfViewer = forwardRef<
                     registerNode={registerNode}
                     onInternalLinkJump={onInternalLinkJump}
                     onCaptureSnip={onCaptureSnip}
+                    registerTextPage={registerTextPage}
                   />
                 );
               })}
@@ -1598,6 +1645,7 @@ export const ContinuousPdfViewer = forwardRef<
         {/* Floating Selection Bar: Highlight (4 colors) · Note · Copy · Explain · Where defined? */}
         {selectionBar && (
           <div
+            data-selection-ui
             ref={selectionBarRef}
             style={{ left: selectionBar.x, top: selectionBar.y }}
             onMouseDown={(e) => e.preventDefault()}
@@ -1623,7 +1671,7 @@ export const ContinuousPdfViewer = forwardRef<
                       onClick={() => {
                         const { page, text } = selectionBar;
                         setSelectionBar(null);
-                        window.getSelection()?.removeAllRanges();
+                        clearTextSelection();
                         onAddHighlight(page, text, sw.color);
                       }}
                       className={`h-6 w-6 sm:h-4 sm:w-4 rounded-full ${sw.bg} transition-transform hover:scale-125 ${
@@ -1643,7 +1691,7 @@ export const ContinuousPdfViewer = forwardRef<
                   onClick={() => {
                     const { page, text } = selectionBar;
                     setSelectionBar(null);
-                    window.getSelection()?.removeAllRanges();
+                    clearTextSelection();
                     onAddNoteFromSelection(page, text);
                   }}
                   className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
@@ -1663,7 +1711,7 @@ export const ContinuousPdfViewer = forwardRef<
                   .then(() => onCopiedText?.())
                   .catch(() => undefined);
                 setSelectionBar(null);
-                window.getSelection()?.removeAllRanges();
+                clearTextSelection();
               }}
               className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
             >
@@ -1678,7 +1726,7 @@ export const ContinuousPdfViewer = forwardRef<
                   onClick={() => {
                     const { text } = selectionBar;
                     setSelectionBar(null);
-                    window.getSelection()?.removeAllRanges();
+                    clearTextSelection();
                     onSearchSelection(text);
                   }}
                   className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
@@ -1696,7 +1744,7 @@ export const ContinuousPdfViewer = forwardRef<
                   onClick={() => {
                     const { page, text } = selectionBar;
                     setSelectionBar(null);
-                    window.getSelection()?.removeAllRanges();
+                    clearTextSelection();
                     onExplainSelection(page, text);
                   }}
                   className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
@@ -1714,7 +1762,7 @@ export const ContinuousPdfViewer = forwardRef<
                   onClick={() => {
                     const { page, text } = selectionBar;
                     setSelectionBar(null);
-                    window.getSelection()?.removeAllRanges();
+                    clearTextSelection();
                     onFindDefinition(page, text);
                   }}
                   className="rounded-md px-2.5 py-2 text-[11px] font-medium sm:px-2 sm:py-1 whitespace-nowrap transition-colors hover:bg-white/15"
@@ -1729,6 +1777,7 @@ export const ContinuousPdfViewer = forwardRef<
         {/* Direct On-Page Highlight Popover (shows attached note + recolor, note, explain, copy, remove) */}
         {clickedHighlight && !selectionBar && (
           <div
+            data-selection-ui
             style={{ left: clickedHighlight.x, top: clickedHighlight.y }}
             onMouseDown={(e) => e.preventDefault()}
             className={`fixed z-40 flex max-w-[min(320px,calc(100vw-16px))] -translate-x-1/2 flex-col rounded-lg border border-[#262626] bg-[#171717] text-xs text-white shadow-xl dark:border-[#404040] dark:bg-[#242424] ${

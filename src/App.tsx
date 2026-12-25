@@ -2673,7 +2673,9 @@ export default function App() {
         }
       }
 
-      if (!shouldHandleReaderShortcut(target, { dialogOpen }) || !pdfProxy) return;
+      // Shift + arrows that just grew the text selection must not turn the page as well.
+      const alreadyHandled = e.shiftKey && e.defaultPrevented;
+      if (!shouldHandleReaderShortcut(target, { dialogOpen, alreadyHandled }) || !pdfProxy) return;
 
       // Alt+arrows stay inside the reader even with no history, so they never leave the app.
       if (e.altKey && e.key === "ArrowLeft") {

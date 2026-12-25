@@ -39,3 +39,16 @@ export function pinchStep(baseDistance: number, currentDistance: number, thresho
 export function shouldApplyFit(current: number, fitted: number, epsilon = 0.02): boolean {
   return Number.isFinite(fitted) && fitted > 0 && Math.abs(current - fitted) > epsilon;
 }
+
+/** Middle press, or Alt + left press, drags the page around instead of selecting text. */
+export function isPanPress(e: { button: number; altKey: boolean }): boolean {
+  return e.button === 1 || (e.button === 0 && e.altKey);
+}
+
+/** Has the scroller left the position where a popover was opened? */
+export function movedFrom(
+  openedAt: { left: number; top: number },
+  scroller: { scrollLeft: number; scrollTop: number }
+): boolean {
+  return scroller.scrollLeft !== openedAt.left || scroller.scrollTop !== openedAt.top;
+}

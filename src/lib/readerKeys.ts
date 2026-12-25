@@ -18,9 +18,9 @@ export function isTypingTarget(target: KeyTarget | null | undefined): boolean {
  */
 export function shouldHandleReaderShortcut(
   target: KeyTarget | null | undefined,
-  state: { dialogOpen: boolean }
+  state: { dialogOpen?: boolean; alreadyHandled?: boolean }
 ): boolean {
-  return !state.dialogOpen && !isTypingTarget(target);
+  return !state.dialogOpen && !state.alreadyHandled && !isTypingTarget(target);
 }
 
 /**
