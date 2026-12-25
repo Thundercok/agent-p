@@ -1,8 +1,13 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { Sigma } from "lucide-react";
 import type { FormulaProgress } from "../lib/formulaReader";
 import { FORMULA_MODEL_BYTES, formatModelSize } from "../lib/modelConsent";
 import { t, useLang } from "../lib/i18n";
+
+// Without the preview (say, offline before its first load) the LaTeX itself still shows.
+const FormulaPreview = lazy(() =>
+  import("./FormulaPreview").catch(() => ({ default: (_: { latex: string }) => null }))
+);
 
 /** The one formula being read (or asked about), and which snip it belongs to. */
 export type FormulaJob = { snipId: string } & (
@@ -94,6 +99,11 @@ export const SnipFormulaBar: React.FC<SnipFormulaBarProps> = ({
   } else {
     body = (
       <>
+        {latex && (
+          <Suspense fallback={null}>
+            <FormulaPreview latex={latex} />
+          </Suspense>
+        )}
         {latex && <LatexText text={latex} />}
         <div className="flex items-center justify-between gap-2">
           <button type="button" onClick={onStart} disabled={disabled} className={QUIET_BUTTON}>
