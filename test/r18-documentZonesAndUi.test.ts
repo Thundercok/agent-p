@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildDocumentZoneGraph,
   classifyQueryZoneIntent,
+  evaluatePageZoneCompatibility,
   fingerprintPage,
   getPriorityZoneRanges,
   probeZoneWithBinarySearch,
@@ -276,4 +277,35 @@ test("UI typography scale helpers validate, cycle, and expose S/M/L/XL presets c
   assert.equal(nextUiScale("lg"), "xl");
   assert.equal(nextUiScale("xl"), "sm");
   assert.equal(getUiScaleOption("xl").shortLabel, "XL");
+});
+
+test("questions about a numbered section: odd ones mean the answer key, others the exercises", () => {
+  const first = (q: string) => classifyQueryZoneIntent(q).primaryKinds[0];
+  for (const q of ["odd number questions for 4.3", "odd-numbered exercises 4.3", "odd problems in section 4.3"]) {
+    assert.equal(first(q), "answers", q);
+  }
+  for (const q of ["questions for 4.3", "even number questions for 4.3", "câu hỏi mục 4.3"]) {
+    assert.equal(first(q), "exercises", q);
+  }
+  for (const q of ["odd functions 1.5", "questions about entropy", "integral of odd functions"]) {
+    assert.equal(first(q), undefined, q);
+  }
+});
+
+test("in an answer key, a section's exercises block beats its in-text practice block", () => {
+  const pages = [
+    makePage(1, "4.3 Logarithmic Functions\nThe inverse of an exponential function is a logarithm.", ["4.3 Logarithmic Functions"]),
+    makePage(2, "Try It\n4.3 Logarithmic Functions\n1. Seven. 3. Four. 5. Two.\n1290 Answer Key", ["4.3 Logarithmic Functions", "1290 Answer Key"]),
+    makePage(3, "4.3 Section Exercises\n1. A logarithm is an exponent. 3. Seven. 5. Ten.\n1296 Answer Key", ["4.3 Section Exercises", "1296 Answer Key"]),
+  ];
+  const outline: OutlineItem[] = [
+    { title: "4.3 Logarithmic Functions", page: 1, level: 0 },
+    { title: "Answer Key", page: 2, level: 0 },
+  ];
+  const graph = buildDocumentZoneGraph(outline, undefined, 3, pages);
+  const intent = classifyQueryZoneIntent("odd number questions for 4.3");
+  const [practice, exercises] = [pages[1], pages[2]].map((p) => evaluatePageZoneCompatibility(p, graph, intent));
+  assert.ok(practice.matchedLocator && exercises.matchedLocator);
+  assert.ok(exercises.additiveBonus > practice.additiveBonus);
+  assert.equal(locatePagesLocally("odd number questions for 4.3", pages, outline, 3)[0]?.page, 3);
 });

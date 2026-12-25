@@ -868,13 +868,21 @@ const ALPHA_QUERY_STOP = new Set([
  * Classifies a user query into a continuous Zone-Intent Compatibility profile + monotonic
  * locator keys (`section`, `appendix`, `alpha`) for generalized ranking & binary-search probing.
  */
+/** With a section number, "questions" means its exercises, and books print answers to the odd ones only. */
+const SECTION_NUMBER_RE = /(?:^|[^\d.])\d{1,2}\.\d{1,2}(?![\d]|\.\d)/;
+const QUESTIONS_RE = /\b(?:questions?|cau\s*hoi)\b/i;
+const ODD_QUESTIONS_RE = /\bodd(?:[\s-]+number(?:ed|s)?)?\s+(?:questions?|problems?|exercises?)\b/i;
+
 export function classifyQueryZoneIntent(rawQuery: string): QueryZoneIntent {
   const clean = rawQuery.trim();
   const folded = foldText(clean);
 
   const wantsExample = EXAMPLE_INTENT_RE.test(folded);
-  const wantsAnswer = ANSWER_INTENT_RE.test(folded) && !wantsExample;
-  const wantsExercises = EXERCISE_INTENT_RE.test(folded) && !wantsExample;
+  const namesSection = SECTION_NUMBER_RE.test(folded);
+  const wantsAnswer =
+    (ANSWER_INTENT_RE.test(folded) || (namesSection && ODD_QUESTIONS_RE.test(folded))) && !wantsExample;
+  const wantsExercises =
+    (EXERCISE_INTENT_RE.test(folded) || (namesSection && QUESTIONS_RE.test(folded))) && !wantsExample;
   const wantsAppendix = APPENDIX_INTENT_RE.test(folded);
   const wantsGlossary = GLOSSARY_INTENT_RE.test(folded);
   const wantsIndex = INDEX_INTENT_RE.test(folded);
@@ -1475,6 +1483,10 @@ export function evaluatePageZoneCompatibility(
   let additiveBonus = 0;
   if (isPreferredZone && matchedLocator) {
     additiveBonus = isPrimaryZone ? Math.round(64 * weight) : Math.round(48 * weight);
+    // An answer key may also answer in-text practice under the section's title; its exercises block wins.
+    if (effectiveZone === "answers" && matchedQuote && EXERCISE_INTENT_RE.test(foldText(matchedQuote))) {
+      additiveBonus += 25;
+    }
     if (intent.problemNum && page.text) {
       const probRe = new RegExp(`(?:^|\\n|\\s)${intent.problemNum}\\.\\s+`);
       if (probRe.test(page.text)) {

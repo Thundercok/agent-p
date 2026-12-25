@@ -118,3 +118,33 @@ test("the app's search finds the exercise and honours the excluded page", async 
   const without = await lm.searchHybrid(q, pages, [], pages.length, [], { excludePage: 2 });
   assert.ok(without.every((m) => m.page !== 2));
 });
+
+/** Laid out like OpenStax Precalculus 2e, as pdf.js extracts it. */
+function openStaxBook(): IndexedPage[] {
+  return [
+    makePage(1, "1.2 SECTION EXERCISES\nVerbal\n1 . Why does the domain differ\nfor different functions?\n2 . How do we determine the domain?\n1.2 • Domain and Range 51"),
+    makePage(2, "Algebraic\nFor the following exercises, find the domain of each function using interval notation.\n3 . 4 . 5 .\n6 . 7 . 8 .\n9 . Find the range of the\nsquare root function.\n52 1 • Functions"),
+    makePage(3, "Review Exercises\n1 . Is the relation a function?\nPractice Test\n1 . Sketch the parabola.\n2 . Shift the graph left."),
+    makePage(4, "Answer Key\nChapter 1\n1.2 Section Exercises\n1 . The domain depends on the values allowed.\n3 . All real numbers.\nReview Exercises\n1 . Yes it is a function.\nPractice Test\n1 . The parabola opens upward."),
+  ];
+}
+
+test("reads 'SECTION EXERCISES' headings, '1 .' numbering, review sets and practice tests, not the answer key", () => {
+  assert.deepEqual(numbers(openStaxBook()), ["1:1", "1:2", "2:3", "2:6", "2:9", "3:1", "3:1", "3:2"]);
+});
+
+test("directions for a group belong to the exercises after them, not the one before", () => {
+  const found = splitExercises(openStaxBook());
+  assert.doesNotMatch(found[1].text, /interval notation/);
+  assert.match(found[2].text, /interval notation/);
+  assert.match(found[2].opening, /^For the following exercises, find the domain/);
+  assert.match(found[4].opening, /^Find the range/);
+});
+
+test("exercises in the chapter after a chapter's answers are still found", () => {
+  const pages = [
+    makePage(1, "1.1 Exercises\n1. Find the angle.\nAnswers\n1.1 Exercises\n1. It is forty degrees."),
+    makePage(2, "2.1 Exercises\n1. Find the side."),
+  ];
+  assert.deepEqual(numbers(pages), ["1:1", "2:1"]);
+});

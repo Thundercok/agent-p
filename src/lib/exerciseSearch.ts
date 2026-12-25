@@ -18,21 +18,29 @@ export interface Exercise {
 }
 
 const MAX_EXERCISE_CHARS = 900;
+const MAX_DIRECTIONS_CHARS = 300;
 /** Extraction can lose a number or two; a larger jump is not the next exercise. */
 const MAX_NUMBER_GAP = 4;
 
 const ID = String.raw`\d+(?:\.\d+)*\.?[A-Z]?`;
 const SET_HEADING_RE = new RegExp(
-  `^(?:(?:section\\s+)?(${ID})\\s+)?(?:(?:review|practice|chapter|supplementary|additional)\\s+)?` +
-    `(?:exercises|problems|problem\\s+set|bài\\s+tập)(?:\\s+(?:for\\s+)?(?:section\\s+)?(${ID}))?\\s*:?$`,
+  `^(?:(?:section\\s+)?(${ID})\\s+)?(?:(?:section|review|practice|chapter|supplementary|additional)\\s+)?` +
+    `(?:exercises|problems|practice\\s+test|problem\\s+set|bài\\s+tập)(?:\\s+(?:for\\s+)?(?:section\\s+)?(${ID}))?\\s*:?$`,
   "iu"
 );
 const SECTION_LINE_RE = /^(?:Section\s+)?(\d+(?:\.\d+)+|\d+\.?[A-Z])\s+\p{Lu}/u;
 const CHAPTER_LINE_RE = /^(?:\d+\s+)?(?:Chapter|Chương)\s+(\d+)\b/iu;
 const BACK_MATTER_RE =
   /^(?:answers?|solutions?|references|bibliography|index|appendix|summary|đáp\s+án|lời\s+giải)(?:\s+[^\s.]+){0,5}$/iu;
+/** Starts an answer key, whose blocks repeat the headings of the exercise sets. */
+const ANSWERS_RE =
+  /^(?:answers?(?:\s+key)?|solutions?|answers?\s+to\s+.{0,40}(?:exercises|problems)|đáp\s+án|lời\s+giải)$/iu;
+/** "For the following exercises, …": instructions shared by the exercises after it. */
+const DIRECTIONS_RE = /^(?:for|in)\s+(?:the\s+following\s+)?(?:exercises|problems)\b/iu;
+const BARE_NUMBERS_RE = /^\d{1,3}\s?[.)](?:\s*\d{1,3}\s?[.)])*$/u;
+const HAS_WORD_RE = /\p{L}{3}/u;
 const ITEM_RE =
-  /^(?:(?:exercise|problem|bài|câu)\s+(?:\d+\.)?)?(\d{1,3})(?:[.):]\s*(\S.*)|\s+([\p{Lu}(].*))$/iu;
+  /^(?:(?:exercise|problem|bài|câu)\s+(?:\d+\.)?)?(\d{1,3})(?:\s?[.):]\s*(\S.*)|\s+([\p{Lu}(].*))$/iu;
 const UPPER_OR_PAREN_RE = /^[\p{Lu}(]/u;
 
 interface ExerciseIndex {
@@ -50,14 +58,23 @@ function parseExercises(pages: IndexedPage[]): Exercise[] {
   const items: Exercise[] = [];
   let open = false;
   let section = "";
+  let setTitle = "";
   let chapter = "";
   let last = 0;
   let current: Exercise | null = null;
   let lastItemPage = 0;
+  let directions = "";
+  let directionsOpening = "";
+  let readingDirections = false;
+  let inAnswers = false;
+  const seenSections = new Set<string>();
+  const seenChapters = new Set<string>();
 
   const close = () => {
     open = false;
     current = null;
+    directions = "";
+    readingDirections = false;
   };
 
   for (const page of pages) {
@@ -71,11 +88,21 @@ function parseExercises(pages: IndexedPage[]): Exercise[] {
 
       const heading = SET_HEADING_RE.exec(line);
       if (heading) {
-        const id = heading[1] ?? heading[2] ?? section;
-        if (!open || id !== section) last = 0;
-        current = null;
+        const named = heading[1] ?? heading[2];
+        const id = named ?? section;
+        if (named && !seenSections.has(named)) inAnswers = false;
+        if (inAnswers) continue;
+        // A repeated heading on the next page is a running header; a different one starts a new set.
+        const title = `${id} ${line.replace(/[\d.\s:]+/g, " ").trim().toLowerCase()}`;
+        if (!open || title !== setTitle) last = 0;
+        close();
         open = true;
         section = id;
+        setTitle = title;
+        if (named) {
+          seenSections.add(named);
+          seenChapters.add(named.match(/^\d+/)![0]);
+        }
         lastItemPage = page.page;
         continue;
       }
@@ -84,6 +111,8 @@ function parseExercises(pages: IndexedPage[]): Exercise[] {
       if (chapterLine) {
         if (chapterLine[1] !== chapter && !section.startsWith(chapterLine[1])) close();
         chapter = chapterLine[1];
+        if (!seenChapters.has(chapter)) inAnswers = false;
+        seenChapters.add(chapter);
         continue;
       }
       const sectionLine = SECTION_LINE_RE.exec(line);
@@ -92,9 +121,22 @@ function parseExercises(pages: IndexedPage[]): Exercise[] {
         section = sectionLine[1];
         continue;
       }
+      if (ANSWERS_RE.test(line)) {
+        inAnswers = true;
+        close();
+        continue;
+      }
       if (!open) continue;
       if (BACK_MATTER_RE.test(line)) {
         close();
+        continue;
+      }
+
+      if (DIRECTIONS_RE.test(line)) {
+        current = null;
+        directions = line;
+        directionsOpening = printed;
+        readingDirections = true;
         continue;
       }
 
@@ -102,16 +144,23 @@ function parseExercises(pages: IndexedPage[]): Exercise[] {
       const n = item ? parseInt(item[1], 10) : 0;
       const body = item ? item[2] ?? item[3] : "";
       if (n > last && n <= last + MAX_NUMBER_GAP && (item![2] || UPPER_OR_PAREN_RE.test(body))) {
-        last = n;
+        // "6 . 7 . 8 .": exercises whose content is only formulas or graphs.
+        last = BARE_NUMBERS_RE.test(line) ? Math.max(n, ...line.match(/\d+/g)!.map(Number)) : n;
+        readingDirections = false;
         lastItemPage = page.page;
         const words = body.split(/\s+/).length;
         current = {
           page: page.page,
           number: n,
-          text: body,
-          opening: printed.split(/\s+/).slice(-words).join(" "),
+          text: directions ? `${directions} ${body}` : body,
+          opening:
+            directions && !HAS_WORD_RE.test(body)
+              ? directionsOpening
+              : printed.split(/\s+/).slice(-words).join(" "),
         };
         items.push(current);
+      } else if (readingDirections && directions.length < MAX_DIRECTIONS_CHARS) {
+        directions = `${directions} ${line}`.slice(0, MAX_DIRECTIONS_CHARS);
       } else if (current && current.text.length < MAX_EXERCISE_CHARS) {
         current.text = `${current.text} ${line}`.slice(0, MAX_EXERCISE_CHARS);
       }
