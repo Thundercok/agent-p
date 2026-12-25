@@ -23,7 +23,7 @@ Cắt một công thức trên trang PDF (phím `C`), bấm **Chép LaTeX** dư�
 - Mô hình: `breezedeus/pix2text-mfr` (MIT), tải từ Hugging Face, ghim một phiên bản, giữ trong Cache API.
 - Kết quả lưu ở `SavedSnip.latex`, có trong bản sao lưu.
 
-Đo trong Chrome trên 16 công thức của `benchmarks/datasets/pdfs/matrix_calculus.pdf`:
+Đo trong Chrome trên 16 công thức mẫu, có đáp án và kết quả đọc trong `test/fixtures/formulas.json`:
 
 - Đúng hẳn 13/16; sai 4/1.308 ký hiệu.
 - Sai ở: ma trận Jacobian lớn mất hàng "…", Jacobian tổng quát thừa một "…", ma trận đơn vị thừa `\allowbreak` (vô hại).
@@ -33,10 +33,10 @@ Cắt một công thức trên trang PDF (phím `C`), bấm **Chép LaTeX** dư�
 ## Việc cần làm
 
 1. **Xem trước công thức.** Vẽ LaTeX vừa đọc ngay dưới ảnh cắt để so bằng mắt.
-   Xong khi: 16 công thức mẫu vẽ được; LaTeX hỏng thì hiện chữ thô, không làm vỡ thẻ.
+   Xong khi: cả 16 `read` trong `test/fixtures/formulas.json` vẽ được; LaTeX hỏng thì hiện chữ thô, không làm vỡ thẻ.
    Gợi ý: KaTeX (MIT), chỉ tải khi có kết quả đầu tiên, font đi kèm app chứ không lấy từ CDN.
 2. **Gọn khoảng trắng.** Mô hình trả `f ( x , y )`; cần `f(x,y)`.
-   Xong khi: `\partial x` vẫn giữ dấu cách, chữ trong `\text{…}` không đổi, và công thức vẽ ra y như cũ.
+   Xong khi: đúng trên 16 `read` đó, `\partial x` vẫn giữ dấu cách, chữ trong `\text{…}` không đổi, và công thức vẽ ra y như cũ.
 3. **Đưa LaTeX vào file xuất.** `src/lib/studyExporter.ts` chưa xuất ảnh cắt.
    Xong khi: bản Markdown có tên ảnh cắt, số trang và `$$…$$`.
 4. **Sửa tay.** Cho sửa LaTeX ngay trong thẻ rồi lưu lại vào `SavedSnip.latex`.

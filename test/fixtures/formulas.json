@@ -1,0 +1,216 @@
+{
+  "pdf": "benchmarks/datasets/pdfs/matrix_calculus.pdf",
+  "box": "x0, y0, x1, y1 in PDF points from the page's top left",
+  "expected": "typed by hand from the page",
+  "read": "what the app gave in Chrome on 2026-12-25",
+  "formulas": [
+    {
+      "name": "gradient",
+      "kind": "simple",
+      "page": 6,
+      "box": [
+        96.9,
+        230.8,
+        309.2,
+        263.1
+      ],
+      "expected": "\\nabla f(x,y)=[\\frac{\\partial f(x,y)}{\\partial x},\\frac{\\partial f(x,y)}{\\partial y}]=[6yx,3x^{2}]",
+      "read": "\\nabla f ( x , y ) = [ \\frac { \\partial f ( x , y ) } { \\partial x } , \\frac { \\partial f ( x , y ) } { \\partial y } ] = [ 6 y x , 3 x ^ { 2 } ]"
+    },
+    {
+      "name": "dg/dx",
+      "kind": "simple",
+      "page": 6,
+      "box": [
+        96.9,
+        456.9,
+        323.1,
+        489.2
+      ],
+      "expected": "\\frac{\\partial g(x,y)}{\\partial x}=\\frac{\\partial 2x}{\\partial x}+\\frac{\\partial y^{8}}{\\partial x}=2\\frac{\\partial x}{\\partial x}+0=2\\times1=2",
+      "read": "\\frac { \\partial g ( x , y ) } { \\partial x } = \\frac { \\partial 2 x } { \\partial x } + \\frac { \\partial y ^ { 8 } } { \\partial x } = 2 \\frac { \\partial x } { \\partial x } + 0 = 2 \\times 1 = 2"
+    },
+    {
+      "name": "dg/dy",
+      "kind": "simple",
+      "page": 6,
+      "box": [
+        96.9,
+        509.2,
+        290.8,
+        543.1
+      ],
+      "expected": "\\frac{\\partial g(x,y)}{\\partial y}=\\frac{\\partial 2x}{\\partial y}+\\frac{\\partial y^{8}}{\\partial y}=0+8y^{7}=8y^{7}",
+      "read": "\\frac { \\partial g ( x , y ) } { \\partial y } = \\frac { \\partial 2 x } { \\partial y } + \\frac { \\partial y ^ { 8 } } { \\partial y } = 0 + 8 y ^ { 7 } = 8 y ^ { 7 }"
+    },
+    {
+      "name": "inline",
+      "kind": "simple",
+      "page": 6,
+      "box": [
+        159.2,
+        87.7,
+        317.7,
+        102.3
+      ],
+      "expected": "\\frac{\\partial}{\\partial x}3yx^{2}=3y\\frac{\\partial}{\\partial x}x^{2}=3y2x=6yx.",
+      "read": "{ \\frac { \\partial } { \\partial x } } 3 y x ^ { 2 } = 3 y { \\frac { \\partial } { \\partial x } } x ^ { 2 } = 3 y 2 x = 6 y x ."
+    },
+    {
+      "name": "yhat",
+      "kind": "simple",
+      "page": 18,
+      "box": [
+        96.9,
+        670,
+        227.7,
+        686.9
+      ],
+      "expected": "\\hat{y}=(x+\\Delta x)+(x+\\Delta x)^{2}",
+      "read": "\\hat { y } = ( x + \\Delta x ) + ( x + \\Delta x ) ^ { 2 }"
+    },
+    {
+      "name": "total-deriv",
+      "kind": "simple",
+      "page": 20,
+      "box": [
+        96.9,
+        310.8,
+        346.2,
+        343.1
+      ],
+      "expected": "\\frac{dy}{dx}=\\frac{\\partial u_{2}}{\\partial x}+\\frac{\\partial u_{2}}{\\partial u_{1}}\\frac{du_{1}}{\\partial x}=u_{1}+x2x=x^{2}+2x^{2}=3x^{2}",
+      "read": "{ \\frac { d y } { d x } } = { \\frac { \\partial u _ { 2 } } { \\partial x } } + { \\frac { \\partial u _ { 2 } } { \\partial u _ { 1 } } } { \\frac { d u _ { 1 } } { \\partial x } } = u _ { 1 } + x 2 x = x ^ { 2 } + 2 x ^ { 2 } = 3 x ^ { 2 }"
+    },
+    {
+      "name": "sum-n",
+      "kind": "simple",
+      "page": 20,
+      "box": [
+        96.9,
+        510.8,
+        281.5,
+        550.8
+      ],
+      "expected": "\\frac{\\partial f(x,u_{1},\\dots,u_{n})}{\\partial x}=\\frac{\\partial f}{\\partial x}+\\sum_{i=1}^{n}\\frac{\\partial f}{\\partial u_{i}}\\frac{\\partial u_{i}}{\\partial x}",
+      "read": "\\frac { \\partial f ( x , u _ { 1 } , \\dots , u _ { n } ) } { \\partial x } = \\frac { \\partial f } { \\partial x } + \\sum _ { i = 1 } ^ { n } \\frac { \\partial f } { \\partial u _ { i } } \\frac { \\partial u _ { i } } { \\partial x }"
+    },
+    {
+      "name": "sum-n+1",
+      "kind": "simple",
+      "page": 20,
+      "box": [
+        96.9,
+        585.4,
+        252.3,
+        624.6
+      ],
+      "expected": "\\frac{\\partial f(u_{1},\\dots,u_{n+1})}{\\partial x}=\\sum_{i=1}^{n+1}\\frac{\\partial f}{\\partial u_{i}}\\frac{\\partial u_{i}}{\\partial x}",
+      "read": "\\frac { \\partial f ( u _ { 1 } , \\dots , u _ { n + 1 } ) } { \\partial x } = \\sum _ { i = 1 } ^ { n + 1 } \\frac { \\partial f } { \\partial u _ { i } } \\frac { \\partial u _ { i } } { \\partial x }"
+    },
+    {
+      "name": "J 2x2",
+      "kind": "matrix",
+      "page": 6,
+      "box": [
+        96.9,
+        623.8,
+        343.1,
+        663.1
+      ],
+      "expected": "J=\\begin{bmatrix}\\nabla f(x,y)\\\\\\nabla g(x,y)\\end{bmatrix}=\\begin{bmatrix}\\frac{\\partial f(x,y)}{\\partial x}&\\frac{\\partial f(x,y)}{\\partial y}\\\\\\frac{\\partial g(x,y)}{\\partial x}&\\frac{\\partial g(x,y)}{\\partial y}\\end{bmatrix}=\\begin{bmatrix}6yx&3x^{2}\\\\2&8y^{7}\\end{bmatrix}",
+      "read": "J = \\left[ \\begin{matrix} { \\nabla f ( x , y ) } \\\\ { \\nabla g ( x , y ) } \\\\ \\end{matrix} \\right] = \\left[ \\begin{matrix} { \\frac { \\partial f ( x , y ) } { \\partial x } } & { \\frac { \\partial f ( x , y ) } { \\partial y } } \\\\ { \\frac { \\partial g ( x , y ) } { \\partial x } } & { \\frac { \\partial g ( x , y ) } { \\partial y } } \\\\ \\end{matrix} \\right] = \\left[ \\begin{matrix} { 6 y x } & { 3 x ^ { 2 } } \\\\ { 2 } & { 8 y ^ { 7 } } \\\\ \\end{matrix} \\right]"
+    },
+    {
+      "name": "y=f○g",
+      "kind": "matrix",
+      "page": 9,
+      "box": [
+        98.5,
+        446.2,
+        226.2,
+        510
+      ],
+      "expected": "\\begin{bmatrix}y_{1}\\\\y_{2}\\\\\\vdots\\\\y_{n}\\end{bmatrix}=\\begin{bmatrix}f_{1}(\\mathbf{w})\\bigcirc g_{1}(\\mathbf{x})\\\\f_{2}(\\mathbf{w})\\bigcirc g_{2}(\\mathbf{x})\\\\\\vdots\\\\f_{n}(\\mathbf{w})\\bigcirc g_{n}(\\mathbf{x})\\end{bmatrix}",
+      "read": "\\left[ \\begin{matrix} { y _ { 1 } } \\\\ { y _ { 2 } } \\\\ { \\vdots } \\\\ { y _ { n } } \\\\ \\end{matrix} \\right] = \\left[ \\begin{matrix} { f _ { 1 } ( \\mathbf { w } ) \\bigcirc g _ { 1 } ( \\mathbf { x } ) } \\\\ { f _ { 2 } ( \\mathbf { w } ) \\bigcirc g _ { 2 } ( \\mathbf { x } ) } \\\\ { \\vdots } \\\\ { f _ { n } ( \\mathbf { w } ) \\bigcirc g _ { n } ( \\mathbf { x } ) } \\\\ \\end{matrix} \\right]"
+    },
+    {
+      "name": "J_w",
+      "kind": "matrix",
+      "page": 9,
+      "box": [
+        96.9,
+        583.1,
+        509.2,
+        647.7
+      ],
+      "expected": "J_{\\mathbf{w}}=\\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{w}}=\\begin{bmatrix}\\frac{\\partial}{\\partial w_{1}}(f_{1}(\\mathbf{w})\\bigcirc g_{1}(\\mathbf{x}))&\\frac{\\partial}{\\partial w_{2}}(f_{1}(\\mathbf{w})\\bigcirc g_{1}(\\mathbf{x}))&\\dots&\\frac{\\partial}{\\partial w_{n}}(f_{1}(\\mathbf{w})\\bigcirc g_{1}(\\mathbf{x}))\\\\\\frac{\\partial}{\\partial w_{1}}(f_{2}(\\mathbf{w})\\bigcirc g_{2}(\\mathbf{x}))&\\frac{\\partial}{\\partial w_{2}}(f_{2}(\\mathbf{w})\\bigcirc g_{2}(\\mathbf{x}))&\\dots&\\frac{\\partial}{\\partial w_{n}}(f_{2}(\\mathbf{w})\\bigcirc g_{2}(\\mathbf{x}))\\\\\\dots\\\\\\frac{\\partial}{\\partial w_{1}}(f_{n}(\\mathbf{w})\\bigcirc g_{n}(\\mathbf{x}))&\\frac{\\partial}{\\partial w_{2}}(f_{n}(\\mathbf{w})\\bigcirc g_{n}(\\mathbf{x}))&\\dots&\\frac{\\partial}{\\partial w_{n}}(f_{n}(\\mathbf{w})\\bigcirc g_{n}(\\mathbf{x}))\\end{bmatrix}",
+      "read": "J _ { \\mathbf { w } } = \\frac { \\partial \\mathbf { y } } { \\partial \\mathbf { w } } = \\left[ \\begin{matrix} { \\frac { \\partial } { \\partial w _ { 1 } } ( f _ { 1 } ( \\mathbf { w } ) \\bigcirc g _ { 1 } ( \\mathbf { x } ) ) } & { \\frac { \\partial } { \\partial w _ { 2 } } ( f _ { 1 } ( \\mathbf { w } ) \\bigcirc g _ { 1 } ( \\mathbf { x } ) ) } & { \\cdots } & { \\frac { \\partial } { \\partial w _ { n } } ( f _ { 1 } ( \\mathbf { w } ) \\bigcirc g _ { 1 } ( \\mathbf { x } ) ) } \\\\ { \\frac { \\partial } { \\partial w _ { 1 } } ( f _ { 2 } ( \\mathbf { w } ) \\bigcirc g _ { 2 } ( \\mathbf { x } ) ) } & { \\frac { \\partial } { \\partial w _ { 2 } } ( f _ { 2 } ( \\mathbf { w } ) \\bigcirc g _ { 2 } ( \\mathbf { x } ) ) } & { \\cdots } & { \\frac { \\partial } { \\partial w _ { n } } ( f _ { 2 } ( \\mathbf { w } ) \\bigcirc g _ { 2 } ( \\mathbf { x } ) ) } \\\\ { \\frac { \\partial } { \\partial w _ { 1 } } ( f _ { n } ( \\mathbf { w } ) \\bigcirc g _ { n } ( \\mathbf { x } ) ) } & { \\frac { \\partial } { \\partial w _ { 2 } } ( f _ { n } ( \\mathbf { w } ) \\bigcirc g _ { n } ( \\mathbf { x } ) ) } & { \\cdots } & { \\frac { \\partial } { \\partial w _ { n } } ( f _ { n } ( \\mathbf { w } ) \\bigcirc g _ { n } ( \\mathbf { x } ) ) } \\\\ \\end{matrix} \\right]"
+    },
+    {
+      "name": "J general",
+      "kind": "matrix",
+      "page": 8,
+      "box": [
+        107.7,
+        402.3,
+        406.2,
+        467.7
+      ],
+      "expected": "\\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{x}}=\\begin{bmatrix}\\frac{\\partial}{\\partial \\mathbf{x}}f_{1}(\\mathbf{x})\\\\\\frac{\\partial}{\\partial \\mathbf{x}}f_{2}(\\mathbf{x})\\\\\\dots\\\\\\frac{\\partial}{\\partial \\mathbf{x}}f_{m}(\\mathbf{x})\\end{bmatrix}=\\begin{bmatrix}\\frac{\\partial}{\\partial x_{1}}f_{1}(\\mathbf{x})\\frac{\\partial}{\\partial x_{2}}f_{1}(\\mathbf{x})\\dots \\frac{\\partial}{\\partial x_{n}}f_{1}(\\mathbf{x})\\\\\\frac{\\partial}{\\partial x_{1}}f_{2}(\\mathbf{x})\\frac{\\partial}{\\partial x_{2}}f_{2}(\\mathbf{x})\\dots \\frac{\\partial}{\\partial x_{n}}f_{2}(\\mathbf{x})\\\\\\dots\\\\\\frac{\\partial}{\\partial x_{1}}f_{m}(\\mathbf{x})\\frac{\\partial}{\\partial x_{2}}f_{m}(\\mathbf{x})\\dots \\frac{\\partial}{\\partial x_{n}}f_{m}(\\mathbf{x})\\end{bmatrix}",
+      "read": "\\begin{array} { c c c } { \\frac { \\partial { \\bf y } } { \\partial { \\bf x } } = \\left[ \\begin{matrix} { \\frac { \\partial } { \\partial { \\bf x } } f _ { 1 } ( { \\bf x } ) } \\\\ { \\frac { \\partial } { \\partial { \\bf x } } f _ { 2 } ( { \\bf x } ) } \\\\ { \\cdots } \\\\ { \\frac { \\partial } { \\partial { \\bf x } } f _ { m } ( { \\bf x } ) } \\\\ \\end{matrix} \\right] } & { = } & { \\left[ \\begin{array} { c c c c } { \\frac { \\partial } { \\partial x _ { 1 } } f _ { 1 } ( { \\bf x } ) } & { \\frac { \\partial } { \\partial x _ { 2 } } f _ { 1 } ( { \\bf x } ) } & { \\cdots } & { \\frac { \\partial } { \\partial x _ { n } } f _ { 1 } ( { \\bf x } ) } \\\\ { \\frac { \\partial } { \\partial x _ { 1 } } f _ { 2 } ( { \\bf x } ) } & { \\frac { \\partial } { \\partial x _ { 2 } } f _ { 2 } ( { \\bf x } ) } & { \\cdots } & { \\frac { \\partial } { \\partial x _ { n } } f _ { 2 } ( { \\bf x } ) } \\\\ { \\cdots } & { \\cdots } \\\\ { \\frac { \\partial } { \\partial x _ { 1 } } f _ { m } ( { \\bf x } ) } & { \\frac { \\partial } { \\partial x _ { 2 } } f _ { m } ( { \\bf x } ) } & { \\cdots } & { \\frac { \\partial } { \\partial x _ { n } } f _ { m } ( { \\bf x } ) } \\\\ \\end{array} \\right] } \\\\ \\end{array}"
+    },
+    {
+      "name": "J xi",
+      "kind": "matrix",
+      "page": 8,
+      "box": [
+        201.5,
+        469.2,
+        356.9,
+        533.8
+      ],
+      "expected": "=\\begin{bmatrix}\\frac{\\partial}{\\partial x_{1}}x_{1}\\frac{\\partial}{\\partial x_{2}}x_{1}\\dots \\frac{\\partial}{\\partial x_{n}}x_{1}\\\\\\frac{\\partial}{\\partial x_{1}}x_{2}\\frac{\\partial}{\\partial x_{2}}x_{2}\\dots \\frac{\\partial}{\\partial x_{n}}x_{2}\\\\\\dots\\\\\\frac{\\partial}{\\partial x_{1}}x_{n}\\frac{\\partial}{\\partial x_{2}}x_{n}\\dots \\frac{\\partial}{\\partial x_{n}}x_{n}\\end{bmatrix}",
+      "read": "= ~ ~ \\left[ \\begin{array} { c } { \\frac { \\partial } { \\partial x _ { 1 } } x _ { 1 } ~ \\frac { \\partial } { \\partial x _ { 2 } } x _ { 1 } ~ \\cdots ~ \\frac { \\partial } { \\partial x _ { n } } x _ { 1 } } \\\\ { \\frac { \\partial } { \\partial x _ { 1 } } x _ { 2 } ~ \\frac { \\partial } { \\partial x _ { 2 } } x _ { 2 } ~ \\cdots ~ \\frac { \\partial } { \\partial x _ { n } } x _ { 2 } } \\\\ { \\cdots } \\\\ { \\frac { \\partial } { \\partial x _ { 1 } } x _ { n } ~ \\frac { \\partial } { \\partial x _ { 2 } } x _ { n } ~ \\cdots ~ \\frac { \\partial } { \\partial x _ { n } } x _ { n } } \\\\ \\end{array} \\right]"
+    },
+    {
+      "name": "J diag",
+      "kind": "matrix",
+      "page": 8,
+      "box": [
+        201.5,
+        567.7,
+        367.7,
+        633.1
+      ],
+      "expected": "=\\begin{bmatrix}\\frac{\\partial}{\\partial x_{1}}x_{1}&0&\\dots&0\\\\0&\\frac{\\partial}{\\partial x_{2}}x_{2}&\\dots&0\\\\&&\\ddots&\\\\0&0&\\dots&\\frac{\\partial}{\\partial x_{n}}x_{n}\\end{bmatrix}",
+      "read": "\\begin{array} { c c c } { = } & { \\left[ \\begin{matrix} { \\frac { \\partial } { \\partial x _ { 1 } } x _ { 1 } } & { 0 } & { \\dots } & { 0 } \\\\ { 0 } & { \\frac { \\partial } { \\partial x _ { 2 } } x _ { 2 } } & { \\dots } & { 0 } \\\\ { } & { } & { \\ddots } & { } \\\\ { 0 } & { 0 } & { \\dots } & { \\frac { \\partial } { \\partial x _ { n } } x _ { n } } \\\\ \\end{matrix} \\right] } \\\\ \\end{array}"
+    },
+    {
+      "name": "identity",
+      "kind": "matrix",
+      "page": 8,
+      "box": [
+        201.5,
+        637.7,
+        300,
+        702.3
+      ],
+      "expected": "=\\begin{bmatrix}1&0&\\dots&0\\\\0&1&\\dots&0\\\\&&\\ddots&\\\\0&0&\\dots&1\\end{bmatrix}",
+      "read": "= \\allowbreak \\left[ \\begin{matrix} { 1 } & { 0 } & { \\dots } & { 0 } \\\\ { 0 } & { 1 } & { \\dots } & { 0 } \\\\ { } & { } & { \\ddots } & { } \\\\ { 0 } & { 0 } & { \\dots } & { 1 } \\\\ \\end{matrix} \\right]"
+    },
+    {
+      "name": "3 lines",
+      "kind": "multiline",
+      "page": 20,
+      "box": [
+        100,
+        243.8,
+        344.6,
+        290.8
+      ],
+      "expected": "\\begin{array}{l}\\frac{\\partial u_{1}}{\\partial x}&=&2x&\\\\\\frac{\\partial u_{2}}{\\partial x}&=&u_{1}&(\\text{for }u_{2}=x+u_{1},\\frac{\\partial u_{2}}{\\partial x}=1)\\\\\\frac{\\partial u_{2}}{\\partial u_{1}}&=&x&(\\text{for }u_{2}=x+u_{1},\\frac{\\partial u_{2}}{\\partial u_{1}}=1)\\end{array}",
+      "read": "\\begin{array} { l l l l } { { \\frac { \\partial u _ { 1 } } { \\partial x } } } & { \\qquad = } & { 2 x } & { } & { \\qquad } \\\\ { { \\frac { \\partial u _ { 2 } } { \\partial x } } } & { \\qquad = } & { u _ { 1 } } & { \\qquad { \\mathrm { ( f o r ~ } } u _ { 2 } = x + u _ { 1 } , { \\frac { \\partial u _ { 2 } } { \\partial x } } = 1 { \\mathrm { ) } } } \\\\ { { \\frac { \\partial u _ { 2 } } { \\partial u _ { 1 } } } } & { \\qquad = } & { x } & { \\qquad { \\mathrm { ( f o r ~ } } u _ { 2 } = x + u _ { 1 } , { \\frac { \\partial u _ { 2 } } { \\partial u _ { 1 } } } = 1 { \\mathrm { ) } } } \\end{array}"
+    }
+  ]
+}
