@@ -222,7 +222,7 @@ function tokenize(text: string): string[] {
   return out;
 }
 
-function stemmedTokens(text: string): string[] {
+export function stemmedTokens(text: string): string[] {
   return tokenize(text).map(stemToken);
 }
 

@@ -445,6 +445,7 @@ export const VI: Record<string, string> = {
   "Preparing smart search ({pct}%)…": "Đang chuẩn bị tìm kiếm thông minh ({pct}%)…",
   "Still preparing smart search for this PDF. Your results will appear automatically.": "Đang chuẩn bị tìm kiếm thông minh cho PDF này. Kết quả sẽ tự hiện ra.",
   "Answers": "Đáp án",
+  "Exercise {n}: {text}": "Bài {n}: {text}",
   "Exercises for the section you asked about": "Bài tập của mục bạn hỏi",
   "Stronger match found on {label}": "Tìm thấy kết quả chính xác hơn ở {label}",
   "Jump there": "Nhảy tới đó",

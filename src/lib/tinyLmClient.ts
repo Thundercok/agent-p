@@ -34,6 +34,7 @@ import {
   classifyQueryZoneIntent,
   evaluatePageZoneCompatibility,
 } from "./documentZones";
+import { mergeExerciseMatches } from "./exerciseSearch";
 import { resolveQueryAliases } from "./documentGraph";
 import { documentLooksVietnamese } from "./aiText";
 import { expandCrossLingualQuery } from "./crossLingual";
@@ -676,6 +677,31 @@ export class TinyLmClient {
    * LRU caching, and AbortSignal cancellation.
    */
   async searchHybrid(
+    rawQuery: string,
+    pages: IndexedPage[],
+    outline: OutlineItem[],
+    totalPages: number,
+    vectors: PageVectorEntry[],
+    options?: {
+      preferEarlierPages?: boolean;
+      excludePage?: number;
+      pageLabels?: string[];
+      signal?: AbortSignal;
+      limit?: number;
+    }
+  ): Promise<PageMatch[]> {
+    const matches = await this.searchPages(rawQuery, pages, outline, totalPages, vectors, options);
+    if (options?.signal?.aborted || totalPages <= 0) return matches;
+    return mergeExerciseMatches(
+      rawQuery.trim(),
+      matches,
+      pages,
+      Math.max(1, options?.limit ?? 5),
+      options?.excludePage
+    );
+  }
+
+  private async searchPages(
     rawQuery: string,
     pages: IndexedPage[],
     outline: OutlineItem[],
