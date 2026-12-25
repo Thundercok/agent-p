@@ -27,7 +27,11 @@ import {
   normalizeSelectionRect,
   type CssRect,
 } from "../lib/snipTools";
+import { friendlyModelError } from "../lib/aiText";
+import { FormulaReader } from "../lib/formulaReader";
+import { getModelConsent, setModelConsent } from "../lib/modelConsent";
 import { t, useLang } from "../lib/i18n";
+import { SnipFormulaBar, type FormulaJob } from "./SnipFormulaBar";
 
 export type SplitPaneTab = "page" | "snips";
 
@@ -54,6 +58,8 @@ export interface SplitReferencePaneProps {
   onTogglePinSnip: (id: string) => void;
   onDeleteSnip: (id: string) => void;
   onCopySnipFeedback: (copied: boolean) => void;
+  onSaveSnipLatex: (id: string, latex: string) => void;
+  onCopyLatexFeedback: (copied: boolean) => void;
   onResizeRatio: (ratio: number) => void;
   onClose: () => void;
 }
@@ -124,6 +130,8 @@ export const SplitReferencePane: React.FC<SplitReferencePaneProps> = ({
   onTogglePinSnip,
   onDeleteSnip,
   onCopySnipFeedback,
+  onSaveSnipLatex,
+  onCopyLatexFeedback,
   onResizeRatio,
   onClose,
 }) => {
@@ -148,6 +156,55 @@ export const SplitReferencePane: React.FC<SplitReferencePaneProps> = ({
   const [editingLabel, setEditingLabel] = useState<string>("");
   const [copiedSnipId, setCopiedSnipId] = useState<string | null>(null);
   const [expandedSnipId, setExpandedSnipId] = useState<string | null>(null);
+
+  const [formulaJob, setFormulaJob] = useState<FormulaJob | null>(null);
+  const formulaReaderRef = useRef<FormulaReader | null>(null);
+
+  const cancelFormula = useCallback(() => {
+    formulaReaderRef.current?.cancel();
+    setFormulaJob(null);
+  }, []);
+
+  // Never keep reading out of sight: stop when the pane closes, or the snip or its document goes away.
+  const formulaSnipGone = formulaJob !== null && (!open || !snips.some((s) => s.id === formulaJob.snipId));
+  useEffect(() => {
+    if (formulaSnipGone) cancelFormula();
+  }, [formulaSnipGone, cancelFormula]);
+  useEffect(() => () => formulaReaderRef.current?.cancel(), []);
+
+  const copyLatex = async (latex: string) => {
+    try {
+      await navigator.clipboard.writeText(latex);
+      onCopyLatexFeedback(true);
+    } catch {
+      onCopyLatexFeedback(false);
+    }
+  };
+
+  const readSnipFormula = async (snip: SavedSnip) => {
+    const snipId = snip.id;
+    const reader = (formulaReaderRef.current ??= new FormulaReader());
+    setFormulaJob({ snipId, phase: "load" });
+    try {
+      const latex = await reader.read(snip.dataUrl, (p) => setFormulaJob({ snipId, ...p }));
+      if (latex === null) return;
+      if (!latex) {
+        setFormulaJob({ snipId, phase: "error", error: t("No formula found in this snip.") });
+        return;
+      }
+      setFormulaJob(null);
+      onSaveSnipLatex(snipId, latex);
+      await copyLatex(latex);
+    } catch (err) {
+      setFormulaJob({ snipId, phase: "error", error: friendlyModelError(err) });
+    }
+  };
+
+  const startSnipFormula = (snip: SavedSnip) => {
+    if (snip.latex) void copyLatex(snip.latex);
+    else if (getModelConsent("formula") === "yes") void readSnipFormula(snip);
+    else setFormulaJob({ snipId: snip.id, phase: "ask" });
+  };
 
   const totalPages = pdfProxy.numPages;
   const clampedPage = Math.max(1, Math.min(totalPages, referencePage));
@@ -361,6 +418,8 @@ export const SplitReferencePane: React.FC<SplitReferencePaneProps> = ({
   const pinnedSnips = useMemo(() => orderedSnips.filter((s) => s.pinned).slice(0, 2), [orderedSnips]);
 
   if (!open) return null;
+
+  const formulaBusy = formulaJob !== null && formulaJob.phase !== "ask" && formulaJob.phase !== "error";
 
   const commitPageInput = () => {
     const resolved = resolvePageInput(pageInput, totalPages, pageLabels);
@@ -799,6 +858,18 @@ export const SplitReferencePane: React.FC<SplitReferencePaneProps> = ({
                         } ${nightPaper ? "pdf-night-canvas" : ""}`}
                       />
                     </button>
+
+                    <SnipFormulaBar
+                      latex={snip.latex}
+                      job={formulaJob?.snipId === snip.id ? formulaJob : null}
+                      disabled={formulaBusy}
+                      onStart={() => startSnipFormula(snip)}
+                      onAccept={() => {
+                        setModelConsent("formula", "yes");
+                        void readSnipFormula(snip);
+                      }}
+                      onCancel={cancelFormula}
+                    />
                   </article>
                 );
               })}

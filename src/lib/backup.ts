@@ -82,7 +82,7 @@ function cleanNote(v: unknown, pageCount: number): PageNote | null {
 
 function cleanSnip(v: unknown, pageCount: number): SavedSnip | null {
   if (!isObj(v)) return null;
-  const { id, page, label, dataUrl, width, height, pinned, createdAt } = v;
+  const { id, page, label, dataUrl, width, height, pinned, latex, createdAt } = v;
   if (
     typeof id !== "string" ||
     typeof label !== "string" ||
@@ -103,6 +103,7 @@ function cleanSnip(v: unknown, pageCount: number): SavedSnip | null {
     width: typeof width === "number" && width > 0 ? Math.round(width) : 320,
     height: typeof height === "number" && height > 0 ? Math.round(height) : 180,
     ...(pinned === true ? { pinned: true } : {}),
+    ...(typeof latex === "string" && latex && latex.length <= 20_000 ? { latex } : {}),
     createdAt: typeof createdAt === "number" && Number.isFinite(createdAt) ? createdAt : 0,
   };
 }

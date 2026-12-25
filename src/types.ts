@@ -138,6 +138,8 @@ export interface SavedSnip {
   width: number;
   height: number;
   pinned?: boolean;
+  /** Read from the image by the formula model, once asked for. */
+  latex?: string;
   createdAt: number;
 }
 

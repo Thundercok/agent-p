@@ -2,7 +2,7 @@
  * Models are downloaded only after the reader agrees, with the size shown first.
  * Sizes are the real file sizes (bytes) of what the browser fetches.
  */
-export type ModelKind = "search" | "explain";
+export type ModelKind = "search" | "explain" | "formula";
 export type ModelConsent = "yes" | "no" | "unset";
 
 /** public/models/potion-base-2M: model.bin 2,007,920 + vocab.txt 219,690. */
@@ -23,9 +23,16 @@ export const LIGHTWEIGHT_MODULE_LIMIT_BYTES = 30_000_000;
  */
 export const EXPLAIN_MODEL_BYTES = 117_691_126 + 2_104_556 + 26_861_777;
 
+/**
+ * pix2text-mfr encoder (87,496,990) + decoder (30,114,937) + tokenizer.json (39,161) + the same ONNX
+ * runtime WebAssembly file.
+ */
+export const FORMULA_MODEL_BYTES = 87_496_990 + 30_114_937 + 39_161 + 26_861_777;
+
 const KEYS: Record<ModelKind, string> = {
   search: "agentp.modelConsent.search",
   explain: "agentp.modelConsent.explain",
+  formula: "agentp.modelConsent.formula",
 };
 
 export function getModelConsent(kind: ModelKind, storage: Pick<Storage, "getItem"> | null = safeStorage()): ModelConsent {

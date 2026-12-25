@@ -57,6 +57,6 @@ export default defineConfig({
     format: "es",
   },
   optimizeDeps: {
-    exclude: ["pdfjs-dist", "@huggingface/transformers"],
+    exclude: ["pdfjs-dist", "@huggingface/transformers", "onnxruntime-web"],
   },
 });

@@ -1635,6 +1635,16 @@ export default function App() {
     [scheduleMetaSave]
   );
 
+  const handleSaveSnipLatex = useCallback(
+    (id: string, latex: string) => {
+      const current = activeMetaRef.current;
+      if (!current) return;
+      const next = (current.snips || []).map((s) => (s.id === id ? { ...s, latex } : s));
+      scheduleMetaSave({ snips: next }, true);
+    },
+    [scheduleMetaSave]
+  );
+
   const handleDeleteSnip = useCallback(
     (id: string) => {
       const current = activeMetaRef.current;
@@ -3941,6 +3951,10 @@ export default function App() {
               onDeleteSnip={handleDeleteSnip}
               onCopySnipFeedback={(copied) =>
                 showToast(copied ? t("Copied snip image") : t("Couldn't copy image in this browser"))
+              }
+              onSaveSnipLatex={handleSaveSnipLatex}
+              onCopyLatexFeedback={(copied) =>
+                showToast(copied ? t("Copied LaTeX") : t("The LaTeX is ready. Press Copy LaTeX to copy it."))
               }
               onResizeRatio={setSplitRatio}
               onClose={() => {
