@@ -40,6 +40,7 @@ import {
   formatBytes,
   indexPdfProgressively,
   openPdfDocument,
+  readPageForExport,
 } from "./lib/pdfEngine";
 import { isPageExtracted } from "./lib/pageIndexer";
 import { definitionQuery, lensQuestion } from "./lib/searchQueries";
@@ -4293,6 +4294,7 @@ export default function App() {
             outline={outline}
             indexedPages={indexedPages}
             pageLabels={pageLabels}
+            readPage={(n) => readPageForExport(pdfProxy, n)}
             activeChapterRange={
               chapterContext.startPage !== null && chapterContext.endPage !== null
                 ? {

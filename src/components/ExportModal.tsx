@@ -7,12 +7,14 @@ import {
   buildStudyCsv,
   buildStudyMarkdown,
   buildStudyPlainText,
+  downloadFullText,
   downloadStudyCsv,
   downloadStudyMarkdown,
   downloadStudyPdf,
   downloadStudyPlainText,
   type ExportOptions,
 } from "../lib/studyExporter";
+import { buildFullText, type PageReader } from "../lib/fullTextExport";
 import { t, tk, useLang } from "../lib/i18n";
 
 interface ExportModalProps {
@@ -22,6 +24,8 @@ interface ExportModalProps {
   outline: OutlineItem[];
   indexedPages: IndexedPage[];
   pageLabels: string[];
+  /** Reads one page's lines straight from the PDF; needed for the full-text download. */
+  readPage?: PageReader;
   activeChapterRange?: { title: string; startPage: number; endPage: number } | null;
 }
 
@@ -41,6 +45,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   indexedPages,
   pageLabels,
   activeChapterRange,
+  readPage,
 }) => {
   useLang();
   const [scope, setScope] = useState<"all" | "chapter" | "range">("all");
@@ -56,6 +61,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [copied, setCopied] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfError, setPdfError] = useState("");
+  const [textBusy, setTextBusy] = useState(false);
+  const [textProgress, setTextProgress] = useState("");
+  const [textNote, setTextNote] = useState("");
   const [previewFormat, setPreviewFormat] = useState<"md" | "txt" | "csv">("md");
 
   // Sync default page range when switching documents
@@ -330,6 +338,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             {pdfError}
           </p>
         )}
+        {textNote && (
+          <p role="status" className="px-4 pt-2 text-xs text-[#a16207] dark:text-[#facc15]">
+            {textNote}
+          </p>
+        )}
         {/* Footer Actions */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eeeeee] px-4 py-3 dark:border-[#262626]">
           <button
@@ -343,6 +356,40 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           </button>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              disabled={!readPage || textBusy}
+              onClick={() => {
+                if (!readPage) return;
+                setTextBusy(true);
+                setPdfError("");
+                setTextNote("");
+                buildFullText({
+                  pageCount: meta.pageCount,
+                  indexedPages,
+                  read: readPage,
+                  onProgress: (d, total) => setTextProgress(`${d}/${total}`),
+                })
+                  .then(({ text, failedPages }) => {
+                    downloadFullText(meta.fileName, text);
+                    if (failedPages.length > 0) {
+                      setTextNote(
+                        t("{n} pages could not be read; the file says which.", { n: failedPages.length })
+                      );
+                    }
+                  })
+                  .catch(() => setPdfError(t("Couldn't read the pages. Try again.")))
+                  .finally(() => {
+                    setTextBusy(false);
+                    setTextProgress("");
+                  });
+              }}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#d4d4d8] bg-[#ffffff] px-2.5 text-xs font-medium text-[#18181b] transition-colors hover:bg-[#f4f4f5] disabled:opacity-40 dark:border-[#333640] dark:bg-[#22252d] dark:text-[#f4f4f5] dark:hover:bg-[#2c303a]"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              {textBusy ? `${t("Reading pages…")} ${textProgress}` : t("Download full text (.txt)")}
+            </button>
+
             <button
               type="button"
               disabled={selectedItemCount === 0}

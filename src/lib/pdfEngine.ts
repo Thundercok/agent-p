@@ -129,6 +129,17 @@ function normalizeAscii(s: string): string {
   return foldText(s);
 }
 
+/** Lines and rotated text of one page, for the full-text export; the search index does not use it. */
+export async function readPageForExport(
+  pdf: PDFDocumentProxy,
+  pageNumber: number
+): Promise<{ lines: string[]; rotated: string[] }> {
+  const page = await pdf.getPage(pageNumber);
+  const content = await page.getTextContent();
+  const { lines, rotatedLines } = reconstructLinesWithColumnOrder(content.items as RawTextItem[]);
+  return { lines: lines.map((l) => l.text), rotated: rotatedLines };
+}
+
 export async function extractIndexedPage(
   pdf: PDFDocumentProxy,
   pageNumber: number

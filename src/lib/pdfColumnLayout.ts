@@ -68,11 +68,20 @@ export function reconstructLinesWithColumnOrder(items: RawTextItem[]): {
   rawSpans: RawSpanGeometry[];
   fontSizes: number[];
   isTwoColumn: boolean;
+  /** Rotated text that a two-column page leaves out of `lines`; empty otherwise. For export only. */
+  rotatedLines: string[];
 } {
   const linearLines: ReconstructedLine[] = [];
   const fontSizes: number[] = [];
   const rawSpans: RawSpanGeometry[] = [];
   const positionedSpans: PositionedSpan[] = [];
+  const rotatedLines: string[] = [];
+  let rotatedText = "";
+  const flushRotated = () => {
+    const clean = rotatedText.replace(/\s+/g, " ").trim();
+    if (clean) rotatedLines.push(clean);
+    rotatedText = "";
+  };
 
   let currentText = "";
   let currentY: number | null = null;
@@ -108,6 +117,10 @@ export function reconstructLinesWithColumnOrder(items: RawTextItem[]): {
     }
 
     const horizontal = tr !== null && Math.abs(tr[1] || 0) < 1e-6 && Math.abs(tr[2] || 0) < 1e-6;
+    if (tr !== null && !horizontal) {
+      rotatedText += item.str;
+      if (item.hasEOL) flushRotated();
+    }
     const x = horizontal ? tr![4] || 0 : null;
     const width = typeof item.width === "number" && item.width > 0 ? item.width : 0;
     if (horizontal && x !== null && y !== null && item.str.trim().length > 0) {
@@ -158,9 +171,10 @@ export function reconstructLinesWithColumnOrder(items: RawTextItem[]): {
     }
   }
   flushLine();
+  flushRotated();
 
   if (positionedSpans.length < 14) {
-    return { lines: linearLines, rawSpans, fontSizes, isTwoColumn: false };
+    return { lines: linearLines, rawSpans, fontSizes, isTwoColumn: false, rotatedLines: [] };
   }
 
   let medianFont = 10;
@@ -197,7 +211,7 @@ export function reconstructLinesWithColumnOrder(items: RawTextItem[]): {
   const pageRight = allMaxX[Math.floor(allMaxX.length * 0.92)] ?? 0;
   const pageWidth = pageRight - pageLeft;
   if (pageWidth < 260) {
-    return { lines: linearLines, rawSpans, fontSizes, isTwoColumn: false };
+    return { lines: linearLines, rawSpans, fontSizes, isTwoColumn: false, rotatedLines: [] };
   }
 
   const centerLow = pageLeft + pageWidth * 0.36;
@@ -264,7 +278,7 @@ export function reconstructLinesWithColumnOrder(items: RawTextItem[]): {
   const isTwoColumn =
     winningCount >= 6 && wideBandCount >= 7 && winningCount / wideBandCount >= 0.38;
   if (!isTwoColumn) {
-    return { lines: linearLines, rawSpans, fontSizes, isTwoColumn: false };
+    return { lines: linearLines, rawSpans, fontSizes, isTwoColumn: false, rotatedLines: [] };
   }
 
   // Refine exact gutter X as median of contributing split midpoints
@@ -343,5 +357,6 @@ export function reconstructLinesWithColumnOrder(items: RawTextItem[]): {
     rawSpans,
     fontSizes,
     isTwoColumn: true,
+    rotatedLines,
   };
 }

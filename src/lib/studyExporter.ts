@@ -405,6 +405,10 @@ export function downloadStudyCsv(
   triggerBlobDownload(csv, "text/csv;charset=utf-8", `${cleanFileSlug(meta.fileName)}-summary.csv`);
 }
 
+export function downloadFullText(fileName: string, text: string): void {
+  triggerBlobDownload(text, "text/plain;charset=utf-8", `${cleanFileSlug(fileName)}-full-text.txt`);
+}
+
 export function buildStudyPlainText(
   meta: StoredPdfMeta,
   outline: OutlineItem[],
