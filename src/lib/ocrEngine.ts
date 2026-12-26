@@ -1,6 +1,7 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import type { IndexedPage, OcrState } from "../types";
 import { buildIndexedPageFromRawText } from "./pageSignals";
+import { pageHasRealText, type OcrWord } from "./imageText";
 
 /**
  * Lightweight Local On-Device OCR Engine (< 30 MB budget: ~7.2 MB SIMD WASM + tessdata_fast).
@@ -18,8 +19,19 @@ export const OCR_IDLE_UNLOAD_MS = 90_000;
 export type OcrLangCode = "eng" | "eng+vie";
 
 interface TesseractWorkerLike {
-  recognize: (image: HTMLCanvasElement | Blob | ImageData) => Promise<{
-    data: { text?: string; confidence?: number };
+  setParameters?: (params: Record<string, string>) => Promise<unknown>;
+  recognize: (
+    image: HTMLCanvasElement | Blob | ImageData,
+    options?: Record<string, unknown>,
+    output?: { blocks?: boolean }
+  ) => Promise<{
+    data: {
+      text?: string;
+      confidence?: number;
+      blocks?: Array<{
+        paragraphs?: Array<{ lines?: Array<{ words?: Array<{ text?: string; confidence?: number }> }> }>;
+      }> | null;
+    };
   }>;
   terminate: () => Promise<unknown>;
 }
@@ -63,12 +75,29 @@ export function prioritizeScannedPages(
  */
 export async function pageHasRenderableImageContent(
   pdf: PDFDocumentProxy,
-  pageNumber: number
+  pageNumber: number,
+  ops?: object
 ): Promise<boolean> {
   try {
     const page = await pdf.getPage(pageNumber);
     const opList = await page.getOperatorList();
     if (!opList || !Array.isArray(opList.fnArray)) return true;
+    // Any picture paint is content: a scan that is one full-page picture has very few operators.
+    const codes = (ops ?? (await import("pdfjs-dist")).OPS) as Record<string, number>;
+    const imageOps = new Set(
+      [
+        "paintImageXObject",
+        "paintInlineImageXObject",
+        "paintImageMaskXObject",
+        "paintImageXObjectRepeat",
+        "paintImageMaskXObjectRepeat",
+        "paintImageMaskXObjectGroup",
+        "paintJpegXObject",
+      ]
+        .map((k) => codes[k])
+        .filter((n): n is number => typeof n === "number")
+    );
+    if (opList.fnArray.some((fn: number) => imageOps.has(fn))) return true;
     // If there are substantial drawing ops (> 12), the page has visible content (images/paths/scans).
     return opList.fnArray.length >= 12;
   } catch {
@@ -129,6 +158,23 @@ export interface LocalOcrOptions {
     lang: OcrLangCode,
     onProgress: (pct: number) => void
   ) => Promise<TesseractWorkerLike>;
+}
+
+type OcrBlocks = Awaited<ReturnType<TesseractWorkerLike["recognize"]>>["data"]["blocks"];
+
+function wordLines(blocks: OcrBlocks): OcrWord[][] {
+  const lines: OcrWord[][] = [];
+  for (const block of blocks ?? []) {
+    for (const para of block.paragraphs ?? []) {
+      for (const line of para.lines ?? []) {
+        const words = (line.words ?? [])
+          .filter((w) => typeof w.text === "string" && w.text.trim())
+          .map((w) => ({ text: (w.text as string).trim(), confidence: Number(w.confidence) || 0 }));
+        if (words.length > 0) lines.push(words);
+      }
+    }
+  }
+  return lines;
 }
 
 export class LocalOcrClient {
@@ -288,16 +334,43 @@ export class LocalOcrClient {
 
     const canvas = await renderPdfPageForOcr(pdf, pageNumber);
     try {
-      const result = await worker.recognize(canvas);
+      const result = await worker.recognize(canvas, {}, { blocks: true });
       this.touchIdleTimer();
       const rawText = (result?.data?.text || "").trim();
       if (rawText.length < 12) return null;
+      // With word data, judge the page as a whole; without it, the plain text is all there is.
+      const lines = wordLines(result?.data?.blocks);
+      if (lines.length > 0 && !pageHasRealText(lines)) return null;
       return buildIndexedPageFromRawText(pageNumber, rawText, true);
     } finally {
       // Explicitly release canvas backing store immediately to keep RAM low
       canvas.width = 0;
       canvas.height = 0;
     }
+  }
+
+  /**
+   * Reads one canvas and returns its words, line by line, each with Tesseract's confidence.
+   * The caller owns the canvas and releases it.
+   */
+  async recognizeLines(
+    canvas: HTMLCanvasElement,
+    lang: OcrLangCode = "eng",
+    options: { sparse?: boolean } = {}
+  ): Promise<OcrWord[][]> {
+    const worker = await this.preload(lang);
+    // Sparse text (mode 11) finds small scattered labels, as in charts; the default is mode 3.
+    const sparse = Boolean(options.sparse && worker.setParameters);
+    if (sparse) await worker.setParameters!({ tessedit_pageseg_mode: "11" });
+    let result;
+    try {
+      result = await worker.recognize(canvas, {}, { blocks: true });
+    } finally {
+      if (sparse) await worker.setParameters!({ tessedit_pageseg_mode: "3" }).catch(() => undefined);
+    }
+    this.touchIdleTimer();
+    const lines = wordLines(result?.data?.blocks);
+    return lines;
   }
 
   /**

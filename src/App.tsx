@@ -4295,6 +4295,7 @@ export default function App() {
             indexedPages={indexedPages}
             pageLabels={pageLabels}
             readPage={(n) => readPageForExport(pdfProxy, n)}
+            pdf={pdfProxy}
             activeChapterRange={
               chapterContext.startPage !== null && chapterContext.endPage !== null
                 ? {

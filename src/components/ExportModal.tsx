@@ -15,7 +15,10 @@ import {
   type ExportOptions,
 } from "../lib/studyExporter";
 import { buildFullText, type PageReader } from "../lib/fullTextExport";
-import { t, tk, useLang } from "../lib/i18n";
+import { pickOcrLang } from "../lib/aiText";
+import { formatModelSize, OCR_ENGINE_BYTES } from "../lib/modelConsent";
+import { getLang, t, tk, useLang } from "../lib/i18n";
+import type { PDFDocumentProxy } from "pdfjs-dist";
 
 interface ExportModalProps {
   open: boolean;
@@ -26,6 +29,8 @@ interface ExportModalProps {
   pageLabels: string[];
   /** Reads one page's lines straight from the PDF; needed for the full-text download. */
   readPage?: PageReader;
+  /** The open document, for reading text inside images (OCR) when the reader asks for it. */
+  pdf?: PDFDocumentProxy | null;
   activeChapterRange?: { title: string; startPage: number; endPage: number } | null;
 }
 
@@ -46,6 +51,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   pageLabels,
   activeChapterRange,
   readPage,
+  pdf,
 }) => {
   useLang();
   const [scope, setScope] = useState<"all" | "chapter" | "range">("all");
@@ -64,6 +70,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [textBusy, setTextBusy] = useState(false);
   const [textProgress, setTextProgress] = useState("");
   const [textNote, setTextNote] = useState("");
+  const [readImages, setReadImages] = useState(false);
+  const textAbortRef = useRef<AbortController | null>(null);
   const [previewFormat, setPreviewFormat] = useState<"md" | "txt" | "csv">("md");
 
   // Sync default page range when switching documents
@@ -121,6 +129,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
     return buildStudyMarkdown(meta, outline, indexedPages, pageLabels, effectiveOptions);
   }, [open, previewFormat, meta, outline, indexedPages, pageLabels, effectiveOptions]);
+
+  // Closing the dialog (or leaving the document) cancels a running OCR pass.
+  useEffect(() => {
+    if (!open) textAbortRef.current?.abort();
+    return () => textAbortRef.current?.abort();
+  }, [open]);
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   useFocusTrap(dialogRef, open);
@@ -356,6 +370,15 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           </button>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            <label className="inline-flex items-center gap-1.5 text-xs text-[#3f3f46] dark:text-[#d4d4d8]">
+              <input
+                type="checkbox"
+                checked={readImages}
+                disabled={textBusy || !pdf}
+                onChange={(e) => setReadImages(e.target.checked)}
+              />
+              {t("Also read text in images (OCR, {size})", { size: formatModelSize(OCR_ENGINE_BYTES) })}
+            </label>
             <button
               type="button"
               disabled={!readPage || textBusy}
@@ -364,25 +387,57 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 setTextBusy(true);
                 setPdfError("");
                 setTextNote("");
-                buildFullText({
-                  pageCount: meta.pageCount,
-                  indexedPages,
-                  read: readPage,
-                  onProgress: (d, total) => setTextProgress(`${d}/${total}`),
-                })
-                  .then(({ text, failedPages }) => {
-                    downloadFullText(meta.fileName, text);
-                    if (failedPages.length > 0) {
-                      setTextNote(
-                        t("{n} pages could not be read; the file says which.", { n: failedPages.length })
-                      );
+                const abort = new AbortController();
+                textAbortRef.current = abort;
+                let dispose: (() => void) | undefined;
+                void (async () => {
+                  try {
+                    let ocr;
+                    if (readImages && pdf) {
+                      // Loaded only now: the reader ticked the box, which is the consent.
+                      const { createImageOcr } = await import("../lib/fullTextOcr");
+                      const handle = createImageOcr({
+                        pdf,
+                        lang: pickOcrLang(indexedPages, getLang()),
+                        signal: abort.signal,
+                        onEngineLoading: (pct) =>
+                          setTextProgress(t("Loading OCR… {pct}%", { pct })),
+                      });
+                      dispose = handle.dispose;
+                      ocr = handle.ocr;
                     }
-                  })
-                  .catch(() => setPdfError(t("Couldn't read the pages. Try again.")))
-                  .finally(() => {
+                    const { text, failedPages, ocrFailedPages, ocrUnavailable } = await buildFullText({
+                      pageCount: meta.pageCount,
+                      indexedPages,
+                      read: readPage,
+                      ocr,
+                      onProgress: (d, total, phase) =>
+                        setTextProgress(
+                          phase === "ocr" ? t("Images {done}/{total}", { done: d, total }) : `${d}/${total}`
+                        ),
+                    });
+                    if (abort.signal.aborted) return;
+                    downloadFullText(meta.fileName, text);
+                    const notes: string[] = [];
+                    if (failedPages.length > 0) {
+                      notes.push(t("{n} pages could not be read; the file says which.", { n: failedPages.length }));
+                    }
+                    if (ocrUnavailable) {
+                      notes.push(t("Images were not read: OCR could not run (offline?). The text was still saved."));
+                    } else if (ocrFailedPages.length > 0) {
+                      notes.push(t("Images were not read on {n} pages. The text was still saved.", { n: ocrFailedPages.length }));
+                    }
+                    setTextNote(notes.join(" "));
+                  } catch (err) {
+                    if (!abort.signal.aborted) setPdfError(t("Couldn't read the pages. Try again."));
+                    void err;
+                  } finally {
+                    dispose?.();
+                    if (textAbortRef.current === abort) textAbortRef.current = null;
                     setTextBusy(false);
                     setTextProgress("");
-                  });
+                  }
+                })();
               }}
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#d4d4d8] bg-[#ffffff] px-2.5 text-xs font-medium text-[#18181b] transition-colors hover:bg-[#f4f4f5] disabled:opacity-40 dark:border-[#333640] dark:bg-[#22252d] dark:text-[#f4f4f5] dark:hover:bg-[#2c303a]"
             >

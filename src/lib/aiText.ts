@@ -60,3 +60,16 @@ export function documentLooksVietnamese(pages: ReadonlyArray<{ text: string } | 
   }
   return seen > 0 && vi * 2 > seen;
 }
+
+/**
+ * Language for OCR. The document's own text decides; the interface language is used only when the
+ * document has no text to judge from.
+ */
+export function pickOcrLang(
+  pages: ReadonlyArray<{ text: string } | undefined>,
+  uiLang: string
+): "eng" | "eng+vie" {
+  const hasText = pages.some((p) => p && (p.text.match(/\p{L}/gu)?.length ?? 0) >= 20);
+  const vi = hasText ? documentLooksVietnamese(pages) : uiLang === "vi";
+  return vi ? "eng+vie" : "eng";
+}

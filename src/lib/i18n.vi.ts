@@ -457,6 +457,13 @@ export const VI: Record<string, string> = {
   "Download .txt": "Tải .txt",
   "Download full text (.txt)": "Tải toàn bộ văn bản (.txt)",
   "Reading pages…": "Đang đọc các trang…",
+  "Also read text in images (OCR, {size})": "Đọc cả chữ trong ảnh (OCR, {size})",
+  "Loading OCR… {pct}%": "Đang tải OCR… {pct}%",
+  "Images {done}/{total}": "Ảnh {done}/{total}",
+  "Images were not read: OCR could not run (offline?). The text was still saved.":
+    "Chưa đọc được chữ trong ảnh: OCR không chạy được (có thể đang ngoại tuyến). Phần chữ vẫn đã được lưu.",
+  "Images were not read on {n} pages. The text was still saved.":
+    "Chưa đọc được chữ trong ảnh ở {n} trang. Phần chữ vẫn đã được lưu.",
   "Couldn't read the pages. Try again.": "Không đọc được các trang. Hãy thử lại.",
   "{n} pages could not be read; the file says which.": "{n} trang không đọc được; file có ghi rõ trang nào.",
   "Download .csv": "Tải .csv",
