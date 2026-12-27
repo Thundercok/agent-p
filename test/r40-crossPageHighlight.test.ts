@@ -63,3 +63,11 @@ test("a backup keeps a highlight's last page, and drops one that is not after it
   assert.equal(hs.find((h) => h.id === "b1")?.endPage, undefined);
   assert.equal(hs.find((h) => h.id === "b2")?.endPage, undefined);
 });
+
+test("the export dialog's highlight count uses the same page-range rule as the export", async () => {
+  const { highlightInPageRange } = await import("../src/lib/studyExporter");
+  assert.equal(highlightInPageRange(crossPage, 5, 10), true);
+  assert.equal(highlightInPageRange(crossPage, 1, 4), true);
+  assert.equal(highlightInPageRange(crossPage, 6, 10), false);
+  assert.equal(highlightInPageRange({ page: 3 }, 4, 10), false);
+});

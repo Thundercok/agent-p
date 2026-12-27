@@ -12,6 +12,7 @@ import {
   downloadStudyMarkdown,
   downloadStudyPdf,
   downloadStudyPlainText,
+  highlightInPageRange,
   type ExportOptions,
 } from "../lib/studyExporter";
 import { buildFullText, type PageReader } from "../lib/fullTextExport";
@@ -108,7 +109,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     return {
       pinCount: meta.pinnedPages.filter(inRange).length,
       hlCount: (meta.highlights || []).filter(
-        (h) => inRange(h.page) && (colorFilter === "all" || h.color === colorFilter)
+        (h) => highlightInPageRange(h, minP, maxP) && (colorFilter === "all" || h.color === colorFilter)
       ).length,
       noteCount: (meta.notes || []).filter((n) => inRange(n.page)).length,
     };

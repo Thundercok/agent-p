@@ -64,6 +64,11 @@ function getPageExcerpt(pageObj: IndexedPage | undefined): string {
   return clean.length > 260 ? clean.slice(0, 257).trimEnd() + "..." : clean;
 }
 
+/** True when any page of the highlight (it may run onto later pages) lies in [minP, maxP]. */
+export function highlightInPageRange(h: Pick<SavedHighlight, "page" | "endPage">, minP: number, maxP: number): boolean {
+  return h.page <= maxP && (h.endPage ?? h.page) >= minP;
+}
+
 function buildBundles(
   meta: StoredPdfMeta,
   outline: OutlineItem[],
@@ -81,7 +86,7 @@ function buildBundles(
   const inRange = (p: number) => p >= minP && p <= maxP;
   // A highlight that runs across pages belongs to the range if any of its pages is in it,
   // and is listed under its first page inside the range.
-  const highlightInRange = (h: SavedHighlight) => h.page <= maxP && (h.endPage ?? h.page) >= minP;
+  const highlightInRange = (h: SavedHighlight) => highlightInPageRange(h, minP, maxP);
   const highlightPage = (h: SavedHighlight) => Math.max(h.page, minP);
 
   const sortedOutline = [...outline].sort((a, b) => a.page - b.page);
