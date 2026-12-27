@@ -11,6 +11,7 @@ import {
   downloadStudyCsv,
   downloadStudyMarkdown,
   downloadStudyPdf,
+  ExportFontUnavailableError,
   downloadStudyPlainText,
   highlightInPageRange,
   type ExportOptions,
@@ -490,7 +491,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 setPdfBusy(true);
                 setPdfError("");
                 downloadStudyPdf(meta, outline, indexedPages, pageLabels, effectiveOptions)
-                  .catch(() => setPdfError(t("Couldn't make the PDF. Try Download .md instead.")))
+                  .catch((err) =>
+                    setPdfError(
+                      err instanceof ExportFontUnavailableError
+                        ? t("The PDF font couldn't be loaded (offline?), so Vietnamese letters would be lost. Download .md instead, or try again when online.")
+                        : t("Couldn't make the PDF. Try Download .md instead.")
+                    )
+                  )
                   .finally(() => setPdfBusy(false));
               }}
               className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#18181b] px-3 text-xs font-medium text-white transition-colors hover:bg-[#27272a] disabled:opacity-40 dark:bg-[#f4f4f5] dark:text-[#111216] dark:hover:bg-[#d4d4d8]"

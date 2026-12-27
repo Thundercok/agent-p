@@ -1,4 +1,5 @@
 import type { jsPDF as JsPdfDoc } from "jspdf";
+import { EXPORT_FONT_RANGES } from "./exportFontCoverage";
 import { t, tk, tn } from "./i18n";
 import type {
   HighlightColor,
@@ -153,26 +154,33 @@ function cleanFileSlug(fileName: string): string {
   );
 }
 
-/** Code points covered by the bundled DejaVu Sans subset (public/fonts). */
-const UNICODE_FONT_COVERAGE =
-  /[\u0009\u000A\u000D\u0020-\u007E\u00A0-\u04FF\u1E00-\u1EFF\u2000-\u23FF\u2460-\u24FF\u25A0-\u25FF\u27C0-\u27EF\u2980-\u2AFF\uFB00-\uFB06]/u;
+/** True when the bundled export fonts (public/fonts, read from their cmap) can draw this character. */
+export function exportFontCanDraw(ch: string): boolean {
+  const cp = ch.codePointAt(0) ?? 0;
+  if (cp === 0x09 || cp === 0x0a || cp === 0x0d) return true;
+  let lo = 0;
+  let hi = EXPORT_FONT_RANGES.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const [a, b] = EXPORT_FONT_RANGES[mid];
+    if (cp < a) hi = mid - 1;
+    else if (cp > b) lo = mid + 1;
+    else return true;
+  }
+  return false;
+}
 
 /**
- * Prepares text for the PDF. With the embedded Unicode font, Vietnamese, Greek and math symbols
- * are kept and only characters the font lacks (for example CJK) become U+FFFD. Without it
- * (font download failed), smart typography is replaced so built-in Helvetica can draw it.
+ * True when the text has letters that built-in Helvetica can't draw without changing them
+ * (Vietnamese, Greek, math), so a PDF made without the Unicode font would lose them.
  */
-export function pdfSafeText(input: string, unicodeFont = false): string {
-  if (unicodeFont) {
-    return Array.from(input.normalize("NFC"), (ch) =>
-      UNICODE_FONT_COVERAGE.test(ch) ? ch : "\uFFFD"
-    )
-      .join("")
-      .replace(/\uFFFD+/g, "\uFFFD");
-  }
-  return input
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
+export function needsUnicodeFont(text: string): boolean {
+  return pdfSafeText(text, false) !== helveticaTypography(text);
+}
+
+/** Smart typography Helvetica lacks, written the plain way. */
+function helveticaTypography(text: string): string {
+  return text
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
     .replace(/[\u2013\u2014]/g, "-")
@@ -184,7 +192,31 @@ export function pdfSafeText(input: string, unicodeFont = false): string {
     .replace(/\u2264/g, "<=")
     .replace(/\u2265/g, ">=")
     .replace(/\u2260/g, "!=")
-    .replace(/\u2248/g, "~=")
+    .replace(/\u2248/g, "~=");
+}
+
+/** The export font could not be loaded and the summary has letters Helvetica would lose. */
+export class ExportFontUnavailableError extends Error {
+  constructor() {
+    super("Export font unavailable");
+    this.name = "ExportFontUnavailableError";
+  }
+}
+
+/**
+ * Prepares text for the PDF. With the embedded Unicode font, Vietnamese, Greek and math symbols
+ * are kept and only characters the font lacks (for example CJK) become U+FFFD. Without it
+ * (font download failed), smart typography is replaced so built-in Helvetica can draw it.
+ */
+export function pdfSafeText(input: string, unicodeFont = false): string {
+  if (unicodeFont) {
+    return Array.from(input.normalize("NFC"), (ch) =>
+      exportFontCanDraw(ch) ? ch : "\uFFFD"
+    )
+      .join("")
+      .replace(/\uFFFD+/g, "\uFFFD");
+  }
+  return helveticaTypography(input.replace(/đ/g, "d").replace(/Đ/g, "D"))
     .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, (ch) => {
       const stripped = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       return /^[\x20-\x7E]+$/.test(stripped) ? stripped : "";
@@ -742,6 +774,11 @@ export async function downloadStudyPdf(
   options: ExportOptions
 ): Promise<void> {
   const [{ jsPDF }, fonts] = await Promise.all([import("jspdf"), fetchExportFonts()]);
+  if (!fonts) {
+    // Without the Unicode font, Helvetica would silently drop Vietnamese marks ("Tiếng" -> "Tieng").
+    const text = buildStudyMarkdown(meta, outline, indexedPages, pageLabels, options);
+    if (needsUnicodeFont(text)) throw new ExportFontUnavailableError();
+  }
   const doc = buildStudyPdf(jsPDF, fonts, meta, outline, indexedPages, pageLabels, options);
   doc.save(`${cleanFileSlug(meta.fileName)}-summary.pdf`);
 }
