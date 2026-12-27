@@ -49,7 +49,9 @@ dist-web/
 *.docx
 .rat_worktrees/
 
-# Stray files at the old package path and repo root
-agent_p/assets/
+# Stray files at the old package path and repo root (the two mascot images there are tracked)
+agent_p/assets/*
+!agent_p/assets/mascot.png
+!agent_p/assets/mascot_cutout.png
 /*.pdf
 public/demo/
