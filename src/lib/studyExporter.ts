@@ -325,7 +325,10 @@ export function downloadStudyMarkdown(
 }
 
 function escapeCsvCell(value: string): string {
-  const clean = value.replace(/\r\n?/g, "\n");
+  let clean = value.replace(/\r\n?/g, "\n");
+  // Text comes from the PDF (outline, page text) and notes: a cell that starts like a formula
+  // would run in Excel/Sheets (=HYPERLINK exfiltration, DDE). OWASP: prefix a single quote.
+  if (/^[=+\-@\t\r]/.test(clean)) clean = `'${clean}`;
   if (/[",\n]/.test(clean)) {
     return `"${clean.replace(/"/g, '""')}"`;
   }
