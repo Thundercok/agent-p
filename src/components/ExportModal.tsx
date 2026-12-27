@@ -411,6 +411,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       indexedPages,
                       read: readPage,
                       ocr,
+                      signal: abort.signal,
                       onProgress: (d, total, phase) =>
                         setTextProgress(
                           phase === "ocr" ? t("Images {done}/{total}", { done: d, total }) : `${d}/${total}`

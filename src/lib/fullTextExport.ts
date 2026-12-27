@@ -35,6 +35,8 @@ export interface FullTextInput {
   /** Present only when the reader asked for image text. Without it the export is text-layer only. */
   ocr?: ImageOcr;
   onProgress?: (done: number, total: number, phase: "text" | "ocr") => void;
+  /** Cancels the export between batches, with or without OCR. */
+  signal?: AbortSignal;
 }
 
 export interface FullTextResult {
@@ -57,10 +59,13 @@ type Slot = { kind: "ocr"; text: string } | { kind: "read"; read: PageRead } | {
  */
 export async function buildFullText(input: FullTextInput): Promise<FullTextResult> {
   const { pageCount, indexedPages, read, onProgress, ocr } = input;
+  // Either signal cancels: the export's own, or the one the OCR handle was made with.
+  const aborted = () => Boolean(input.signal?.aborted || ocr?.signal?.aborted);
   const slots: Slot[] = new Array(pageCount);
   let done = 0;
 
   for (let start = 1; start <= pageCount; start += BATCH) {
+    if (aborted()) throw abortError();
     const nums: number[] = [];
     for (let n = start; n < start + BATCH && n <= pageCount; n++) nums.push(n);
     await Promise.all(
@@ -82,8 +87,11 @@ export async function buildFullText(input: FullTextInput): Promise<FullTextResul
     );
   }
 
+  if (aborted()) throw abortError();
+
   const ocrText: string[] = new Array(pageCount).fill("");
   const ocrFailedPages: number[] = [];
+  const ocrFailed = new Set<number>();
   let ocrUnavailable = false;
   // "Scanned" is judged from the lines just read from the PDF, never from the index, which may
   // still hold empty placeholders when the export starts.
@@ -99,7 +107,7 @@ export async function buildFullText(input: FullTextInput): Promise<FullTextResul
   if (ocr) {
     let ocrDone = 0;
     for (let n = 1; n <= pageCount; n++) {
-      if (ocr.signal?.aborted) throw abortError();
+      if (aborted()) throw abortError();
       const slot = slots[n - 1];
       if (!ocrUnavailable && slot.kind === "read") {
         try {
@@ -109,11 +117,14 @@ export async function buildFullText(input: FullTextInput): Promise<FullTextResul
             ocrText[n - 1] = (await ocr.readImages(n, pageText)).trim();
           }
         } catch (err) {
-          if (ocr.signal?.aborted) throw abortError();
+          if (aborted()) throw abortError();
           if (err instanceof OcrUnavailableError) ocrUnavailable = true;
-          else ocrFailedPages.push(n);
+          else {
+            ocrFailedPages.push(n);
+            ocrFailed.add(n);
+          }
         }
-        if (ocr.signal?.aborted) throw abortError();
+        if (aborted()) throw abortError();
       }
       onProgress?.(++ocrDone, pageCount, "ocr");
     }
@@ -142,7 +153,15 @@ export async function buildFullText(input: FullTextInput): Promise<FullTextResul
         body += `${body ? "\n\n" : ""}${IMAGE_TEXT_LABEL}\n${ocrText[i]}`;
       }
     }
-    if (!body.trim()) body = "[No text found on this page]";
+    if (!body.trim()) {
+      // A scan whose OCR failed (or never ran) is not a blank page: say which.
+      body =
+        scanned[i] && ocrFailed.has(n)
+          ? "[OCR failed on this page; its text could not be read]"
+          : scanned[i] && ocr && ocrUnavailable
+            ? "[Scanned page not read: OCR could not run]"
+            : "[No text found on this page]";
+    }
     blocks.push(`===== Page ${n} =====\n${body}`);
   });
 
