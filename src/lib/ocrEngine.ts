@@ -240,6 +240,13 @@ export class LocalOcrClient {
     if (this.loadingPromise && this.workerLang === lang) {
       return this.loadingPromise;
     }
+    // One load at a time: a second language waits for the first load to settle, then swaps the
+    // worker. Two overlapping loads would leave one worker running unseen and could hand a page
+    // to the wrong language.
+    if (this.loadingPromise) {
+      await this.loadingPromise.catch(() => undefined);
+      return this.preload(lang);
+    }
 
     if (this.worker && this.workerLang !== lang) {
       await this.unloadWorker();
