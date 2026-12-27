@@ -45,3 +45,32 @@ export function openWithPassword<T>(task: PasswordTask<T>, ask?: AskPdfPassword)
     });
   });
 }
+
+/**
+ * At most one password question on screen. Asking again (another PDF opened) or cancelling
+ * answers the earlier question with null, so its open is cancelled and its loading task freed.
+ */
+export class SinglePasswordPrompt {
+  private pending: ((password: string | null) => void) | null = null;
+
+  ask(show: (answer: (password: string | null) => void) => void, hide: () => void): Promise<string | null> {
+    this.cancel(hide);
+    return new Promise<string | null>((resolve) => {
+      const answer = (password: string | null) => {
+        if (this.pending !== answer) return;
+        this.pending = null;
+        hide();
+        resolve(password);
+      };
+      this.pending = answer;
+      show(answer);
+    });
+  }
+
+  cancel(hide?: () => void): void {
+    const pending = this.pending;
+    if (!pending) return;
+    pending(null);
+    hide?.();
+  }
+}

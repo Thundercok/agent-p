@@ -65,6 +65,7 @@ import {
 } from "./lib/uiScale";
 import { stepZoom } from "./lib/zoom";
 import { planLocalReopen } from "./lib/openFlow";
+import { SinglePasswordPrompt } from "./lib/pdfPassword";
 import { shouldRetryPendingSearch, type PendingSearchReason } from "./lib/searchRetry";
 import { isFileDrag, leftDropArea } from "./lib/dragFiles";
 import {
@@ -275,6 +276,7 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const passwordPromptRef = useRef(new SinglePasswordPrompt());
   const [passwordAsk, setPasswordAsk] = useState<{
     fileName: string;
     wrongBefore: boolean;
@@ -760,6 +762,8 @@ export default function App() {
       setOpeningInfo((cur) => cur ?? { name: meta.fileName, bytes: meta.fileSize || bytes.byteLength });
       setPdfError(null);
       const openGen = ++openGenRef.current;
+      // A password question left from an earlier open is answered "cancel".
+      passwordPromptRef.current.cancel();
 
       try {
         // Open first: a file that fails to open must leave the current document as it was
@@ -767,17 +771,12 @@ export default function App() {
         const proxy = await openPdfDocument(
           bytes,
           (wrongBefore) =>
-            new Promise<string | null>((resolve) => {
-              if (openGen !== openGenRef.current) return resolve(null);
-              setPasswordAsk({
-                fileName: meta.fileName,
-                wrongBefore,
-                answer: (password) => {
-                  setPasswordAsk(null);
-                  resolve(password);
-                },
-              });
-            })
+            openGen !== openGenRef.current
+              ? Promise.resolve(null)
+              : passwordPromptRef.current.ask(
+                  (answer) => setPasswordAsk({ fileName: meta.fileName, wrongBefore, answer }),
+                  () => setPasswordAsk(null)
+                )
         );
         if (openGen !== openGenRef.current) {
           // The user pressed Cancel while the file was opening.
@@ -3969,6 +3968,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     openGenRef.current += 1;
+                    passwordPromptRef.current.cancel();
                     setLoadingPdf(false);
                     setOpeningInfo(null);
                   }}
