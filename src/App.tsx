@@ -123,6 +123,7 @@ import {
   listStoredPdfsChecked,
   loadStoredPdf,
   loadStoredPdfOrNull,
+  pdfFitsInStorage,
   storageProblemMessage,
   storageProblemOf,
   loadStoredVectors,
@@ -799,6 +800,13 @@ export default function App() {
           // Reading must not depend on browser storage: a PDF bigger than the free quota
           // (or private browsing) still opens, it just isn't remembered for next time.
           try {
+            const room = await pdfFitsInStorage(bytes.byteLength);
+            if (!room.fits) {
+              throw Object.assign(new Error("PDF larger than free storage"), {
+                name: "QuotaExceededError",
+                freeBytes: room.freeBytes,
+              });
+            }
             await saveStoredPdf(normalizedMeta, bytes);
             // Ask once that the browser keep saved PDFs, highlights and notes when space runs low.
             void requestPersistentStorage(navigator.storage).then((outcome) => {
@@ -816,8 +824,15 @@ export default function App() {
             });
           } catch (err) {
             const problem = storageProblemOf(err);
+            const freeBytes = (err as { freeBytes?: number | null }).freeBytes;
+            const mb = (n: number) => `${Math.max(0.1, n / (1024 * 1024)).toFixed(n >= 10 * 1024 * 1024 ? 0 : 1)} MB`;
             showToast(
-              problem === "quota"
+              problem === "quota" && typeof freeBytes === "number"
+                ? t("Opened, but this PDF ({size}) is bigger than the {free} of browser storage left, so it won't be in Recent next time.", {
+                    size: mb(bytes.byteLength),
+                    free: mb(freeBytes),
+                  })
+                : problem === "quota"
                 ? t("Opened, but browser storage is full, so this PDF won't be in Recent next time.")
                 : `${t("Opened, but it couldn't be saved for next time.")} ${storageProblemMessage(problem)}`,
               { durationMs: 8000 }

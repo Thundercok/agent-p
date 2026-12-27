@@ -788,3 +788,26 @@ export async function deleteStoredPdf(id: string): Promise<void> {
     // ignore
   }
 }
+
+/** Headroom kept for highlights, page text and search vectors written after the PDF itself. */
+const SAVE_HEADROOM_BYTES = 8 * 1024 * 1024;
+
+/**
+ * False when the browser says the PDF can't fit in what is left of this site's storage, so the app
+ * can say so up front instead of failing halfway through the write. Unknown (no estimate) is true.
+ */
+export async function pdfFitsInStorage(
+  bytes: number,
+  storage: { estimate?: () => Promise<{ usage?: number; quota?: number }> } | undefined = typeof navigator !== "undefined"
+    ? navigator.storage
+    : undefined
+): Promise<{ fits: boolean; freeBytes: number | null }> {
+  try {
+    const est = await storage?.estimate?.();
+    if (!est || typeof est.quota !== "number" || typeof est.usage !== "number") return { fits: true, freeBytes: null };
+    const freeBytes = Math.max(0, est.quota - est.usage);
+    return { fits: bytes + SAVE_HEADROOM_BYTES <= freeBytes, freeBytes };
+  } catch {
+    return { fits: true, freeBytes: null };
+  }
+}

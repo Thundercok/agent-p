@@ -628,6 +628,7 @@ export const VI: Record<string, string> = {
   "Dismiss": "Đóng",
   "Sidebar": "Thanh bên",
   "Note for page {n}": "Ghi chú cho trang {n}",
+  "Opened, but this PDF ({size}) is bigger than the {free} of browser storage left, so it won't be in Recent next time.": "Đã mở, nhưng PDF này ({size}) lớn hơn {free} bộ nhớ trình duyệt còn trống, nên sẽ không có trong mục Gần đây lần sau.",
 };
 
 
