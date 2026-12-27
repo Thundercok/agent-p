@@ -77,8 +77,8 @@ const SEARCH_MODEL_DIR = "models/potion-base-2M/";
 
 interface FlatVectorIndex {
   len: number;
-  first: PageVectorEntry | undefined;
-  last: PageVectorEntry | undefined;
+  /** The entries this index was packed from, in order: reused only while every one is the same object. */
+  source: PageVectorEntry[];
   dim: number;
   count: number;
   /** Contiguous packed Int8 matrix of shape [count, dim] for cache-friendly scanning. */
@@ -503,17 +503,12 @@ export class TinyLmClient {
 
   private getFlatVectorIndex(model: StaticModel, vectors: PageVectorEntry[]): FlatVectorIndex {
     const len = vectors.length;
-    const first = len > 0 ? vectors[0] : undefined;
-    const last = len > 0 ? vectors[len - 1] : undefined;
-    if (
-      this.flatIndex &&
-      this.flatIndex.dim === model.dim &&
-      this.flatIndex.len === len &&
-      this.flatIndex.first === first &&
-      this.flatIndex.last === last
-    ) {
-      return this.flatIndex;
-    }
+    // Compare every entry, not just the ends: a re-embedded middle page with the same chunk count
+    // must not keep its old vectors. Reference checks are cheap next to the int8 scan that follows.
+    const prev = this.flatIndex;
+    let reuse = !!prev && prev.dim === model.dim && prev.len === len;
+    for (let i = 0; reuse && i < len; i++) if (prev!.source[i] !== vectors[i]) reuse = false;
+    if (reuse && prev) return prev;
 
     const dim = model.dim;
     const entries: PageVectorEntry[] = [];
@@ -539,7 +534,7 @@ export class TinyLmClient {
       list.push(i);
     }
 
-    this.flatIndex = { len, first, last, dim, count, data, pages, entries, byPage };
+    this.flatIndex = { len, source: vectors.slice(), dim, count, data, pages, entries, byPage };
     return this.flatIndex;
   }
 
