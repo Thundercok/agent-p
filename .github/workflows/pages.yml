@@ -25,6 +25,9 @@ jobs:
         with:
           node-version: "22"
       - run: bun install --frozen-lockfile
+      # Nothing is published unless the same gates as CI pass on this commit.
+      - run: npm run lint
+      - run: npm test
       # Pages has no server to proxy PDF downloads, so the demo book is served from the site itself.
       # MIT's "Mathematics for Computer Science" is published under CC BY-SA 3.0.
       - name: Mirror the demo book

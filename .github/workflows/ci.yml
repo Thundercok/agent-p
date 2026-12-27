@@ -29,3 +29,5 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
+      # The configuration that ships to GitHub Pages (base /agent-p/, no PDF proxy).
+      - run: npm run build:pages

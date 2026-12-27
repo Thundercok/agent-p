@@ -55,3 +55,5 @@ agent_p/assets/*
 !agent_p/assets/mascot_cutout.png
 /*.pdf
 public/demo/
+# Vite writes its own output to dist/assets; anything here would ship with every Pages build
+public/assets/
