@@ -2,9 +2,9 @@
 
 > **Strict Epistemic Discipline**: Every metric below comes directly from executed scripts saved in `benchmarks/results/` (`ablation-summary.json`, `ablation-per-question.jsonl`, `latency-summary.json`, `memory-summary.json`, `addendum-summary.json`). Zero production files in `src/` were modified. Counterfactual offline experiments are explicitly labeled as **counterfactual projections**, not production measurements.
 
-> **Erratum (2026-12-28 audit).** The committed `results/ablation-summary.json` and `ablation-per-question.jsonl` come from a later run (source tree `06598fcb…`, 2026-12-18T16:18Z) than the text of this report (source tree `4f0784a9…`, the run that also produced `memory-summary.json`). Neither tree hash matches any commit in this repository. The two tables in Section 2 below were regenerated from the committed JSON; Sections 3–7 still describe the earlier run and are not backed by the committed files. In the committed run `searchHybrid()` returns up to 10 pages, `E_full_retrieval` is not significantly different from `A1_lexical_prod` (ΔMRR `+0.015`, p `0.537`), and no hybrid configuration significantly beats lexical retrieval.
+> **Erratum (2026-12-28 audit).** Sections 2 and 3 (every table and the three headline findings) are generated from `results/ablation-summary.json` by `npm run benchmark:report`; `test/r39-benchmarkReport.test.ts` fails when they drift apart. The run they come from is named at the top of Section 2. Sections 1 and 4–9 still describe earlier runs (source tree `4f0784a9…` and later), whose tree hashes match no commit in this repository; their numbers are not backed by the committed ablation results. `latency-summary.json`, `memory-summary.json` and `addendum-summary.json` were not rerun.
 
-> **Note (2026-12-28).** `B_semantic_potion` and `B2_semantic_maxsim` in the committed results were scored with an int8 query and a two-norm cosine. `benchmarks/adapters/semantic.adapter.ts` now scores them the way production does (fp32 query × int8 passage ÷ 127); on these 144 questions that changes the top-1 page on 4. The committed numbers for B and B2 are from the old adapter and are kept unchanged until `npm run benchmark:ablation` is rerun. Configs A0–A1 and C–E do not use that function.
+> **Note (2026-12-28).** The rerun scores `B_semantic_potion` and `B2_semantic_maxsim` the way production does (fp32 query × int8 passage), and re-extracted all 12 PDFs with the current `src/lib/pdfEngine.ts`: the committed page cache came from older extraction code (6 pages differed, all line-break hyphens such as `HTTP-date`), and the benchmark now re-extracts whenever the extraction code changes. Only B and B2 changed: their MRR moved by +0.003 and +0.012.
 
 ---
 
@@ -43,43 +43,54 @@
 
 All 8 configurations were evaluated on the identical 123 answerable questions (`topK = 10`, isolated BM25 cache so `A0` cannot pollute production `bm25Buckets`). Both **Page-level** and **Passage-level** metrics and both **Micro** (across 123 queries) and **Macro** (unweighted mean across 12 documents) aggregates are reported:
 
+<!-- BEGIN GENERATED: provenance -->
+*Run: commit `beda4a7da8fd387c6e80f3567d0f6a44f02000db`, source tree (`src/lib` + `src/workers`) `4e89bcd2f2af2c0da2ea17941664dd7a06c37b595d7d242c698ec2a34346b269`, Node `v22.24.0`, seed `42`, 2026-12-27T22:00:42.996Z. 123 answerable of 144 questions, 12 documents, 556 pages.*
+<!-- END GENERATED: provenance -->
+
+<!-- BEGIN GENERATED: ablation-table -->
 | Config | R@1 | R@3 | R@5 | R@10 | P@1 | **Micro MRR [95% CI]** | **Macro MRR** | nDCG@5 | Pass R@5 | Med ms |
 |---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
 | `A0_bm25` (Pure Okapi BM25) | 0.561 | 0.797 | 0.862 | 0.915 | 0.610 | 0.738 `[0.676, 0.797]` | 0.732 | 0.748 | 0.911 | 0.06 |
-| `A1_lexical_nostruct` (Prod lex, no struct/PRF) | 0.630 | 0.801 | 0.870 | 0.931 | 0.667 | 0.775 `[0.714, 0.835]` | 0.776 | 0.777 | 0.919 | 9.22 |
-| `A1_lexical_prod` (Full prod zero-ML) | 0.606 | 0.789 | 0.902 | 0.959 | 0.659 | 0.764 `[0.703, 0.820]` | 0.763 | 0.783 | 0.927 | 14.12 |
-| `B_semantic_potion` (Potion bi-encoder only) | 0.333 | 0.528 | 0.634 | 0.797 | 0.358 | 0.495 `[0.423, 0.562]` | 0.504 | 0.503 | 0.675 | 0.09 |
-| `B2_semantic_maxsim` (Potion + MaxSim only) | 0.500 | 0.732 | 0.793 | 0.874 | 0.528 | 0.667 `[0.603, 0.729]` | 0.676 | 0.679 | 0.829 | 11.50 |
-| `C_hybrid_nostruct` (Hybrid, no struct) | 0.598 | 0.772 | 0.854 | 0.927 | 0.634 | 0.748 `[0.685, 0.807]` | 0.756 | 0.752 | 0.911 | 22.14 |
-| `D_hybrid_struct` (Hybrid + struct, bare vecs) | 0.614 | 0.776 | 0.894 | 0.967 | 0.667 | 0.771 `[0.708, 0.829]` | 0.776 | 0.779 | 0.935 | 24.15 |
-| `E_full_retrieval` (Full prod `searchHybrid`) | 0.626 | 0.780 | 0.878 | 0.967 | 0.683 | 0.779 `[0.716, 0.836]` | 0.781 | 0.779 | 0.919 | 25.70 |
+| `A1_lexical_nostruct` (Prod lex, no struct/PRF) | 0.630 | 0.801 | 0.870 | 0.931 | 0.667 | 0.775 `[0.714, 0.835]` | 0.776 | 0.777 | 0.919 | 7.26 |
+| `A1_lexical_prod` (Full prod zero-ML) | 0.606 | 0.789 | 0.902 | 0.959 | 0.659 | 0.764 `[0.703, 0.820]` | 0.763 | 0.783 | 0.927 | 9.60 |
+| `B_semantic_potion` (Potion bi-encoder only) | 0.333 | 0.545 | 0.642 | 0.801 | 0.358 | 0.497 `[0.423, 0.564]` | 0.507 | 0.507 | 0.683 | 0.05 |
+| `B2_semantic_maxsim` (Potion + MaxSim only) | 0.520 | 0.732 | 0.801 | 0.870 | 0.553 | 0.680 `[0.614, 0.744]` | 0.686 | 0.690 | 0.837 | 7.12 |
+| `C_hybrid_nostruct` (Hybrid, no struct) | 0.598 | 0.772 | 0.854 | 0.927 | 0.634 | 0.748 `[0.685, 0.807]` | 0.756 | 0.752 | 0.911 | 16.64 |
+| `D_hybrid_struct` (Hybrid + struct, bare vecs) | 0.614 | 0.776 | 0.894 | 0.967 | 0.667 | 0.771 `[0.708, 0.829]` | 0.776 | 0.779 | 0.935 | 15.38 |
+| `E_full_retrieval` (Full prod `searchHybrid`) | 0.626 | 0.780 | 0.878 | 0.967 | 0.683 | 0.779 `[0.716, 0.836]` | 0.781 | 0.779 | 0.919 | 16.40 |
+<!-- END GENERATED: ablation-table -->
 
 *In the committed run every configuration returns up to 10 pages (see `ablation-per-question.jsonl`); the earlier `R@5 == R@10` truncation no longer appears.*
 
 ### Paired Significance Tests (Two-Sided Permutation + Paired Bootstrap 95% CI, `n = 123`)
 
+<!-- BEGIN GENERATED: significance-mrr -->
 | Comparison | Metric | Δ Mean | 95% Bootstrap CI | p-value | W / L / T | Significant (95%)? |
 |---|---|---:|---|---:|---:|:---:|
 | `A0_bm25` → `A1_lexical_prod` | MRR | `+0.0258` | `[-0.0270, +0.0794]` | `0.3658` | `27 / 21 / 75` | No |
-| `A0_bm25` → `B_semantic_potion` | MRR | `-0.2432` | `[-0.3134, -0.1775]` | `0.0005` | `12 / 68 / 43` | **Yes** |
+| `A0_bm25` → `B_semantic_potion` | MRR | `-0.2407` | `[-0.3092, -0.1742]` | `0.0005` | `13 / 68 / 42` | **Yes** |
 | `A0_bm25` → `E_full_retrieval` | MRR | `+0.0408` | `[-0.0143, +0.0987]` | `0.1729` | `30 / 20 / 73` | No |
 | `A1_lexical_nostruct` → `A1_lexical_prod` | MRR | `-0.0110` | `[-0.0664, +0.0451]` | `0.7036` | `20 / 22 / 81` | No |
 | `A1_lexical_prod` → `E_full_retrieval` | MRR | `+0.0150` | `[-0.0314, +0.0593]` | `0.5367` | `21 / 13 / 89` | No |
-| `B_semantic_potion` → `B2_semantic_maxsim` | MRR | `+0.1725` | `[+0.1018, +0.2462]` | `0.0005` | `59 / 16 / 48` | **Yes** |
+| `B_semantic_potion` → `B2_semantic_maxsim` | MRR | `+0.1824` | `[+0.1103, +0.2570]` | `0.0005` | `59 / 16 / 48` | **Yes** |
 | `C_hybrid_nostruct` → `D_hybrid_struct` | MRR | `+0.0231` | `[-0.0172, +0.0648]` | `0.2784` | `20 / 14 / 89` | No |
 | `C_hybrid_nostruct` → `E_full_retrieval` | MRR | `+0.0306` | `[-0.0141, +0.0756]` | `0.1949` | `22 / 16 / 85` | No |
 | `D_hybrid_struct` → `E_full_retrieval` | MRR | `+0.0075` | `[-0.0084, +0.0239]` | `0.4743` | `4 / 5 / 114` | No |
+<!-- END GENERATED: significance-mrr -->
 
 ### Three Headline Empirical Findings
 
-1. **ColBERT MaxSim on a 2.23 MB Static Table (`B2_semantic_maxsim`) Is Extraordinary**: Pure bi-encoder averaging of `potion-base-2M` (`B1`) scores only `0.497` MRR, significantly behind BM25 (`-24.1pp`, `p = 0.0005`). Simply reranking the same 2.23 MB model's top-30 candidates with `scorePreparedMaxSim` (`B2`) produces a statistically significant **`+16.9pp` MRR jump (`0.497 → 0.666`, `p = 0.0005`, `58` wins / `16` losses)** — and **beats both BM25 AND production retrieval on hard conceptual categories**:
-   - `vague_conversational`: **`B2 = 0.690`** vs `A0 = 0.593` (`+9.7pp`) vs `E = 0.433` (`+25.7pp`!)
-   - `equation_formula`: **`B2 = 0.917`** vs `A0 = 0.681` (`+23.6pp`) vs `E = 0.514` (`+40.3pp`!)
-   - `paraphrase_conceptual`: **`B2 = 0.579`** vs `A0 = 0.569` vs `E = 0.396` (`+18.3pp`!)
-2. **Production `TinyLmClient.searchHybrid()` (`E`) vs `locatePagesLocally()` (`A1_lexical_prod`)**: in the committed run the difference is not significant (`ΔMRR = +0.015`, 95% CI `[-0.031, +0.059]`, p `0.537`, `21` wins / `13` losses; R@5 `-0.024`, p `0.242`). The earlier run's regression (`0 / 10`, p `0.003`, caused by `limit = 5` truncation) is not reproduced by the committed result files.
-3. **Uncontrolled Outline Bleed & Pass-2 PRF Hurt `A1_lexical_prod` vs `A1_lexical_nostruct`**: `A1_lexical_nostruct` (`0.763` MRR, `0.622` R@1) is the **highest-scoring production configuration overall**, beating pure `A0_bm25` by `+6.1pp` R@1 and `+2.5pp` MRR thanks to Agent-P's query intelligence, synonym bridges, typo repair, and phrase proximity. Controlled micro-ablation isolated why `A1_lexical_prod` drops to `0.722` MRR:
-   - **`matrix_calculus` (`0.815 → 0.396`, `-41.9pp`)**: Passing `outline` alone causes outline title matching + `0.35` chapter-bleed boost to promote section-start pages (`p.5, p.14, p.21, p.25`) over the exact answer pages whenever queries share topic terms (`derivative`, `Jacobian`, `chain rule`).
-   - **`rfc9110_http` (`0.740 → 0.511`, `-22.9pp`)**: Enabling Pass-2 PRF + passage rerank (`lightweight: false`) on a 194-page spec causes PRF to expand generic RFC vocabulary (`server`, `request`, `method`, `response`) from noisy top-2 seeds, drifting onto unrelated sections.
+<!-- BEGIN GENERATED: finding-semantic -->
+1. **MaxSim reranking on the 2.23 MB static model**: the plain bi-encoder `B_semantic_potion` scores `0.497` MRR against BM25's `0.738` (ΔMRR `-0.2407`, 95% CI `[-0.3092, -0.1742]`, p `0.0005`, `13 / 68 / 42` W/L/T, significant at 95%). Reranking the same model's candidates with `scorePreparedMaxSim` (`B2_semantic_maxsim`) reaches `0.680` (ΔMRR `+0.1824`, 95% CI `[+0.1103, +0.2570]`, p `0.0005`, `59 / 16 / 48` W/L/T, significant at 95%). MRR by category: `vague_conversational` B2 `0.731` / A0 `0.593` / E `0.621`; `equation_formula` B2 `0.917` / A0 `0.681` / E `0.806`; `paraphrase_conceptual` B2 `0.583` / A0 `0.569` / E `0.569`.
+<!-- END GENERATED: finding-semantic -->
+<!-- BEGIN GENERATED: finding-hybrid -->
+2. **Production `TinyLmClient.searchHybrid()` (`E`) vs `locatePagesLocally()` (`A1_lexical_prod`)**: MRR `0.764 → 0.779` (ΔMRR `+0.0150`, 95% CI `[-0.0314, +0.0593]`, p `0.5367`, `21 / 13 / 89` W/L/T, not significant at 95%); R@5 Δ `-0.0244`, p `0.2419`.
+<!-- END GENERATED: finding-hybrid -->
+   The earlier run's regression (`0 / 10`, p `0.003`, caused by `limit = 5` truncation) is not reproduced by the committed result files.
+<!-- BEGIN GENERATED: finding-structure -->
+3. **Structure signals and Pass-2 PRF in `A1_lexical_prod` vs `A1_lexical_nostruct`**: micro MRR `0.775 → 0.764`, R@1 `0.630 → 0.606`, R@5 `0.870 → 0.902` (ΔMRR `-0.0110`, 95% CI `[-0.0664, +0.0451]`, p `0.7036`, `20 / 22 / 81` W/L/T, not significant at 95%). Largest per-document MRR changes: `matrix_calculus` `0.889 → 0.569`, `devlin_bert` `0.727 → 0.848`.
+<!-- END GENERATED: finding-structure -->
+   The earlier run (Sections 4–9) attributed the `A1_lexical_prod` losses on `matrix_calculus` to outline chapter-bleed and on `rfc9110_http` to Pass-2 PRF; Section 9 lists the later fixes (P3).
 
 ---
 
@@ -87,37 +98,41 @@ All 8 configurations were evaluated on the identical 123 answerable questions (`
 
 ### 3.1 By Question Category
 
-| Category | n | `A0_bm25` | `A1_nostruct` | `A1_prod` | `B1_potion` | `B2_maxsim` | `C_hyb_ns` | `E_full` | Key Winner |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| `exact_keyword` | 19 | 0.833 | 0.861 | **0.895** | 0.694 | 0.732 | 0.873 | **0.895** | `A1_prod` / `E` |
-| `figure_caption` | 6 | **1.000** | 0.917 | **1.000** | 0.549 | 0.917 | 0.917 | **1.000** | `A0` / `A1_prod` / `E` |
-| `table_data` | 11 | 0.841 | 0.909 | **0.955** | 0.697 | 0.795 | **0.955** | 0.909 | `A1_prod` (+11.4pp vs BM25) |
-| `structural_navigation` | 9 | 0.815 | **0.917** | **0.917** | 0.565 | 0.667 | **0.917** | 0.861 | `A1` (+10.2pp vs BM25) |
-| `cross_page_comparison` | 7 | 0.655 | 0.618 | **0.779** | 0.228 | 0.519 | 0.571 | **0.779** | `A1_prod` / `E` (+12.4pp) |
-| `vietnamese_native` | 18 | 0.847 | 0.833 | **0.851** | 0.537 | 0.769 | 0.843 | 0.843 | `A1_prod` / `A0` |
-| `definition` | 9 | **0.759** | 0.726 | 0.701 | 0.410 | 0.475 | 0.670 | 0.685 | `A0_bm25` |
-| `multi_hop` | 6 | **0.861** | 0.694 | 0.722 | 0.617 | 0.694 | 0.533 | 0.639 | `A0_bm25` |
-| `equation_formula` | 6 | 0.681 | **0.917** | 0.514 | 0.546 | **0.917** | 0.833 | 0.514 | `B2_maxsim` / `A1_ns` |
-| `vague_conversational` | 12 | 0.593 | 0.675 | 0.461 | 0.432 | **0.690** | 0.611 | 0.433 | **`B2_maxsim` (+25.7pp vs E)** |
-| `paraphrase_conceptual` | 12 | 0.569 | **0.590** | 0.439 | 0.327 | 0.579 | 0.472 | 0.396 | `A1_ns` / `B2_maxsim` |
-| `cross_lingual_en_vi` | 8 | 0.313 | **0.375** | 0.217 | 0.107 | 0.140 | 0.260 | 0.217 | Weak across all (EN-only model) |
+<!-- BEGIN GENERATED: by-category -->
+| Category | n | `A0` | `A1_ns` | `A1_prod` | `B` | `B2` | `C` | `D` | `E` | Best |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `exact_keyword` | 19 | 0.833 | 0.861 | **0.939** | 0.696 | 0.732 | 0.838 | 0.914 | 0.914 | `A1_prod` |
+| `equation_formula` | 6 | 0.681 | **0.917** | 0.533 | 0.563 | **0.917** | 0.833 | 0.806 | 0.806 | `A1_ns` / `B2` |
+| `figure_caption` | 6 | **1.000** | 0.917 | **1.000** | 0.552 | 0.917 | 0.917 | **1.000** | **1.000** | `A0` / `A1_prod` / `D` / `E` |
+| `paraphrase_conceptual` | 12 | 0.569 | **0.590** | 0.586 | 0.327 | 0.583 | 0.571 | 0.580 | 0.569 | `A1_ns` |
+| `table_data` | 11 | 0.841 | 0.909 | **0.955** | 0.695 | 0.841 | 0.864 | 0.909 | 0.909 | `A1_prod` |
+| `vague_conversational` | 12 | 0.593 | 0.675 | 0.488 | 0.424 | **0.731** | 0.704 | 0.623 | 0.621 | `B2` |
+| `structural_navigation` | 9 | 0.815 | **0.917** | **0.917** | 0.569 | 0.678 | 0.846 | 0.796 | 0.796 | `A1_ns` / `A1_prod` |
+| `cross_page_comparison` | 7 | 0.655 | 0.618 | **0.798** | 0.279 | 0.590 | 0.595 | 0.786 | 0.786 | `A1_prod` |
+| `cross_lingual_en_vi` | 8 | 0.313 | **0.591** | 0.397 | 0.107 | 0.140 | 0.563 | 0.404 | 0.397 | `A1_ns` |
+| `definition` | 9 | 0.759 | 0.726 | 0.755 | 0.343 | 0.479 | 0.657 | 0.698 | **0.769** | `E` |
+| `multi_hop` | 6 | 0.861 | 0.653 | 0.750 | 0.617 | 0.694 | 0.589 | 0.806 | **0.889** | `E` |
+| `vietnamese_native` | 18 | **0.847** | 0.833 | 0.846 | 0.550 | 0.769 | 0.838 | 0.846 | 0.846 | `A0` |
+<!-- END GENERATED: by-category -->
 
 ### 3.2 By Document
 
-| Document | n | `A0_bm25` | `A1_nostruct` | `A1_prod` | `B1_potion` | `B2_maxsim` | `C_hyb_ns` | `E_full` |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `vaswani_transformer` (15p) | 12 | 0.903 | 0.875 | **0.931** | 0.614 | 0.896 | 0.861 | 0.917 |
-| `devlin_bert` (16p, 2-col) | 11 | 0.795 | 0.727 | **0.848** | 0.526 | 0.619 | 0.750 | **0.848** |
-| `un_udhr_policy` (72p, unfam) | 13 | 0.808 | 0.810 | **0.827** | 0.644 | 0.777 | 0.769 | **0.827** |
-| `nguyen_phobert` (6p, 2-col) | 7 | 0.643 | 0.690 | **0.810** | 0.798 | 0.762 | 0.655 | **0.810** |
-| `vi_hoc_may` (11p, VI) | 8 | 0.813 | 0.781 | 0.792 | 0.609 | **0.833** | 0.792 | 0.792 |
-| `vi_thuat_toan` (14p, VI) | 7 | 0.786 | **0.857** | 0.719 | 0.529 | 0.814 | **0.857** | 0.719 |
-| `vi_csdl` (20p, VI) | 7 | 0.607 | 0.607 | **0.735** | 0.345 | 0.405 | 0.619 | 0.714 |
-| `lewis_rag` (19p) | 11 | **0.909** | 0.791 | 0.702 | 0.697 | 0.750 | 0.773 | 0.689 |
-| `hu_lora` (26p) | 12 | 0.660 | **0.733** | 0.692 | 0.383 | 0.454 | 0.694 | 0.628 |
-| `bubeck_convex_opt` (130p) | 12 | 0.634 | 0.633 | **0.667** | 0.245 | 0.514 | 0.653 | 0.625 |
-| `rfc9110_http` (194p, unfam) | 14 | 0.679 | **0.740** | 0.550 | 0.339 | 0.479 | 0.487 | 0.485 |
-| `matrix_calculus` (33p, math) | 9 | 0.546 | **0.889** | 0.402 | 0.343 | 0.796 | **0.889** | 0.402 |
+<!-- BEGIN GENERATED: by-document -->
+| Document | n | `A0` | `A1_ns` | `A1_prod` | `B` | `B2` | `C` | `D` | `E` | Best |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `vaswani_transformer` (15p, en) | 12 | 0.903 | 0.875 | 0.889 | 0.628 | 0.896 | 0.875 | **0.917** | **0.917** | `D` / `E` |
+| `hu_lora` (26p, en) | 12 | 0.660 | 0.774 | 0.734 | 0.423 | 0.537 | 0.743 | **0.776** | 0.765 | `D` |
+| `lewis_rag` (19p, en) | 11 | **0.909** | 0.791 | 0.761 | 0.652 | 0.750 | 0.730 | 0.745 | 0.742 | `A0` |
+| `devlin_bert` (16p, en, 2-col) | 11 | 0.795 | 0.727 | 0.848 | 0.501 | 0.633 | 0.783 | 0.894 | **0.939** | `E` |
+| `nguyen_phobert` (6p, en-vi, 2-col) | 7 | 0.643 | 0.726 | **0.798** | **0.798** | 0.762 | 0.643 | 0.714 | 0.714 | `A1_prod` / `B` |
+| `matrix_calculus` (33p, en) | 9 | 0.546 | **0.889** | 0.569 | 0.354 | 0.796 | **0.889** | **0.889** | 0.833 | `A1_ns` / `C` / `D` |
+| `rfc9110_http` (194p, en) | 14 | 0.679 | **0.722** | 0.695 | 0.324 | 0.517 | 0.527 | 0.519 | 0.567 | `A1_ns` |
+| `bubeck_convex_opt` (130p, en) | 12 | 0.634 | 0.633 | 0.677 | 0.249 | 0.514 | 0.628 | 0.688 | **0.727** | `E` |
+| `vi_hoc_may` (11p, vi) | 8 | 0.813 | **0.844** | **0.844** | 0.609 | 0.833 | **0.844** | **0.844** | **0.844** | `A1_ns` / `A1_prod` / `C` / `D` / `E` |
+| `vi_csdl` (20p, vi) | 7 | 0.607 | 0.655 | **0.770** | 0.373 | 0.405 | 0.667 | **0.770** | **0.770** | `A1_prod` / `D` / `E` |
+| `vi_thuat_toan` (14p, vi) | 7 | 0.786 | 0.857 | 0.738 | 0.533 | 0.814 | **0.929** | 0.738 | 0.738 | `C` |
+| `un_udhr_policy` (72p, en) | 13 | 0.808 | 0.821 | **0.838** | 0.644 | 0.777 | 0.819 | 0.823 | 0.819 | `A1_prod` |
+<!-- END GENERATED: by-document -->
 
 ---
 

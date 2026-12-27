@@ -66,7 +66,10 @@ npm run benchmark:latency
 # 5. Run heap/RSS memory profile (--expose-gc enabled)
 npm run benchmark:memory
 
-# 6. Run all 5 Addendum studies (Evidence Sufficiency, Calibration, Generalization, Structure Fidelity, Escalation)
+# 6. Regenerate the report's Section 2-3 tables from results/ablation-summary.json (--check only compares)
+npm run benchmark:report
+
+# 7. Run all 5 Addendum studies (Evidence Sufficiency, Calibration, Generalization, Structure Fidelity, Escalation)
 npm run benchmark:addendum
 ```
 
@@ -75,7 +78,7 @@ npm run benchmark:addendum
 ## 3. Methodological Safeguards
 
 - **Production Fidelity**: All adapters call `extractIndexedPage`, `extractPdfOutline`, `extractPdfPageLabels`, `locatePagesLocally`, `parseStaticModel`, `buildPageChunks`, `embedStatic`, `prepareSemanticQuery`, `scorePreparedMaxSim`, `TinyLmClient.searchHybrid`, `answerQuestionInstantly`, and `buildExtractiveAnswer` directly.
-  - Exception fixed 2026-12-28: `B_semantic_potion` / `B2_semantic_maxsim` used to quantise the query to int8; they now use production's fp32 query × int8 passage score. The committed `results/` numbers for B and B2 predate this and need a rerun.
+  - Exception fixed 2026-12-28: `B_semantic_potion` / `B2_semantic_maxsim` used to quantise the query to int8; they now use production's fp32 query × int8 passage score. `results/ablation-*` were rerun with it (2026-12-28); `latency-`, `memory-` and `addendum-summary.json` were not.
 - **Extraction Cache Freshness**: `datasets/cache/*.json` records the `src/lib` + `src/workers` tree hash that extracted it; a cache written by other extraction code is re-extracted on the next run instead of being scored.
 - **BM25 Cache Isolation**: Standard Okapi BM25 (`A0_bm25`) uses its own `WeakMap<IndexedPage[], IsolatedBm25Index>` so it never collides with production `src/lib/documentCorpus.ts :: bm25Buckets` (which caches by page identity without keying on tokenizer function — itself a verified finding documented in the report).
 - **Determinism**: Fixed seed (`BENCHMARK_SEED = 42`), deterministic Mulberry32 PRNG for bootstrap CIs (`2,000` resamples) and two-sided paired permutation tests.

@@ -15,7 +15,8 @@
     "benchmark:ablation": "node --import tsx --import ./benchmarks/adapters/node-register.mjs benchmarks/runners/run-ablation.ts",
     "benchmark:latency": "node --import tsx --import ./benchmarks/adapters/node-register.mjs benchmarks/runners/run-latency.ts",
     "benchmark:memory": "node --expose-gc --import tsx --import ./benchmarks/adapters/node-register.mjs benchmarks/runners/run-memory.ts",
-    "benchmark:addendum": "node --import tsx --import ./benchmarks/adapters/node-register.mjs benchmarks/runners/run-addendum.ts"
+    "benchmark:addendum": "node --import tsx --import ./benchmarks/adapters/node-register.mjs benchmarks/runners/run-addendum.ts",
+    "benchmark:report": "node --import tsx --import ./benchmarks/adapters/node-register.mjs benchmarks/runners/render-report.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
