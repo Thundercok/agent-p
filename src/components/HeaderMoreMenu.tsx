@@ -40,6 +40,16 @@ export const HeaderMoreMenu: React.FC<{ items: MoreMenuItem[]; className?: strin
     };
   }, [open]);
 
+  // Keyboard users land on the first item, and the arrow keys move between the visible ones.
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const visibleItems = () =>
+    [...(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [])].filter(
+      (b) => b.offsetParent !== null
+    );
+  useEffect(() => {
+    if (open) visibleItems()[0]?.focus();
+  }, [open]);
+
   return (
     <div ref={rootRef} className={`relative ${className}`}>
       <button
@@ -54,7 +64,22 @@ export const HeaderMoreMenu: React.FC<{ items: MoreMenuItem[]; className?: strin
       </button>
       {open && (
         <div
+          ref={menuRef}
           role="menu"
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Home" && e.key !== "End") return;
+            const list = visibleItems();
+            if (list.length === 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const at = list.indexOf(document.activeElement as HTMLButtonElement);
+            const next =
+              e.key === "Home" ? 0
+              : e.key === "End" ? list.length - 1
+              : e.key === "ArrowDown" ? (at + 1) % list.length
+              : (at - 1 + list.length) % list.length;
+            list[next].focus();
+          }}
           className="absolute right-0 top-9 z-50 min-w-48 rounded-lg border border-[#e5e5e5] bg-[#ffffff] py-1 shadow-xl dark:border-[#2e2e2e] dark:bg-[#1c1c1c]"
         >
           {items.map((item) => (

@@ -2725,6 +2725,11 @@ export default function App() {
           setZenMode(false);
           return;
         }
+        // On phones the sidebar covers the page: Escape closes it first.
+        if (sidebarOpen && typeof window !== "undefined" && window.matchMedia?.("(max-width: 767px)").matches) {
+          setSidebarOpen(false);
+          return;
+        }
         if (searchFocused) {
           setSearchFocused(false);
           setActiveDropdownIdx(-1);
@@ -2883,6 +2888,7 @@ export default function App() {
     passwordAsk,
     snipMode,
     zenMode,
+    sidebarOpen,
     handleToggleSplitView,
     handleToggleSnipMode,
     searchFocused,

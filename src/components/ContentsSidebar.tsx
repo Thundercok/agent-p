@@ -485,7 +485,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
       >
       <div className="flex w-[300px] max-w-[85vw] flex-1 flex-col min-h-0">
       <div className="flex items-center justify-between border-b border-[#e4e4e7] px-2.5 py-2 dark:border-[#27272a]">
-        <div className="flex items-center gap-0.5 rounded-lg bg-[#f4f4f5] p-0.5 text-[11px] font-medium dark:bg-[#20232b]">
+        <div role="tablist" aria-label={t("Sidebar")} className="flex items-center gap-0.5 rounded-lg bg-[#f4f4f5] p-0.5 text-[11px] font-medium dark:bg-[#20232b]">
           {(
             [
               { id: "outline", label: t("Contents") },
@@ -497,6 +497,8 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
             <button
               key={item.id}
               type="button"
+              role="tab"
+              aria-selected={tab === item.id}
               onClick={() => setTab(item.id)}
               className={`rounded-md px-2 py-1 whitespace-nowrap shrink-0 transition-colors ${
                 tab === item.id
@@ -641,6 +643,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
             >
               <textarea
                 ref={noteInputRef}
+                aria-label={t("Note for page {n}", { n: draftPage })}
                 rows={2}
                 value={draftText}
                 onChange={(e) => setDraftText(e.target.value)}
@@ -1098,6 +1101,7 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                               className="mt-1.5 space-y-1.5"
                             >
                               <textarea
+                                aria-label={t("Edit note")}
                                 rows={3}
                                 autoFocus
                                 value={editingNoteVal}
@@ -1199,7 +1203,13 @@ export const ContentsSidebar: React.FC<ContentsSidebarProps> = ({
                   className="flex items-center gap-1"
                 >
                   <input
-                    type="url"
+                    // Plain text, like the start screen: "example.com/paper.pdf" is completed to https://.
+                    type="text"
+                    inputMode="url"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    aria-label={t("PDF link")}
                     required
                     autoFocus
                     value={sidebarUrlVal}

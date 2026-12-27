@@ -291,6 +291,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     key={c.id}
                     type="button"
                     onClick={() => setColorFilter(c.id)}
+                    aria-pressed={active}
                     title={t(c.label)}
                     className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 transition-colors ${
                       active

@@ -119,6 +119,15 @@ export const ReadingStudioMenu: React.FC<ReadingStudioMenuProps> = ({
     };
   }, [open]);
 
+  // Move keyboard focus into the popover when it opens (Escape returns it to the trigger).
+  useEffect(() => {
+    if (!open) return;
+    const first = rootRef.current?.querySelector<HTMLElement>(
+      '[role="dialog"] button:not(:disabled), [role="dialog"] input, [role="dialog"] select'
+    );
+    first?.focus();
+  }, [open]);
+
   return (
     <div ref={rootRef} className={`relative ${className}`}>
       <button

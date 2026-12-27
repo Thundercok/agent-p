@@ -626,6 +626,8 @@ export const VI: Record<string, string> = {
   "Q: {text}": "Hỏi: {text}",
   "A: {text}": "Đáp: {text}",
   "Dismiss": "Đóng",
+  "Sidebar": "Thanh bên",
+  "Note for page {n}": "Ghi chú cho trang {n}",
 };
 
 
