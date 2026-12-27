@@ -7,6 +7,8 @@ import { makeSafeLookup, parseRemotePdfUrl } from "./ssrf.ts";
 export const MAX_REMOTE_PDF_BYTES = 200 * 1024 * 1024;
 const MAX_REDIRECTS = 4;
 const TIMEOUT_MS = 45_000;
+/** Whole download, however slowly bytes trickle in (the per-socket timeout only catches silence). */
+export const TOTAL_DEADLINE_MS = 5 * 60_000;
 
 type Requester = typeof https.get;
 
@@ -71,7 +73,12 @@ export async function openUpstream(
   throw new Error("Too many redirects.");
 }
 
-export async function handleFetchPdf(req: Request, res: Response): Promise<void> {
+export async function handleFetchPdf(
+  req: Request,
+  res: Response,
+  deps: { open?: (url: string) => Promise<IncomingMessage>; deadlineMs?: number } = {}
+): Promise<void> {
+  const open = deps.open ?? ((url: string) => openUpstream(url));
   const rawUrl = typeof req.query.url === "string" ? req.query.url.trim() : "";
   if (!rawUrl) {
     res.status(400).json({ error: "Missing url parameter.", code: "MISSING_URL" });
@@ -80,7 +87,7 @@ export async function handleFetchPdf(req: Request, res: Response): Promise<void>
 
   let upstream: IncomingMessage;
   try {
-    upstream = await openUpstream(rawUrl);
+    upstream = await open(rawUrl);
   } catch (err) {
     res.status(400).json({
       error: err instanceof Error ? err.message : "Failed to fetch remote PDF.",
@@ -104,6 +111,11 @@ export async function handleFetchPdf(req: Request, res: Response): Promise<void>
   }
 
   res.on("close", () => upstream.destroy());
+  const deadline = setTimeout(
+    () => upstream.destroy(Object.assign(new Error("The PDF host did not answer in time."), { code: "ETIMEDOUT" })),
+    deps.deadlineMs ?? TOTAL_DEADLINE_MS
+  );
+  res.on("close", () => clearTimeout(deadline));
 
   let head = Buffer.alloc(0);
   let headersSent = false;

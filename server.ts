@@ -14,7 +14,7 @@ async function startServer() {
   const app = express();
 
   // Safe remote PDF proxy so users can open real public PDFs (e.g. arXiv papers, specs) by URL
-  app.get("/api/fetch-pdf", handleFetchPdf);
+  app.get("/api/fetch-pdf", (req, res) => handleFetchPdf(req, res));
 
   const production =
     process.env.NODE_ENV === "production" || process.argv.includes("--production");
@@ -85,8 +85,11 @@ export class ErrorOverlay extends BaseElement {}
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`PDF Reader running at http://0.0.0.0:${PORT}`);
+  // The download helper fetches any https link for whoever can reach it: by default only this
+  // computer can. Set HOST=0.0.0.0 to share it on a network you trust.
+  const HOST = process.env.HOST || "127.0.0.1";
+  app.listen(PORT, HOST, () => {
+    console.log(`PDF Reader running at http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}`);
   });
 }
 

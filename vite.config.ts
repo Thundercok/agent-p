@@ -80,9 +80,10 @@ export default defineConfig({
   base,
   plugins: [react(), tailwindcss(), pdfjsAssets(), serviceWorkerBuild()],
   server: {
-    host: "0.0.0.0",
+    // Local only unless HOST is set (e.g. HOST=0.0.0.0 for a cloud preview).
+    host: process.env.HOST || "localhost",
     port: 3000,
-    allowedHosts: true,
+    allowedHosts: process.env.HOST ? true : undefined,
     hmr: false,
   },
   worker: {
