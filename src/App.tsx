@@ -140,19 +140,16 @@ import {
   fileNameFromUrl,
   readPdfBody,
 } from "./lib/remotePdf";
-import {
-  ContinuousPdfViewer,
-  type ContinuousPdfViewerHandle,
-} from "./components/ContinuousPdfViewer";
+import type { ContinuousPdfViewerHandle } from "./components/ContinuousPdfViewer";
 import {
   ContentsSidebar,
   type HighlightNoteRequest,
   type NoteDraftRequest,
 } from "./components/ContentsSidebar";
-import { ReaderLens } from "./components/ReaderLens";
+
 import { HeaderMoreMenu } from "./components/HeaderMoreMenu";
 import { ReadingStudioMenu } from "./components/ReadingStudioMenu";
-import { SplitReferencePane, type SplitPaneTab } from "./components/SplitReferencePane";
+import type { SplitPaneTab } from "./components/SplitReferencePane";
 import { ModuleLoadStrip } from "./components/ModuleLoadStrip";
 import { DEFAULT_SPLIT_RATIO, MAX_SNIPS_PER_DOC, defaultSnipLabel } from "./lib/snipTools";
 import { PasswordPrompt } from "./components/PasswordPrompt";
@@ -162,6 +159,21 @@ import { exactFind, exactFindLabel, quotedPhrase } from "./lib/exactFind";
 import { initialAutoFit } from "./lib/viewerLayout";
 import { ReadingScrubber } from "./components/ReadingScrubber";
 import { buildExtractiveAnswer } from "./lib/extractiveAnswer";
+
+// The reader's own views load with the first PDF, not with the start screen.
+const loadReaderViews = () =>
+  Promise.all([
+    import("./components/ContinuousPdfViewer"),
+    import("./components/ReaderLens"),
+    import("./components/SplitReferencePane"),
+  ]);
+const ContinuousPdfViewer = lazy(() =>
+  import("./components/ContinuousPdfViewer").then((m) => ({ default: m.ContinuousPdfViewer }))
+);
+const ReaderLens = lazy(() => import("./components/ReaderLens").then((m) => ({ default: m.ReaderLens })));
+const SplitReferencePane = lazy(() =>
+  import("./components/SplitReferencePane").then((m) => ({ default: m.SplitReferencePane }))
+);
 
 const ExportModal = lazy(() =>
   import("./components/ExportModal").then((m) => ({ default: m.ExportModal }))
@@ -768,6 +780,8 @@ export default function App() {
       setOpeningInfo((cur) => cur ?? { name: meta.fileName, bytes: meta.fileSize || bytes.byteLength });
       setPdfError(null);
       const openGen = ++openGenRef.current;
+      // Fetch the reader's views while the PDF opens, so they're ready when it is.
+      void loadReaderViews().catch(() => undefined);
       // A password question left from an earlier open is answered "cancel".
       passwordPromptRef.current.cancel();
 
@@ -4018,7 +4032,7 @@ export default function App() {
             )}
           </div>
         ) : pdfProxy && activeMeta ? (
-          <>
+          <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
             <ContinuousPdfViewer
               ref={viewerRef}
               pdfProxy={pdfProxy}
@@ -4102,7 +4116,7 @@ export default function App() {
                 setSnipMode(false);
               }}
             />
-          </>
+          </Suspense>
         ) : (
           /* Clean Modern Empty / Drop Screen */
           <main className="flex flex-1 flex-col items-center justify-between overflow-y-auto px-5 py-10 sm:py-14">
@@ -4330,97 +4344,99 @@ export default function App() {
 
       {/* Search result and on-demand page summary */}
       {pdfProxy && activeMeta && (
-        <ReaderLens
-          visible={lensOpen}
-          mode={lensMode}
-          promptLabel={lensPromptLabel}
-          targetPage={lensTargetPage}
-          jumpBackPage={latestBackPage}
-          pageLabels={pageLabels}
-          toggleMinimizeSeq={lensToggleSeq}
-          matches={matches}
-          activeMatchIdx={activeMatchIdx}
-          extractiveAnswer={extractiveAnswer}
-          microBrief={microBrief}
-          streamText={streamText}
-          isStreaming={isStreaming}
-          genDownloadPct={genDownloadPct}
-          genError={genError ? uiText(genError) : null}
-          error={searchError ? uiText(searchError) : null}
-          indexingNotice={
-            isIndexing && lensMode === "flip"
-              ? t("Still reading pages ({done}/{total}) — results update if a stronger match appears.", {
-                  done: indexedProgress.done,
-                  total: indexedProgress.total,
-                })
-              : null
-          }
-          betterMatch={
-            betterMatch
-              ? { page: betterMatch.page, label: betterMatch.label, reason: betterMatch.reason }
-              : null
-          }
-          onJumpBetterMatch={() => {
-            if (!betterMatch) return;
-            const nextMatches = betterMatch.matches;
-            const targetP = betterMatch.page;
-            setBetterMatch(null);
-            setMatches(nextMatches);
-            setActiveMatchIdx(0);
-            setHighlightSeq((s) => s + 1);
-            setLensTargetPage(targetP);
-            navigateWithHistory(targetP);
-          }}
-          onSelectMatch={selectMatchIndex}
-          onJumpToCitation={(page, hl) => handleJumpToHighlight(page, hl)}
-          onJumpBack={handleGoBack}
-          onStop={() => {
-            tinyLmRef.current?.stopGeneration();
-            setIsStreaming(false);
-          }}
-          onRetryGen={handleRetryGen}
-          onAskFollowUp={handleAskFollowUp}
-          onAskWholeBook={(q) => {
-            setQuery(q);
-            runNeuralLocate(q);
-          }}
-          onOpenRelatedPages={(page) => {
-            if (page !== currentPage) navigateWithHistory(page);
-            setSidebarOpen(true);
-            setMapFocusRequest({ seq: ++mapFocusSeqRef.current });
-          }}
-          onSaveToNotes={(page, content) => handleAddNote(page, content, "lm")}
-          onExplainPage={(p) => handleExplainPageOrSelection(p, null)}
-          onOpenInSplitView={(p) => handleOpenSplitPage(p)}
-          onRequestAiRewrite={handleRequestAiRewrite}
-          modelAsk={explainAsk ? formatModelSize(EXPLAIN_MODEL_BYTES) : null}
-          onAcceptModel={handleAcceptExplainModel}
-          onDeclineModel={handleDeclineExplainModel}
-          aiSizeHint={
-            generatorLoaded || getModelConsent("explain") === "yes"
-              ? null
-              : formatModelSize(EXPLAIN_MODEL_BYTES)
-          }
-          pageIsVietnamese={lensPageIsVietnamese}
-          searchOffer={searchOfferVisible ? formatModelSize(SEARCH_MODEL_BYTES) : null}
-          onAcceptSearchModel={handleAcceptSearchModel}
-          onDeclineSearchModel={handleDeclineSearchModel}
-          semanticClusters={semanticClusters}
-          isCurrentPageScanned={isCurrentPageScanned}
-          isOcrBusy={isOcrBusy}
-          onRunOcrCurrentPage={() => void handleRunOcrCurrentPage()}
-          onClose={() => {
-            cancelPendingSearch();
-            partialSearchRef.current = null;
-            setBetterMatch(null);
-            setIsStreaming(false);
-            setLensOpen(false);
-            setMicroBrief(null);
-            setMatches([]);
-            setSearchError(null);
-            setGenError(null);
-          }}
-        />
+        <Suspense fallback={null}>
+          <ReaderLens
+            visible={lensOpen}
+            mode={lensMode}
+            promptLabel={lensPromptLabel}
+            targetPage={lensTargetPage}
+            jumpBackPage={latestBackPage}
+            pageLabels={pageLabels}
+            toggleMinimizeSeq={lensToggleSeq}
+            matches={matches}
+            activeMatchIdx={activeMatchIdx}
+            extractiveAnswer={extractiveAnswer}
+            microBrief={microBrief}
+            streamText={streamText}
+            isStreaming={isStreaming}
+            genDownloadPct={genDownloadPct}
+            genError={genError ? uiText(genError) : null}
+            error={searchError ? uiText(searchError) : null}
+            indexingNotice={
+              isIndexing && lensMode === "flip"
+                ? t("Still reading pages ({done}/{total}) — results update if a stronger match appears.", {
+                    done: indexedProgress.done,
+                    total: indexedProgress.total,
+                  })
+                : null
+            }
+            betterMatch={
+              betterMatch
+                ? { page: betterMatch.page, label: betterMatch.label, reason: betterMatch.reason }
+                : null
+            }
+            onJumpBetterMatch={() => {
+              if (!betterMatch) return;
+              const nextMatches = betterMatch.matches;
+              const targetP = betterMatch.page;
+              setBetterMatch(null);
+              setMatches(nextMatches);
+              setActiveMatchIdx(0);
+              setHighlightSeq((s) => s + 1);
+              setLensTargetPage(targetP);
+              navigateWithHistory(targetP);
+            }}
+            onSelectMatch={selectMatchIndex}
+            onJumpToCitation={(page, hl) => handleJumpToHighlight(page, hl)}
+            onJumpBack={handleGoBack}
+            onStop={() => {
+              tinyLmRef.current?.stopGeneration();
+              setIsStreaming(false);
+            }}
+            onRetryGen={handleRetryGen}
+            onAskFollowUp={handleAskFollowUp}
+            onAskWholeBook={(q) => {
+              setQuery(q);
+              runNeuralLocate(q);
+            }}
+            onOpenRelatedPages={(page) => {
+              if (page !== currentPage) navigateWithHistory(page);
+              setSidebarOpen(true);
+              setMapFocusRequest({ seq: ++mapFocusSeqRef.current });
+            }}
+            onSaveToNotes={(page, content) => handleAddNote(page, content, "lm")}
+            onExplainPage={(p) => handleExplainPageOrSelection(p, null)}
+            onOpenInSplitView={(p) => handleOpenSplitPage(p)}
+            onRequestAiRewrite={handleRequestAiRewrite}
+            modelAsk={explainAsk ? formatModelSize(EXPLAIN_MODEL_BYTES) : null}
+            onAcceptModel={handleAcceptExplainModel}
+            onDeclineModel={handleDeclineExplainModel}
+            aiSizeHint={
+              generatorLoaded || getModelConsent("explain") === "yes"
+                ? null
+                : formatModelSize(EXPLAIN_MODEL_BYTES)
+            }
+            pageIsVietnamese={lensPageIsVietnamese}
+            searchOffer={searchOfferVisible ? formatModelSize(SEARCH_MODEL_BYTES) : null}
+            onAcceptSearchModel={handleAcceptSearchModel}
+            onDeclineSearchModel={handleDeclineSearchModel}
+            semanticClusters={semanticClusters}
+            isCurrentPageScanned={isCurrentPageScanned}
+            isOcrBusy={isOcrBusy}
+            onRunOcrCurrentPage={() => void handleRunOcrCurrentPage()}
+            onClose={() => {
+              cancelPendingSearch();
+              partialSearchRef.current = null;
+              setBetterMatch(null);
+              setIsStreaming(false);
+              setLensOpen(false);
+              setMicroBrief(null);
+              setMatches([]);
+              setSearchError(null);
+              setGenError(null);
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Markdown & PDF Study Summary Export Modal (lazy-loaded on open) */}

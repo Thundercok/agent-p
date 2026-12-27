@@ -42,8 +42,49 @@ function pdfjsAssets(): Plugin {
   };
 }
 
-/** Files the service worker fetches at install on top of what index.html names: opening a saved PDF offline needs them. */
-export const OFFLINE_PRECACHE = [/^assets\/pdf-[\w-]+\.js$/, /^assets\/pdf\.worker[\w.-]*\.m?js$/, /^assets\/(ExportModal|ShortcutsModal)-[\w-]+\.js$/];
+/**
+ * What the service worker fetches at install on top of what index.html names, so a saved PDF opens
+ * offline after a visit to the start screen only: the reader's lazily loaded views and pdf.js (with
+ * every chunk and stylesheet they import), plus the pdf.js worker.
+ */
+export const OFFLINE_ENTRY_MODULES = [
+  /\/src\/components\/(ContinuousPdfViewer|ReaderLens|SplitReferencePane|ExportModal|ShortcutsModal)\.tsx$/,
+  /\/pdfjs-dist\/(legacy\/)?build\/pdf\.mjs$/,
+];
+export const OFFLINE_ASSETS = [/^assets\/pdf\.worker[\w.-]*\.m?js$/];
+
+type BundleChunk = {
+  type: "chunk";
+  fileName: string;
+  moduleIds?: string[];
+  imports: string[];
+  viteMetadata?: { importedCss?: Set<string> };
+};
+
+/** File names of the chunks whose module matches, with their static imports and CSS. */
+export function offlineClosure(bundle: Record<string, { type: string; fileName: string }>): string[] {
+  const chunks = Object.values(bundle).filter((c): c is BundleChunk => c.type === "chunk");
+  const byFile = new Map(chunks.map((c) => [c.fileName, c]));
+  const out = new Set<string>();
+  const add = (c: BundleChunk) => {
+    if (out.has(c.fileName)) return;
+    out.add(c.fileName);
+    for (const css of c.viteMetadata?.importedCss ?? []) out.add(css);
+    for (const dep of c.imports) {
+      const next = byFile.get(dep);
+      if (next) add(next);
+    }
+  };
+  // Match on every module in the chunk: Rollup may merge a lazy view into a shared chunk with no facade.
+  for (const c of chunks) {
+    const ids = (c.moduleIds ?? []).map((id) => id.replace(/\\/g, "/"));
+    if (ids.some((id) => OFFLINE_ENTRY_MODULES.some((re) => re.test(id)))) add(c);
+  }
+  for (const f of Object.values(bundle)) {
+    if (f.type === "asset" && OFFLINE_ASSETS.some((re) => re.test(f.fileName))) out.add(f.fileName);
+  }
+  return [...out].sort();
+}
 
 /**
  * Stamps dist/sw.js with this build: a cache name from the hash of the built file names (they carry
@@ -51,11 +92,15 @@ export const OFFLINE_PRECACHE = [/^assets\/pdf-[\w-]+\.js$/, /^assets\/pdf\.work
  */
 function serviceWorkerBuild(): Plugin {
   let outDir = "dist";
+  let precache: string[] = [];
   return {
     name: "sw-build-stamp",
     apply: "build",
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir);
+    },
+    generateBundle(_options, bundle) {
+      precache = offlineClosure(bundle as unknown as Record<string, { type: string; fileName: string }>);
     },
     closeBundle() {
       const swPath = path.join(outDir, "sw.js");
@@ -63,11 +108,10 @@ function serviceWorkerBuild(): Plugin {
       const files = fs.readdirSync(path.join(outDir, "assets")).map((f) => `assets/${f}`).sort();
       const html = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
       const version = crypto.createHash("sha256").update(files.join("\n")).update(html).digest("hex").slice(0, 12);
-      const precache = files.filter((f) => OFFLINE_PRECACHE.some((re) => re.test(f)));
       const sw = fs
         .readFileSync(swPath, "utf8")
         .replace('const CACHE = "agentp-app-dev";', `const CACHE = "agentp-app-${version}";`)
-        .replace("const PRECACHE = [];", `const PRECACHE = ${JSON.stringify(precache)};`);
+        .replace("const PRECACHE = [];", `const PRECACHE = ${JSON.stringify(precache.filter((f) => files.includes(f)))};`);
       fs.writeFileSync(swPath, sw);
     },
   };
