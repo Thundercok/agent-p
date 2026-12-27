@@ -67,7 +67,14 @@ import { stepZoom } from "./lib/zoom";
 import { planLocalReopen } from "./lib/openFlow";
 import { shouldRetryPendingSearch, type PendingSearchReason } from "./lib/searchRetry";
 import { isFileDrag, leftDropArea } from "./lib/dragFiles";
-import { isApplePlatform, isTypingTarget, shortcutLabel, shouldHandleReaderShortcut } from "./lib/readerKeys";
+import {
+  isApplePlatform,
+  isTypingTarget,
+  keyActivatesControl,
+  overlayOpen,
+  shortcutLabel,
+  shouldHandleReaderShortcut,
+} from "./lib/readerKeys";
 import { resolvePageInput } from "./lib/pageInput";
 import { lmStateForNewDocument } from "./lib/lmState";
 import { TinyLmClient } from "./lib/tinyLmClient";
@@ -2661,9 +2668,12 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const inInput = isTypingTarget(target);
-      const dialogOpen = shortcutsOpen || exportOpen;
+      // Menus and popovers (display settings, More) count too: keys must not act behind them.
+      const dialogOpen =
+        shortcutsOpen || exportOpen || Boolean(passwordAsk) || overlayOpen(typeof document === "undefined" ? null : document);
 
       if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === "k" || e.key.toLowerCase() === "f")) {
+        if (dialogOpen) return;
         // A second Ctrl+F while the search box already has focus opens the browser's own
         // find bar, which counts exact matches on the rendered pages.
         const searchHasFocus = target !== null && target === searchInputRef.current;
@@ -2701,6 +2711,8 @@ export default function App() {
           setExportOpen(false);
           return;
         }
+        // The password prompt and open menus close themselves; nothing behind them changes.
+        if (dialogOpen) return;
         if (snipMode) {
           setSnipMode(false);
           return;
@@ -2771,7 +2783,8 @@ export default function App() {
         e.preventDefault();
         setShortcutsOpen((v) => !v);
       } else if (e.key === " ") {
-        // Space / Shift+Space smoothly scrolls the PDF viewport even when focus is on a toolbar button
+        // A focused button, link or checkbox keeps its Space; elsewhere Space pages the PDF.
+        if (keyActivatesControl(target)) return;
         e.preventDefault();
         const step = Math.round(window.innerHeight * 0.82);
         viewerRef.current?.scrollByViewport(e.shiftKey ? -step : step);
@@ -2863,6 +2876,7 @@ export default function App() {
     pdfProxy,
     shortcutsOpen,
     exportOpen,
+    passwordAsk,
     snipMode,
     zenMode,
     handleToggleSplitView,

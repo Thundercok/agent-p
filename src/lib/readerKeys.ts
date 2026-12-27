@@ -12,6 +12,24 @@ export function isTypingTarget(target: KeyTarget | null | undefined): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable === true;
 }
 
+/** Elements Space (and Enter) press: the key belongs to them, not to page scrolling. */
+export function keyActivatesControl(
+  target: (KeyTarget & { getAttribute?: (name: string) => string | null; type?: string }) | null | undefined
+): boolean {
+  if (!target) return false;
+  const tag = (target.tagName || "").toUpperCase();
+  if (tag === "BUTTON" || tag === "SUMMARY" || tag === "A") return true;
+  const role = target.getAttribute?.("role") ?? "";
+  return /^(button|menuitem|menuitemcheckbox|menuitemradio|checkbox|radio|switch|tab|option|link)$/.test(role);
+}
+
+/** A dialog or menu that owns the keyboard is on screen (they all carry one of these roles). */
+export const OVERLAY_SELECTOR = '[role="dialog"], [role="alertdialog"], [role="menu"]';
+
+export function overlayOpen(doc: { querySelector(sel: string): unknown } | null | undefined): boolean {
+  return Boolean(doc?.querySelector(OVERLAY_SELECTOR));
+}
+
 /**
  * Single-key reader shortcuts (arrows, S, B, N, 0, 2…) act on the page behind any dialog,
  * so they are off while a dialog is open or a form control has focus.
