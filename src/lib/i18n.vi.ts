@@ -613,6 +613,8 @@ export const VI: Record<string, string> = {
   "This browser isn't letting the app use its storage (private browsing or storage turned off). PDFs still open, but aren't remembered.": "Trình duyệt không cho ứng dụng dùng bộ nhớ (đang duyệt ẩn danh hoặc đã tắt lưu trữ). PDF vẫn mở được nhưng không được ghi nhớ.",
   "Opened, but it couldn't be saved for next time.": "Đã mở, nhưng không lưu được cho lần sau.",
   "The PDF font couldn't be loaded (offline?), so Vietnamese letters would be lost. Download .md instead, or try again when online.": "Không tải được phông chữ cho PDF (đang ngoại tuyến?), nên chữ tiếng Việt sẽ bị mất dấu. Hãy tải .md, hoặc thử lại khi có mạng.",
+  "Close split reference": "Đóng đối chiếu trang",
+  "Stop snipping": "Dừng cắt vùng",
 };
 
 

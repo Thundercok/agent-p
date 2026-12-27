@@ -3719,6 +3719,18 @@ export default function App() {
                   hideClass: "sm:hidden",
                 },
                 { id: "pin", label: isPinned ? t("Unpin this page") : t("Pin this page"), onSelect: () => togglePinPage(currentPage), hideClass: "sm:hidden" },
+                // Split view and snips live in the display menu, which phones don't show.
+                { id: "split", label: splitOpen ? t("Close split reference") : t("Split reference"), onSelect: handleToggleSplitView, hideClass: "sm:hidden" },
+                {
+                  id: "snip",
+                  label: snipMode
+                    ? t("Stop snipping")
+                    : savedSnips.length > 0
+                      ? t("Snip ({n})", { n: savedSnips.length })
+                      : t("Snip region"),
+                  onSelect: handleToggleSnipMode,
+                  hideClass: "sm:hidden",
+                },
                 { id: "export", label: t("Export study summary"), onSelect: () => setExportOpen(true), hideClass: "sm:hidden" },
                 {
                   id: "ui-scale",
