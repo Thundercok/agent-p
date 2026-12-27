@@ -249,7 +249,8 @@ export function adoptRemoteMeta(local: StoredPdfMeta, remote: StoredPdfMeta): St
     highlights: remote.highlights,
     notes: remote.notes,
     pinnedPages: remote.pinnedPages,
-    snips: remote.snips,
+    // A message without snips means they did not change (they are only sent when they do).
+    snips: "snips" in remote ? remote.snips : local.snips,
   };
 }
 

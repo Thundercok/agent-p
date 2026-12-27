@@ -544,6 +544,7 @@ export default function App() {
   }, []);
 
   const metaSaveFailedRef = useRef(false);
+  const postedSnipsRef = useRef(new Map<string, StoredPdfMeta["snips"]>());
   const persistMeta = useCallback(
     (meta: StoredPdfMeta): Promise<boolean> => {
       const saved = updateStoredMeta(meta).then((ok) => {
@@ -558,7 +559,11 @@ export default function App() {
         return ok;
       });
       try {
-        metaChannelRef.current?.postMessage({ meta });
+        // Snip images are large: send them to other tabs only when they changed.
+        const snipsChanged = postedSnipsRef.current.get(meta.id) !== meta.snips;
+        postedSnipsRef.current.set(meta.id, meta.snips);
+        const { snips: _snips, ...withoutSnips } = meta;
+        metaChannelRef.current?.postMessage({ meta: snipsChanged ? meta : withoutSnips });
       } catch {
         // A closed channel only means other tabs won't hear about this save.
       }
@@ -667,7 +672,7 @@ export default function App() {
   const handleBackupAnnotations = useCallback(async () => {
     flushPendingMetaSave();
     try {
-      const { items: metas, problem } = await listStoredPdfsChecked();
+      const { items: metas, problem } = await listStoredPdfsChecked({ withSnips: true });
       if (problem) {
         showToast(storageProblemMessage(problem), { durationMs: 9000 });
         return;
@@ -693,7 +698,7 @@ export default function App() {
       flushPendingMetaSave();
       try {
         const backup = parseBackup(await file.text());
-        const listed = await listStoredPdfsChecked();
+        const listed = await listStoredPdfsChecked({ withSnips: true });
         if (listed.problem) {
           showToast(storageProblemMessage(listed.problem), { durationMs: 9000 });
           return;
@@ -1472,7 +1477,8 @@ export default function App() {
         setShowUrlForm(false);
         setUrlInput("");
         await mountPdf(
-          { ...existingByFile, sourceUrl: trimmed },
+          // The Recent list carries no snips: take the saved record's meta when there is one.
+          { ...(stored?.meta ?? existingByFile), sourceUrl: trimmed },
           bytes,
           stored?.indexedPages,
           stored?.vectors,

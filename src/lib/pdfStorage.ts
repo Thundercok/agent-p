@@ -1,18 +1,24 @@
 import type {
   IndexedPage,
   PageVectorEntry,
+  SavedSnip,
   StoredPdfMeta,
   StoredPdfRecord,
 } from "../types";
 import { t } from "./i18n";
 
 const DB_NAME = "pdf_reader_hnh_v2";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const STORE_META = "meta";
 const STORE_FILES = "files";
 const STORE_INDEX = "page_index_v2";
 const STORE_VECTORS_LEGACY = "page_vectors_v1";
 const STORE_VECTORS_V2 = "page_vectors_v2";
+/**
+ * Snip images (up to 40 × ~220 kB per PDF) live apart from the meta record, which is rewritten on
+ * every page turn and read whole by the Recent list. Keyed by PDF id; the value is SavedSnip[].
+ */
+const STORE_SNIPS = "snips_v1";
 
 /**
  * Increment whenever vector quantization, chunking format, or model embedding space changes
@@ -210,6 +216,9 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORE_VECTORS_V2)) {
         db.createObjectStore(STORE_VECTORS_V2, { keyPath: "id" });
       }
+      if (!db.objectStoreNames.contains(STORE_SNIPS)) {
+        db.createObjectStore(STORE_SNIPS);
+      }
     };
     req.onsuccess = () => {
       const db = req.result;
@@ -369,27 +378,73 @@ export async function listStoredPdfs(): Promise<StoredPdfMeta[]> {
 }
 
 /** Like listStoredPdfs, but says when storage could not be read instead of looking empty. */
-export async function listStoredPdfsChecked(): Promise<{ items: StoredPdfMeta[]; problem: StorageProblem | null }> {
+export async function listStoredPdfsChecked(
+  options: { withSnips?: boolean } = {}
+): Promise<{ items: StoredPdfMeta[]; problem: StorageProblem | null }> {
   try {
-    return { items: await readAllMeta(), problem: null };
+    return { items: await readAllMeta(options.withSnips ?? false), problem: null };
   } catch (err) {
     return { items: [], problem: storageProblemOf(err) };
   }
 }
 
-async function readAllMeta(): Promise<StoredPdfMeta[]> {
+/**
+ * The snips array last written (or read) for each PDF. The app replaces the array only when a
+ * snip changes, so a save whose array is the same object (a page turn) skips the snip images.
+ */
+const snipsOnDisk = new Map<string, SavedSnip[] | undefined>();
+
+function splitSnips(meta: StoredPdfMeta): { rest: StoredPdfMeta; snips: SavedSnip[] | undefined } {
+  const { snips, ...rest } = meta;
+  return { rest, snips };
+}
+
+/** Meta records from before snips had their own store still carry them inline. */
+async function moveInlineSnips(db: IDBDatabase, legacy: StoredPdfMeta[]): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([STORE_META, STORE_SNIPS], "readwrite");
+    for (const meta of legacy) {
+      const { rest, snips } = splitSnips(meta);
+      tx.objectStore(STORE_SNIPS).put(snips ?? [], meta.id);
+      tx.objectStore(STORE_META).put(rest);
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? abortError());
+  }).catch(() => undefined);
+}
+
+async function readAllMeta(withSnips = false): Promise<StoredPdfMeta[]> {
   const db = await openDb();
-  return await new Promise((resolve, reject) => {
+  const items = await new Promise<StoredPdfMeta[]>((resolve, reject) => {
     const tx = db.transaction(STORE_META, "readonly");
     const req = tx.objectStore(STORE_META).getAll();
-    req.onsuccess = () => {
-      const items = (req.result as StoredPdfMeta[]) || [];
-      items.sort((a, b) => b.openedAt - a.openedAt);
-      resolve(items);
-    };
+    req.onsuccess = () => resolve((req.result as StoredPdfMeta[]) || []);
     req.onerror = () => reject(req.error);
     tx.onabort = () => reject(tx.error ?? abortError());
   });
+  const legacy = items.filter((m) => m.snips !== undefined);
+  if (legacy.length > 0) await moveInlineSnips(db, legacy);
+  let result = items;
+  if (withSnips) {
+    const stored = await new Promise<(SavedSnip[] | undefined)[]>((resolve, reject) => {
+      const tx = db.transaction(STORE_SNIPS, "readonly");
+      const store = tx.objectStore(STORE_SNIPS);
+      const reqs = items.map((m) => store.get(m.id));
+      tx.oncomplete = () => resolve(reqs.map((r) => r.result as SavedSnip[] | undefined));
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
+    });
+    result = items.map((m, i) => {
+      const snips = stored[i] ?? m.snips;
+      const { rest } = splitSnips(m);
+      return snips && snips.length > 0 ? { ...rest, snips } : rest;
+    });
+  } else {
+    result = items.map((m) => (m.snips !== undefined ? splitSnips(m).rest : m));
+  }
+  result.sort((a, b) => b.openedAt - a.openedAt);
+  return result;
 }
 
 export async function saveStoredPdf(
@@ -397,20 +452,48 @@ export async function saveStoredPdf(
   bytes: Uint8Array
 ): Promise<void> {
   const db = await openDb();
+  const { rest, snips } = splitSnips(meta);
   await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction([STORE_META, STORE_FILES], "readwrite");
-    tx.objectStore(STORE_META).put(meta);
+    const tx = db.transaction([STORE_META, STORE_FILES, STORE_SNIPS], "readwrite");
+    tx.objectStore(STORE_META).put(rest);
     tx.objectStore(STORE_FILES).put(bytes, meta.id);
+    // No snips field means "unknown" (a meta from the Recent list): leave stored snips alone.
+    if (snips && snips.length > 0) tx.objectStore(STORE_SNIPS).put(snips, meta.id);
+    else if (snips) tx.objectStore(STORE_SNIPS).delete(meta.id);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error ?? abortError());
   });
+  if (snips) snipsOnDisk.set(meta.id, snips);
 }
 
-/** Resolves false when the browser refused the write (storage full or blocked), so the caller can say so. */
+/**
+ * Writes the meta record, and the snips only when the array changed since the last write.
+ * A meta without a snips field (the Recent list strips them) never touches stored snips.
+ * Resolves false when the browser refused the write (storage full or blocked), so the caller can say so.
+ */
 export async function updateStoredMeta(meta: StoredPdfMeta): Promise<boolean> {
+  const { rest, snips } = splitSnips(meta);
+  const writeSnips = snips !== undefined && (!snipsOnDisk.has(meta.id) || snipsOnDisk.get(meta.id) !== snips);
   try {
-    await putForStoredFile(STORE_META, meta.id, meta, false);
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const stores = writeSnips ? [STORE_FILES, STORE_META, STORE_SNIPS] : [STORE_FILES, STORE_META];
+      const tx = db.transaction(stores, "readwrite");
+      const countReq = tx.objectStore(STORE_FILES).count(meta.id);
+      countReq.onsuccess = () => {
+        if (countReq.result === 0) return;
+        tx.objectStore(STORE_META).put(rest);
+        if (writeSnips) {
+          if (snips && snips.length > 0) tx.objectStore(STORE_SNIPS).put(snips, meta.id);
+          else tx.objectStore(STORE_SNIPS).delete(meta.id);
+        }
+      };
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
+    });
+    if (writeSnips) snipsOnDisk.set(meta.id, snips);
     return true;
   } catch {
     return false;
@@ -608,16 +691,27 @@ export async function loadStoredPdf(id: string): Promise<StoredPdfRecord | null>
     const now = Date.now();
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(
-        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS_V2, STORE_VECTORS_LEGACY],
+        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS_V2, STORE_VECTORS_LEGACY, STORE_SNIPS],
         "readonly"
       );
       const metaReq = tx.objectStore(STORE_META).get(id);
+      const snipsReq = tx.objectStore(STORE_SNIPS).get(id);
       const fileReq = tx.objectStore(STORE_FILES).get(id);
       const indexReq = tx.objectStore(STORE_INDEX).get(id);
       const v2Req = tx.objectStore(STORE_VECTORS_V2).get(id);
       const legacyReq = tx.objectStore(STORE_VECTORS_LEGACY).get(id);
       tx.oncomplete = () => {
-        const meta = metaReq.result as StoredPdfMeta | undefined;
+        const rawMeta = metaReq.result as StoredPdfMeta | undefined;
+        const ownSnips = snipsReq.result as SavedSnip[] | undefined;
+        let meta = rawMeta;
+        if (rawMeta) {
+          const { rest, snips: inlineSnips } = splitSnips(rawMeta);
+          const snips = ownSnips ?? inlineSnips;
+          meta = snips && snips.length > 0 ? { ...rest, snips } : rest;
+          // Inline (older) snips are not on disk in their own store yet: the next save moves them.
+          if (ownSnips !== undefined || inlineSnips === undefined) snipsOnDisk.set(id, meta.snips);
+          else snipsOnDisk.delete(id);
+        }
         const rawBytes = fileReq.result as Uint8Array | ArrayBuffer | undefined;
         const indexedPages = indexReq.result as IndexedPage[] | undefined;
         const v2Raw = v2Req.result as unknown;
@@ -676,10 +770,12 @@ export async function deleteStoredPdf(id: string): Promise<void> {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(
-        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS_LEGACY, STORE_VECTORS_V2],
+        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS_LEGACY, STORE_VECTORS_V2, STORE_SNIPS],
         "readwrite"
       );
       tx.objectStore(STORE_META).delete(id);
+      tx.objectStore(STORE_SNIPS).delete(id);
+      snipsOnDisk.delete(id);
       tx.objectStore(STORE_FILES).delete(id);
       tx.objectStore(STORE_INDEX).delete(id);
       tx.objectStore(STORE_VECTORS_LEGACY).delete(id);
