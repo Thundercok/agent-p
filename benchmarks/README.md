@@ -75,6 +75,7 @@ npm run benchmark:addendum
 ## 3. Methodological Safeguards
 
 - **Production Fidelity**: All adapters call `extractIndexedPage`, `extractPdfOutline`, `extractPdfPageLabels`, `locatePagesLocally`, `parseStaticModel`, `buildPageChunks`, `embedStatic`, `prepareSemanticQuery`, `scorePreparedMaxSim`, `TinyLmClient.searchHybrid`, `answerQuestionInstantly`, and `buildExtractiveAnswer` directly.
+  - Exception fixed 2026-12-28: `B_semantic_potion` / `B2_semantic_maxsim` used to quantise the query to int8; they now use production's fp32 query × int8 passage score. The committed `results/` numbers for B and B2 predate this and need a rerun.
 - **BM25 Cache Isolation**: Standard Okapi BM25 (`A0_bm25`) uses its own `WeakMap<IndexedPage[], IsolatedBm25Index>` so it never collides with production `src/lib/documentCorpus.ts :: bm25Buckets` (which caches by page identity without keying on tokenizer function — itself a verified finding documented in the report).
 - **Determinism**: Fixed seed (`BENCHMARK_SEED = 42`), deterministic Mulberry32 PRNG for bootstrap CIs (`2,000` resamples) and two-sided paired permutation tests.
 - **No Unapproved Large Downloads**: `HuggingFaceTB/SmolLM2-135M-Instruct` (`~146.7 MB`) is intentionally excluded from automatic downloads per Rule 13; all experiments evaluate the zero-download + `2.23 MB` `potion-base-2M` stack directly.

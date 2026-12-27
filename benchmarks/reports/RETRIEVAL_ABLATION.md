@@ -4,6 +4,8 @@
 
 > **Erratum (2026-12-28 audit).** The committed `results/ablation-summary.json` and `ablation-per-question.jsonl` come from a later run (source tree `06598fcb…`, 2026-12-18T16:18Z) than the text of this report (source tree `4f0784a9…`, the run that also produced `memory-summary.json`). Neither tree hash matches any commit in this repository. The two tables in Section 2 below were regenerated from the committed JSON; Sections 3–7 still describe the earlier run and are not backed by the committed files. In the committed run `searchHybrid()` returns up to 10 pages, `E_full_retrieval` is not significantly different from `A1_lexical_prod` (ΔMRR `+0.015`, p `0.537`), and no hybrid configuration significantly beats lexical retrieval.
 
+> **Note (2026-12-28).** `B_semantic_potion` and `B2_semantic_maxsim` in the committed results were scored with an int8 query and a two-norm cosine. `benchmarks/adapters/semantic.adapter.ts` now scores them the way production does (fp32 query × int8 passage ÷ 127); on these 144 questions that changes the top-1 page on 4. The committed numbers for B and B2 are from the old adapter and are kept unchanged until `npm run benchmark:ablation` is rerun. Configs A0–A1 and C–E do not use that function.
+
 ---
 
 ## 1. Evaluation Provenance & Environment

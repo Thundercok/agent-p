@@ -33,19 +33,16 @@ export interface DocumentVectorPack {
 
 let cachedModel: LoadedPotionModel | null = null;
 
-function int8DotCosine(a: Int8Array, b: Int8Array): number {
+/**
+ * Same bi-encoder score as production stage 1 (`TinyLmClient.searchHybrid`, tinyLmClient.ts):
+ * an fp32 query vector against an int8 passage vector, scaled by 1/127, with no per-passage
+ * renormalisation. (Before 2026-12-28 this quantised the query to int8 and divided by both
+ * norms, which changed the top-1 page on 4 of the 144 benchmark questions.)
+ */
+function productionBiScore(query: Float32Array, passage: Int8Array): number {
   let dot = 0;
-  let normA = 0;
-  let normB = 0;
-  for (let i = 0; i < a.length; i++) {
-    const ai = a[i];
-    const bi = b[i];
-    dot += ai * bi;
-    normA += ai * ai;
-    normB += bi * bi;
-  }
-  const denom = Math.sqrt(normA * normB);
-  return denom > 0 ? dot / denom : 0;
+  for (let i = 0; i < passage.length; i++) dot += query[i] * passage[i];
+  return dot / 127;
 }
 
 export function loadLocalPotionModel(forceReload = false): LoadedPotionModel {
@@ -109,7 +106,7 @@ export function buildDocumentVectorPack(
 }
 
 /**
- * B1: Pure semantic-only retrieval using Potion-base-2M bi-encoder Int8 cosine over chunks,
+ * B1: Pure semantic-only retrieval using the production Potion-base-2M bi-encoder score over chunks,
  * aggregating per page by max chunk cosine (zero lexical or structural signals).
  */
 export function runSemanticBiEncoderOnly(
@@ -118,14 +115,15 @@ export function runSemanticBiEncoderOnly(
   pack: DocumentVectorPack,
   topK = 10
 ): RankedPageHit[] {
-  const qVec = toInt8(embedStatic(model, query));
+  // Production embeds the trimmed query once (prepareSemanticQuery -> embedStatic) and keeps it fp32.
+  const qVec = embedStatic(model, query.trim());
   const bestByPage = new Map<number, number>();
   const { flatVecs, chunkPages, dim } = pack;
   const n = chunkPages.length;
 
   for (let i = 0; i < n; i++) {
     const slice = flatVecs.subarray(i * dim, (i + 1) * dim);
-    const sim = int8DotCosine(qVec, slice);
+    const sim = productionBiScore(qVec, slice);
     const page = chunkPages[i];
     const prev = bestByPage.get(page);
     if (prev === undefined || sim > prev) {
