@@ -114,7 +114,10 @@ export type HighlightColor = "yellow" | "green" | "blue" | "rose";
 
 export interface SavedHighlight {
   id: string;
+  /** Page the highlighted text starts on. */
   page: number;
+  /** Last page the text reaches, set only when the selection ran onto later pages. */
+  endPage?: number;
   text: string;
   color: HighlightColor;
   note?: string;

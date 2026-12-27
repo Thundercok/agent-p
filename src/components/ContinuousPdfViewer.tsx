@@ -58,7 +58,7 @@ interface ContinuousPdfViewerProps {
   onVisiblePageChange: (page: number) => void;
   onInternalLinkJump?: (targetPage: number) => void;
   onWheelZoom?: (delta: number) => void;
-  onAddHighlight?: (page: number, text: string, color: HighlightColor) => void;
+  onAddHighlight?: (page: number, text: string, color: HighlightColor, endPage?: number) => void;
   onRecolorHighlight?: (id: string, color: HighlightColor) => void;
   onDeleteHighlight?: (id: string) => void;
   onEditHighlightNote?: (highlightId: string) => void;
@@ -942,6 +942,7 @@ export const ContinuousPdfViewer = forwardRef<
     const [selectionBar, setSelectionBar] = useState<{
       text: string;
       page: number;
+      endPage: number;
       x: number;
       y: number;
       placeBelow: boolean;
@@ -968,7 +969,10 @@ export const ContinuousPdfViewer = forwardRef<
     );
     const readTextSelection = useCallback(() => {
       const picked = textSelectionRef.current?.getSelection();
-      return picked ? { text: cleanPdfSelectionText(picked.text), page: picked.start.page } : null;
+      if (!picked) return null;
+      const first = Math.min(picked.start.page, picked.end.page);
+      const last = Math.max(picked.start.page, picked.end.page);
+      return { text: cleanPdfSelectionText(picked.text), page: first, endPage: last };
     }, []);
     const clearTextSelection = useCallback(() => {
       textSelectionRef.current?.clear();
@@ -1199,7 +1203,7 @@ export const ContinuousPdfViewer = forwardRef<
         if (!picked || selectionVerdict(picked.text) !== "ok") return false;
         setSelectionBar(null);
         clearTextSelection();
-        onAddHighlight(picked.page, picked.text, color);
+        onAddHighlight(picked.page, picked.text, color, picked.endPage);
         return true;
       },
       [onAddHighlight, preferredHighlightColor, readTextSelection, clearTextSelection]
@@ -1406,7 +1410,7 @@ export const ContinuousPdfViewer = forwardRef<
         const picked = readTextSelection();
         if (!sel || !picked) return false;
         setClickedHighlight(null);
-        const { text, page: pageNum } = picked;
+        const { text, page: pageNum, endPage } = picked;
         const verdict = selectionVerdict(text);
         if (verdict === "tooShort") {
           setSelectionBar(null);
@@ -1425,7 +1429,7 @@ export const ContinuousPdfViewer = forwardRef<
           const placeBelow = fromTouch || rect.top < 110;
           const y = placeBelow ? Math.min(window.innerHeight - 56, rect.bottom + (fromTouch ? 16 : 10)) : rect.top - 10;
           markOpened();
-          setSelectionBar({ text, page: pageNum, x, y, placeBelow, tooLong: verdict === "tooLong" });
+          setSelectionBar({ text, page: pageNum, endPage, x, y, placeBelow, tooLong: verdict === "tooLong" });
         } catch {
           setSelectionBar(null);
         }
@@ -1669,10 +1673,10 @@ export const ContinuousPdfViewer = forwardRef<
                       title={isPreferred ? `${t(sw.label)} ${t("(H)")}` : t(sw.label)}
                       aria-label={t(sw.label)}
                       onClick={() => {
-                        const { page, text } = selectionBar;
+                        const { page, endPage, text } = selectionBar;
                         setSelectionBar(null);
                         clearTextSelection();
-                        onAddHighlight(page, text, sw.color);
+                        onAddHighlight(page, text, sw.color, endPage);
                       }}
                       className={`h-6 w-6 sm:h-4 sm:w-4 rounded-full ${sw.bg} transition-transform hover:scale-125 ${
                         isPreferred ? "ring-2 ring-white" : "ring-1 ring-white/30"

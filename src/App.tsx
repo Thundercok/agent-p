@@ -1513,7 +1513,7 @@ export default function App() {
 
   // Persistent 4-color highlights & study notes CRUD (saved immediately to IndexedDB with Undo)
   const handleAddHighlight = useCallback(
-    (page: number, rawText: string, color: HighlightColor) => {
+    (page: number, rawText: string, color: HighlightColor, endPage?: number) => {
       const current = activeMetaRef.current;
       // Same cap as the selection bar: a selection it accepts must be saved whole, not cut at 600.
       const clean = rawText.replace(/\s+/g, " ").trim().slice(0, SELECTION_MAX_CHARS);
@@ -1532,6 +1532,8 @@ export default function App() {
         const entry: SavedHighlight = {
           id: `hl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           page,
+          // A selection that runs onto the next page keeps its last page, so a page-range export finds it.
+          ...(endPage && endPage > page ? { endPage } : {}),
           text: clean,
           color,
           createdAt: Date.now(),

@@ -50,13 +50,16 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 
 function cleanHighlight(v: unknown, pageCount: number): SavedHighlight | null {
   if (!isObj(v)) return null;
-  const { id, page, text, color, note, createdAt } = v;
+  const { id, page, endPage, text, color, note, createdAt } = v;
   if (typeof id !== "string" || typeof text !== "string" || !Number.isInteger(page)) return null;
   if ((page as number) < 1 || (page as number) > pageCount) return null;
   if (color !== "yellow" && color !== "green" && color !== "blue" && color !== "rose") return null;
   return {
     id,
     page: page as number,
+    ...(Number.isInteger(endPage) && (endPage as number) > (page as number) && (endPage as number) <= pageCount
+      ? { endPage: endPage as number }
+      : {}),
     text: text.slice(0, 5000),
     color,
     ...(typeof note === "string" ? { note: note.slice(0, 20000) } : {}),

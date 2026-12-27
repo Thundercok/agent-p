@@ -79,6 +79,10 @@ function buildBundles(
   const minP = Math.max(1, options.pageFrom ?? 1);
   const maxP = Math.min(meta.pageCount, options.pageTo ?? meta.pageCount);
   const inRange = (p: number) => p >= minP && p <= maxP;
+  // A highlight that runs across pages belongs to the range if any of its pages is in it,
+  // and is listed under its first page inside the range.
+  const highlightInRange = (h: SavedHighlight) => h.page <= maxP && (h.endPage ?? h.page) >= minP;
+  const highlightPage = (h: SavedHighlight) => Math.max(h.page, minP);
 
   const sortedOutline = [...outline].sort((a, b) => a.page - b.page);
   const filteredPins = options.includePinned ? meta.pinnedPages.filter(inRange) : [];
@@ -86,7 +90,7 @@ function buildBundles(
   const allHighlights = options.includeHighlights
     ? (meta.highlights || []).filter(
         (h) =>
-          inRange(h.page) &&
+          highlightInRange(h) &&
           (!options.colorFilter || options.colorFilter === "all" || h.color === options.colorFilter)
       )
     : [];
@@ -94,7 +98,7 @@ function buildBundles(
 
   const pageNumbers = new Set<number>();
   pinnedSet.forEach((p) => pageNumbers.add(p));
-  allHighlights.forEach((h) => pageNumbers.add(h.page));
+  allHighlights.forEach((h) => pageNumbers.add(highlightPage(h)));
   allNotes.forEach((n) => pageNumbers.add(n.page));
 
   const sortedPages = Array.from(pageNumbers).sort((a, b) => a - b);
@@ -110,7 +114,7 @@ function buildBundles(
       pinned: pinnedSet.has(page),
       excerpt: options.includePageExcerpts ? getPageExcerpt(pageObj) : "",
       highlights: allHighlights
-        .filter((h) => h.page === page)
+        .filter((h) => highlightPage(h) === page)
         .sort((a, b) => a.createdAt - b.createdAt),
       notes: allNotes
         .filter((n) => n.page === page)
