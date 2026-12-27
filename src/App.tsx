@@ -334,6 +334,9 @@ export default function App() {
   });
   const ocrClientRef = useRef<LocalOcrClient | null>(null);
   const ocrAbortRef = useRef<AbortController | null>(null);
+  /** Scanned-page OCR waiting for the reader's yes to the engine download. */
+  const pendingOcrRef = useRef<(() => void) | null>(null);
+  const [ocrOfferPages, setOcrOfferPages] = useState(0);
   const [ocrState, setOcrState] = useState<OcrState>({
     phase: "idle",
     downloadPct: 0,
@@ -599,6 +602,7 @@ export default function App() {
 
     const ocrClient = new LocalOcrClient({
       onStateChange: (next) => setOcrState(next),
+      allowDownload: () => getModelConsent("ocr") === "yes",
     });
     ocrClientRef.current = ocrClient;
 
@@ -790,6 +794,8 @@ export default function App() {
         indexAbortRef.current?.abort();
         ocrAbortRef.current?.abort();
         ocrAbortRef.current = null;
+        pendingOcrRef.current = null;
+        setOcrOfferPages(0);
         searchAbortRef.current?.abort();
         searchAbortRef.current = null;
         tinyLmRef.current?.stopGeneration();
@@ -1050,39 +1056,50 @@ export default function App() {
             ocrClientRef.current &&
             !controller.signal.aborted
           ) {
-            const ocrCtrl = new AbortController();
-            ocrAbortRef.current = ocrCtrl;
-            controller.signal.addEventListener("abort", () => ocrCtrl.abort(), { once: true });
-            const ocrLang: OcrLangCode = isViDoc || getLang() === "vi" ? "eng+vie" : "eng";
+            const ocrClient = ocrClientRef.current;
+            const startOcr = () => {
+              if (controller.signal.aborted || activeDocIdRef.current !== normalizedMeta.id) return;
+              const ocrCtrl = new AbortController();
+              ocrAbortRef.current = ocrCtrl;
+              controller.signal.addEventListener("abort", () => ocrCtrl.abort(), { once: true });
+              const ocrLang: OcrLangCode = isViDoc || getLang() === "vi" ? "eng+vie" : "eng";
 
-            void ocrClientRef.current
-              .scanPagesProgressively(proxy, scannedQueue, {
-                lang: ocrLang,
-                signal: ocrCtrl.signal,
-                onPageOcrd: (ocrPage) => {
-                  if (ocrCtrl.signal.aborted || activeDocIdRef.current !== normalizedMeta.id) return;
-                  const nextPages = [...indexedPagesRef.current];
-                  nextPages[ocrPage.page - 1] = ocrPage;
-                  indexedPagesRef.current = nextPages;
-                  setIndexedPages(nextPages);
-                  saveStoredPageIndex(normalizedMeta.id, nextPages);
-                },
-              })
-              .then((recoveredCount) => {
-                if (
-                  recoveredCount > 0 &&
-                  !ocrCtrl.signal.aborted &&
-                  !controller.signal.aborted &&
-                  !hasText &&
-                  !documentLooksVietnamese(indexedPagesRef.current) &&
-                  getModelConsent("search") !== "no"
-                ) {
-                  // Scanned PDF now has recovered text — upgrade it with 2.2 MB smart search too!
-                  pendingEmbedRef.current = () => void runEmbedding();
-                  pendingEmbedRef.current();
-                }
-              })
-              .catch(() => undefined);
+              void ocrClient
+                .scanPagesProgressively(proxy, scannedQueue, {
+                  lang: ocrLang,
+                  signal: ocrCtrl.signal,
+                  onPageOcrd: (ocrPage) => {
+                    if (ocrCtrl.signal.aborted || activeDocIdRef.current !== normalizedMeta.id) return;
+                    const nextPages = [...indexedPagesRef.current];
+                    nextPages[ocrPage.page - 1] = ocrPage;
+                    indexedPagesRef.current = nextPages;
+                    setIndexedPages(nextPages);
+                    saveStoredPageIndex(normalizedMeta.id, nextPages);
+                  },
+                })
+                .then((recoveredCount) => {
+                  if (
+                    recoveredCount > 0 &&
+                    !ocrCtrl.signal.aborted &&
+                    !controller.signal.aborted &&
+                    !hasText &&
+                    !documentLooksVietnamese(indexedPagesRef.current) &&
+                    getModelConsent("search") !== "no"
+                  ) {
+                    // Scanned PDF now has recovered text — upgrade it with 2.2 MB smart search too!
+                    pendingEmbedRef.current = () => void runEmbedding();
+                    pendingEmbedRef.current();
+                  }
+                })
+                .catch(() => undefined);
+            };
+            // The OCR engine and its language data come from outside servers: ask first.
+            const ocrConsent = getModelConsent("ocr");
+            if (ocrConsent === "yes") startOcr();
+            else if (ocrConsent === "unset") {
+              pendingOcrRef.current = startOcr;
+              setOcrOfferPages(scannedQueue.length);
+            }
           }
         });
       } catch (err) {
@@ -3007,11 +3024,31 @@ export default function App() {
     ];
   }, [query, livePreviewHits, smartSuggestions, recentQueries, handleJumpToHighlight, runNeuralLocate]);
 
+  const handleAcceptOcr = useCallback(() => {
+    setModelConsent("ocr", "yes");
+    setOcrOfferPages(0);
+    const start = pendingOcrRef.current;
+    pendingOcrRef.current = null;
+    start?.();
+  }, []);
+
+  const handleDeclineOcr = useCallback(() => {
+    setModelConsent("ocr", "no");
+    setOcrOfferPages(0);
+    pendingOcrRef.current = null;
+  }, []);
+
   const handleRunOcrCurrentPage = useCallback(async () => {
     const proxy = proxyRef.current;
     const client = ocrClientRef.current;
     const meta = activeMetaRef.current;
     if (!proxy || !client || !meta) return;
+    // The button names the download size, so pressing it is the reader's yes.
+    if (getModelConsent("ocr") !== "yes") setModelConsent("ocr", "yes");
+    setOcrOfferPages(0);
+    const pendingScan = pendingOcrRef.current;
+    pendingOcrRef.current = null;
+    pendingScan?.();
     const targetPg = lensOpen && lensTargetPage ? lensTargetPage : currentPage;
     const ocrLang: OcrLangCode =
       documentLooksVietnamese(indexedPagesRef.current) || lang === "vi" ? "eng+vie" : "eng";
@@ -3760,6 +3797,9 @@ export default function App() {
           ocrState={ocrState}
           showOcrAction={isCurrentPageScanned}
           onTriggerOcrPage={() => void handleRunOcrCurrentPage()}
+          ocrOfferPages={ocrOfferPages}
+          onAcceptOcr={handleAcceptOcr}
+          onDeclineOcr={handleDeclineOcr}
         />
       )}
 

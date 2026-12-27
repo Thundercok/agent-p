@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { formatModelSize, OCR_ENGINE_BYTES } from "../lib/modelConsent";
 import {
   ArrowLeft,
   BookmarkPlus,
@@ -856,7 +857,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                     onClick={onRunOcrCurrentPage}
                     className="shrink-0 rounded-md bg-[#2563eb] px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-[#1d4ed8]"
                   >
-                    {t("Scan page (OCR)")}
+                    {t("Scan page (OCR, {size})", { size: formatModelSize(OCR_ENGINE_BYTES) })}
                   </button>
                 )}
               </div>

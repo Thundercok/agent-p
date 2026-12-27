@@ -162,6 +162,19 @@ export interface LocalOcrOptions {
     lang: OcrLangCode,
     onProgress: (pct: number) => void
   ) => Promise<TesseractWorkerLike>;
+  /**
+   * Asked before the engine is downloaded. The engine and its language data come from outside
+   * servers, so nothing is fetched while this returns false.
+   */
+  allowDownload?: () => boolean;
+}
+
+/** Thrown by `preload` when the reader has not agreed to the OCR download. */
+export class OcrConsentRequiredError extends Error {
+  constructor() {
+    super("OCR download not agreed to");
+    this.name = "OcrConsentRequiredError";
+  }
 }
 
 type OcrBlocks = Awaited<ReturnType<TesseractWorkerLike["recognize"]>>["data"]["blocks"];
@@ -190,6 +203,7 @@ export class LocalOcrClient {
   private readonly idleUnloadMs: number;
   private readonly onStateChange?: (state: OcrState) => void;
   private readonly createWorkerFn?: LocalOcrOptions["createWorkerFn"];
+  private readonly allowDownload?: () => boolean;
 
   private state: OcrState = {
     phase: "idle",
@@ -204,6 +218,7 @@ export class LocalOcrClient {
     this.idleUnloadMs = options.idleUnloadMs ?? OCR_IDLE_UNLOAD_MS;
     this.onStateChange = options.onStateChange;
     this.createWorkerFn = options.createWorkerFn;
+    this.allowDownload = options.allowDownload;
   }
 
   getState(): OcrState {
@@ -246,6 +261,9 @@ export class LocalOcrClient {
     if (this.loadingPromise) {
       await this.loadingPromise.catch(() => undefined);
       return this.preload(lang);
+    }
+    if (this.allowDownload && !this.allowDownload()) {
+      throw new OcrConsentRequiredError();
     }
 
     if (this.worker && this.workerLang !== lang) {

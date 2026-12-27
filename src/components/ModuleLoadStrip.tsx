@@ -13,6 +13,10 @@ interface ModuleLoadStripProps {
   ocrState: OcrState;
   onTriggerOcrPage?: () => void;
   showOcrAction?: boolean;
+  /** Scanned pages waiting for the reader's yes to the OCR download (0 = no question). */
+  ocrOfferPages?: number;
+  onAcceptOcr?: () => void;
+  onDeclineOcr?: () => void;
 }
 
 /**
@@ -34,6 +38,9 @@ export const ModuleLoadStrip: React.FC<ModuleLoadStripProps> = ({
   ocrState,
   onTriggerOcrPage,
   showOcrAction = false,
+  ocrOfferPages = 0,
+  onAcceptOcr,
+  onDeclineOcr,
 }) => {
   useLang();
   const [dismissed, setDismissed] = useState(false);
@@ -60,7 +67,8 @@ export const ModuleLoadStrip: React.FC<ModuleLoadStripProps> = ({
   }, [anyActive, visible, lmState.phase, ocrState.phase, ocrState.totalScannedPages]);
 
   if (!visible || dismissed) return null;
-  if (!anyActive && !justFinished && !showOcrAction) return null;
+  const ocrOffer = ocrOfferPages > 0 && !ocrActive && Boolean(onAcceptOcr);
+  if (!anyActive && !justFinished && !showOcrAction && !ocrOffer) return null;
 
   // Compute real aggregate progress ratio (0..1)
   let pct = 100;
@@ -100,6 +108,12 @@ export const ModuleLoadStrip: React.FC<ModuleLoadStripProps> = ({
         ? t("OCR & smart search ready")
         : t("Smart search ready");
     secondaryDetail = "100%";
+  } else if (ocrOffer) {
+    pct = 0;
+    primaryLabel = t("{n} scanned pages have no text. Read them on this device? ({size} download from the OCR project's servers)", {
+      n: ocrOfferPages,
+      size: formatModelSize(OCR_ENGINE_BYTES),
+    });
   } else if (showOcrAction) {
     pct = 0;
     primaryLabel = t("Scanned page detected — run local OCR to search and ask");
@@ -139,14 +153,33 @@ export const ModuleLoadStrip: React.FC<ModuleLoadStripProps> = ({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          {showOcrAction && !anyActive && onTriggerOcrPage && (
+          {ocrOffer && !anyActive && (
+            <>
+              <button
+                type="button"
+                onClick={onAcceptOcr}
+                className="inline-flex h-5 items-center gap-1 rounded bg-[#2563eb] px-2 text-[11px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[#1d4ed8]"
+              >
+                <ScanText className="h-3 w-3" />
+                {t("Read text")}
+              </button>
+              <button
+                type="button"
+                onClick={onDeclineOcr}
+                className="inline-flex h-5 items-center rounded px-2 text-[11px] font-medium text-[#3f3f46] whitespace-nowrap hover:bg-[#e4e4e7]/70 dark:text-[#d4d4d8] dark:hover:bg-[#272a33]"
+              >
+                {t("Not now")}
+              </button>
+            </>
+          )}
+          {showOcrAction && !ocrOffer && !anyActive && onTriggerOcrPage && (
             <button
               type="button"
               onClick={onTriggerOcrPage}
               className="inline-flex h-5 items-center gap-1 rounded bg-[#2563eb] px-2 text-[11px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[#1d4ed8]"
             >
               <ScanText className="h-3 w-3" />
-              {t("Scan page (OCR)")}
+              {t("Scan page (OCR, {size})", { size: formatModelSize(OCR_ENGINE_BYTES) })}
             </button>
           )}
           <button

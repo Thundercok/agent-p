@@ -509,7 +509,6 @@ export const VI: Record<string, string> = {
   "Smart search ready": "Tìm kiếm thông minh đã sẵn sàng",
   "Scanned page detected — run local OCR to search and ask": "Phát hiện trang scan — chạy OCR cục bộ để tìm kiếm và đặt câu hỏi",
   "Smart search": "Tìm kiếm thông minh",
-  "Scan page (OCR)": "Quét trang (OCR)",
   "Dismiss loading bar": "Ẩn thanh tiến trình",
   "Switch to compact summary view": "Chuyển sang chế độ tóm tắt gọn",
   "Expand deep citations & cross-chapter clusters": "Mở rộng trích dẫn sâu & cụm khái niệm liên chương",
@@ -606,6 +605,9 @@ export const VI: Record<string, string> = {
   "Medium confidence": "Độ tin cậy trung bình",
   "Low confidence": "Độ tin cậy thấp",
   "Evidence confidence estimated from document grounding ({pct}%)": "Độ tin cậy ước tính từ mức độ khớp dẫn chứng trong tài liệu ({pct}%)",
+  "{n} scanned pages have no text. Read them on this device? ({size} download from the OCR project's servers)": "{n} trang quét chưa có chữ. Đọc chữ ngay trên máy? (tải {size} từ máy chủ của dự án OCR)",
+  "Read text": "Đọc chữ",
+  "Scan page (OCR, {size})": "Quét trang (OCR, {size})",
 };
 
 
