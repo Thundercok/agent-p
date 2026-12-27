@@ -156,7 +156,7 @@ import { ModuleLoadStrip } from "./components/ModuleLoadStrip";
 import { DEFAULT_SPLIT_RATIO, MAX_SNIPS_PER_DOC, defaultSnipLabel } from "./lib/snipTools";
 import { PasswordPrompt } from "./components/PasswordPrompt";
 import { friendlyOpenError, normalizeLinkInput, openingLabel } from "./lib/openText";
-import { pushToast, removeToast } from "./lib/toastQueue";
+import { pushToast, removeToast, ToastTimers } from "./lib/toastQueue";
 import { exactFind, exactFindLabel, quotedPhrase } from "./lib/exactFind";
 import { initialAutoFit } from "./lib/viewerLayout";
 import { ReadingScrubber } from "./components/ReadingScrubber";
@@ -299,6 +299,7 @@ export default function App() {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [recentQueries, setRecentQueries] = useState<string[]>([]);
   const [toasts, setToasts] = useState<ToastState[]>([]);
+  const toastTimersRef = useRef(new ToastTimers());
   const [dragOver, setDragOver] = useState(false);
   const [zenMode, setZenMode] = useState(false);
   const [splitOpen, setSplitOpen] = useState(false);
@@ -511,12 +512,16 @@ export default function App() {
           onUndo: opts?.onUndo,
         })
       );
-      window.setTimeout(() => {
+      toastTimersRef.current.start(id, opts?.durationMs ?? (opts?.onUndo ? 6000 : 1900), () => {
         setToasts((list) => removeToast(list, id));
-      }, opts?.durationMs ?? (opts?.onUndo ? 6000 : 1900));
+      });
     },
     []
   );
+  const dismissToast = useCallback((id: number) => {
+    toastTimersRef.current.stop(id);
+    setToasts((list) => removeToast(list, id));
+  }, []);
 
   // The error box lives on the empty "Open a PDF" screen. While a document is open, show
   // the same message as a toast so a failed open is not silent.
@@ -4460,6 +4465,10 @@ export default function App() {
         {toasts.map((toast) => (
           <div
             key={toast.id}
+            onMouseEnter={() => toastTimersRef.current.pause(toast.id)}
+            onMouseLeave={() => toastTimersRef.current.resume(toast.id)}
+            onFocus={() => toastTimersRef.current.pause(toast.id)}
+            onBlur={() => toastTimersRef.current.resume(toast.id)}
             className="pointer-events-auto flex max-w-full items-center gap-2.5 rounded-lg border border-[#262626] bg-[#171717] px-3 py-1.5 text-xs text-white shadow-lg dark:border-[#3a3a3a] dark:bg-[#242424]"
           >
             <span>{toast.message}</span>
@@ -4468,13 +4477,21 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   toast.onUndo?.();
-                  setToasts((list) => removeToast(list, toast.id));
+                  dismissToast(toast.id);
                 }}
                 className="shrink-0 py-1 font-medium text-[#60a5fa] hover:underline"
               >
                 {toast.undoLabel || t("Undo")}
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => dismissToast(toast.id)}
+              aria-label={t("Dismiss")}
+              className="-mr-1 shrink-0 rounded px-1 py-1 text-[#a3a3a3] hover:text-white"
+            >
+              <X className="h-3 w-3" />
+            </button>
           </div>
         ))}
       </div>

@@ -625,6 +625,7 @@ export const VI: Record<string, string> = {
   "That link opens a web page, not a PDF. Open the page and look for its PDF download link.": "Đường dẫn này mở một trang web, không phải PDF. Hãy mở trang đó và tìm liên kết tải PDF.",
   "Q: {text}": "Hỏi: {text}",
   "A: {text}": "Đáp: {text}",
+  "Dismiss": "Đóng",
 };
 
 
