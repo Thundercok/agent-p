@@ -13,6 +13,7 @@ import {
   BENCHMARK_DOCS,
   CACHE_DIR,
   PDF_DIR,
+  computeSourceTreeSha256,
   sha256File,
   type BenchmarkDocSpec,
 } from "../config/benchmark.config";
@@ -105,27 +106,53 @@ function computeDocStats(pages: IndexedPage[], outline: OutlineItem[]) {
   };
 }
 
+interface CachedExtraction {
+  /** `computeSourceTreeSha256()` of the src/lib + src/workers tree that produced these pages. */
+  extractorTreeSha256?: string;
+  pages: IndexedPage[];
+  outline: OutlineItem[];
+  pageLabels: string[];
+  ingestMs: number;
+}
+
+/**
+ * A cached extraction is reused only when the extraction code that wrote it is the code
+ * in this checkout; otherwise the benchmark would score an older pdfEngine's text.
+ */
+export function isCacheFromCurrentExtractor(
+  cached: Pick<CachedExtraction, "extractorTreeSha256">,
+  currentTreeSha256: string
+): boolean {
+  return cached.extractorTreeSha256 === currentTreeSha256;
+}
+
+let currentTreeSha: string | null = null;
+function currentExtractorTreeSha256(): string {
+  currentTreeSha ??= computeSourceTreeSha256();
+  return currentTreeSha;
+}
+
 export async function loadBenchmarkDocument(
   spec: BenchmarkDocSpec,
-  options: { useCache?: boolean; forceReextract?: boolean } = {}
+  options: { useCache?: boolean; forceReextract?: boolean; cacheDir?: string } = {}
 ): Promise<LoadedBenchmarkDocument> {
   const useCache = options.useCache ?? true;
+  const cacheDir = options.cacheDir ?? CACHE_DIR;
   const pdfPath = path.join(PDF_DIR, `${spec.id}.pdf`);
   if (!existsSync(pdfPath)) {
     throw new Error(`Missing benchmark PDF: ${pdfPath}`);
   }
   const pdfBuf = readFileSync(pdfPath);
   const pdfSha256 = sha256File(pdfPath);
-  mkdirSync(CACHE_DIR, { recursive: true });
-  const cacheFile = path.join(CACHE_DIR, `${spec.id}.${pdfSha256.slice(0, 12)}.json`);
+  mkdirSync(cacheDir, { recursive: true });
+  const cacheFile = path.join(cacheDir, `${spec.id}.${pdfSha256.slice(0, 12)}.json`);
+  const extractorTreeSha256 = currentExtractorTreeSha256();
 
-  if (useCache && !options.forceReextract && existsSync(cacheFile)) {
-    const cached = JSON.parse(readFileSync(cacheFile, "utf8")) as {
-      pages: IndexedPage[];
-      outline: OutlineItem[];
-      pageLabels: string[];
-      ingestMs: number;
-    };
+  const cached =
+    useCache && !options.forceReextract && existsSync(cacheFile)
+      ? (JSON.parse(readFileSync(cacheFile, "utf8")) as CachedExtraction)
+      : null;
+  if (cached && isCacheFromCurrentExtractor(cached, extractorTreeSha256)) {
     return {
       spec,
       pdfPath,
@@ -161,7 +188,7 @@ export async function loadBenchmarkDocument(
   if (useCache) {
     writeFileSync(
       cacheFile,
-      JSON.stringify({ pages, outline, pageLabels, ingestMs }),
+      JSON.stringify({ extractorTreeSha256, pages, outline, pageLabels, ingestMs }),
       "utf8"
     );
   }
@@ -183,7 +210,7 @@ export async function loadBenchmarkDocument(
 
 export async function loadAllBenchmarkDocuments(
   docIds?: string[],
-  options: { useCache?: boolean; forceReextract?: boolean } = {}
+  options: { useCache?: boolean; forceReextract?: boolean; cacheDir?: string } = {}
 ): Promise<Map<string, LoadedBenchmarkDocument>> {
   const wanted = docIds ? new Set(docIds) : null;
   const map = new Map<string, LoadedBenchmarkDocument>();
