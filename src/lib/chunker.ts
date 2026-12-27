@@ -123,23 +123,3 @@ export function buildPageChunks(
 
   return chunks;
 }
-
-/** Quantize an L2-normalized Float32 unit vector into Int8 (4x smaller in IndexedDB) */
-export function quantizeUnitVector(vec: Float32Array | number[]): Int8Array {
-  const out = new Int8Array(vec.length);
-  for (let i = 0; i < vec.length; i++) {
-    const clamped = Math.max(-1, Math.min(1, vec[i]));
-    out[i] = Math.round(clamped * 127);
-  }
-  return out;
-}
-
-/** Fast cosine similarity between L2-normalized query Float32Array and Int8-quantized passage vector */
-export function cosineSimilarityInt8(queryVec: Float32Array, docVec: Int8Array): number {
-  const len = Math.min(queryVec.length, docVec.length);
-  let dot = 0;
-  for (let i = 0; i < len; i++) {
-    dot += queryVec[i] * docVec[i];
-  }
-  return dot / 127;
-}

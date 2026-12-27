@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { embedStatic, parseStaticModel, toInt8 } from "../src/lib/staticEmbedder";
-import { buildPageChunks, quantizeUnitVector } from "../src/lib/chunker";
+import { buildPageChunks } from "../src/lib/chunker";
 
 const binBuf = readFileSync(new URL("../public/models/potion-base-2M/model.bin", import.meta.url));
 const vocabText = readFileSync(new URL("../public/models/potion-base-2M/vocab.txt", import.meta.url), "utf8");
@@ -29,14 +29,6 @@ test("toInt8 round-trip error is at most half a step (0.5/127) on unit vectors, 
   assert.deepEqual(Array.from(toInt8(new Float32Array([2, -2, 0]))), [127, -127, 0]);
   // NaN is stored as 0 (Int8Array coercion), not as garbage.
   assert.deepEqual(Array.from(toInt8(new Float32Array([NaN]))), [0]);
-});
-
-test("the two int8 quantisers in the code base agree bit for bit (chunker.quantizeUnitVector vs staticEmbedder.toInt8)", () => {
-  const model = load();
-  for (const s of ["scaled dot-product attention", "Thuật toán sắp xếp nhanh", "注意力机制", "RFC 9110 Range requests"]) {
-    const f = embedStatic(model, s);
-    assert.deepEqual(Array.from(quantizeUnitVector(f)), Array.from(toInt8(f)));
-  }
 });
 
 test("the stored int8 scale is fixed 1/127, NOT the per-vector max|v|/127 the portfolio note shows", () => {

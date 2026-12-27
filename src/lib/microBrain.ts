@@ -73,10 +73,6 @@ const COMMON_GLUE = new Set([
   "phan", "bai", "sach", "tai", "lieu", "dinh", "nghia", "chung", "minh",
 ]);
 
-export function splitMicroSentences(text: string): string[] {
-  return splitSmartSentences(text, true);
-}
-
 function makeHighlightAnchor(sentence: string): string {
   // Keep up to 24 clean words so spanMatch.ts can pulse-highlight the entire exact cited sentence
   // (contiguous match for <=14 words, head+tail edge match for longer sentences).

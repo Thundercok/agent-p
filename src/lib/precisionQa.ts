@@ -5,7 +5,7 @@ import type {
   OutlineItem,
 } from "../types";
 import { foldText, getPageProfile } from "./documentCorpus";
-import { contentTerms, sectionTitleForPage } from "./extractiveAnswer";
+import { contentTerms, sectionTitleForPage } from "./queryTerms";
 import type { SemanticSentenceScorer } from "./microBrain";
 import { t } from "./i18n";
 

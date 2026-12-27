@@ -18,6 +18,9 @@ import {
   verifyClaimAgainstPdf,
 } from "./deepReasoning";
 import { parseRelationalPrompt } from "./queryIntelligence";
+import { contentTerms, sectionTitleForPage } from "./queryTerms";
+
+export { contentTerms, sectionTitleForPage };
 import { t } from "./i18n";
 
 /**
@@ -35,27 +38,6 @@ import { t } from "./i18n";
 
 function fold(str: string): string {
   return foldText(str);
-}
-
-const QUESTION_GLUE = new Set([
-  "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for", "of", "with",
-  "by", "from", "up", "as", "is", "are", "was", "were", "be", "been", "being", "it",
-  "its", "this", "that", "these", "those", "they", "them", "we", "you", "i", "he",
-  "she", "do", "does", "did", "can", "could", "would", "should", "will", "about",
-  "into", "over", "after", "before", "where", "which", "what", "who", "when", "how",
-  "why", "explain", "explains", "define", "definition", "meaning", "compare", "comparison",
-  "difference", "differences", "between", "versus", "vs", "page", "pages", "pdf", "book",
-  "paper", "chapter", "section", "show", "find", "tell", "give", "me", "there", "here",
-  // Vietnamese glue
-  "la", "gi", "tai", "sao", "nhu", "the", "nao", "so", "sanh", "khac", "nhau", "giua",
-  "va", "voi", "cua", "trong", "cho", "dinh", "nghia", "vi", "du", "chung", "minh",
-  "trang", "phan", "muc", "chuong", "tim", "giai", "thich", "noi", "ve",
-]);
-
-export function contentTerms(text: string): string[] {
-  return fold(text)
-    .split(/[^a-z0-9\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/u)
-    .filter((w) => w.length >= 2 && !QUESTION_GLUE.has(w));
 }
 
 export interface ParsedComparison {
@@ -139,19 +121,6 @@ export function classifyQueryIntent(rawQuery: string): QueryIntent {
     return "cause_how";
   }
   return "explore";
-}
-
-export function sectionTitleForPage(pageNum: number, outline: OutlineItem[], page?: IndexedPage): string {
-  if (outline.length > 0) {
-    let best: OutlineItem | null = null;
-    for (const item of outline) {
-      if (item.page <= pageNum && (!best || item.page >= best.page)) {
-        best = item;
-      }
-    }
-    if (best) return best.title;
-  }
-  return page?.headings[0] || "";
 }
 
 /**
