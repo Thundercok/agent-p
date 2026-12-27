@@ -135,6 +135,44 @@ function abortError(): Error {
   return Object.assign(new Error("Browser storage transaction was aborted."), { name: "AbortError" });
 }
 
+/**
+ * Why saved PDFs could not be read or written. "Missing" is not a problem: a load that finds
+ * nothing resolves null. These are the cases where the data may still be there.
+ *  - blocked: another tab holds an older version of the database open
+ *  - quota: the browser's storage for this site is full
+ *  - unavailable: storage is off, private browsing, or the database failed
+ */
+export type StorageProblem = "blocked" | "quota" | "unavailable";
+
+export class StorageUnavailableError extends Error {
+  readonly problem: StorageProblem;
+  constructor(problem: StorageProblem, cause?: unknown) {
+    super(cause instanceof Error ? cause.message : `Browser storage ${problem}`);
+    this.name = "StorageUnavailableError";
+    this.problem = problem;
+  }
+}
+
+export function storageProblemOf(err: unknown): StorageProblem {
+  if (err instanceof StorageUnavailableError) return err.problem;
+  const name = (err as { name?: unknown } | null)?.name;
+  if (name === "BlockedError") return "blocked";
+  if (name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED") return "quota";
+  return "unavailable";
+}
+
+/** The reader-facing sentence for a storage problem (already translated). */
+export function storageProblemMessage(problem: StorageProblem): string {
+  switch (problem) {
+    case "blocked":
+      return t("Saved PDFs can't be read while another tab of this app is open. Close the other tabs, then reload.");
+    case "quota":
+      return t("This browser's storage for the app is full. Remove a PDF from Recent to make room.");
+    default:
+      return t("This browser isn't letting the app use its storage (private browsing or storage turned off). PDFs still open, but aren't remembered.");
+  }
+}
+
 let cachedDbPromise: Promise<IDBDatabase> | null = null;
 
 function openDb(): Promise<IDBDatabase> {
@@ -327,21 +365,31 @@ async function touchVectorRecordAccess(
 }
 
 export async function listStoredPdfs(): Promise<StoredPdfMeta[]> {
+  return (await listStoredPdfsChecked()).items;
+}
+
+/** Like listStoredPdfs, but says when storage could not be read instead of looking empty. */
+export async function listStoredPdfsChecked(): Promise<{ items: StoredPdfMeta[]; problem: StorageProblem | null }> {
   try {
-    const db = await openDb();
-    return await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_META, "readonly");
-      const req = tx.objectStore(STORE_META).getAll();
-      req.onsuccess = () => {
-        const items = (req.result as StoredPdfMeta[]) || [];
-        items.sort((a, b) => b.openedAt - a.openedAt);
-        resolve(items);
-      };
-      req.onerror = () => reject(req.error);
-    });
-  } catch {
-    return [];
+    return { items: await readAllMeta(), problem: null };
+  } catch (err) {
+    return { items: [], problem: storageProblemOf(err) };
   }
+}
+
+async function readAllMeta(): Promise<StoredPdfMeta[]> {
+  const db = await openDb();
+  return await new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_META, "readonly");
+    const req = tx.objectStore(STORE_META).getAll();
+    req.onsuccess = () => {
+      const items = (req.result as StoredPdfMeta[]) || [];
+      items.sort((a, b) => b.openedAt - a.openedAt);
+      resolve(items);
+    };
+    req.onerror = () => reject(req.error);
+    tx.onabort = () => reject(tx.error ?? abortError());
+  });
 }
 
 export async function saveStoredPdf(
@@ -550,6 +598,10 @@ export async function getVectorCacheStats(): Promise<VectorCacheStats> {
   }
 }
 
+/**
+ * Resolves null when the PDF is not saved. Rejects with StorageUnavailableError when storage
+ * could not be read, so the caller does not tell the reader their file was deleted.
+ */
 export async function loadStoredPdf(id: string): Promise<StoredPdfRecord | null> {
   try {
     const db = await openDb();
@@ -605,6 +657,15 @@ export async function loadStoredPdf(id: string): Promise<StoredPdfRecord | null>
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error ?? abortError());
     });
+  } catch (err) {
+    throw new StorageUnavailableError(storageProblemOf(err), err);
+  }
+}
+
+/** loadStoredPdf for callers that can carry on without the saved copy. */
+export async function loadStoredPdfOrNull(id: string): Promise<StoredPdfRecord | null> {
+  try {
+    return await loadStoredPdf(id);
   } catch {
     return null;
   }

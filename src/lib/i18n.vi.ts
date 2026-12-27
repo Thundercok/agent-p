@@ -608,6 +608,10 @@ export const VI: Record<string, string> = {
   "{n} scanned pages have no text. Read them on this device? ({size} download from the OCR project's servers)": "{n} trang quét chưa có chữ. Đọc chữ ngay trên máy? (tải {size} từ máy chủ của dự án OCR)",
   "Read text": "Đọc chữ",
   "Scan page (OCR, {size})": "Quét trang (OCR, {size})",
+  "Saved PDFs can't be read while another tab of this app is open. Close the other tabs, then reload.": "Không đọc được PDF đã lưu khi một thẻ khác của ứng dụng đang mở. Hãy đóng các thẻ kia rồi tải lại trang.",
+  "This browser's storage for the app is full. Remove a PDF from Recent to make room.": "Bộ nhớ trình duyệt dành cho ứng dụng đã đầy. Hãy xoá bớt một PDF trong mục Gần đây.",
+  "This browser isn't letting the app use its storage (private browsing or storage turned off). PDFs still open, but aren't remembered.": "Trình duyệt không cho ứng dụng dùng bộ nhớ (đang duyệt ẩn danh hoặc đã tắt lưu trữ). PDF vẫn mở được nhưng không được ghi nhớ.",
+  "Opened, but it couldn't be saved for next time.": "Đã mở, nhưng không lưu được cho lần sau.",
 };
 
 

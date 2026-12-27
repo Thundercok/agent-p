@@ -112,8 +112,11 @@ import {
 import {
   deleteStoredPdf,
   estimateVectorsByteSize,
-  listStoredPdfs,
+  listStoredPdfsChecked,
   loadStoredPdf,
+  loadStoredPdfOrNull,
+  storageProblemMessage,
+  storageProblemOf,
   loadStoredVectors,
   saveStoredPageIndex,
   saveStoredPdf,
@@ -240,6 +243,8 @@ export default function App() {
 
   // Document state
   const [recentFiles, setRecentFiles] = useState<StoredPdfMeta[]>([]);
+  const recentFilesRef = useRef<StoredPdfMeta[]>([]);
+  recentFilesRef.current = recentFiles;
   const [activeMeta, setActiveMeta] = useState<StoredPdfMeta | null>(null);
   const [pdfProxy, setPdfProxy] = useState<PDFDocumentProxy | null>(null);
   const [outline, setOutline] = useState<OutlineItem[]>([]);
@@ -640,18 +645,33 @@ export default function App() {
     }
   }, []);
 
+  const storageProblemShownRef = useRef<string | null>(null);
   const refreshRecentList = useCallback(async () => {
-    const list = await listStoredPdfs();
-    setRecentFiles(list);
-    return list;
-  }, []);
+    const { items, problem } = await listStoredPdfsChecked();
+    if (problem) {
+      // Storage could not be read: keep what Recent showed instead of emptying it, and say why once.
+      if (storageProblemShownRef.current !== problem) {
+        storageProblemShownRef.current = problem;
+        showToast(storageProblemMessage(problem), { durationMs: 9000 });
+      }
+      return recentFilesRef.current;
+    }
+    storageProblemShownRef.current = null;
+    recentFilesRef.current = items;
+    setRecentFiles(items);
+    return items;
+  }, [showToast]);
 
   const backupInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleBackupAnnotations = useCallback(async () => {
     flushPendingMetaSave();
     try {
-      const metas = await listStoredPdfs();
+      const { items: metas, problem } = await listStoredPdfsChecked();
+      if (problem) {
+        showToast(storageProblemMessage(problem), { durationMs: 9000 });
+        return;
+      }
       const backup = buildBackup(metas);
       const blob = new Blob([JSON.stringify(backup, null, 1)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -673,7 +693,12 @@ export default function App() {
       flushPendingMetaSave();
       try {
         const backup = parseBackup(await file.text());
-        const result = mergeBackup(await listStoredPdfs(), backup);
+        const listed = await listStoredPdfsChecked();
+        if (listed.problem) {
+          showToast(storageProblemMessage(listed.problem), { durationMs: 9000 });
+          return;
+        }
+        const result = mergeBackup(listed.items, backup);
         const warnedBefore = metaSaveFailedRef.current;
         const saved = await Promise.all(result.updated.map((meta) => persistMeta(meta)));
         if (saved.includes(false)) {
@@ -773,10 +798,14 @@ export default function App() {
                 { durationMs: 8000 }
               );
             });
-          } catch {
-            showToast(t("Opened, but browser storage is full, so this PDF won't be in Recent next time."), {
-              durationMs: 6000,
-            });
+          } catch (err) {
+            const problem = storageProblemOf(err);
+            showToast(
+              problem === "quota"
+                ? t("Opened, but browser storage is full, so this PDF won't be in Recent next time.")
+                : `${t("Opened, but it couldn't be saved for next time.")} ${storageProblemMessage(problem)}`,
+              { durationMs: 8000 }
+            );
           }
         } else {
           await updateStoredMeta(normalizedMeta);
@@ -1128,7 +1157,7 @@ export default function App() {
       }
       const chosenId =
         targetId && list.some((f) => f.id === targetId) ? targetId : list[0].id;
-      const stored = await loadStoredPdf(chosenId);
+      const stored = await loadStoredPdfOrNull(chosenId);
       // The reader may have picked a file while this was loading: theirs wins.
       if (active && stored && !userOpenedRef.current && openGenRef.current === genAtStart) {
         await mountPdf(stored.meta, stored.bytes, stored.indexedPages, stored.vectors, false);
@@ -1338,7 +1367,7 @@ export default function App() {
         (f) => f.fileName === file.name && f.fileSize === file.size
       );
       if (existing) {
-        const plan = planLocalReopen(existing, await loadStoredPdf(existing.id));
+        const plan = planLocalReopen(existing, await loadStoredPdfOrNull(existing.id));
         await mountPdf(plan.meta, bytes, plan.indexedPages, plan.vectors, plan.persist);
         return;
       }
@@ -1364,7 +1393,15 @@ export default function App() {
       stopRunningDownload();
       const listed = recentFiles.find((f) => f.id === id);
       if (listed) setOpeningInfo({ name: listed.fileName, bytes: listed.fileSize });
-      const stored = await loadStoredPdf(id);
+      let stored: Awaited<ReturnType<typeof loadStoredPdf>>;
+      try {
+        stored = await loadStoredPdf(id);
+      } catch (err) {
+        // The PDF may still be saved: storage just could not be read right now.
+        showToast(storageProblemMessage(storageProblemOf(err)), { durationMs: 9000 });
+        setOpeningInfo(null);
+        return;
+      }
       if (!stored) {
         showToast(t("That PDF is no longer saved in this browser. Open the file again to read it."), {
           durationMs: 6000,
@@ -1431,7 +1468,7 @@ export default function App() {
         (f) => f.fileName === displayFileName && f.fileSize === bytes.byteLength
       );
       if (existingByFile) {
-        const stored = await loadStoredPdf(existingByFile.id);
+        const stored = await loadStoredPdfOrNull(existingByFile.id);
         setShowUrlForm(false);
         setUrlInput("");
         await mountPdf(
