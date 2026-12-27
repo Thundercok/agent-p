@@ -29,6 +29,7 @@ test("opening a link while offline says so, instead of blaming the site", async 
   );
   await assert.rejects(
     fetchRemotePdf("https://example.com/a.pdf", { useProxy: false, base: "/", fetchImpl, online: () => true }),
-    /doesn't let browsers download/
+    // Online, but even a no-cors request fails: the site is unreachable, not refusing downloads.
+    /Couldn't reach that site/
   );
 });

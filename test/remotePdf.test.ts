@@ -35,7 +35,9 @@ test("when the proxy route is missing (404 page), it falls back to a direct down
 });
 
 test("a host that blocks cross-site downloads gets a plain explanation, not 'Failed to fetch'", async () => {
-  const fakeFetch = (async () => {
+  // The site answers a no-cors request, so the failure was the browser refusing the download.
+  const fakeFetch = (async (_url: string, init?: RequestInit) => {
+    if (init?.mode === "no-cors") return new Response(null, { status: 200 });
     throw new TypeError("Failed to fetch");
   }) as unknown as typeof fetch;
   await assert.rejects(

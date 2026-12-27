@@ -615,6 +615,14 @@ export const VI: Record<string, string> = {
   "The PDF font couldn't be loaded (offline?), so Vietnamese letters would be lost. Download .md instead, or try again when online.": "Không tải được phông chữ cho PDF (đang ngoại tuyến?), nên chữ tiếng Việt sẽ bị mất dấu. Hãy tải .md, hoặc thử lại khi có mạng.",
   "Close split reference": "Đóng đối chiếu trang",
   "Stop snipping": "Dừng cắt vùng",
+  "Couldn't reach that site. Check the link and your connection, then try again.": "Không kết nối được tới trang đó. Hãy kiểm tra đường dẫn và kết nối mạng rồi thử lại.",
+  "That doesn't look like a PDF link. Links must start with https://.": "Đường dẫn này không giống liên kết PDF. Đường dẫn phải bắt đầu bằng https://.",
+  "That link points to a private or local address, which can't be opened from here.": "Đường dẫn trỏ tới địa chỉ nội bộ hoặc riêng tư, không mở được từ đây.",
+  "No site was found at that address. Check the link for typos.": "Không tìm thấy trang nào ở địa chỉ đó. Hãy kiểm tra lỗi chính tả trong đường dẫn.",
+  "That site took too long to answer. Try again later.": "Trang đó phản hồi quá lâu. Hãy thử lại sau.",
+  "That link redirects too many times to reach a PDF.": "Đường dẫn chuyển hướng quá nhiều lần nên không tới được PDF.",
+  "That PDF is over 200 MB, too big to open from a link. Download it, then open the file.": "PDF này lớn hơn 200 MB, quá lớn để mở từ đường dẫn. Hãy tải về rồi mở tệp.",
+  "That link opens a web page, not a PDF. Open the page and look for its PDF download link.": "Đường dẫn này mở một trang web, không phải PDF. Hãy mở trang đó và tìm liên kết tải PDF.",
 };
 
 

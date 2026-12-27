@@ -10,6 +10,34 @@ const TIMEOUT_MS = 45_000;
 
 type Requester = typeof https.get;
 
+/**
+ * Error codes the app translates for the reader (src/lib/remotePdf.ts); `error` stays as an English
+ * explanation for logs and curl users.
+ */
+export type FetchPdfErrorCode =
+  | "MISSING_URL"
+  | "BAD_LINK"
+  | "BLOCKED_HOST"
+  | "HOST_NOT_FOUND"
+  | "TIMEOUT"
+  | "TOO_MANY_REDIRECTS"
+  | "UPSTREAM_STATUS"
+  | "TOO_LARGE"
+  | "NOT_PDF"
+  | "UNREACHABLE";
+
+/** The code for an error thrown while connecting (URL checks, DNS, the safe lookup, timeouts). */
+export function connectErrorCode(err: unknown): FetchPdfErrorCode {
+  const code = (err as { code?: unknown } | null)?.code;
+  const message = err instanceof Error ? err.message : "";
+  if (code === "EBLOCKED" || /private or internal|not allowed/i.test(message)) return "BLOCKED_HOST";
+  if (code === "ENOTFOUND" || code === "EAI_AGAIN" || /resolve host/i.test(message)) return "HOST_NOT_FOUND";
+  if (/did not answer in time/i.test(message) || code === "ETIMEDOUT") return "TIMEOUT";
+  if (/too many redirects/i.test(message)) return "TOO_MANY_REDIRECTS";
+  if (/invalid url|https:\/\/|user name or password/i.test(message)) return "BAD_LINK";
+  return "UNREACHABLE";
+}
+
 /** Opens the remote PDF, following up to four redirects; every hop is checked at connect time. */
 export async function openUpstream(
   rawUrl: string,
@@ -46,7 +74,7 @@ export async function openUpstream(
 export async function handleFetchPdf(req: Request, res: Response): Promise<void> {
   const rawUrl = typeof req.query.url === "string" ? req.query.url.trim() : "";
   if (!rawUrl) {
-    res.status(400).json({ error: "Missing url parameter." });
+    res.status(400).json({ error: "Missing url parameter.", code: "MISSING_URL" });
     return;
   }
 
@@ -54,21 +82,24 @@ export async function handleFetchPdf(req: Request, res: Response): Promise<void>
   try {
     upstream = await openUpstream(rawUrl);
   } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : "Failed to fetch remote PDF." });
+    res.status(400).json({
+      error: err instanceof Error ? err.message : "Failed to fetch remote PDF.",
+      code: connectErrorCode(err),
+    });
     return;
   }
 
   const status = upstream.statusCode ?? 0;
   if (status < 200 || status >= 300) {
     upstream.resume();
-    res.status(502).json({ error: `Could not fetch remote PDF (HTTP ${status || "error"}).` });
+    res.status(502).json({ error: `Could not fetch remote PDF (HTTP ${status || "error"}).`, code: "UPSTREAM_STATUS", status });
     return;
   }
 
   const contentLen = Number(upstream.headers["content-length"] || 0);
   if (contentLen > MAX_REMOTE_PDF_BYTES) {
     upstream.destroy();
-    res.status(413).json({ error: "Remote PDF exceeds 200 MB limit." });
+    res.status(413).json({ error: "Remote PDF exceeds 200 MB limit.", code: "TOO_LARGE" });
     return;
   }
 
@@ -80,7 +111,7 @@ export async function handleFetchPdf(req: Request, res: Response): Promise<void>
   const startStreaming = (): boolean => {
     if (!head.subarray(0, 1024).toString("latin1").includes("%PDF-")) {
       upstream.destroy();
-      res.status(422).json({ error: "That URL did not return a valid PDF document." });
+      res.status(422).json({ error: "That URL did not return a valid PDF document.", code: "NOT_PDF" });
       return false;
     }
     res.setHeader("Content-Type", "application/pdf");
@@ -100,7 +131,7 @@ export async function handleFetchPdf(req: Request, res: Response): Promise<void>
       total += chunk.byteLength;
       if (total > MAX_REMOTE_PDF_BYTES) {
         upstream.destroy();
-        if (!headersSent) res.status(413).json({ error: "Remote PDF exceeds 200 MB limit." });
+        if (!headersSent) res.status(413).json({ error: "Remote PDF exceeds 200 MB limit.", code: "TOO_LARGE" });
         else res.destroy();
         return;
       }
@@ -118,7 +149,7 @@ export async function handleFetchPdf(req: Request, res: Response): Promise<void>
     res.end();
   } catch (err) {
     if (!headersSent) {
-      res.status(502).json({ error: err instanceof Error ? err.message : "Failed to stream PDF." });
+      res.status(502).json({ error: err instanceof Error ? err.message : "Failed to stream PDF.", code: connectErrorCode(err) });
     } else {
       res.destroy();
     }

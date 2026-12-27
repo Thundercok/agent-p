@@ -29,6 +29,51 @@ export const DIRECT_DOWNLOAD_BLOCKED = tk(
   "This site doesn't let browsers download its PDFs directly. Download the file to your device, then open it with the Open PDF button."
 );
 
+export const SITE_UNREACHABLE = tk(
+  "Couldn't reach that site. Check the link and your connection, then try again."
+);
+
+/** Reader-facing text for an error code from the download helper (server/fetchPdf.ts). */
+export function proxyErrorMessage(data: { code?: unknown; status?: unknown }, httpStatus: number): string {
+  switch (data.code) {
+    case "MISSING_URL":
+    case "BAD_LINK":
+      return t("That doesn't look like a PDF link. Links must start with https://.");
+    case "BLOCKED_HOST":
+      return t("That link points to a private or local address, which can't be opened from here.");
+    case "HOST_NOT_FOUND":
+      return t("No site was found at that address. Check the link for typos.");
+    case "TIMEOUT":
+      return t("That site took too long to answer. Try again later.");
+    case "TOO_MANY_REDIRECTS":
+      return t("That link redirects too many times to reach a PDF.");
+    case "UPSTREAM_STATUS":
+      return typeof data.status === "number" && data.status > 0 ? httpFailureMessage(data.status) : t(SITE_UNREACHABLE);
+    case "TOO_LARGE":
+      return t("That PDF is over 200 MB, too big to open from a link. Download it, then open the file.");
+    case "NOT_PDF":
+      return t("That link opens a web page, not a PDF. Open the page and look for its PDF download link.");
+    case "UNREACHABLE":
+      return t(SITE_UNREACHABLE);
+    default:
+      return httpFailureMessage(httpStatus);
+  }
+}
+
+/**
+ * The browser reports a CORS refusal and an unreachable site as the same bare TypeError. A no-cors
+ * request tells them apart: it gets an (opaque) answer from a reachable site whatever its CORS rules.
+ */
+async function siteAnswers(url: string, opts: RemotePdfOptions): Promise<boolean> {
+  const doFetch = opts.fetchImpl ?? fetch;
+  try {
+    await doFetch(url, { method: "HEAD", mode: "no-cors", credentials: "omit", signal: opts.signal });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function proxyRequestUrl(rawUrl: string, base: string): string {
   const prefix = base.endsWith("/") ? base : `${base}/`;
   return `${prefix}api/fetch-pdf?url=${encodeURIComponent(rawUrl)}`;
@@ -63,8 +108,9 @@ export function httpFailureMessage(status: number): string {
 async function fetchDirect(rawUrl: string, opts: RemotePdfOptions): Promise<Response> {
   const doFetch = opts.fetchImpl ?? fetch;
   let res: Response;
+  const url = checkLink(rawUrl).toString();
   try {
-    res = await doFetch(checkLink(rawUrl).toString(), {
+    res = await doFetch(url, {
       signal: opts.signal,
       mode: "cors",
       credentials: "omit",
@@ -73,7 +119,8 @@ async function fetchDirect(rawUrl: string, opts: RemotePdfOptions): Promise<Resp
   } catch (err) {
     if ((err as Error)?.name === "AbortError") throw err;
     if (isOffline(opts)) throw new Error(t(OFFLINE_LINK));
-    // Browsers report a CORS refusal as a bare network TypeError.
+    if (!(await siteAnswers(url, opts))) throw new Error(t(SITE_UNREACHABLE));
+    // The site answers, so the browser refused the download (CORS).
     throw new Error(t(DIRECT_DOWNLOAD_BLOCKED));
   }
   if (!res.ok) throw new Error(httpFailureMessage(res.status));
@@ -98,8 +145,9 @@ export async function fetchRemotePdf(rawUrl: string, opts: RemotePdfOptions): Pr
     return fetchDirect(rawUrl, opts);
   }
   if (!res.ok) {
-    const errData = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(errData.error || httpFailureMessage(res.status));
+    // The helper's own words are English: show the translated text for its error code instead.
+    const errData = (await res.json().catch(() => ({}))) as { code?: unknown; status?: unknown };
+    throw new Error(proxyErrorMessage(errData, res.status));
   }
   return res;
 }
