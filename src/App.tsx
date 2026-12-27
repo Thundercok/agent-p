@@ -469,6 +469,10 @@ export default function App() {
     const root = document.documentElement;
     if (darkMode) root.classList.add("dark");
     else root.classList.remove("dark");
+    // Phone browser bars follow the app's theme, not only the system's.
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      meta.content = darkMode ? "#111111" : "#f4f4f4";
+    }
     if (!themeChosenRef.current) return;
     try {
       localStorage.setItem(THEME_KEY, darkMode ? "dark" : "light");
