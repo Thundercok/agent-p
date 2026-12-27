@@ -1,9 +1,9 @@
 {
   "environment": {
-    "timestampIso": "2026-12-18T16:18:38.028Z",
+    "timestampIso": "2026-12-27T22:00:42.996Z",
     "seed": 42,
-    "gitCommit": "unavailable (no .git directory in workspace snapshot)",
-    "sourceTreeSha256": "06598fcb1774a3ee53a7f2495d3cb7c65780bf30f8df2def7f9dd34f328009bd",
+    "gitCommit": "beda4a7da8fd387c6e80f3567d0f6a44f02000db",
+    "sourceTreeSha256": "4e89bcd2f2af2c0da2ea17941664dd7a06c37b595d7d242c698ec2a34346b269",
     "potionModelBinSha256": "7076628fb5ecae7aff0652fbcf826b5a83a9b76ff0ca5a4e178c9d7aa93f03f9",
     "potionVocabSha256": "1394523a67ddd404a825428018c0582a6998bcfa044ecbcbf1f4d71adb94c61c",
     "potionTotalBytes": 2227610,
@@ -11,7 +11,7 @@
     "platform": "linux",
     "arch": "x64",
     "cpuCount": 4,
-    "totalMemoryMB": 4295
+    "totalMemoryMB": 16869
   },
   "dataset": {
     "totalQuestions": 144,
@@ -147,7 +147,7 @@
         "passageRecallAt5": 0.9105691056910569,
         "passageMrr": 0.7380307136404698,
         "medianLatencyMs": 0.062,
-        "p95LatencyMs": 6.649
+        "p95LatencyMs": 5.513
       },
       "macroAcrossDocs": {
         "docCount": 12,
@@ -177,8 +177,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9027777777777778,
-          "medianLatencyMs": 0.061,
-          "p95LatencyMs": 8.149
+          "medianLatencyMs": 0.045,
+          "p95LatencyMs": 5.513
         },
         "hu_lora": {
           "count": 12,
@@ -196,8 +196,8 @@
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 1,
           "passageMrr": 0.6597222222222222,
-          "medianLatencyMs": 0.071,
-          "p95LatencyMs": 9.945
+          "medianLatencyMs": 0.072,
+          "p95LatencyMs": 7.901
         },
         "lewis_rag": {
           "count": 11,
@@ -215,8 +215,8 @@
           "passageRecallAt3": 0.9090909090909091,
           "passageRecallAt5": 0.9090909090909091,
           "passageMrr": 0.9090909090909091,
-          "medianLatencyMs": 0.073,
-          "p95LatencyMs": 8.943
+          "medianLatencyMs": 0.078,
+          "p95LatencyMs": 6.614
         },
         "devlin_bert": {
           "count": 11,
@@ -234,8 +234,8 @@
           "passageRecallAt3": 0.9090909090909091,
           "passageRecallAt5": 1,
           "passageMrr": 0.7954545454545454,
-          "medianLatencyMs": 0.069,
-          "p95LatencyMs": 6.649
+          "medianLatencyMs": 0.047,
+          "p95LatencyMs": 9.44
         },
         "nguyen_phobert": {
           "count": 7,
@@ -253,8 +253,8 @@
           "passageRecallAt3": 0.8571428571428571,
           "passageRecallAt5": 0.8571428571428571,
           "passageMrr": 0.6428571428571429,
-          "medianLatencyMs": 0.031,
-          "p95LatencyMs": 2.543
+          "medianLatencyMs": 0.025,
+          "p95LatencyMs": 2.27
         },
         "matrix_calculus": {
           "count": 9,
@@ -272,8 +272,8 @@
           "passageRecallAt3": 0.7777777777777778,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.5462962962962963,
-          "medianLatencyMs": 0.074,
-          "p95LatencyMs": 6.851
+          "medianLatencyMs": 0.085,
+          "p95LatencyMs": 6.12
         },
         "rfc9110_http": {
           "count": 14,
@@ -291,8 +291,8 @@
           "passageRecallAt3": 0.8571428571428571,
           "passageRecallAt5": 1,
           "passageMrr": 0.6785714285714286,
-          "medianLatencyMs": 0.209,
-          "p95LatencyMs": 29.878
+          "medianLatencyMs": 0.184,
+          "p95LatencyMs": 41.925
         },
         "bubeck_convex_opt": {
           "count": 12,
@@ -310,8 +310,8 @@
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.75,
           "passageMrr": 0.6342592592592592,
-          "medianLatencyMs": 0.125,
-          "p95LatencyMs": 20.714
+          "medianLatencyMs": 0.098,
+          "p95LatencyMs": 15.617
         },
         "vi_hoc_may": {
           "count": 8,
@@ -329,8 +329,8 @@
           "passageRecallAt3": 0.875,
           "passageRecallAt5": 0.875,
           "passageMrr": 0.8125,
-          "medianLatencyMs": 0.024,
-          "p95LatencyMs": 12.029
+          "medianLatencyMs": 0.021,
+          "p95LatencyMs": 2.606
         },
         "vi_csdl": {
           "count": 7,
@@ -348,8 +348,8 @@
           "passageRecallAt3": 0.5714285714285714,
           "passageRecallAt5": 0.7142857142857143,
           "passageMrr": 0.6071428571428571,
-          "medianLatencyMs": 0.032,
-          "p95LatencyMs": 6.484
+          "medianLatencyMs": 0.069,
+          "p95LatencyMs": 9.733
         },
         "vi_thuat_toan": {
           "count": 7,
@@ -367,8 +367,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.7857142857142857,
-          "medianLatencyMs": 0.023,
-          "p95LatencyMs": 3.929
+          "medianLatencyMs": 0.027,
+          "p95LatencyMs": 3.627
         },
         "un_udhr_policy": {
           "count": 13,
@@ -386,8 +386,8 @@
           "passageRecallAt3": 0.8461538461538461,
           "passageRecallAt5": 0.8461538461538461,
           "passageMrr": 0.8076923076923077,
-          "medianLatencyMs": 0.022,
-          "p95LatencyMs": 1.276
+          "medianLatencyMs": 0.019,
+          "p95LatencyMs": 0.893
         }
       },
       "byCategory": {
@@ -407,8 +407,8 @@
           "passageRecallAt3": 0.8947368421052632,
           "passageRecallAt5": 1,
           "passageMrr": 0.8333333333333334,
-          "medianLatencyMs": 0.113,
-          "p95LatencyMs": 20.714
+          "medianLatencyMs": 0.096,
+          "p95LatencyMs": 15.617
         },
         "equation_formula": {
           "count": 6,
@@ -426,8 +426,8 @@
           "passageRecallAt3": 0.8333333333333334,
           "passageRecallAt5": 1,
           "passageMrr": 0.6805555555555555,
-          "medianLatencyMs": 0.063,
-          "p95LatencyMs": 0.114
+          "medianLatencyMs": 0.064,
+          "p95LatencyMs": 0.103
         },
         "figure_caption": {
           "count": 6,
@@ -445,8 +445,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 1,
-          "medianLatencyMs": 0.077,
-          "p95LatencyMs": 8.943
+          "medianLatencyMs": 0.051,
+          "p95LatencyMs": 6.614
         },
         "paraphrase_conceptual": {
           "count": 12,
@@ -464,8 +464,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.5694444444444444,
-          "medianLatencyMs": 0.075,
-          "p95LatencyMs": 0.626
+          "medianLatencyMs": 0.078,
+          "p95LatencyMs": 3.835
         },
         "table_data": {
           "count": 11,
@@ -483,8 +483,8 @@
           "passageRecallAt3": 0.9090909090909091,
           "passageRecallAt5": 1,
           "passageMrr": 0.8409090909090909,
-          "medianLatencyMs": 0.062,
-          "p95LatencyMs": 0.225
+          "medianLatencyMs": 0.068,
+          "p95LatencyMs": 0.189
         },
         "vague_conversational": {
           "count": 12,
@@ -502,8 +502,8 @@
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.75,
           "passageMrr": 0.5925925925925926,
-          "medianLatencyMs": 0.061,
-          "p95LatencyMs": 0.305
+          "medianLatencyMs": 0.051,
+          "p95LatencyMs": 0.85
         },
         "structural_navigation": {
           "count": 9,
@@ -522,7 +522,7 @@
           "passageRecallAt5": 1,
           "passageMrr": 0.8148148148148148,
           "medianLatencyMs": 0.042,
-          "p95LatencyMs": 0.209
+          "p95LatencyMs": 0.148
         },
         "cross_page_comparison": {
           "count": 7,
@@ -540,8 +540,8 @@
           "passageRecallAt3": 0.8571428571428571,
           "passageRecallAt5": 1,
           "passageMrr": 0.6547619047619049,
-          "medianLatencyMs": 0.066,
-          "p95LatencyMs": 0.133
+          "medianLatencyMs": 0.053,
+          "p95LatencyMs": 0.138
         },
         "cross_lingual_en_vi": {
           "count": 8,
@@ -559,8 +559,8 @@
           "passageRecallAt3": 0.5,
           "passageRecallAt5": 0.5,
           "passageMrr": 0.3125,
-          "medianLatencyMs": 0.035,
-          "p95LatencyMs": 0.295
+          "medianLatencyMs": 0.031,
+          "p95LatencyMs": 0.222
         },
         "unanswerable": {
           "count": 0,
@@ -578,8 +578,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 0.045,
-          "p95LatencyMs": 0.118
+          "medianLatencyMs": 0.039,
+          "p95LatencyMs": 4.822
         },
         "topical_non_supporting": {
           "count": 0,
@@ -597,8 +597,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 0.05,
-          "p95LatencyMs": 0.26
+          "medianLatencyMs": 0.057,
+          "p95LatencyMs": 0.209
         },
         "definition": {
           "count": 9,
@@ -616,8 +616,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.7592592592592593,
-          "medianLatencyMs": 0.169,
-          "p95LatencyMs": 29.878
+          "medianLatencyMs": 0.185,
+          "p95LatencyMs": 41.925
         },
         "multi_hop": {
           "count": 6,
@@ -635,8 +635,8 @@
           "passageRecallAt3": 0.8333333333333334,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.861111111111111,
-          "medianLatencyMs": 0.092,
-          "p95LatencyMs": 0.202
+          "medianLatencyMs": 0.056,
+          "p95LatencyMs": 0.154
         },
         "false_premise": {
           "count": 0,
@@ -654,8 +654,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 0.039,
-          "p95LatencyMs": 0.147
+          "medianLatencyMs": 0.034,
+          "p95LatencyMs": 0.109
         },
         "vietnamese_native": {
           "count": 18,
@@ -673,8 +673,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.9444444444444444,
           "passageMrr": 0.8472222222222222,
-          "medianLatencyMs": 0.025,
-          "p95LatencyMs": 12.029
+          "medianLatencyMs": 0.03,
+          "p95LatencyMs": 9.733
         }
       },
       "confidenceIntervals95": {
@@ -725,8 +725,8 @@
         "passageRecallAt3": 0.8455284552845529,
         "passageRecallAt5": 0.9186991869918699,
         "passageMrr": 0.774761259517357,
-        "medianLatencyMs": 9.217,
-        "p95LatencyMs": 28.786
+        "medianLatencyMs": 7.263,
+        "p95LatencyMs": 21.558
       },
       "macroAcrossDocs": {
         "docCount": 12,
@@ -756,8 +756,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.875,
-          "medianLatencyMs": 8.973,
-          "p95LatencyMs": 71.401
+          "medianLatencyMs": 6.208,
+          "p95LatencyMs": 53.254
         },
         "hu_lora": {
           "count": 12,
@@ -775,8 +775,8 @@
           "passageRecallAt3": 0.8333333333333334,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.7743055555555557,
-          "medianLatencyMs": 12.306,
-          "p95LatencyMs": 39.898
+          "medianLatencyMs": 9.478,
+          "p95LatencyMs": 29.843
         },
         "lewis_rag": {
           "count": 11,
@@ -794,8 +794,8 @@
           "passageRecallAt3": 0.8181818181818182,
           "passageRecallAt5": 0.9090909090909091,
           "passageMrr": 0.7909090909090909,
-          "medianLatencyMs": 11.805,
-          "p95LatencyMs": 23.695
+          "medianLatencyMs": 8.863,
+          "p95LatencyMs": 16.237
         },
         "devlin_bert": {
           "count": 11,
@@ -813,8 +813,8 @@
           "passageRecallAt3": 0.8181818181818182,
           "passageRecallAt5": 1,
           "passageMrr": 0.7272727272727273,
-          "medianLatencyMs": 13.366,
-          "p95LatencyMs": 24.489
+          "medianLatencyMs": 10.781,
+          "p95LatencyMs": 18.497
         },
         "nguyen_phobert": {
           "count": 7,
@@ -832,8 +832,8 @@
           "passageRecallAt3": 0.8571428571428571,
           "passageRecallAt5": 1,
           "passageMrr": 0.7261904761904762,
-          "medianLatencyMs": 7.595,
-          "p95LatencyMs": 11.569
+          "medianLatencyMs": 6.04,
+          "p95LatencyMs": 8.6
         },
         "matrix_calculus": {
           "count": 9,
@@ -851,8 +851,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.8888888888888888,
-          "medianLatencyMs": 7.503,
-          "p95LatencyMs": 24.983
+          "medianLatencyMs": 5.73,
+          "p95LatencyMs": 16.904
         },
         "rfc9110_http": {
           "count": 14,
@@ -870,8 +870,8 @@
           "passageRecallAt3": 0.7857142857142857,
           "passageRecallAt5": 0.9285714285714286,
           "passageMrr": 0.7222222222222222,
-          "medianLatencyMs": 9.755,
-          "p95LatencyMs": 118.038
+          "medianLatencyMs": 7.934,
+          "p95LatencyMs": 82.336
         },
         "bubeck_convex_opt": {
           "count": 12,
@@ -889,8 +889,8 @@
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.75,
           "passageMrr": 0.6333333333333333,
-          "medianLatencyMs": 8.037,
-          "p95LatencyMs": 62.43
+          "medianLatencyMs": 5.284,
+          "p95LatencyMs": 43.464
         },
         "vi_hoc_may": {
           "count": 8,
@@ -908,8 +908,8 @@
           "passageRecallAt3": 0.875,
           "passageRecallAt5": 1,
           "passageMrr": 0.84375,
-          "medianLatencyMs": 10.972,
-          "p95LatencyMs": 26.863
+          "medianLatencyMs": 9.294,
+          "p95LatencyMs": 22.986
         },
         "vi_csdl": {
           "count": 7,
@@ -927,8 +927,8 @@
           "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 0.8571428571428571,
           "passageMrr": 0.6547619047619049,
-          "medianLatencyMs": 15.047,
-          "p95LatencyMs": 40.966
+          "medianLatencyMs": 11.575,
+          "p95LatencyMs": 28.262
         },
         "vi_thuat_toan": {
           "count": 7,
@@ -946,8 +946,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.8571428571428571,
-          "medianLatencyMs": 13.182,
-          "p95LatencyMs": 28.786
+          "medianLatencyMs": 9.925,
+          "p95LatencyMs": 20.733
         },
         "un_udhr_policy": {
           "count": 13,
@@ -965,8 +965,8 @@
           "passageRecallAt3": 0.8461538461538461,
           "passageRecallAt5": 0.9230769230769231,
           "passageMrr": 0.8212454212454211,
-          "medianLatencyMs": 1.832,
-          "p95LatencyMs": 5.803
+          "medianLatencyMs": 1.371,
+          "p95LatencyMs": 4.527
         }
       },
       "byCategory": {
@@ -986,8 +986,8 @@
           "passageRecallAt3": 0.8947368421052632,
           "passageRecallAt5": 0.9473684210526315,
           "passageMrr": 0.861111111111111,
-          "medianLatencyMs": 6.688,
-          "p95LatencyMs": 71.401
+          "medianLatencyMs": 5.909,
+          "p95LatencyMs": 53.254
         },
         "equation_formula": {
           "count": 6,
@@ -1005,8 +1005,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9166666666666666,
-          "medianLatencyMs": 8.037,
-          "p95LatencyMs": 22.936
+          "medianLatencyMs": 5.133,
+          "p95LatencyMs": 16.629
         },
         "figure_caption": {
           "count": 6,
@@ -1024,8 +1024,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9166666666666666,
-          "medianLatencyMs": 8.328,
-          "p95LatencyMs": 23.695
+          "medianLatencyMs": 6.217,
+          "p95LatencyMs": 16.237
         },
         "paraphrase_conceptual": {
           "count": 12,
@@ -1043,8 +1043,8 @@
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.5902777777777777,
-          "medianLatencyMs": 7.626,
-          "p95LatencyMs": 15.409
+          "medianLatencyMs": 6.208,
+          "p95LatencyMs": 10.781
         },
         "table_data": {
           "count": 11,
@@ -1062,8 +1062,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9090909090909091,
-          "medianLatencyMs": 11.805,
-          "p95LatencyMs": 16.708
+          "medianLatencyMs": 7.074,
+          "p95LatencyMs": 11.115
         },
         "vague_conversational": {
           "count": 12,
@@ -1081,8 +1081,8 @@
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.75,
           "passageMrr": 0.6749999999999999,
-          "medianLatencyMs": 9.217,
-          "p95LatencyMs": 19.027
+          "medianLatencyMs": 7.263,
+          "p95LatencyMs": 10.241
         },
         "structural_navigation": {
           "count": 9,
@@ -1100,8 +1100,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 1,
           "passageMrr": 0.9166666666666666,
-          "medianLatencyMs": 6.952,
-          "p95LatencyMs": 21.91
+          "medianLatencyMs": 4.408,
+          "p95LatencyMs": 16.076
         },
         "cross_page_comparison": {
           "count": 7,
@@ -1119,8 +1119,8 @@
           "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 0.8571428571428571,
           "passageMrr": 0.6178571428571429,
-          "medianLatencyMs": 12.228,
-          "p95LatencyMs": 16.49
+          "medianLatencyMs": 9.478,
+          "p95LatencyMs": 11.487
         },
         "cross_lingual_en_vi": {
           "count": 8,
@@ -1138,8 +1138,8 @@
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.875,
           "passageMrr": 0.5907738095238095,
-          "medianLatencyMs": 11.791,
-          "p95LatencyMs": 32.481
+          "medianLatencyMs": 9.776,
+          "p95LatencyMs": 22.986
         },
         "unanswerable": {
           "count": 0,
@@ -1157,8 +1157,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 7.715,
-          "p95LatencyMs": 13.591
+          "medianLatencyMs": 5.866,
+          "p95LatencyMs": 10.354
         },
         "topical_non_supporting": {
           "count": 0,
@@ -1176,8 +1176,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 8.696,
-          "p95LatencyMs": 14.807
+          "medianLatencyMs": 7.1,
+          "p95LatencyMs": 11.575
         },
         "definition": {
           "count": 9,
@@ -1195,8 +1195,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 1,
           "passageMrr": 0.7259259259259259,
-          "medianLatencyMs": 13.366,
-          "p95LatencyMs": 118.038
+          "medianLatencyMs": 11.144,
+          "p95LatencyMs": 82.336
         },
         "multi_hop": {
           "count": 6,
@@ -1214,8 +1214,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.6527777777777778,
-          "medianLatencyMs": 12.306,
-          "p95LatencyMs": 16.07
+          "medianLatencyMs": 9.867,
+          "p95LatencyMs": 12.076
         },
         "false_premise": {
           "count": 0,
@@ -1233,8 +1233,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 9.393,
-          "p95LatencyMs": 13.55
+          "medianLatencyMs": 7.309,
+          "p95LatencyMs": 11.1
         },
         "vietnamese_native": {
           "count": 18,
@@ -1252,8 +1252,8 @@
           "passageRecallAt3": 0.8333333333333334,
           "passageRecallAt5": 0.9444444444444444,
           "passageMrr": 0.8333333333333334,
-          "medianLatencyMs": 11.802,
-          "p95LatencyMs": 40.966
+          "medianLatencyMs": 9.497,
+          "p95LatencyMs": 28.262
         }
       },
       "confidenceIntervals95": {
@@ -1304,8 +1304,8 @@
         "passageRecallAt3": 0.8292682926829268,
         "passageRecallAt5": 0.926829268292683,
         "passageMrr": 0.7637953284294748,
-        "medianLatencyMs": 14.12,
-        "p95LatencyMs": 61.115
+        "medianLatencyMs": 9.601,
+        "p95LatencyMs": 43.631
       },
       "macroAcrossDocs": {
         "docCount": 12,
@@ -1335,8 +1335,8 @@
           "passageRecallAt3": 0.9166666666666666,
           "passageRecallAt5": 0.9166666666666666,
           "passageMrr": 0.8888888888888888,
-          "medianLatencyMs": 12.725,
-          "p95LatencyMs": 57.988
+          "medianLatencyMs": 9.29,
+          "p95LatencyMs": 43.275
         },
         "hu_lora": {
           "count": 12,
@@ -1354,8 +1354,8 @@
           "passageRecallAt3": 0.8333333333333334,
           "passageRecallAt5": 0.9166666666666666,
           "passageMrr": 0.7342592592592592,
-          "medianLatencyMs": 19.804,
-          "p95LatencyMs": 84.453
+          "medianLatencyMs": 13.508,
+          "p95LatencyMs": 80.814
         },
         "lewis_rag": {
           "count": 11,
@@ -1373,8 +1373,8 @@
           "passageRecallAt3": 0.7272727272727273,
           "passageRecallAt5": 0.8181818181818182,
           "passageMrr": 0.7613636363636364,
-          "medianLatencyMs": 17.981,
-          "p95LatencyMs": 71.343
+          "medianLatencyMs": 14.657,
+          "p95LatencyMs": 67.3
         },
         "devlin_bert": {
           "count": 11,
@@ -1392,8 +1392,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.8484848484848484,
-          "medianLatencyMs": 12.751,
-          "p95LatencyMs": 61.115
+          "medianLatencyMs": 9.386,
+          "p95LatencyMs": 43.631
         },
         "nguyen_phobert": {
           "count": 7,
@@ -1411,8 +1411,8 @@
           "passageRecallAt3": 0.8571428571428571,
           "passageRecallAt5": 1,
           "passageMrr": 0.7976190476190476,
-          "medianLatencyMs": 7.045,
-          "p95LatencyMs": 20.365
+          "medianLatencyMs": 4.943,
+          "p95LatencyMs": 14.578
         },
         "matrix_calculus": {
           "count": 9,
@@ -1430,8 +1430,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.5685185185185184,
-          "medianLatencyMs": 13.134,
-          "p95LatencyMs": 60.046
+          "medianLatencyMs": 8.597,
+          "p95LatencyMs": 44.371
         },
         "rfc9110_http": {
           "count": 14,
@@ -1449,8 +1449,8 @@
           "passageRecallAt3": 0.8571428571428571,
           "passageRecallAt5": 1,
           "passageMrr": 0.6952380952380952,
-          "medianLatencyMs": 45.186,
-          "p95LatencyMs": 371.176
+          "medianLatencyMs": 36.097,
+          "p95LatencyMs": 289.373
         },
         "bubeck_convex_opt": {
           "count": 12,
@@ -1468,8 +1468,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.6770833333333334,
-          "medianLatencyMs": 32.847,
-          "p95LatencyMs": 160.433
+          "medianLatencyMs": 22.654,
+          "p95LatencyMs": 114.806
         },
         "vi_hoc_may": {
           "count": 8,
@@ -1487,8 +1487,8 @@
           "passageRecallAt3": 0.875,
           "passageRecallAt5": 1,
           "passageMrr": 0.84375,
-          "medianLatencyMs": 14.365,
-          "p95LatencyMs": 37.824
+          "medianLatencyMs": 8.228,
+          "p95LatencyMs": 27.414
         },
         "vi_csdl": {
           "count": 7,
@@ -1506,8 +1506,8 @@
           "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 0.8571428571428571,
           "passageMrr": 0.770408163265306,
-          "medianLatencyMs": 11.585,
-          "p95LatencyMs": 71.925
+          "medianLatencyMs": 9.734,
+          "p95LatencyMs": 54.291
         },
         "vi_thuat_toan": {
           "count": 7,
@@ -1525,8 +1525,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.7380952380952381,
-          "medianLatencyMs": 12.183,
-          "p95LatencyMs": 43.836
+          "medianLatencyMs": 8.618,
+          "p95LatencyMs": 34.841
         },
         "un_udhr_policy": {
           "count": 13,
@@ -1544,8 +1544,8 @@
           "passageRecallAt3": 0.8461538461538461,
           "passageRecallAt5": 0.9230769230769231,
           "passageMrr": 0.8379120879120878,
-          "medianLatencyMs": 7.989,
-          "p95LatencyMs": 16.612
+          "medianLatencyMs": 5.942,
+          "p95LatencyMs": 12.906
         }
       },
       "byCategory": {
@@ -1565,8 +1565,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9385964912280701,
-          "medianLatencyMs": 16.612,
-          "p95LatencyMs": 160.433
+          "medianLatencyMs": 14.578,
+          "p95LatencyMs": 114.806
         },
         "equation_formula": {
           "count": 6,
@@ -1584,8 +1584,8 @@
           "passageRecallAt3": 0.5,
           "passageRecallAt5": 1,
           "passageMrr": 0.5333333333333333,
-          "medianLatencyMs": 13.44,
-          "p95LatencyMs": 24.946
+          "medianLatencyMs": 7.964,
+          "p95LatencyMs": 21.704
         },
         "figure_caption": {
           "count": 6,
@@ -1603,8 +1603,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 1,
-          "medianLatencyMs": 12.268,
-          "p95LatencyMs": 71.343
+          "medianLatencyMs": 7.803,
+          "p95LatencyMs": 67.3
         },
         "paraphrase_conceptual": {
           "count": 12,
@@ -1622,8 +1622,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.75,
           "passageMrr": 0.5856481481481481,
-          "medianLatencyMs": 17.105,
-          "p95LatencyMs": 72.728
+          "medianLatencyMs": 11.221,
+          "p95LatencyMs": 52.65
         },
         "table_data": {
           "count": 11,
@@ -1641,8 +1641,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9545454545454546,
-          "medianLatencyMs": 10.68,
-          "p95LatencyMs": 18.614
+          "medianLatencyMs": 7.581,
+          "p95LatencyMs": 14
         },
         "vague_conversational": {
           "count": 12,
@@ -1660,8 +1660,8 @@
           "passageRecallAt3": 0.5833333333333334,
           "passageRecallAt5": 0.75,
           "passageMrr": 0.48819444444444443,
-          "medianLatencyMs": 13.543,
-          "p95LatencyMs": 70.612
+          "medianLatencyMs": 9.386,
+          "p95LatencyMs": 41.947
         },
         "structural_navigation": {
           "count": 9,
@@ -1679,8 +1679,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 1,
           "passageMrr": 0.9166666666666666,
-          "medianLatencyMs": 13.903,
-          "p95LatencyMs": 57.329
+          "medianLatencyMs": 10.259,
+          "p95LatencyMs": 42.356
         },
         "cross_page_comparison": {
           "count": 7,
@@ -1698,8 +1698,8 @@
           "passageRecallAt3": 0.8571428571428571,
           "passageRecallAt5": 1,
           "passageMrr": 0.7976190476190477,
-          "medianLatencyMs": 20.236,
-          "p95LatencyMs": 51.981
+          "medianLatencyMs": 12.916,
+          "p95LatencyMs": 41.75
         },
         "cross_lingual_en_vi": {
           "count": 8,
@@ -1717,8 +1717,8 @@
           "passageRecallAt3": 0.5,
           "passageRecallAt5": 0.875,
           "passageMrr": 0.39702380952380956,
-          "medianLatencyMs": 10.594,
-          "p95LatencyMs": 20.313
+          "medianLatencyMs": 7.375,
+          "p95LatencyMs": 18.374
         },
         "unanswerable": {
           "count": 0,
@@ -1736,8 +1736,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 16.48,
-          "p95LatencyMs": 48.217
+          "medianLatencyMs": 10.15,
+          "p95LatencyMs": 37.475
         },
         "topical_non_supporting": {
           "count": 0,
@@ -1755,8 +1755,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 14.229,
-          "p95LatencyMs": 50.833
+          "medianLatencyMs": 10.316,
+          "p95LatencyMs": 39.562
         },
         "definition": {
           "count": 9,
@@ -1774,8 +1774,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.7546296296296295,
-          "medianLatencyMs": 33.157,
-          "p95LatencyMs": 371.176
+          "medianLatencyMs": 23.165,
+          "p95LatencyMs": 289.373
         },
         "multi_hop": {
           "count": 6,
@@ -1793,8 +1793,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.75,
-          "medianLatencyMs": 19.472,
-          "p95LatencyMs": 45.186
+          "medianLatencyMs": 13.508,
+          "p95LatencyMs": 36.097
         },
         "false_premise": {
           "count": 0,
@@ -1812,8 +1812,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 11.377,
-          "p95LatencyMs": 38.927
+          "medianLatencyMs": 7.567,
+          "p95LatencyMs": 27.488
         },
         "vietnamese_native": {
           "count": 18,
@@ -1831,8 +1831,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.9444444444444444,
           "passageMrr": 0.8458994708994709,
-          "medianLatencyMs": 12.659,
-          "p95LatencyMs": 71.925
+          "medianLatencyMs": 8.228,
+          "p95LatencyMs": 54.291
         }
       },
       "confidenceIntervals95": {
@@ -1870,32 +1870,32 @@
       "micro": {
         "count": 123,
         "recallAt1": 0.3333333333333333,
-        "recallAt3": 0.5284552845528455,
-        "recallAt5": 0.6341463414634146,
-        "recallAt10": 0.7967479674796748,
+        "recallAt3": 0.5447154471544715,
+        "recallAt5": 0.6422764227642277,
+        "recallAt10": 0.8008130081300813,
         "precisionAt1": 0.35772357723577236,
-        "precisionAt3": 0.19512195121951198,
-        "precisionAt5": 0.14308943089430873,
-        "mrr": 0.4947896502774551,
-        "ndcgAt5": 0.5029293153900736,
-        "ndcgAt10": 0.5601505299323407,
+        "precisionAt3": 0.200542005420054,
+        "precisionAt5": 0.14471544715447132,
+        "mrr": 0.4973157826816364,
+        "ndcgAt5": 0.507498056455933,
+        "ndcgAt10": 0.5627293662384384,
         "passageRecallAt1": 0.35772357723577236,
-        "passageRecallAt3": 0.5609756097560976,
-        "passageRecallAt5": 0.6747967479674797,
-        "passageMrr": 0.4947896502774551,
-        "medianLatencyMs": 0.086,
-        "p95LatencyMs": 0.496
+        "passageRecallAt3": 0.5772357723577236,
+        "passageRecallAt5": 0.6829268292682927,
+        "passageMrr": 0.4973157826816364,
+        "medianLatencyMs": 0.046,
+        "p95LatencyMs": 0.253
       },
       "macroAcrossDocs": {
         "docCount": 12,
-        "recallAt1": 0.3384,
-        "recallAt3": 0.5402,
-        "recallAt5": 0.6522,
-        "recallAt10": 0.8153,
-        "mrr": 0.5039,
-        "ndcgAt5": 0.5156,
-        "ndcgAt10": 0.5728,
-        "passageRecallAt5": 0.6907
+        "recallAt1": 0.3378,
+        "recallAt3": 0.564,
+        "recallAt5": 0.6592,
+        "recallAt10": 0.8275,
+        "mrr": 0.5073,
+        "ndcgAt5": 0.5197,
+        "ndcgAt10": 0.5778,
+        "passageRecallAt5": 0.6977
       },
       "byDoc": {
         "vaswani_transformer": {
@@ -1907,53 +1907,53 @@
           "precisionAt1": 0.5,
           "precisionAt3": 0.25,
           "precisionAt5": 0.16666666666666666,
-          "mrr": 0.6138888888888889,
-          "ndcgAt5": 0.6197919458295156,
-          "ndcgAt10": 0.6197919458295156,
+          "mrr": 0.6277777777777779,
+          "ndcgAt5": 0.6264818800671667,
+          "ndcgAt10": 0.6264818800671667,
           "passageRecallAt1": 0.5,
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.8333333333333334,
-          "passageMrr": 0.6138888888888889,
-          "medianLatencyMs": 0.066,
-          "p95LatencyMs": 0.972
+          "passageMrr": 0.6277777777777779,
+          "medianLatencyMs": 0.042,
+          "p95LatencyMs": 0.715
         },
         "hu_lora": {
           "count": 12,
-          "recallAt1": 0.16666666666666666,
+          "recallAt1": 0.25,
           "recallAt3": 0.4583333333333333,
           "recallAt5": 0.625,
           "recallAt10": 0.75,
-          "precisionAt1": 0.16666666666666666,
+          "precisionAt1": 0.25,
           "precisionAt3": 0.16666666666666666,
           "precisionAt5": 0.15,
-          "mrr": 0.38333333333333336,
-          "ndcgAt5": 0.4174967122625492,
-          "ndcgAt10": 0.465381264256398,
-          "passageRecallAt1": 0.16666666666666666,
+          "mrr": 0.423015873015873,
+          "ndcgAt5": 0.4482525661315944,
+          "ndcgAt10": 0.4942309636442191,
+          "passageRecallAt1": 0.25,
           "passageRecallAt3": 0.5,
           "passageRecallAt5": 0.75,
-          "passageMrr": 0.38333333333333336,
-          "medianLatencyMs": 0.093,
-          "p95LatencyMs": 0.186
+          "passageMrr": 0.423015873015873,
+          "medianLatencyMs": 0.053,
+          "p95LatencyMs": 0.09
         },
         "lewis_rag": {
           "count": 11,
-          "recallAt1": 0.5,
+          "recallAt1": 0.4090909090909091,
           "recallAt3": 0.6818181818181818,
           "recallAt5": 0.7727272727272727,
           "recallAt10": 1,
-          "precisionAt1": 0.5454545454545454,
+          "precisionAt1": 0.45454545454545453,
           "precisionAt3": 0.2727272727272727,
           "precisionAt5": 0.19999999999999998,
-          "mrr": 0.696969696969697,
-          "ndcgAt5": 0.6716471493251299,
-          "ndcgAt10": 0.7525247548705927,
-          "passageRecallAt1": 0.5454545454545454,
+          "mrr": 0.6515151515151515,
+          "ndcgAt5": 0.638095308740717,
+          "ndcgAt10": 0.7189729142861798,
+          "passageRecallAt1": 0.45454545454545453,
           "passageRecallAt3": 0.8181818181818182,
           "passageRecallAt5": 0.8181818181818182,
-          "passageMrr": 0.696969696969697,
-          "medianLatencyMs": 0.075,
-          "p95LatencyMs": 0.103
+          "passageMrr": 0.6515151515151515,
+          "medianLatencyMs": 0.039,
+          "p95LatencyMs": 0.046
         },
         "devlin_bert": {
           "count": 11,
@@ -1971,8 +1971,8 @@
           "passageRecallAt3": 0.7272727272727273,
           "passageRecallAt5": 0.8181818181818182,
           "passageMrr": 0.5008658008658009,
-          "medianLatencyMs": 0.062,
-          "p95LatencyMs": 0.093
+          "medianLatencyMs": 0.032,
+          "p95LatencyMs": 0.07
         },
         "nguyen_phobert": {
           "count": 7,
@@ -1990,65 +1990,65 @@
           "passageRecallAt3": 0.8571428571428571,
           "passageRecallAt5": 1,
           "passageMrr": 0.7976190476190476,
-          "medianLatencyMs": 0.033,
-          "p95LatencyMs": 0.119
+          "medianLatencyMs": 0.02,
+          "p95LatencyMs": 0.124
         },
         "matrix_calculus": {
           "count": 9,
           "recallAt1": 0.1111111111111111,
           "recallAt3": 0.5555555555555556,
           "recallAt5": 0.5555555555555556,
-          "recallAt10": 0.8888888888888888,
+          "recallAt10": 1,
           "precisionAt1": 0.1111111111111111,
           "precisionAt3": 0.18518518518518517,
           "precisionAt5": 0.1111111111111111,
-          "mrr": 0.3430335097001764,
+          "mrr": 0.3541446208112875,
           "ndcgAt5": 0.3624288341269905,
-          "ndcgAt10": 0.47867275380921914,
+          "ndcgAt10": 0.5107910678445401,
           "passageRecallAt1": 0.1111111111111111,
           "passageRecallAt3": 0.5555555555555556,
           "passageRecallAt5": 0.5555555555555556,
-          "passageMrr": 0.3430335097001764,
-          "medianLatencyMs": 0.095,
-          "p95LatencyMs": 0.135
+          "passageMrr": 0.3541446208112875,
+          "medianLatencyMs": 0.049,
+          "p95LatencyMs": 0.093
         },
         "rfc9110_http": {
           "count": 14,
           "recallAt1": 0.25,
           "recallAt3": 0.2857142857142857,
           "recallAt5": 0.35714285714285715,
-          "recallAt10": 0.5714285714285714,
+          "recallAt10": 0.4642857142857143,
           "precisionAt1": 0.2857142857142857,
           "precisionAt3": 0.11904761904761904,
           "precisionAt5": 0.08571428571428573,
-          "mrr": 0.339484126984127,
+          "mrr": 0.32440476190476186,
           "ndcgAt5": 0.3107426676586843,
-          "ndcgAt10": 0.3827078702802092,
+          "ndcgAt10": 0.3488764043446767,
           "passageRecallAt1": 0.2857142857142857,
           "passageRecallAt3": 0.2857142857142857,
           "passageRecallAt5": 0.35714285714285715,
-          "passageMrr": 0.339484126984127,
-          "medianLatencyMs": 0.488,
-          "p95LatencyMs": 1.823
+          "passageMrr": 0.32440476190476186,
+          "medianLatencyMs": 0.235,
+          "p95LatencyMs": 0.956
         },
         "bubeck_convex_opt": {
           "count": 12,
           "recallAt1": 0.16666666666666666,
           "recallAt3": 0.16666666666666666,
-          "recallAt5": 0.3333333333333333,
+          "recallAt5": 0.4166666666666667,
           "recallAt10": 0.5416666666666666,
           "precisionAt1": 0.16666666666666666,
           "precisionAt3": 0.05555555555555555,
-          "precisionAt5": 0.06666666666666667,
-          "mrr": 0.2445436507936508,
-          "ndcgAt5": 0.23844609301223216,
-          "ndcgAt10": 0.31145063146908525,
+          "precisionAt5": 0.08333333333333333,
+          "mrr": 0.2488095238095238,
+          "ndcgAt5": 0.27068382694844395,
+          "ndcgAt10": 0.315493471191929,
           "passageRecallAt1": 0.16666666666666666,
           "passageRecallAt3": 0.16666666666666666,
-          "passageRecallAt5": 0.3333333333333333,
-          "passageMrr": 0.2445436507936508,
-          "medianLatencyMs": 0.225,
-          "p95LatencyMs": 0.334
+          "passageRecallAt5": 0.4166666666666667,
+          "passageMrr": 0.2488095238095238,
+          "medianLatencyMs": 0.122,
+          "p95LatencyMs": 0.252
         },
         "vi_hoc_may": {
           "count": 8,
@@ -2066,46 +2066,46 @@
           "passageRecallAt3": 0.625,
           "passageRecallAt5": 0.625,
           "passageMrr": 0.609375,
-          "medianLatencyMs": 0.066,
-          "p95LatencyMs": 0.091
+          "medianLatencyMs": 0.041,
+          "p95LatencyMs": 0.051
         },
         "vi_csdl": {
           "count": 7,
           "recallAt1": 0.2857142857142857,
-          "recallAt3": 0.2857142857142857,
+          "recallAt3": 0.42857142857142855,
           "recallAt5": 0.42857142857142855,
-          "recallAt10": 0.5714285714285714,
+          "recallAt10": 0.7142857142857143,
           "precisionAt1": 0.2857142857142857,
-          "precisionAt3": 0.09523809523809523,
+          "precisionAt3": 0.14285714285714285,
           "precisionAt5": 0.08571428571428573,
-          "mrr": 0.3452380952380953,
-          "ndcgAt5": 0.347239508296199,
-          "ndcgAt10": 0.39812624931163076,
+          "mrr": 0.373015873015873,
+          "ndcgAt5": 0.35714285714285715,
+          "ndcgAt10": 0.45103388325314336,
           "passageRecallAt1": 0.2857142857142857,
-          "passageRecallAt3": 0.2857142857142857,
+          "passageRecallAt3": 0.42857142857142855,
           "passageRecallAt5": 0.42857142857142855,
-          "passageMrr": 0.3452380952380953,
-          "medianLatencyMs": 0.078,
-          "p95LatencyMs": 0.114
+          "passageMrr": 0.373015873015873,
+          "medianLatencyMs": 0.045,
+          "p95LatencyMs": 0.078
         },
         "vi_thuat_toan": {
           "count": 7,
           "recallAt1": 0.2857142857142857,
-          "recallAt3": 0.5714285714285714,
+          "recallAt3": 0.7142857142857143,
           "recallAt5": 0.9285714285714286,
           "recallAt10": 1,
           "precisionAt1": 0.2857142857142857,
-          "precisionAt3": 0.19047619047619047,
+          "precisionAt3": 0.23809523809523808,
           "precisionAt5": 0.19999999999999998,
-          "mrr": 0.5285714285714286,
-          "ndcgAt5": 0.6229157622941425,
-          "ndcgAt10": 0.6541168246967374,
+          "mrr": 0.5333333333333333,
+          "ndcgAt5": 0.6265585753066789,
+          "ndcgAt10": 0.6577596377092737,
           "passageRecallAt1": 0.2857142857142857,
-          "passageRecallAt3": 0.5714285714285714,
+          "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 1,
-          "passageMrr": 0.5285714285714286,
-          "medianLatencyMs": 0.073,
-          "p95LatencyMs": 0.115
+          "passageMrr": 0.5333333333333333,
+          "medianLatencyMs": 0.041,
+          "p95LatencyMs": 0.069
         },
         "un_udhr_policy": {
           "count": 13,
@@ -2123,8 +2123,8 @@
           "passageRecallAt3": 0.6923076923076923,
           "passageRecallAt5": 0.7692307692307693,
           "passageMrr": 0.6435897435897436,
-          "medianLatencyMs": 0.057,
-          "p95LatencyMs": 0.106
+          "medianLatencyMs": 0.025,
+          "p95LatencyMs": 0.06
         }
       },
       "byCategory": {
@@ -2132,39 +2132,39 @@
           "count": 19,
           "recallAt1": 0.6052631578947368,
           "recallAt3": 0.6842105263157895,
-          "recallAt5": 0.7894736842105263,
+          "recallAt5": 0.8421052631578947,
           "recallAt10": 0.8947368421052632,
           "precisionAt1": 0.631578947368421,
           "precisionAt3": 0.2456140350877193,
-          "precisionAt5": 0.16842105263157897,
-          "mrr": 0.6942982456140351,
-          "ndcgAt5": 0.7055071246337127,
-          "ndcgAt10": 0.7408582858912786,
+          "precisionAt5": 0.17894736842105266,
+          "mrr": 0.6960526315789474,
+          "ndcgAt5": 0.7258677986986886,
+          "ndcgAt10": 0.7424712132663585,
           "passageRecallAt1": 0.631578947368421,
           "passageRecallAt3": 0.6842105263157895,
-          "passageRecallAt5": 0.7894736842105263,
-          "passageMrr": 0.6942982456140351,
-          "medianLatencyMs": 0.09,
-          "p95LatencyMs": 0.972
+          "passageRecallAt5": 0.8421052631578947,
+          "passageMrr": 0.6960526315789474,
+          "medianLatencyMs": 0.039,
+          "p95LatencyMs": 0.715
         },
         "equation_formula": {
           "count": 6,
           "recallAt1": 0.5,
           "recallAt3": 0.5,
           "recallAt5": 0.5,
-          "recallAt10": 0.8333333333333334,
+          "recallAt10": 1,
           "precisionAt1": 0.5,
           "precisionAt3": 0.16666666666666666,
           "precisionAt5": 0.10000000000000002,
-          "mrr": 0.5462962962962963,
+          "mrr": 0.562962962962963,
           "ndcgAt5": 0.5,
-          "ndcgAt10": 0.6095395304620006,
+          "ndcgAt10": 0.6577170015149819,
           "passageRecallAt1": 0.5,
           "passageRecallAt3": 0.5,
           "passageRecallAt5": 0.5,
-          "passageMrr": 0.5462962962962963,
-          "medianLatencyMs": 0.09,
-          "p95LatencyMs": 0.579
+          "passageMrr": 0.562962962962963,
+          "medianLatencyMs": 0.053,
+          "p95LatencyMs": 0.233
         },
         "figure_caption": {
           "count": 6,
@@ -2175,15 +2175,15 @@
           "precisionAt1": 0.3333333333333333,
           "precisionAt3": 0.2222222222222222,
           "precisionAt5": 0.13333333333333333,
-          "mrr": 0.5486111111111112,
+          "mrr": 0.5515873015873016,
           "ndcgAt5": 0.5436432511904857,
-          "ndcgAt10": 0.6555885951727777,
+          "ndcgAt10": 0.6585666712640451,
           "passageRecallAt1": 0.3333333333333333,
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.6666666666666666,
-          "passageMrr": 0.5486111111111112,
-          "medianLatencyMs": 0.094,
-          "p95LatencyMs": 0.406
+          "passageMrr": 0.5515873015873016,
+          "medianLatencyMs": 0.041,
+          "p95LatencyMs": 0.216
         },
         "paraphrase_conceptual": {
           "count": 12,
@@ -2201,46 +2201,46 @@
           "passageRecallAt3": 0.4166666666666667,
           "passageRecallAt5": 0.5833333333333334,
           "passageMrr": 0.3271825396825397,
-          "medianLatencyMs": 0.093,
-          "p95LatencyMs": 0.658
+          "medianLatencyMs": 0.054,
+          "p95LatencyMs": 0.956
         },
         "table_data": {
           "count": 11,
-          "recallAt1": 0.45454545454545453,
+          "recallAt1": 0.5454545454545454,
           "recallAt3": 0.8181818181818182,
           "recallAt5": 0.8181818181818182,
           "recallAt10": 1,
-          "precisionAt1": 0.45454545454545453,
+          "precisionAt1": 0.5454545454545454,
           "precisionAt3": 0.2727272727272727,
           "precisionAt5": 0.1636363636363636,
-          "mrr": 0.6515151515151515,
-          "ndcgAt5": 0.6720717509740338,
-          "ndcgAt10": 0.7368366940845834,
-          "passageRecallAt1": 0.45454545454545453,
+          "mrr": 0.6948051948051948,
+          "ndcgAt5": 0.7056235915584469,
+          "ndcgAt10": 0.7683090934167519,
+          "passageRecallAt1": 0.5454545454545454,
           "passageRecallAt3": 0.8181818181818182,
           "passageRecallAt5": 0.8181818181818182,
-          "passageMrr": 0.6515151515151515,
-          "medianLatencyMs": 0.063,
-          "p95LatencyMs": 0.272
+          "passageMrr": 0.6948051948051948,
+          "medianLatencyMs": 0.031,
+          "p95LatencyMs": 0.086
         },
         "vague_conversational": {
           "count": 12,
           "recallAt1": 0.25,
           "recallAt3": 0.5416666666666666,
           "recallAt5": 0.625,
-          "recallAt10": 0.75,
+          "recallAt10": 0.6666666666666666,
           "precisionAt1": 0.25,
           "precisionAt3": 0.19444444444444442,
           "precisionAt5": 0.13333333333333333,
-          "mrr": 0.43194444444444446,
+          "mrr": 0.4236111111111111,
           "ndcgAt5": 0.4649490727042374,
-          "ndcgAt10": 0.5038077487960654,
+          "ndcgAt10": 0.4797190132695748,
           "passageRecallAt1": 0.25,
           "passageRecallAt3": 0.5833333333333334,
           "passageRecallAt5": 0.6666666666666666,
-          "passageMrr": 0.43194444444444446,
-          "medianLatencyMs": 0.084,
-          "p95LatencyMs": 0.522
+          "passageMrr": 0.4236111111111111,
+          "medianLatencyMs": 0.048,
+          "p95LatencyMs": 0.253
         },
         "structural_navigation": {
           "count": 9,
@@ -2258,8 +2258,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.5685185185185185,
-          "medianLatencyMs": 0.067,
-          "p95LatencyMs": 0.478
+          "medianLatencyMs": 0.034,
+          "p95LatencyMs": 0.253
         },
         "cross_page_comparison": {
           "count": 7,
@@ -2270,15 +2270,15 @@
           "precisionAt1": 0,
           "precisionAt3": 0.14285714285714285,
           "precisionAt5": 0.08571428571428573,
-          "mrr": 0.25510204081632654,
-          "ndcgAt5": 0.14285714285714285,
-          "ndcgAt10": 0.34402249514138683,
+          "mrr": 0.2789115646258503,
+          "ndcgAt5": 0.15432560155025893,
+          "ndcgAt10": 0.3554909538345029,
           "passageRecallAt1": 0,
           "passageRecallAt3": 0.42857142857142855,
           "passageRecallAt5": 0.42857142857142855,
-          "passageMrr": 0.25510204081632654,
-          "medianLatencyMs": 0.082,
-          "p95LatencyMs": 0.487
+          "passageMrr": 0.2789115646258503,
+          "medianLatencyMs": 0.046,
+          "p95LatencyMs": 0.223
         },
         "cross_lingual_en_vi": {
           "count": 8,
@@ -2296,8 +2296,8 @@
           "passageRecallAt3": 0.125,
           "passageRecallAt5": 0.375,
           "passageMrr": 0.10729166666666667,
-          "medianLatencyMs": 0.087,
-          "p95LatencyMs": 0.509
+          "medianLatencyMs": 0.049,
+          "p95LatencyMs": 0.277
         },
         "unanswerable": {
           "count": 0,
@@ -2315,8 +2315,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 0.096,
-          "p95LatencyMs": 1.823
+          "medianLatencyMs": 0.047,
+          "p95LatencyMs": 0.266
         },
         "topical_non_supporting": {
           "count": 0,
@@ -2334,27 +2334,27 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 0.075,
-          "p95LatencyMs": 0.473
+          "medianLatencyMs": 0.049,
+          "p95LatencyMs": 0.227
         },
         "definition": {
           "count": 9,
-          "recallAt1": 0.3333333333333333,
+          "recallAt1": 0.2222222222222222,
           "recallAt3": 0.4444444444444444,
           "recallAt5": 0.5555555555555556,
-          "recallAt10": 0.6111111111111112,
-          "precisionAt1": 0.3333333333333333,
+          "recallAt10": 0.5555555555555556,
+          "precisionAt1": 0.2222222222222222,
           "precisionAt3": 0.14814814814814814,
           "precisionAt5": 0.1111111111111111,
-          "mrr": 0.4104938271604939,
-          "ndcgAt5": 0.43674183978593256,
-          "ndcgAt10": 0.45725025053921786,
-          "passageRecallAt1": 0.3333333333333333,
+          "mrr": 0.3425925925925926,
+          "ndcgAt5": 0.39573403462720563,
+          "ndcgAt10": 0.39573403462720563,
+          "passageRecallAt1": 0.2222222222222222,
           "passageRecallAt3": 0.4444444444444444,
           "passageRecallAt5": 0.5555555555555556,
-          "passageMrr": 0.4104938271604939,
-          "medianLatencyMs": 0.095,
-          "p95LatencyMs": 0.512
+          "passageMrr": 0.3425925925925926,
+          "medianLatencyMs": 0.093,
+          "p95LatencyMs": 0.252
         },
         "multi_hop": {
           "count": 6,
@@ -2372,8 +2372,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.6166666666666667,
-          "medianLatencyMs": 0.087,
-          "p95LatencyMs": 0.492
+          "medianLatencyMs": 0.039,
+          "p95LatencyMs": 0.218
         },
         "false_premise": {
           "count": 0,
@@ -2391,46 +2391,46 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 0.066,
-          "p95LatencyMs": 0.241
+          "medianLatencyMs": 0.032,
+          "p95LatencyMs": 0.156
         },
         "vietnamese_native": {
           "count": 18,
           "recallAt1": 0.3888888888888889,
-          "recallAt3": 0.5555555555555556,
+          "recallAt3": 0.6666666666666666,
           "recallAt5": 0.7222222222222222,
-          "recallAt10": 0.8888888888888888,
+          "recallAt10": 0.9444444444444444,
           "precisionAt1": 0.3888888888888889,
-          "precisionAt3": 0.1851851851851852,
+          "precisionAt3": 0.2222222222222222,
           "precisionAt5": 0.14444444444444446,
-          "mrr": 0.5370370370370371,
-          "ndcgAt5": 0.5658232741630306,
-          "ndcgAt10": 0.6206642153118906,
+          "mrr": 0.5496913580246914,
+          "ndcgAt5": 0.5710912259971619,
+          "ndcgAt10": 0.6426560557940209,
           "passageRecallAt1": 0.3888888888888889,
-          "passageRecallAt3": 0.5555555555555556,
+          "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.7222222222222222,
-          "passageMrr": 0.5370370370370371,
-          "medianLatencyMs": 0.074,
-          "p95LatencyMs": 0.114
+          "passageMrr": 0.5496913580246914,
+          "medianLatencyMs": 0.043,
+          "p95LatencyMs": 0.078
         }
       },
       "confidenceIntervals95": {
         "mrr": {
-          "mean": 0.4948,
+          "mean": 0.4973,
           "ciLow": 0.4232,
-          "ciHigh": 0.5617,
+          "ciHigh": 0.5638,
           "n": 123
         },
         "recallAt5": {
-          "mean": 0.6341,
-          "ciLow": 0.5528,
-          "ciHigh": 0.7114,
+          "mean": 0.6423,
+          "ciLow": 0.561,
+          "ciHigh": 0.7195,
           "n": 123
         },
         "ndcgAt5": {
-          "mean": 0.5029,
-          "ciLow": 0.4277,
-          "ciHigh": 0.5693,
+          "mean": 0.5075,
+          "ciLow": 0.4336,
+          "ciHigh": 0.5748,
           "n": 123
         }
       }
@@ -2448,33 +2448,33 @@
       },
       "micro": {
         "count": 123,
-        "recallAt1": 0.5,
+        "recallAt1": 0.5203252032520326,
         "recallAt3": 0.7317073170731707,
-        "recallAt5": 0.7926829268292683,
-        "recallAt10": 0.8739837398373984,
-        "precisionAt1": 0.5284552845528455,
+        "recallAt5": 0.8008130081300813,
+        "recallAt10": 0.8699186991869918,
+        "precisionAt1": 0.5528455284552846,
         "precisionAt3": 0.2710027100271,
-        "precisionAt5": 0.17886178861788582,
-        "mrr": 0.6672538392050588,
-        "ndcgAt5": 0.6791759249892927,
-        "ndcgAt10": 0.7091220932302947,
-        "passageRecallAt1": 0.5284552845528455,
+        "precisionAt5": 0.18048780487804844,
+        "mrr": 0.6797199638663053,
+        "ndcgAt5": 0.6901620037341915,
+        "ndcgAt10": 0.7157712087728191,
+        "passageRecallAt1": 0.5528455284552846,
         "passageRecallAt3": 0.7723577235772358,
-        "passageRecallAt5": 0.8292682926829268,
-        "passageMrr": 0.6672538392050588,
-        "medianLatencyMs": 11.501,
-        "p95LatencyMs": 21.591
+        "passageRecallAt5": 0.8373983739837398,
+        "passageMrr": 0.6797199638663053,
+        "medianLatencyMs": 7.121,
+        "p95LatencyMs": 13.228
       },
       "macroAcrossDocs": {
         "docCount": 12,
-        "recallAt1": 0.5094,
+        "recallAt1": 0.5258,
         "recallAt3": 0.7483,
-        "recallAt5": 0.8023,
-        "recallAt10": 0.8812,
-        "mrr": 0.676,
-        "ndcgAt5": 0.6894,
-        "ndcgAt10": 0.7185,
-        "passageRecallAt5": 0.8368
+        "recallAt5": 0.8082,
+        "recallAt10": 0.8765,
+        "mrr": 0.6861,
+        "ndcgAt5": 0.698,
+        "ndcgAt10": 0.7233,
+        "passageRecallAt5": 0.8428
       },
       "byDoc": {
         "vaswani_transformer": {
@@ -2493,27 +2493,27 @@
           "passageRecallAt3": 0.9166666666666666,
           "passageRecallAt5": 1,
           "passageMrr": 0.8958333333333334,
-          "medianLatencyMs": 8.851,
-          "p95LatencyMs": 24.076
+          "medianLatencyMs": 6.018,
+          "p95LatencyMs": 18.119
         },
         "hu_lora": {
           "count": 12,
-          "recallAt1": 0.20833333333333334,
+          "recallAt1": 0.3333333333333333,
           "recallAt3": 0.5,
           "recallAt5": 0.5416666666666666,
           "recallAt10": 0.7916666666666666,
-          "precisionAt1": 0.25,
+          "precisionAt1": 0.4166666666666667,
           "precisionAt3": 0.19444444444444442,
           "precisionAt5": 0.13333333333333333,
-          "mrr": 0.45370370370370366,
-          "ndcgAt5": 0.42973811527391365,
-          "ndcgAt10": 0.5270677082641408,
-          "passageRecallAt1": 0.25,
+          "mrr": 0.537037037037037,
+          "ndcgAt5": 0.47935183460386854,
+          "ndcgAt10": 0.5766814275940958,
+          "passageRecallAt1": 0.4166666666666667,
           "passageRecallAt3": 0.5833333333333334,
           "passageRecallAt5": 0.5833333333333334,
-          "passageMrr": 0.45370370370370366,
-          "medianLatencyMs": 19.311,
-          "p95LatencyMs": 35.024
+          "passageMrr": 0.537037037037037,
+          "medianLatencyMs": 11.887,
+          "p95LatencyMs": 14.418
         },
         "lewis_rag": {
           "count": 11,
@@ -2531,8 +2531,8 @@
           "passageRecallAt3": 0.9090909090909091,
           "passageRecallAt5": 1,
           "passageMrr": 0.75,
-          "medianLatencyMs": 14.051,
-          "p95LatencyMs": 19.915
+          "medianLatencyMs": 8.264,
+          "p95LatencyMs": 10.231
         },
         "devlin_bert": {
           "count": 11,
@@ -2550,8 +2550,8 @@
           "passageRecallAt3": 0.7272727272727273,
           "passageRecallAt5": 0.8181818181818182,
           "passageMrr": 0.6328282828282827,
-          "medianLatencyMs": 11.148,
-          "p95LatencyMs": 14.222
+          "medianLatencyMs": 6.546,
+          "p95LatencyMs": 7.644
         },
         "nguyen_phobert": {
           "count": 7,
@@ -2569,46 +2569,46 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.761904761904762,
-          "medianLatencyMs": 4.049,
-          "p95LatencyMs": 4.879
+          "medianLatencyMs": 2.79,
+          "p95LatencyMs": 3.454
         },
         "matrix_calculus": {
           "count": 9,
           "recallAt1": 0.6111111111111112,
           "recallAt3": 0.8333333333333334,
           "recallAt5": 0.8333333333333334,
-          "recallAt10": 1,
+          "recallAt10": 0.9444444444444444,
           "precisionAt1": 0.6666666666666666,
           "precisionAt3": 0.2962962962962963,
           "precisionAt5": 0.17777777777777776,
           "mrr": 0.7962962962962963,
           "ndcgAt5": 0.7638896333231526,
-          "ndcgAt10": 0.8231614637556048,
+          "ndcgAt10": 0.8034682096684884,
           "passageRecallAt1": 0.6666666666666666,
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.7962962962962963,
-          "medianLatencyMs": 20.032,
-          "p95LatencyMs": 25.109
+          "medianLatencyMs": 11.972,
+          "p95LatencyMs": 13.297
         },
         "rfc9110_http": {
           "count": 14,
-          "recallAt1": 0.2857142857142857,
+          "recallAt1": 0.35714285714285715,
           "recallAt3": 0.5357142857142857,
-          "recallAt5": 0.7142857142857143,
+          "recallAt5": 0.7857142857142857,
           "recallAt10": 0.7857142857142857,
-          "precisionAt1": 0.2857142857142857,
+          "precisionAt1": 0.35714285714285715,
           "precisionAt3": 0.21428571428571427,
-          "precisionAt5": 0.17142857142857143,
-          "mrr": 0.4785714285714286,
-          "ndcgAt5": 0.5221256995242395,
-          "ndcgAt10": 0.5475690700319553,
-          "passageRecallAt1": 0.2857142857142857,
+          "precisionAt5": 0.18571428571428572,
+          "mrr": 0.5166666666666667,
+          "ndcgAt5": 0.5761202033573168,
+          "ndcgAt10": 0.5761202033573168,
+          "passageRecallAt1": 0.35714285714285715,
           "passageRecallAt3": 0.5714285714285714,
-          "passageRecallAt5": 0.7857142857142857,
-          "passageMrr": 0.4785714285714286,
-          "medianLatencyMs": 7.231,
-          "p95LatencyMs": 12.014
+          "passageRecallAt5": 0.8571428571428571,
+          "passageMrr": 0.5166666666666667,
+          "medianLatencyMs": 4.515,
+          "p95LatencyMs": 6.737
         },
         "bubeck_convex_opt": {
           "count": 12,
@@ -2626,8 +2626,8 @@
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.75,
           "passageMrr": 0.5138888888888888,
-          "medianLatencyMs": 17.524,
-          "p95LatencyMs": 23.152
+          "medianLatencyMs": 11.143,
+          "p95LatencyMs": 19.548
         },
         "vi_hoc_may": {
           "count": 8,
@@ -2645,8 +2645,8 @@
           "passageRecallAt3": 0.875,
           "passageRecallAt5": 0.875,
           "passageMrr": 0.8333333333333334,
-          "medianLatencyMs": 8.407,
-          "p95LatencyMs": 11.501
+          "medianLatencyMs": 5.872,
+          "p95LatencyMs": 7.047
         },
         "vi_csdl": {
           "count": 7,
@@ -2664,8 +2664,8 @@
           "passageRecallAt3": 0.5714285714285714,
           "passageRecallAt5": 0.5714285714285714,
           "passageMrr": 0.40476190476190477,
-          "medianLatencyMs": 16.637,
-          "p95LatencyMs": 19.622
+          "medianLatencyMs": 11.061,
+          "p95LatencyMs": 12.353
         },
         "vi_thuat_toan": {
           "count": 7,
@@ -2683,8 +2683,8 @@
           "passageRecallAt3": 0.8571428571428571,
           "passageRecallAt5": 1,
           "passageMrr": 0.8142857142857143,
-          "medianLatencyMs": 11.67,
-          "p95LatencyMs": 14.239
+          "medianLatencyMs": 7.436,
+          "p95LatencyMs": 8.316
         },
         "un_udhr_policy": {
           "count": 13,
@@ -2702,8 +2702,8 @@
           "passageRecallAt3": 0.7692307692307693,
           "passageRecallAt5": 0.7692307692307693,
           "passageMrr": 0.7769230769230769,
-          "medianLatencyMs": 2.839,
-          "p95LatencyMs": 4.951
+          "medianLatencyMs": 1.811,
+          "p95LatencyMs": 2.445
         }
       },
       "byCategory": {
@@ -2723,8 +2723,8 @@
           "passageRecallAt3": 0.8947368421052632,
           "passageRecallAt5": 0.9473684210526315,
           "passageMrr": 0.7324561403508771,
-          "medianLatencyMs": 6.886,
-          "p95LatencyMs": 24.076
+          "medianLatencyMs": 4.173,
+          "p95LatencyMs": 19.548
         },
         "equation_formula": {
           "count": 6,
@@ -2742,8 +2742,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9166666666666666,
-          "medianLatencyMs": 16.585,
-          "p95LatencyMs": 23.136
+          "medianLatencyMs": 10.98,
+          "p95LatencyMs": 11.972
         },
         "figure_caption": {
           "count": 6,
@@ -2761,8 +2761,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9166666666666666,
-          "medianLatencyMs": 11.924,
-          "p95LatencyMs": 16.692
+          "medianLatencyMs": 8.361,
+          "p95LatencyMs": 11.799
         },
         "paraphrase_conceptual": {
           "count": 12,
@@ -2780,46 +2780,46 @@
           "passageRecallAt3": 0.5833333333333334,
           "passageRecallAt5": 0.75,
           "passageMrr": 0.5833333333333334,
-          "medianLatencyMs": 12.014,
-          "p95LatencyMs": 22.567
+          "medianLatencyMs": 6.527,
+          "p95LatencyMs": 13.228
         },
         "table_data": {
           "count": 11,
-          "recallAt1": 0.6363636363636364,
+          "recallAt1": 0.7272727272727273,
           "recallAt3": 0.9090909090909091,
           "recallAt5": 1,
           "recallAt10": 1,
-          "precisionAt1": 0.6363636363636364,
+          "precisionAt1": 0.7272727272727273,
           "precisionAt3": 0.30303030303030304,
           "precisionAt5": 0.19999999999999998,
-          "mrr": 0.7954545454545454,
-          "ndcgAt5": 0.8475878017079786,
-          "ndcgAt10": 0.8475878017079786,
-          "passageRecallAt1": 0.6363636363636364,
+          "mrr": 0.8409090909090909,
+          "ndcgAt5": 0.8811396422923917,
+          "ndcgAt10": 0.8811396422923917,
+          "passageRecallAt1": 0.7272727272727273,
           "passageRecallAt3": 0.9090909090909091,
           "passageRecallAt5": 1,
-          "passageMrr": 0.7954545454545454,
-          "medianLatencyMs": 10.677,
-          "p95LatencyMs": 20.085
+          "passageMrr": 0.8409090909090909,
+          "medianLatencyMs": 6.551,
+          "p95LatencyMs": 11.657
         },
         "vague_conversational": {
           "count": 12,
-          "recallAt1": 0.5833333333333334,
+          "recallAt1": 0.6666666666666666,
           "recallAt3": 0.7083333333333334,
           "recallAt5": 0.7083333333333334,
           "recallAt10": 0.8333333333333334,
-          "precisionAt1": 0.5833333333333334,
+          "precisionAt1": 0.6666666666666666,
           "precisionAt3": 0.25,
           "precisionAt5": 0.15,
-          "mrr": 0.6898148148148148,
-          "ndcgAt5": 0.6681485467338333,
-          "ndcgAt10": 0.7132137870577991,
-          "passageRecallAt1": 0.5833333333333334,
+          "mrr": 0.7314814814814814,
+          "ndcgAt5": 0.6989044006028785,
+          "ndcgAt10": 0.7439696409268444,
+          "passageRecallAt1": 0.6666666666666666,
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.75,
-          "passageMrr": 0.6898148148148148,
-          "medianLatencyMs": 9.694,
-          "p95LatencyMs": 26.891
+          "passageMrr": 0.7314814814814814,
+          "medianLatencyMs": 5.937,
+          "p95LatencyMs": 14.418
         },
         "structural_navigation": {
           "count": 9,
@@ -2837,27 +2837,27 @@
           "passageRecallAt3": 0.7777777777777778,
           "passageRecallAt5": 0.7777777777777778,
           "passageMrr": 0.6777777777777778,
-          "medianLatencyMs": 11.578,
-          "p95LatencyMs": 21.591
+          "medianLatencyMs": 5.745,
+          "p95LatencyMs": 11.119
         },
         "cross_page_comparison": {
           "count": 7,
-          "recallAt1": 0.14285714285714285,
+          "recallAt1": 0.21428571428571427,
           "recallAt3": 0.35714285714285715,
           "recallAt5": 0.42857142857142855,
-          "recallAt10": 0.7142857142857143,
-          "precisionAt1": 0.2857142857142857,
+          "recallAt10": 0.6428571428571429,
+          "precisionAt1": 0.42857142857142855,
           "precisionAt3": 0.23809523809523808,
           "precisionAt5": 0.17142857142857143,
-          "mrr": 0.5190476190476191,
-          "ndcgAt5": 0.3633959013074322,
-          "ndcgAt10": 0.4685530810132364,
-          "passageRecallAt1": 0.2857142857142857,
+          "mrr": 0.5904761904761904,
+          "ndcgAt5": 0.3957236706689917,
+          "ndcgAt10": 0.4755609522627891,
+          "passageRecallAt1": 0.42857142857142855,
           "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 0.8571428571428571,
-          "passageMrr": 0.5190476190476191,
-          "medianLatencyMs": 10.598,
-          "p95LatencyMs": 25.109
+          "passageMrr": 0.5904761904761904,
+          "medianLatencyMs": 7.493,
+          "p95LatencyMs": 12.882
         },
         "cross_lingual_en_vi": {
           "count": 8,
@@ -2875,8 +2875,8 @@
           "passageRecallAt3": 0.125,
           "passageRecallAt5": 0.375,
           "passageMrr": 0.13958333333333334,
-          "medianLatencyMs": 8.591,
-          "p95LatencyMs": 19.834
+          "medianLatencyMs": 5.868,
+          "p95LatencyMs": 12.366
         },
         "unanswerable": {
           "count": 0,
@@ -2894,8 +2894,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 9.012,
-          "p95LatencyMs": 20.309
+          "medianLatencyMs": 6.152,
+          "p95LatencyMs": 11.887
         },
         "topical_non_supporting": {
           "count": 0,
@@ -2913,27 +2913,27 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 14.051,
-          "p95LatencyMs": 20.032
+          "medianLatencyMs": 6.531,
+          "p95LatencyMs": 13.14
         },
         "definition": {
           "count": 9,
           "recallAt1": 0.2222222222222222,
           "recallAt3": 0.6111111111111112,
-          "recallAt5": 0.6111111111111112,
+          "recallAt5": 0.7222222222222222,
           "recallAt10": 0.8333333333333334,
           "precisionAt1": 0.2222222222222222,
           "precisionAt3": 0.2222222222222222,
-          "precisionAt5": 0.13333333333333333,
-          "mrr": 0.47530864197530864,
-          "ndcgAt5": 0.4755157853276571,
-          "ndcgAt10": 0.5485421389689908,
+          "precisionAt5": 0.15555555555555556,
+          "mrr": 0.4790123456790124,
+          "ndcgAt5": 0.5184994305759395,
+          "ndcgAt10": 0.5519472078719374,
           "passageRecallAt1": 0.2222222222222222,
           "passageRecallAt3": 0.6666666666666666,
-          "passageRecallAt5": 0.6666666666666666,
-          "passageMrr": 0.47530864197530864,
-          "medianLatencyMs": 13.348,
-          "p95LatencyMs": 35.024
+          "passageRecallAt5": 0.7777777777777778,
+          "passageMrr": 0.4790123456790124,
+          "medianLatencyMs": 8.091,
+          "p95LatencyMs": 14.286
         },
         "multi_hop": {
           "count": 6,
@@ -2951,8 +2951,8 @@
           "passageRecallAt3": 0.8333333333333334,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.6944444444444445,
-          "medianLatencyMs": 11.148,
-          "p95LatencyMs": 17.965
+          "medianLatencyMs": 7.644,
+          "p95LatencyMs": 11.64
         },
         "false_premise": {
           "count": 0,
@@ -2970,8 +2970,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 12.728,
-          "p95LatencyMs": 19.648
+          "medianLatencyMs": 6.621,
+          "p95LatencyMs": 12.464
         },
         "vietnamese_native": {
           "count": 18,
@@ -2989,27 +2989,27 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.7685185185185186,
-          "medianLatencyMs": 11.67,
-          "p95LatencyMs": 19.622
+          "medianLatencyMs": 7.436,
+          "p95LatencyMs": 12.353
         }
       },
       "confidenceIntervals95": {
         "mrr": {
-          "mean": 0.6673,
-          "ciLow": 0.6031,
-          "ciHigh": 0.7287,
+          "mean": 0.6797,
+          "ciLow": 0.6143,
+          "ciHigh": 0.7437,
           "n": 123
         },
         "recallAt5": {
-          "mean": 0.7927,
-          "ciLow": 0.7276,
-          "ciHigh": 0.8577,
+          "mean": 0.8008,
+          "ciLow": 0.7358,
+          "ciHigh": 0.8618,
           "n": 123
         },
         "ndcgAt5": {
-          "mean": 0.6792,
-          "ciLow": 0.6138,
-          "ciHigh": 0.7424,
+          "mean": 0.6902,
+          "ciLow": 0.6233,
+          "ciHigh": 0.7523,
           "n": 123
         }
       }
@@ -3041,8 +3041,8 @@
         "passageRecallAt3": 0.8211382113821138,
         "passageRecallAt5": 0.9105691056910569,
         "passageMrr": 0.7482029939347011,
-        "medianLatencyMs": 22.139,
-        "p95LatencyMs": 47.508
+        "medianLatencyMs": 16.635,
+        "p95LatencyMs": 39.594
       },
       "macroAcrossDocs": {
         "docCount": 12,
@@ -3072,8 +3072,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.875,
-          "medianLatencyMs": 17.175,
-          "p95LatencyMs": 46.091
+          "medianLatencyMs": 12.011,
+          "p95LatencyMs": 35.094
         },
         "hu_lora": {
           "count": 12,
@@ -3091,8 +3091,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.9166666666666666,
           "passageMrr": 0.7430555555555557,
-          "medianLatencyMs": 26.808,
-          "p95LatencyMs": 67.793
+          "medianLatencyMs": 20.95,
+          "p95LatencyMs": 48.111
         },
         "lewis_rag": {
           "count": 11,
@@ -3110,8 +3110,8 @@
           "passageRecallAt3": 0.9090909090909091,
           "passageRecallAt5": 1,
           "passageMrr": 0.7303030303030303,
-          "medianLatencyMs": 31.866,
-          "p95LatencyMs": 56.145
+          "medianLatencyMs": 23.939,
+          "p95LatencyMs": 42.344
         },
         "devlin_bert": {
           "count": 11,
@@ -3129,8 +3129,8 @@
           "passageRecallAt3": 0.9090909090909091,
           "passageRecallAt5": 0.9090909090909091,
           "passageMrr": 0.7828282828282828,
-          "medianLatencyMs": 27.577,
-          "p95LatencyMs": 65.785
+          "medianLatencyMs": 20.589,
+          "p95LatencyMs": 39.594
         },
         "nguyen_phobert": {
           "count": 7,
@@ -3148,8 +3148,8 @@
           "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 1,
           "passageMrr": 0.6428571428571429,
-          "medianLatencyMs": 14.612,
-          "p95LatencyMs": 23.284
+          "medianLatencyMs": 11.221,
+          "p95LatencyMs": 18.821
         },
         "matrix_calculus": {
           "count": 9,
@@ -3167,8 +3167,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.8888888888888888,
-          "medianLatencyMs": 22.637,
-          "p95LatencyMs": 49.192
+          "medianLatencyMs": 15.457,
+          "p95LatencyMs": 34.921
         },
         "rfc9110_http": {
           "count": 14,
@@ -3186,8 +3186,8 @@
           "passageRecallAt3": 0.6428571428571429,
           "passageRecallAt5": 0.7142857142857143,
           "passageMrr": 0.5267857142857143,
-          "medianLatencyMs": 23.159,
-          "p95LatencyMs": 201.418
+          "medianLatencyMs": 20.309,
+          "p95LatencyMs": 152.395
         },
         "bubeck_convex_opt": {
           "count": 12,
@@ -3205,8 +3205,8 @@
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.6277777777777778,
-          "medianLatencyMs": 24.196,
-          "p95LatencyMs": 108.36
+          "medianLatencyMs": 17.915,
+          "p95LatencyMs": 89.207
         },
         "vi_hoc_may": {
           "count": 8,
@@ -3224,8 +3224,8 @@
           "passageRecallAt3": 0.875,
           "passageRecallAt5": 1,
           "passageMrr": 0.84375,
-          "medianLatencyMs": 15.575,
-          "p95LatencyMs": 36.578
+          "medianLatencyMs": 11.381,
+          "p95LatencyMs": 26.037
         },
         "vi_csdl": {
           "count": 7,
@@ -3243,8 +3243,8 @@
           "passageRecallAt3": 0.8571428571428571,
           "passageRecallAt5": 0.8571428571428571,
           "passageMrr": 0.6666666666666667,
-          "medianLatencyMs": 25.901,
-          "p95LatencyMs": 57.523
+          "medianLatencyMs": 20.453,
+          "p95LatencyMs": 50.616
         },
         "vi_thuat_toan": {
           "count": 7,
@@ -3262,8 +3262,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9285714285714286,
-          "medianLatencyMs": 20.168,
-          "p95LatencyMs": 34.487
+          "medianLatencyMs": 14.555,
+          "p95LatencyMs": 26.606
         },
         "un_udhr_policy": {
           "count": 13,
@@ -3281,8 +3281,8 @@
           "passageRecallAt3": 0.7692307692307693,
           "passageRecallAt5": 0.9230769230769231,
           "passageMrr": 0.8186813186813187,
-          "medianLatencyMs": 8.836,
-          "p95LatencyMs": 16.535
+          "medianLatencyMs": 5.841,
+          "p95LatencyMs": 11.8
         }
       },
       "byCategory": {
@@ -3302,8 +3302,8 @@
           "passageRecallAt3": 0.8421052631578947,
           "passageRecallAt5": 0.8947368421052632,
           "passageMrr": 0.8377192982456141,
-          "medianLatencyMs": 19.605,
-          "p95LatencyMs": 108.36
+          "medianLatencyMs": 15.576,
+          "p95LatencyMs": 89.207
         },
         "equation_formula": {
           "count": 6,
@@ -3321,8 +3321,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.8333333333333334,
-          "medianLatencyMs": 21.162,
-          "p95LatencyMs": 43.973
+          "medianLatencyMs": 14.642,
+          "p95LatencyMs": 28.348
         },
         "figure_caption": {
           "count": 6,
@@ -3340,8 +3340,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9166666666666666,
-          "medianLatencyMs": 20.663,
-          "p95LatencyMs": 56.145
+          "medianLatencyMs": 17.6,
+          "p95LatencyMs": 39.648
         },
         "paraphrase_conceptual": {
           "count": 12,
@@ -3359,8 +3359,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.75,
           "passageMrr": 0.5709325396825397,
-          "medianLatencyMs": 23.399,
-          "p95LatencyMs": 33.938
+          "medianLatencyMs": 17.494,
+          "p95LatencyMs": 24.594
         },
         "table_data": {
           "count": 11,
@@ -3378,8 +3378,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.8636363636363636,
-          "medianLatencyMs": 21.961,
-          "p95LatencyMs": 31.866
+          "medianLatencyMs": 14.956,
+          "p95LatencyMs": 42.344
         },
         "vague_conversational": {
           "count": 12,
@@ -3397,8 +3397,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.7041666666666666,
-          "medianLatencyMs": 21.66,
-          "p95LatencyMs": 32.996
+          "medianLatencyMs": 15.144,
+          "p95LatencyMs": 37.682
         },
         "structural_navigation": {
           "count": 9,
@@ -3416,8 +3416,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.845679012345679,
-          "medianLatencyMs": 17.385,
-          "p95LatencyMs": 26.458
+          "medianLatencyMs": 9.395,
+          "p95LatencyMs": 20.464
         },
         "cross_page_comparison": {
           "count": 7,
@@ -3435,8 +3435,8 @@
           "passageRecallAt3": 0.5714285714285714,
           "passageRecallAt5": 0.8571428571428571,
           "passageMrr": 0.5952380952380952,
-          "medianLatencyMs": 21.463,
-          "p95LatencyMs": 40.572
+          "medianLatencyMs": 15.328,
+          "p95LatencyMs": 24.412
         },
         "cross_lingual_en_vi": {
           "count": 8,
@@ -3454,8 +3454,8 @@
           "passageRecallAt3": 0.625,
           "passageRecallAt5": 0.875,
           "passageMrr": 0.5625,
-          "medianLatencyMs": 17.175,
-          "p95LatencyMs": 29.102
+          "medianLatencyMs": 13.625,
+          "p95LatencyMs": 24.455
         },
         "unanswerable": {
           "count": 0,
@@ -3473,8 +3473,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 21.228,
-          "p95LatencyMs": 47.508
+          "medianLatencyMs": 17.252,
+          "p95LatencyMs": 27.219
         },
         "topical_non_supporting": {
           "count": 0,
@@ -3492,8 +3492,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 25.901,
-          "p95LatencyMs": 37.863
+          "medianLatencyMs": 18.811,
+          "p95LatencyMs": 24.972
         },
         "definition": {
           "count": 9,
@@ -3511,8 +3511,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 1,
           "passageMrr": 0.6574074074074073,
-          "medianLatencyMs": 40.081,
-          "p95LatencyMs": 201.418
+          "medianLatencyMs": 26.34,
+          "p95LatencyMs": 152.395
         },
         "multi_hop": {
           "count": 6,
@@ -3530,8 +3530,8 @@
           "passageRecallAt3": 0.8333333333333334,
           "passageRecallAt5": 1,
           "passageMrr": 0.5888888888888889,
-          "medianLatencyMs": 25.692,
-          "p95LatencyMs": 39.735
+          "medianLatencyMs": 21.226,
+          "p95LatencyMs": 23.939
         },
         "false_premise": {
           "count": 0,
@@ -3549,8 +3549,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 20.524,
-          "p95LatencyMs": 30.051
+          "medianLatencyMs": 15.1,
+          "p95LatencyMs": 20.866
         },
         "vietnamese_native": {
           "count": 18,
@@ -3568,8 +3568,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.9444444444444444,
           "passageMrr": 0.837962962962963,
-          "medianLatencyMs": 21.411,
-          "p95LatencyMs": 57.523
+          "medianLatencyMs": 14.555,
+          "p95LatencyMs": 50.616
         }
       },
       "confidenceIntervals95": {
@@ -3620,8 +3620,8 @@
         "passageRecallAt3": 0.8373983739837398,
         "passageRecallAt5": 0.9349593495934959,
         "passageMrr": 0.7713156536327268,
-        "medianLatencyMs": 24.15,
-        "p95LatencyMs": 58.569
+        "medianLatencyMs": 15.376,
+        "p95LatencyMs": 42.717
       },
       "macroAcrossDocs": {
         "docCount": 12,
@@ -3651,8 +3651,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9166666666666666,
-          "medianLatencyMs": 19.142,
-          "p95LatencyMs": 25.392
+          "medianLatencyMs": 12.965,
+          "p95LatencyMs": 16.376
         },
         "hu_lora": {
           "count": 12,
@@ -3670,8 +3670,8 @@
           "passageRecallAt3": 0.9166666666666666,
           "passageRecallAt5": 0.9166666666666666,
           "passageMrr": 0.7757936507936508,
-          "medianLatencyMs": 32.923,
-          "p95LatencyMs": 50.449
+          "medianLatencyMs": 20.733,
+          "p95LatencyMs": 28.983
         },
         "lewis_rag": {
           "count": 11,
@@ -3689,8 +3689,8 @@
           "passageRecallAt3": 0.8181818181818182,
           "passageRecallAt5": 0.9090909090909091,
           "passageMrr": 0.7454545454545454,
-          "medianLatencyMs": 32.726,
-          "p95LatencyMs": 42.589
+          "medianLatencyMs": 20.89,
+          "p95LatencyMs": 27.69
         },
         "devlin_bert": {
           "count": 11,
@@ -3708,8 +3708,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.893939393939394,
-          "medianLatencyMs": 24.15,
-          "p95LatencyMs": 34.255
+          "medianLatencyMs": 15.338,
+          "p95LatencyMs": 21.5
         },
         "nguyen_phobert": {
           "count": 7,
@@ -3727,8 +3727,8 @@
           "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 1,
           "passageMrr": 0.7142857142857143,
-          "medianLatencyMs": 14.966,
-          "p95LatencyMs": 19.703
+          "medianLatencyMs": 8.412,
+          "p95LatencyMs": 10.972
         },
         "matrix_calculus": {
           "count": 9,
@@ -3746,8 +3746,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.8888888888888888,
-          "medianLatencyMs": 27.509,
-          "p95LatencyMs": 52.385
+          "medianLatencyMs": 18.312,
+          "p95LatencyMs": 24.206
         },
         "rfc9110_http": {
           "count": 14,
@@ -3765,8 +3765,8 @@
           "passageRecallAt3": 0.6428571428571429,
           "passageRecallAt5": 0.8571428571428571,
           "passageMrr": 0.5192460317460318,
-          "medianLatencyMs": 53.706,
-          "p95LatencyMs": 89.343
+          "medianLatencyMs": 36.236,
+          "p95LatencyMs": 59.169
         },
         "bubeck_convex_opt": {
           "count": 12,
@@ -3784,8 +3784,8 @@
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.6875,
-          "medianLatencyMs": 46.584,
-          "p95LatencyMs": 57.894
+          "medianLatencyMs": 27.368,
+          "p95LatencyMs": 41.152
         },
         "vi_hoc_may": {
           "count": 8,
@@ -3803,8 +3803,8 @@
           "passageRecallAt3": 0.875,
           "passageRecallAt5": 1,
           "passageMrr": 0.84375,
-          "medianLatencyMs": 13.154,
-          "p95LatencyMs": 15.842
+          "medianLatencyMs": 10.547,
+          "p95LatencyMs": 12.531
         },
         "vi_csdl": {
           "count": 7,
@@ -3822,8 +3822,8 @@
           "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 0.8571428571428571,
           "passageMrr": 0.770408163265306,
-          "medianLatencyMs": 16.551,
-          "p95LatencyMs": 22.189
+          "medianLatencyMs": 12.504,
+          "p95LatencyMs": 17.366
         },
         "vi_thuat_toan": {
           "count": 7,
@@ -3841,8 +3841,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.7380952380952381,
-          "medianLatencyMs": 14.914,
-          "p95LatencyMs": 27.199
+          "medianLatencyMs": 9.815,
+          "p95LatencyMs": 12.914
         },
         "un_udhr_policy": {
           "count": 13,
@@ -3860,8 +3860,8 @@
           "passageRecallAt3": 0.7692307692307693,
           "passageRecallAt5": 1,
           "passageMrr": 0.823076923076923,
-          "medianLatencyMs": 13.055,
-          "p95LatencyMs": 19.187
+          "medianLatencyMs": 7.013,
+          "p95LatencyMs": 11.525
         }
       },
       "byCategory": {
@@ -3881,8 +3881,8 @@
           "passageRecallAt3": 0.8947368421052632,
           "passageRecallAt5": 0.9473684210526315,
           "passageMrr": 0.9137426900584795,
-          "medianLatencyMs": 16.968,
-          "p95LatencyMs": 49.175
+          "medianLatencyMs": 9.541,
+          "p95LatencyMs": 33.484
         },
         "equation_formula": {
           "count": 6,
@@ -3900,8 +3900,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.8055555555555555,
-          "medianLatencyMs": 27.509,
-          "p95LatencyMs": 38.834
+          "medianLatencyMs": 17.175,
+          "p95LatencyMs": 24.364
         },
         "figure_caption": {
           "count": 6,
@@ -3919,8 +3919,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 1,
-          "medianLatencyMs": 27.806,
-          "p95LatencyMs": 46.584
+          "medianLatencyMs": 16.236,
+          "p95LatencyMs": 30.788
         },
         "paraphrase_conceptual": {
           "count": 12,
@@ -3938,8 +3938,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.579861111111111,
-          "medianLatencyMs": 33.384,
-          "p95LatencyMs": 89.343
+          "medianLatencyMs": 21.5,
+          "p95LatencyMs": 59.169
         },
         "table_data": {
           "count": 11,
@@ -3957,8 +3957,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9090909090909091,
-          "medianLatencyMs": 22.261,
-          "p95LatencyMs": 50.449
+          "medianLatencyMs": 15.376,
+          "p95LatencyMs": 22.006
         },
         "vague_conversational": {
           "count": 12,
@@ -3976,8 +3976,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.6666666666666666,
           "passageMrr": 0.623015873015873,
-          "medianLatencyMs": 26.672,
-          "p95LatencyMs": 75.254
+          "medianLatencyMs": 16.604,
+          "p95LatencyMs": 48.762
         },
         "structural_navigation": {
           "count": 9,
@@ -3995,8 +3995,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.7962962962962963,
-          "medianLatencyMs": 15.024,
-          "p95LatencyMs": 68.223
+          "medianLatencyMs": 10.978,
+          "p95LatencyMs": 47.303
         },
         "cross_page_comparison": {
           "count": 7,
@@ -4014,8 +4014,8 @@
           "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 1,
           "passageMrr": 0.7857142857142857,
-          "medianLatencyMs": 36.44,
-          "p95LatencyMs": 71.385
+          "medianLatencyMs": 21.078,
+          "p95LatencyMs": 45.795
         },
         "cross_lingual_en_vi": {
           "count": 8,
@@ -4033,8 +4033,8 @@
           "passageRecallAt3": 0.5,
           "passageRecallAt5": 1,
           "passageMrr": 0.40416666666666673,
-          "medianLatencyMs": 16.443,
-          "p95LatencyMs": 53.706
+          "medianLatencyMs": 10.999,
+          "p95LatencyMs": 25.585
         },
         "unanswerable": {
           "count": 0,
@@ -4052,8 +4052,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 24.244,
-          "p95LatencyMs": 58.569
+          "medianLatencyMs": 18.312,
+          "p95LatencyMs": 42.717
         },
         "topical_non_supporting": {
           "count": 0,
@@ -4071,8 +4071,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 25.013,
-          "p95LatencyMs": 69.894
+          "medianLatencyMs": 14.632,
+          "p95LatencyMs": 46.523
         },
         "definition": {
           "count": 9,
@@ -4090,8 +4090,8 @@
           "passageRecallAt3": 0.7777777777777778,
           "passageRecallAt5": 1,
           "passageMrr": 0.6981481481481482,
-          "medianLatencyMs": 31.728,
-          "p95LatencyMs": 43.324
+          "medianLatencyMs": 20.733,
+          "p95LatencyMs": 31.276
         },
         "multi_hop": {
           "count": 6,
@@ -4109,8 +4109,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.8055555555555555,
-          "medianLatencyMs": 41.761,
-          "p95LatencyMs": 68.447
+          "medianLatencyMs": 24.082,
+          "p95LatencyMs": 43.178
         },
         "false_premise": {
           "count": 0,
@@ -4128,8 +4128,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 20.74,
-          "p95LatencyMs": 57.894
+          "medianLatencyMs": 12.965,
+          "p95LatencyMs": 40.098
         },
         "vietnamese_native": {
           "count": 18,
@@ -4147,8 +4147,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.9444444444444444,
           "passageMrr": 0.8458994708994709,
-          "medianLatencyMs": 14.27,
-          "p95LatencyMs": 27.199
+          "medianLatencyMs": 9.944,
+          "p95LatencyMs": 17.366
         }
       },
       "confidenceIntervals95": {
@@ -4199,8 +4199,8 @@
         "passageRecallAt3": 0.8292682926829268,
         "passageRecallAt5": 0.9186991869918699,
         "passageMrr": 0.7787875854949026,
-        "medianLatencyMs": 25.695,
-        "p95LatencyMs": 66.89
+        "medianLatencyMs": 16.397,
+        "p95LatencyMs": 47.621
       },
       "macroAcrossDocs": {
         "docCount": 12,
@@ -4230,8 +4230,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9166666666666666,
-          "medianLatencyMs": 23.153,
-          "p95LatencyMs": 29.798
+          "medianLatencyMs": 15,
+          "p95LatencyMs": 17.915
         },
         "hu_lora": {
           "count": 12,
@@ -4249,8 +4249,8 @@
           "passageRecallAt3": 0.8333333333333334,
           "passageRecallAt5": 0.9166666666666666,
           "passageMrr": 0.7646825396825396,
-          "medianLatencyMs": 33.343,
-          "p95LatencyMs": 48.576
+          "medianLatencyMs": 21.242,
+          "p95LatencyMs": 30.943
         },
         "lewis_rag": {
           "count": 11,
@@ -4268,8 +4268,8 @@
           "passageRecallAt3": 0.8181818181818182,
           "passageRecallAt5": 0.8181818181818182,
           "passageMrr": 0.7424242424242425,
-          "medianLatencyMs": 31.918,
-          "p95LatencyMs": 42.053
+          "medianLatencyMs": 22.779,
+          "p95LatencyMs": 26.31
         },
         "devlin_bert": {
           "count": 11,
@@ -4287,8 +4287,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9393939393939394,
-          "medianLatencyMs": 26.228,
-          "p95LatencyMs": 38.253
+          "medianLatencyMs": 16.772,
+          "p95LatencyMs": 24.636
         },
         "nguyen_phobert": {
           "count": 7,
@@ -4306,8 +4306,8 @@
           "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 1,
           "passageMrr": 0.7142857142857143,
-          "medianLatencyMs": 14.091,
-          "p95LatencyMs": 19.068
+          "medianLatencyMs": 8.284,
+          "p95LatencyMs": 10.645
         },
         "matrix_calculus": {
           "count": 9,
@@ -4325,8 +4325,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.8333333333333334,
-          "medianLatencyMs": 28.088,
-          "p95LatencyMs": 36.382
+          "medianLatencyMs": 19.37,
+          "p95LatencyMs": 31.094
         },
         "rfc9110_http": {
           "count": 14,
@@ -4344,8 +4344,8 @@
           "passageRecallAt3": 0.6428571428571429,
           "passageRecallAt5": 0.8571428571428571,
           "passageMrr": 0.5668650793650793,
-          "medianLatencyMs": 62.639,
-          "p95LatencyMs": 95.745
+          "medianLatencyMs": 40.427,
+          "p95LatencyMs": 63.009
         },
         "bubeck_convex_opt": {
           "count": 12,
@@ -4363,8 +4363,8 @@
           "passageRecallAt3": 0.75,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.7271825396825397,
-          "medianLatencyMs": 44.92,
-          "p95LatencyMs": 69.717
+          "medianLatencyMs": 27.35,
+          "p95LatencyMs": 44.261
         },
         "vi_hoc_may": {
           "count": 8,
@@ -4382,8 +4382,8 @@
           "passageRecallAt3": 0.875,
           "passageRecallAt5": 1,
           "passageMrr": 0.84375,
-          "medianLatencyMs": 12.931,
-          "p95LatencyMs": 16.32
+          "medianLatencyMs": 9.462,
+          "p95LatencyMs": 12.52
         },
         "vi_csdl": {
           "count": 7,
@@ -4401,8 +4401,8 @@
           "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 0.8571428571428571,
           "passageMrr": 0.770408163265306,
-          "medianLatencyMs": 15.86,
-          "p95LatencyMs": 23.713
+          "medianLatencyMs": 11.919,
+          "p95LatencyMs": 16.36
         },
         "vi_thuat_toan": {
           "count": 7,
@@ -4420,8 +4420,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.7380952380952381,
-          "medianLatencyMs": 13.964,
-          "p95LatencyMs": 19.804
+          "medianLatencyMs": 9.816,
+          "p95LatencyMs": 13.053
         },
         "un_udhr_policy": {
           "count": 13,
@@ -4439,8 +4439,8 @@
           "passageRecallAt3": 0.7692307692307693,
           "passageRecallAt5": 0.9230769230769231,
           "passageMrr": 0.8186813186813187,
-          "medianLatencyMs": 14.562,
-          "p95LatencyMs": 21.863
+          "medianLatencyMs": 7.672,
+          "p95LatencyMs": 14.351
         }
       },
       "byCategory": {
@@ -4460,8 +4460,8 @@
           "passageRecallAt3": 0.8947368421052632,
           "passageRecallAt5": 0.9473684210526315,
           "passageMrr": 0.9137426900584795,
-          "medianLatencyMs": 12.194,
-          "p95LatencyMs": 55.304
+          "medianLatencyMs": 11.032,
+          "p95LatencyMs": 37.027
         },
         "equation_formula": {
           "count": 6,
@@ -4479,8 +4479,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.8055555555555555,
-          "medianLatencyMs": 27.644,
-          "p95LatencyMs": 37.182
+          "medianLatencyMs": 19.008,
+          "p95LatencyMs": 26.075
         },
         "figure_caption": {
           "count": 6,
@@ -4498,8 +4498,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 1,
-          "medianLatencyMs": 26.323,
-          "p95LatencyMs": 44.92
+          "medianLatencyMs": 15.918,
+          "p95LatencyMs": 33.19
         },
         "paraphrase_conceptual": {
           "count": 12,
@@ -4517,8 +4517,8 @@
           "passageRecallAt3": 0.5833333333333334,
           "passageRecallAt5": 0.8333333333333334,
           "passageMrr": 0.56875,
-          "medianLatencyMs": 38.253,
-          "p95LatencyMs": 95.745
+          "medianLatencyMs": 24.636,
+          "p95LatencyMs": 63.009
         },
         "table_data": {
           "count": 11,
@@ -4536,8 +4536,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.9090909090909091,
-          "medianLatencyMs": 27.698,
-          "p95LatencyMs": 36.456
+          "medianLatencyMs": 16.772,
+          "p95LatencyMs": 24.324
         },
         "vague_conversational": {
           "count": 12,
@@ -4555,8 +4555,8 @@
           "passageRecallAt3": 0.6666666666666666,
           "passageRecallAt5": 0.6666666666666666,
           "passageMrr": 0.621031746031746,
-          "medianLatencyMs": 26.738,
-          "p95LatencyMs": 80.396
+          "medianLatencyMs": 17.233,
+          "p95LatencyMs": 60.413
         },
         "structural_navigation": {
           "count": 9,
@@ -4574,8 +4574,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.7962962962962963,
-          "medianLatencyMs": 21.415,
-          "p95LatencyMs": 83.933
+          "medianLatencyMs": 10.998,
+          "p95LatencyMs": 52.504
         },
         "cross_page_comparison": {
           "count": 7,
@@ -4593,8 +4593,8 @@
           "passageRecallAt3": 0.7142857142857143,
           "passageRecallAt5": 1,
           "passageMrr": 0.7857142857142857,
-          "medianLatencyMs": 31.928,
-          "p95LatencyMs": 75.601
+          "medianLatencyMs": 23.138,
+          "p95LatencyMs": 48.999
         },
         "cross_lingual_en_vi": {
           "count": 8,
@@ -4612,8 +4612,8 @@
           "passageRecallAt3": 0.5,
           "passageRecallAt5": 0.875,
           "passageMrr": 0.39702380952380956,
-          "medianLatencyMs": 17.141,
-          "p95LatencyMs": 42.89
+          "medianLatencyMs": 11.801,
+          "p95LatencyMs": 30.193
         },
         "unanswerable": {
           "count": 0,
@@ -4631,8 +4631,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 26.096,
-          "p95LatencyMs": 64.211
+          "medianLatencyMs": 18.185,
+          "p95LatencyMs": 48.754
         },
         "topical_non_supporting": {
           "count": 0,
@@ -4650,8 +4650,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 24.954,
-          "p95LatencyMs": 73.169
+          "medianLatencyMs": 16.438,
+          "p95LatencyMs": 49.772
         },
         "definition": {
           "count": 9,
@@ -4669,8 +4669,8 @@
           "passageRecallAt3": 0.7777777777777778,
           "passageRecallAt5": 0.8888888888888888,
           "passageMrr": 0.7685185185185186,
-          "medianLatencyMs": 31.918,
-          "p95LatencyMs": 50.951
+          "medianLatencyMs": 21.043,
+          "p95LatencyMs": 37.71
         },
         "multi_hop": {
           "count": 6,
@@ -4688,8 +4688,8 @@
           "passageRecallAt3": 1,
           "passageRecallAt5": 1,
           "passageMrr": 0.8888888888888888,
-          "medianLatencyMs": 38.184,
-          "p95LatencyMs": 69.717
+          "medianLatencyMs": 25.954,
+          "p95LatencyMs": 47.621
         },
         "false_premise": {
           "count": 0,
@@ -4707,8 +4707,8 @@
           "passageRecallAt3": 0,
           "passageRecallAt5": 0,
           "passageMrr": 0,
-          "medianLatencyMs": 21.863,
-          "p95LatencyMs": 61.674
+          "medianLatencyMs": 15.001,
+          "p95LatencyMs": 40.518
         },
         "vietnamese_native": {
           "count": 18,
@@ -4726,8 +4726,8 @@
           "passageRecallAt3": 0.8888888888888888,
           "passageRecallAt5": 0.9444444444444444,
           "passageMrr": 0.8458994708994709,
-          "medianLatencyMs": 13.35,
-          "p95LatencyMs": 23.713
+          "medianLatencyMs": 9.816,
+          "p95LatencyMs": 16.36
         }
       },
       "confidenceIntervals95": {
@@ -4807,14 +4807,14 @@
       "candidateName": "B_semantic_potion",
       "n": 123,
       "baselineMean": 0.738,
-      "candidateMean": 0.4948,
-      "deltaMean": -0.2432,
-      "deltaCiLow": -0.3134,
-      "deltaCiHigh": -0.1775,
+      "candidateMean": 0.4973,
+      "deltaMean": -0.2407,
+      "deltaCiLow": -0.3092,
+      "deltaCiHigh": -0.1742,
       "pValueTwoSided": 0.0005,
-      "wins": 12,
+      "wins": 13,
       "losses": 68,
-      "ties": 43,
+      "ties": 42,
       "statisticallySignificant95": true
     },
     {
@@ -4823,14 +4823,14 @@
       "candidateName": "B_semantic_potion",
       "n": 123,
       "baselineMean": 0.8618,
-      "candidateMean": 0.6341,
-      "deltaMean": -0.2276,
-      "deltaCiLow": -0.313,
-      "deltaCiHigh": -0.1463,
+      "candidateMean": 0.6423,
+      "deltaMean": -0.2195,
+      "deltaCiLow": -0.3049,
+      "deltaCiHigh": -0.1382,
       "pValueTwoSided": 0.0005,
       "wins": 5,
-      "losses": 36,
-      "ties": 82,
+      "losses": 35,
+      "ties": 83,
       "statisticallySignificant95": true
     },
     {
@@ -4839,10 +4839,10 @@
       "candidateName": "B_semantic_potion",
       "n": 123,
       "baselineMean": 0.7483,
-      "candidateMean": 0.5029,
-      "deltaMean": -0.2454,
-      "deltaCiLow": -0.3137,
-      "deltaCiHigh": -0.1811,
+      "candidateMean": 0.5075,
+      "deltaMean": -0.2408,
+      "deltaCiLow": -0.3094,
+      "deltaCiHigh": -0.177,
       "pValueTwoSided": 0.0005,
       "wins": 14,
       "losses": 68,
@@ -4998,11 +4998,11 @@
       "baselineName": "B_semantic_potion",
       "candidateName": "B2_semantic_maxsim",
       "n": 123,
-      "baselineMean": 0.4948,
-      "candidateMean": 0.6673,
-      "deltaMean": 0.1725,
-      "deltaCiLow": 0.1018,
-      "deltaCiHigh": 0.2462,
+      "baselineMean": 0.4973,
+      "candidateMean": 0.6797,
+      "deltaMean": 0.1824,
+      "deltaCiLow": 0.1103,
+      "deltaCiHigh": 0.257,
       "pValueTwoSided": 0.0005,
       "wins": 59,
       "losses": 16,
@@ -5014,15 +5014,15 @@
       "baselineName": "B_semantic_potion",
       "candidateName": "B2_semantic_maxsim",
       "n": 123,
-      "baselineMean": 0.6341,
-      "candidateMean": 0.7927,
+      "baselineMean": 0.6423,
+      "candidateMean": 0.8008,
       "deltaMean": 0.1585,
-      "deltaCiLow": 0.0813,
+      "deltaCiLow": 0.0854,
       "deltaCiHigh": 0.2358,
       "pValueTwoSided": 0.0005,
-      "wins": 28,
-      "losses": 6,
-      "ties": 89,
+      "wins": 27,
+      "losses": 5,
+      "ties": 91,
       "statisticallySignificant95": true
     },
     {
@@ -5030,15 +5030,15 @@
       "baselineName": "B_semantic_potion",
       "candidateName": "B2_semantic_maxsim",
       "n": 123,
-      "baselineMean": 0.5029,
-      "candidateMean": 0.6792,
-      "deltaMean": 0.1762,
-      "deltaCiLow": 0.1067,
-      "deltaCiHigh": 0.2453,
+      "baselineMean": 0.5075,
+      "candidateMean": 0.6902,
+      "deltaMean": 0.1827,
+      "deltaCiLow": 0.1152,
+      "deltaCiHigh": 0.2519,
       "pValueTwoSided": 0.0005,
       "wins": 58,
-      "losses": 15,
-      "ties": 50,
+      "losses": 14,
+      "ties": 51,
       "statisticallySignificant95": true
     },
     {
