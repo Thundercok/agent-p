@@ -623,6 +623,8 @@ export const VI: Record<string, string> = {
   "That link redirects too many times to reach a PDF.": "Đường dẫn chuyển hướng quá nhiều lần nên không tới được PDF.",
   "That PDF is over 200 MB, too big to open from a link. Download it, then open the file.": "PDF này lớn hơn 200 MB, quá lớn để mở từ đường dẫn. Hãy tải về rồi mở tệp.",
   "That link opens a web page, not a PDF. Open the page and look for its PDF download link.": "Đường dẫn này mở một trang web, không phải PDF. Hãy mở trang đó và tìm liên kết tải PDF.",
+  "Q: {text}": "Hỏi: {text}",
+  "A: {text}": "Đáp: {text}",
 };
 
 

@@ -182,7 +182,7 @@ import {
   shouldCommitIndexedSnapshot,
   stepDropdownIndex,
 } from "./lib/seamlessUx";
-import { getLang, t, tk, tn, useLang, setLang } from "./lib/i18n";
+import { getLang, later, t, tk, tn, uiText, useLang, setLang, type UiText } from "./lib/i18n";
 import { SELECTION_MAX_CHARS } from "./lib/touchUi";
 
 const THEME_KEY = "pdf_reader_theme_v1";
@@ -265,7 +265,7 @@ export default function App() {
     total: number;
     fileName: string;
   } | null>(null);
-  const [pdfError, setPdfError] = useState<string | null>(null);
+  const [pdfError, setPdfError] = useState<UiText | null>(null);
 
   // Reading state
   const [currentPage, setCurrentPage] = useState(1);
@@ -371,7 +371,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [lastSearchedQuery, setLastSearchedQuery] = useState("");
-  const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchError, setSearchError] = useState<UiText | null>(null);
   const [matches, setMatches] = useState<PageMatch[]>([]);
   const [activeMatchIdx, setActiveMatchIdx] = useState(0);
   const [lensOpen, setLensOpen] = useState(false);
@@ -383,7 +383,7 @@ export default function App() {
   const [streamText, setStreamText] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [genDownloadPct, setGenDownloadPct] = useState<number | null>(null);
-  const [genError, setGenError] = useState<string | null>(null);
+  const [genError, setGenError] = useState<UiText | null>(null);
   const partialSearchRef = useRef<{ query: string; topPage: number; topScore: number } | null>(null);
   const [betterMatch, setBetterMatch] = useState<{
     page: number;
@@ -522,7 +522,7 @@ export default function App() {
   // the same message as a toast so a failed open is not silent.
   useEffect(() => {
     if (!pdfError || !pdfProxy) return;
-    showToast(pdfError, { durationMs: 7000 });
+    showToast(uiText(pdfError), { durationMs: 7000 });
     setPdfError(null);
   }, [pdfError, pdfProxy, showToast]);
 
@@ -1144,7 +1144,7 @@ export default function App() {
         });
       } catch (err) {
         if (openGen !== openGenRef.current) return;
-        setPdfError(friendlyOpenError(err));
+        setPdfError(later(() => friendlyOpenError(err)));
         setLoadingPdf(false);
         setOpeningInfo(null);
         setDownloadProgress(null);
@@ -1352,7 +1352,7 @@ export default function App() {
   const handleOpenLocalFile = useCallback(
     async (file: File) => {
       if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
-        setPdfError(t("Please choose a valid .pdf file."));
+        setPdfError(later(() => t("Please choose a valid .pdf file.")));
         return;
       }
       userOpenedRef.current = true;
@@ -1367,7 +1367,7 @@ export default function App() {
       } catch (err) {
         // The file was moved or deleted after it was picked, or is too big for this browser.
         if (startGen !== openGenRef.current) return;
-        setPdfError(friendlyOpenError(err));
+        setPdfError(later(() => friendlyOpenError(err)));
         setLoadingPdf(false);
         setOpeningInfo(null);
         return;
@@ -1911,7 +1911,7 @@ export default function App() {
         setMicroBrief(null);
         setIsStreaming(false);
         setGenDownloadPct(null);
-        setGenError(t("This page has no selectable text (it may be a scanned image)."));
+        setGenError(later(() => t("This page has no selectable text (it may be a scanned image).")));
         return;
       }
 
@@ -2024,7 +2024,7 @@ export default function App() {
         if (myGenSeq === genSeqRef.current && finalText) setStreamText(trimToSentence(finalText));
       } catch (err) {
         if (myGenSeq === genSeqRef.current) {
-          setGenError(friendlyModelError(err));
+          setGenError(later(() => friendlyModelError(err)));
         }
       } finally {
         if (myGenSeq === genSeqRef.current) {
@@ -2104,9 +2104,9 @@ export default function App() {
     if (lastSearchedQuery && matches.length === 0 && lensOpen) {
       waitingForIndexRef.current = lastSearchedQuery;
       waitingReasonRef.current = "model";
-      setSearchError(
+      setSearchError(later(() =>
         t("Still preparing smart search for this PDF. Your results will appear automatically.")
-      );
+      ));
     }
     pendingEmbedRef.current?.();
   }, [lastSearchedQuery, matches.length, lensOpen]);
@@ -2451,25 +2451,25 @@ export default function App() {
           if (stillIndexing) {
             waitingForIndexRef.current = cleanQuery;
             waitingReasonRef.current = "indexing";
-            setSearchError(
+            setSearchError(later(() =>
               t("Not found in pages 1–{done} yet. Still reading the PDF ({done}/{total}), and search will run again when it's done.", { done: indexedProgress.done, total: indexedProgress.total })
-            );
+            ));
           } else if (looksScanned) {
             waitingForIndexRef.current = null;
-            setSearchError(
+            setSearchError(later(() =>
               t("This PDF looks like scanned pictures of pages, so it has no text to search. Search works on PDFs whose text you can select.")
-            );
+            ));
           } else if (lmState.phase === "loading" || lmState.phase === "embedding") {
             waitingForIndexRef.current = cleanQuery;
             waitingReasonRef.current = "model";
-            setSearchError(
+            setSearchError(later(() =>
               t("Still preparing smart search for this PDF. Your results will appear automatically.")
-            );
+            ));
           } else {
             waitingForIndexRef.current = null;
-            setSearchError(
+            setSearchError(later(() =>
               t("No page matched. Try fewer words, or a word that appears on the page, like a heading or a key term.")
-            );
+            ));
           }
           return;
         }
@@ -4102,7 +4102,7 @@ export default function App() {
 
                 {pdfError && (
                   <p className="mt-4 rounded-lg border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2.5 text-xs text-[#b91c1c] dark:border-[#7f1d1d] dark:bg-[#2a1212] dark:text-[#fca5a5]">
-                    {pdfError}
+                    {uiText(pdfError)}
                   </p>
                 )}
 
@@ -4319,8 +4319,8 @@ export default function App() {
           streamText={streamText}
           isStreaming={isStreaming}
           genDownloadPct={genDownloadPct}
-          genError={genError}
-          error={searchError}
+          genError={genError ? uiText(genError) : null}
+          error={searchError ? uiText(searchError) : null}
           indexingNotice={
             isIndexing && lensMode === "flip"
               ? t("Still reading pages ({done}/{total}) — results update if a stronger match appears.", {
@@ -4443,7 +4443,7 @@ export default function App() {
         {searching
           ? t("Searching")
           : searchError
-            ? searchError
+            ? uiText(searchError)
             : lastSearchedQuery
               ? matches.length > 0
                 ? tn(matches.length, "{n} matching page. Best match on page {page}.", "{n} matching pages. Best match on page {page}.", { page: matches[0].page })

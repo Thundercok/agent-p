@@ -436,7 +436,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
   onRunOcrCurrentPage,
   onOpenInSplitView,
 }) => {
-  useLang();
+  const lang = useLang();
   const [followUp, setFollowUp] = useState("");
   const [copied, setCopied] = useState(false);
   const [savedNote, setSavedNote] = useState(false);
@@ -502,13 +502,13 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
       parts.push(extractiveAnswer.tables.map((tbl) => formatTableAsMarkdown(tbl, 12)).join("\n\n"));
     }
     return parts.join("\n\n");
-  }, [extractiveAnswer]);
+  }, [extractiveAnswer, lang]);
 
   const microBriefPlainText = useMemo(() => {
     if (!microBrief) return "";
     if (briefTab === "quiz" && microBrief.quizCards.length > 0) {
       return microBrief.quizCards
-        .map((q) => `Q: ${q.question}\nA: ${q.answer} [${t("p. {n}", { n: q.page })}]`)
+        .map((q) => `${t("Q: {text}", { text: q.question })}\n${t("A: {text}", { text: q.answer })} [${t("p. {n}", { n: q.page })}]`)
         .join("\n\n");
     }
     if (briefTab === "prereqs" && microBrief.prerequisites.length > 0) {
@@ -547,7 +547,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
     }
     if (parts.length > 0) return parts.join("\n\n");
     return microBrief.headline;
-  }, [microBrief, briefTab]);
+  }, [microBrief, briefTab, lang]);
 
   if (!visible) return null;
 
@@ -1266,7 +1266,7 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
                                       onClick={() =>
                                         onSaveToNotes(
                                           card.page,
-                                          `Q: ${card.question}\nA: ${card.answer}`
+                                          `${t("Q: {text}", { text: card.question })}\n${t("A: {text}", { text: card.answer })}`
                                         )
                                       }
                                       className="inline-flex items-center gap-1 text-[11px] font-medium text-[#525252] hover:text-[#171717] dark:text-[#a3a3a3] dark:hover:text-[#ededed]"

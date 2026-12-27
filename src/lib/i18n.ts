@@ -101,3 +101,19 @@ export function tn(
 export function tk(en: string): string {
   return en;
 }
+
+/**
+ * Text kept in state and shown later. `later(() => t(...))` is translated when shown, so switching
+ * between English and Vietnamese also changes messages already on screen. (An object, not a bare
+ * function, because React would call a function passed to a state setter.)
+ */
+export type UiText = string | { readonly render: () => string };
+
+export function later(render: () => string): UiText {
+  return { render };
+}
+
+export function uiText(value: UiText | null | undefined): string {
+  if (value == null) return "";
+  return typeof value === "string" ? value : value.render();
+}
