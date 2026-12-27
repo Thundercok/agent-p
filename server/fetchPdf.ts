@@ -3,7 +3,8 @@ import type { IncomingMessage } from "node:http";
 import type { Request, Response } from "express";
 import { makeSafeLookup, parseRemotePdfUrl } from "./ssrf.ts";
 
-export const MAX_REMOTE_PDF_BYTES = 60 * 1024 * 1024;
+// Same cap as the app's MAX_LINK_PDF_BYTES (src/lib/remotePdf.ts): the body is streamed, never buffered.
+export const MAX_REMOTE_PDF_BYTES = 200 * 1024 * 1024;
 const MAX_REDIRECTS = 4;
 const TIMEOUT_MS = 45_000;
 
@@ -67,7 +68,7 @@ export async function handleFetchPdf(req: Request, res: Response): Promise<void>
   const contentLen = Number(upstream.headers["content-length"] || 0);
   if (contentLen > MAX_REMOTE_PDF_BYTES) {
     upstream.destroy();
-    res.status(413).json({ error: "Remote PDF exceeds 60 MB limit." });
+    res.status(413).json({ error: "Remote PDF exceeds 200 MB limit." });
     return;
   }
 
@@ -83,6 +84,9 @@ export async function handleFetchPdf(req: Request, res: Response): Promise<void>
       return false;
     }
     res.setHeader("Content-Type", "application/pdf");
+    // Upstream bytes are only checked for "%PDF-" in the first 1 KB: never let a browser sniff them as HTML.
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Disposition", "attachment");
     res.setHeader("Cache-Control", "public, max-age=1800");
     if (contentLen > 0) res.setHeader("Content-Length", String(contentLen));
     headersSent = true;
@@ -96,7 +100,7 @@ export async function handleFetchPdf(req: Request, res: Response): Promise<void>
       total += chunk.byteLength;
       if (total > MAX_REMOTE_PDF_BYTES) {
         upstream.destroy();
-        if (!headersSent) res.status(413).json({ error: "Remote PDF exceeds 60 MB limit." });
+        if (!headersSent) res.status(413).json({ error: "Remote PDF exceeds 200 MB limit." });
         else res.destroy();
         return;
       }

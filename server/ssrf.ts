@@ -85,6 +85,7 @@ function v6Blocked(g: number[]): boolean {
   if ((g[0] & 0xffc0) === 0xfec0) return true; // fec0::/10 old site-local
   if ((g[0] & 0xff00) === 0xff00) return true; // ff00::/8 multicast
   if (g[0] === 0x2001 && g[1] === 0x0db8) return true; // documentation
+  if (g[0] === 0x2001 && g[1] === 0x0000) return true; // 2001::/32 Teredo: tunnels to an IPv4 the lookup never sees
   if (g[0] === 0x0100 && zeros(1, 4)) return true; // 100::/64 discard
   return false;
 }
