@@ -2,6 +2,8 @@
 
 > **Strict Epistemic Discipline**: Every metric below comes directly from executed scripts saved in `benchmarks/results/` (`ablation-summary.json`, `ablation-per-question.jsonl`, `latency-summary.json`, `memory-summary.json`, `addendum-summary.json`). Zero production files in `src/` were modified. Counterfactual offline experiments are explicitly labeled as **counterfactual projections**, not production measurements.
 
+> **Erratum (2026-12-28 audit).** The committed `results/ablation-summary.json` and `ablation-per-question.jsonl` come from a later run (source tree `06598fcb…`, 2026-12-18T16:18Z) than the text of this report (source tree `4f0784a9…`, the run that also produced `memory-summary.json`). Neither tree hash matches any commit in this repository. The two tables in Section 2 below were regenerated from the committed JSON; Sections 3–7 still describe the earlier run and are not backed by the committed files. In the committed run `searchHybrid()` returns up to 10 pages, `E_full_retrieval` is not significantly different from `A1_lexical_prod` (ΔMRR `+0.015`, p `0.537`), and no hybrid configuration significantly beats lexical retrieval.
+
 ---
 
 ## 1. Evaluation Provenance & Environment
@@ -41,29 +43,30 @@ All 8 configurations were evaluated on the identical 123 answerable questions (`
 
 | Config | R@1 | R@3 | R@5 | R@10 | P@1 | **Micro MRR [95% CI]** | **Macro MRR** | nDCG@5 | Pass R@5 | Med ms |
 |---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
-| **`A0_bm25`** (Pure Okapi BM25) | 0.561 | **0.797** | **0.862** | **0.915** | 0.610 | 0.738 `[0.676, 0.797]` | 0.732 | 0.748 | **0.911** | **0.06** |
-| **`A1_lexical_nostruct`** (Prod lex, no struct/PRF) | **0.622** | 0.789 | 0.846 | 0.894 | **0.659** | **0.763** `[0.702, 0.823]` | **0.761** | **0.763** | 0.894 | 6.81 |
-| **`A1_lexical_prod`** (Full prod zero-ML) | 0.577 | 0.752 | **0.862** | 0.907 | 0.626 | 0.722 `[0.655, 0.785]` | 0.723 | 0.743 | 0.886 | 11.14 |
-| **`B_semantic_potion`** (Potion bi-encoder only) | 0.341 | 0.524 | 0.626 | 0.797 | 0.366 | 0.497 `[0.426, 0.565]` | 0.506 | 0.502 | 0.659 | **0.07** |
-| **`B2_semantic_maxsim`** (Potion + MaxSim only) | 0.500 | 0.732 | 0.789 | 0.866 | 0.528 | 0.666 `[0.601, 0.728]` | 0.675 | 0.677 | 0.829 | 11.32 |
-| **`C_hybrid_nostruct`** (Hybrid, no struct) | 0.598 | 0.785 | 0.825 | 0.825* | 0.626 | 0.726 `[0.661, 0.793]` | 0.733 | 0.737 | 0.870 | 8.54 |
-| **`D_hybrid_struct`** (Hybrid + struct, bare vecs) | 0.561 | 0.732 | 0.825 | 0.825* | 0.610 | 0.692 `[0.621, 0.760]` | 0.698 | 0.716 | 0.854 | 8.70 |
-| **`E_full_retrieval`** (Full prod `searchHybrid`) | 0.569 | 0.740 | 0.833 | 0.833* | 0.618 | 0.700 `[0.628, 0.768]` | 0.705 | 0.724 | 0.862 | 7.67 |
+| `A0_bm25` (Pure Okapi BM25) | 0.561 | 0.797 | 0.862 | 0.915 | 0.610 | 0.738 `[0.676, 0.797]` | 0.732 | 0.748 | 0.911 | 0.06 |
+| `A1_lexical_nostruct` (Prod lex, no struct/PRF) | 0.630 | 0.801 | 0.870 | 0.931 | 0.667 | 0.775 `[0.714, 0.835]` | 0.776 | 0.777 | 0.919 | 9.22 |
+| `A1_lexical_prod` (Full prod zero-ML) | 0.606 | 0.789 | 0.902 | 0.959 | 0.659 | 0.764 `[0.703, 0.820]` | 0.763 | 0.783 | 0.927 | 14.12 |
+| `B_semantic_potion` (Potion bi-encoder only) | 0.333 | 0.528 | 0.634 | 0.797 | 0.358 | 0.495 `[0.423, 0.562]` | 0.504 | 0.503 | 0.675 | 0.09 |
+| `B2_semantic_maxsim` (Potion + MaxSim only) | 0.500 | 0.732 | 0.793 | 0.874 | 0.528 | 0.667 `[0.603, 0.729]` | 0.676 | 0.679 | 0.829 | 11.50 |
+| `C_hybrid_nostruct` (Hybrid, no struct) | 0.598 | 0.772 | 0.854 | 0.927 | 0.634 | 0.748 `[0.685, 0.807]` | 0.756 | 0.752 | 0.911 | 22.14 |
+| `D_hybrid_struct` (Hybrid + struct, bare vecs) | 0.614 | 0.776 | 0.894 | 0.967 | 0.667 | 0.771 `[0.708, 0.829]` | 0.776 | 0.779 | 0.935 | 24.15 |
+| `E_full_retrieval` (Full prod `searchHybrid`) | 0.626 | 0.780 | 0.878 | 0.967 | 0.683 | 0.779 `[0.716, 0.836]` | 0.781 | 0.779 | 0.919 | 25.70 |
 
-*\*Notice `R@5 == R@10` for `C`, `D`, and `E`: production `TinyLmClient.searchHybrid()` ignores caller `limit = 10` and hard-truncates outputs to `<= 5` pages.*
+*In the committed run every configuration returns up to 10 pages (see `ablation-per-question.jsonl`); the earlier `R@5 == R@10` truncation no longer appears.*
 
 ### Paired Significance Tests (Two-Sided Permutation + Paired Bootstrap 95% CI, `n = 123`)
 
 | Comparison | Metric | Δ Mean | 95% Bootstrap CI | p-value | W / L / T | Significant (95%)? |
 |---|---|---:|---|---:|---:|:---:|
-| `A0_bm25` → `A1_lexical_prod` | MRR | `-0.0163` | `[-0.0734, +0.0405]` | `0.5837` | `22 / 29 / 72` | No |
-| `A0_bm25` → `B_semantic_potion` | MRR | `-0.2410` | `[-0.3116, -0.1759]` | `0.0005` | `12 / 67 / 44` | **Yes (Regression)** |
-| **`B_semantic_potion` → `B2_semantic_maxsim`** | **MRR** | **`+0.1690`** | **`[+0.0992, +0.2424]`** | **`0.0005`** | **`58 / 16 / 49`** | **Yes (Massive Gain)** |
-| `B_semantic_potion` → `B2_semantic_maxsim` | R@5 | `+0.1626` | `[+0.0894, +0.2398]` | `0.0005` | `28 / 5 / 90` | **Yes (Massive Gain)** |
-| `A1_lexical_nostruct` → `A1_lexical_prod` | MRR | `-0.0411` | `[-0.0989, +0.0179]` | `0.1834` | `21 / 27 / 75` | No (directional drop) |
-| **`A1_lexical_prod` → `E_full_retrieval`** | **MRR** | **`-0.0214`** | **`[-0.0378, -0.0077]`** | **`0.0030`** | **`0 / 10 / 113`** | **Yes (Regression!)** |
-| `A0_bm25` → `E_full_retrieval` | MRR | `-0.0378` | `[-0.0952, +0.0232]` | `0.2124` | `18 / 31 / 74` | No |
-| `C_hybrid_nostruct` → `E_full_retrieval` | MRR | `-0.0259` | `[-0.0837, +0.0355]` | `0.3908` | `18 / 25 / 80` | No |
+| `A0_bm25` → `A1_lexical_prod` | MRR | `+0.0258` | `[-0.0270, +0.0794]` | `0.3658` | `27 / 21 / 75` | No |
+| `A0_bm25` → `B_semantic_potion` | MRR | `-0.2432` | `[-0.3134, -0.1775]` | `0.0005` | `12 / 68 / 43` | **Yes** |
+| `A0_bm25` → `E_full_retrieval` | MRR | `+0.0408` | `[-0.0143, +0.0987]` | `0.1729` | `30 / 20 / 73` | No |
+| `A1_lexical_nostruct` → `A1_lexical_prod` | MRR | `-0.0110` | `[-0.0664, +0.0451]` | `0.7036` | `20 / 22 / 81` | No |
+| `A1_lexical_prod` → `E_full_retrieval` | MRR | `+0.0150` | `[-0.0314, +0.0593]` | `0.5367` | `21 / 13 / 89` | No |
+| `B_semantic_potion` → `B2_semantic_maxsim` | MRR | `+0.1725` | `[+0.1018, +0.2462]` | `0.0005` | `59 / 16 / 48` | **Yes** |
+| `C_hybrid_nostruct` → `D_hybrid_struct` | MRR | `+0.0231` | `[-0.0172, +0.0648]` | `0.2784` | `20 / 14 / 89` | No |
+| `C_hybrid_nostruct` → `E_full_retrieval` | MRR | `+0.0306` | `[-0.0141, +0.0756]` | `0.1949` | `22 / 16 / 85` | No |
+| `D_hybrid_struct` → `E_full_retrieval` | MRR | `+0.0075` | `[-0.0084, +0.0239]` | `0.4743` | `4 / 5 / 114` | No |
 
 ### Three Headline Empirical Findings
 
@@ -71,7 +74,7 @@ All 8 configurations were evaluated on the identical 123 answerable questions (`
    - `vague_conversational`: **`B2 = 0.690`** vs `A0 = 0.593` (`+9.7pp`) vs `E = 0.433` (`+25.7pp`!)
    - `equation_formula`: **`B2 = 0.917`** vs `A0 = 0.681` (`+23.6pp`) vs `E = 0.514` (`+40.3pp`!)
    - `paraphrase_conceptual`: **`B2 = 0.579`** vs `A0 = 0.569` vs `E = 0.396` (`+18.3pp`!)
-2. **Production `TinyLmClient.searchHybrid()` (`E`) Currently Regresses vs `locatePagesLocally()` (`A1_lexical_prod`)**: Adding `searchHybrid()` on top of `A1_lexical_prod` caused **`0` wins and `10` losses (`ΔMRR = -0.0214`, `p = 0.0030`)**. Root cause (verified per-question): (a) 6/10 losses stem from hard `limit = 5` truncation ignoring caller `limit = 10`; (b) 4/10 losses stem from aggressive score/facet filtering pruning valid lexical pages (e.g., `q015` LoRA Table 1 p.4 dropped leaving only p.17; `q076` RFC Range p.119 dropped leaving only p.131); (c) `searchHybrid()` fails to let `B2_semantic_maxsim` promote missed conceptual pages when lexical heuristics already emitted noisy candidates.
+2. **Production `TinyLmClient.searchHybrid()` (`E`) vs `locatePagesLocally()` (`A1_lexical_prod`)**: in the committed run the difference is not significant (`ΔMRR = +0.015`, 95% CI `[-0.031, +0.059]`, p `0.537`, `21` wins / `13` losses; R@5 `-0.024`, p `0.242`). The earlier run's regression (`0 / 10`, p `0.003`, caused by `limit = 5` truncation) is not reproduced by the committed result files.
 3. **Uncontrolled Outline Bleed & Pass-2 PRF Hurt `A1_lexical_prod` vs `A1_lexical_nostruct`**: `A1_lexical_nostruct` (`0.763` MRR, `0.622` R@1) is the **highest-scoring production configuration overall**, beating pure `A0_bm25` by `+6.1pp` R@1 and `+2.5pp` MRR thanks to Agent-P's query intelligence, synonym bridges, typo repair, and phrase proximity. Controlled micro-ablation isolated why `A1_lexical_prod` drops to `0.722` MRR:
    - **`matrix_calculus` (`0.815 → 0.396`, `-41.9pp`)**: Passing `outline` alone causes outline title matching + `0.35` chapter-bleed boost to promote section-start pages (`p.5, p.14, p.21, p.25`) over the exact answer pages whenever queries share topic terms (`derivative`, `Jacobian`, `chain rule`).
    - **`rfc9110_http` (`0.740 → 0.511`, `-22.9pp`)**: Enabling Pass-2 PRF + passage rerank (`lightweight: false`) on a 194-page spec causes PRF to expand generic RFC vocabulary (`server`, `request`, `method`, `response`) from noisy top-2 seeds, drifting onto unrelated sections.

@@ -53,7 +53,7 @@ export interface PageChunk {
   text: string;
 }
 
-/** Compact Int8-quantized 384-dim neural embedding for a PDF passage (~384 bytes/chunk) */
+/** Int8 embedding (fixed scale 1/127 of an L2-normalised vector; 64 dims with potion-base-2M = 64 bytes) plus the passage text it was built from. */
 export interface PageVectorEntry {
   page: number;
   chunkIndex: number;
