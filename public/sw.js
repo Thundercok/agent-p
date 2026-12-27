@@ -1,6 +1,14 @@
 /* agent-p offline support: the app opens without a network once it has loaded here before.
    PDFs, highlights and notes already live in IndexedDB; this keeps the app's own files. */
-const CACHE = "agentp-app-v2";
+/* The build replaces these two lines (vite.config.ts): the cache name carries the build's hash, so
+   each deploy starts a fresh cache and the old one, with its old hashed files, is deleted. */
+const CACHE = "agentp-app-dev";
+const PRECACHE = [];
+
+/** Old caches of this app: everything but the current build's. */
+function staleCaches(keys, current) {
+  return keys.filter((k) => k.startsWith("agentp-app-") && k !== current);
+}
 
 /** "page": the app page (network first). "asset": a file that never changes (cache first). */
 function strategyFor(pathname, scopePath, isNavigate) {
@@ -55,10 +63,13 @@ if (typeof self !== "undefined" && self.addEventListener) {
               .clone()
               .text()
               .then((html) =>
-                cache.put(self.registration.scope, res).then(() =>
-                  // Each file on its own: one that fails must not drop the rest.
-                  Promise.all(assetUrlsIn(html, self.registration.scope).map((u) => cache.add(u).catch(() => undefined)))
-                )
+                cache.put(self.registration.scope, res).then(() => {
+                  // The files index.html names, plus what opening a saved PDF needs (pdf.js and its
+                  // worker), which the page only loads later. Each on its own: one failure drops nothing else.
+                  const urls = new Set(assetUrlsIn(html, self.registration.scope));
+                  for (const rel of PRECACHE) urls.add(new URL(rel, self.registration.scope).href);
+                  return Promise.all([...urls].map((u) => cache.add(u).catch(() => undefined)));
+                })
               );
           })
         )
@@ -71,7 +82,7 @@ if (typeof self !== "undefined" && self.addEventListener) {
     event.waitUntil(
       caches
         .keys()
-        .then((keys) => Promise.all(keys.filter((k) => k.startsWith("agentp-app-") && k !== CACHE).map((k) => caches.delete(k))))
+        .then((keys) => Promise.all(staleCaches(keys, CACHE).map((k) => caches.delete(k))))
         .then(() => self.clients.claim())
     );
   });

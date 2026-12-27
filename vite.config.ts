@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,12 +42,43 @@ function pdfjsAssets(): Plugin {
   };
 }
 
+/** Files the service worker fetches at install on top of what index.html names: opening a saved PDF offline needs them. */
+export const OFFLINE_PRECACHE = [/^assets\/pdf-[\w-]+\.js$/, /^assets\/pdf\.worker[\w.-]*\.m?js$/, /^assets\/(ExportModal|ShortcutsModal)-[\w-]+\.js$/];
+
+/**
+ * Stamps dist/sw.js with this build: a cache name from the hash of the built file names (they carry
+ * content hashes) and the list of files to pre-cache.
+ */
+function serviceWorkerBuild(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "sw-build-stamp",
+    apply: "build",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const swPath = path.join(outDir, "sw.js");
+      if (!fs.existsSync(swPath)) return;
+      const files = fs.readdirSync(path.join(outDir, "assets")).map((f) => `assets/${f}`).sort();
+      const html = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
+      const version = crypto.createHash("sha256").update(files.join("\n")).update(html).digest("hex").slice(0, 12);
+      const precache = files.filter((f) => OFFLINE_PRECACHE.some((re) => re.test(f)));
+      const sw = fs
+        .readFileSync(swPath, "utf8")
+        .replace('const CACHE = "agentp-app-dev";', `const CACHE = "agentp-app-${version}";`)
+        .replace("const PRECACHE = [];", `const PRECACHE = ${JSON.stringify(precache)};`);
+      fs.writeFileSync(swPath, sw);
+    },
+  };
+}
+
 // GitHub Pages serves a project site under /<repo>/; the Pages workflow sets BASE_PATH.
 const base = process.env.BASE_PATH || "/";
 
 export default defineConfig({
   base,
-  plugins: [react(), tailwindcss(), pdfjsAssets()],
+  plugins: [react(), tailwindcss(), pdfjsAssets(), serviceWorkerBuild()],
   server: {
     host: "0.0.0.0",
     port: 3000,

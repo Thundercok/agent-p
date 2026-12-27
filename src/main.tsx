@@ -9,6 +9,27 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   </React.StrictMode>
 );
 
+// After a deploy, an open tab may ask for a code chunk the new site no longer has: reload once
+// to pick up the new version instead of leaving a broken screen.
+window.addEventListener("vite:preloadError", (event) => {
+  const KEY = "agentp.reloadedForUpdate";
+  try {
+    if (sessionStorage.getItem(KEY)) return;
+    sessionStorage.setItem(KEY, "1");
+  } catch {
+    return;
+  }
+  event.preventDefault();
+  window.location.reload();
+});
+window.addEventListener("load", () => {
+  try {
+    sessionStorage.removeItem("agentp.reloadedForUpdate");
+  } catch {
+    // ignore
+  }
+});
+
 // Offline support on the published site: the app's own files are kept so it opens without a network.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
