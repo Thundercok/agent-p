@@ -172,6 +172,7 @@ import {
   stepDropdownIndex,
 } from "./lib/seamlessUx";
 import { getLang, t, tk, tn, useLang, setLang } from "./lib/i18n";
+import { SELECTION_MAX_CHARS } from "./lib/touchUi";
 
 const THEME_KEY = "pdf_reader_theme_v1";
 const NIGHT_PAPER_KEY = "pdf_reader_night_paper_v1";
@@ -1514,7 +1515,8 @@ export default function App() {
   const handleAddHighlight = useCallback(
     (page: number, rawText: string, color: HighlightColor) => {
       const current = activeMetaRef.current;
-      const clean = rawText.replace(/\s+/g, " ").trim().slice(0, 600);
+      // Same cap as the selection bar: a selection it accepts must be saved whole, not cut at 600.
+      const clean = rawText.replace(/\s+/g, " ").trim().slice(0, SELECTION_MAX_CHARS);
       if (!current || clean.length < 2) return;
       rememberHighlightColor(color);
       const prev = current.highlights || [];
