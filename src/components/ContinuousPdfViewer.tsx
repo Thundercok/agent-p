@@ -1,3 +1,4 @@
+import { releasePageBitmaps } from "../lib/canvasMemory";
 import React, {
   forwardRef,
   useCallback,
@@ -29,6 +30,7 @@ import {
   type CssRect,
 } from "../lib/snipTools";
 import { t, tk, useLang } from "../lib/i18n";
+
 
 export interface ContinuousPdfViewerHandle {
   scrollToPage: (page: number, smooth?: boolean) => void;
@@ -499,6 +501,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
       let renderTask: RenderTask | null = null;
       let textLayerInstance: TextLayer | null = null;
       let unregisterTextPage: (() => void) | null = null;
+      let scratchCanvas: HTMLCanvasElement | null = null;
       // React clears canvasRef before this effect's cleanup when the canvas unmounts, so keep it here.
       const canvasEl = canvasRef.current;
 
@@ -527,6 +530,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
           // so the previous crisp bitmap scales smoothly with zero white/black flash.
           const hasExistingFrame = canvas.width > 0 && canvas.height > 0;
           const drawCanvas = hasExistingFrame ? document.createElement("canvas") : canvas;
+          if (drawCanvas !== canvas) scratchCanvas = drawCanvas;
           drawCanvas.width = targetW;
           drawCanvas.height = targetH;
 
@@ -550,6 +554,7 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
             }
             drawCanvas.width = 0;
             drawCanvas.height = 0;
+            scratchCanvas = null;
           }
 
           // Native selectable PDF.js TextLayer
@@ -683,12 +688,10 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
             // ignore
           }
         }
-        // Release the bitmap only when leaving the viewport (or unmounting), not on zoom repaint
-        // so double-buffered zoom stays completely flicker-free.
-        if (canvasEl && !inView) {
-          canvasEl.width = 0;
-          canvasEl.height = 0;
-        }
+        // Free the bitmaps now (phones keep them until GC otherwise): the half-drawn zoom buffer
+        // always, and the page canvas once it has left the DOM. A zoom repaint keeps the page canvas
+        // so double-buffered zoom stays flicker-free.
+        releasePageBitmaps(canvasEl, scratchCanvas);
       };
     }, [inView, pdfProxy, pageNumber, zoom, rotation, renderAttempt, registerTextPage]);
 
