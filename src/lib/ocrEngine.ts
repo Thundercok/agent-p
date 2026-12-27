@@ -43,9 +43,13 @@ interface TesseractWorkerLike {
 export function isLikelyScannedPage(page: IndexedPage | undefined): boolean {
   if (!page || page.ocrExtracted) return false;
   const trimmed = page.text.replace(/\s+/g, " ").trim();
+  // Letters and digits of every script: a Chinese, Russian or Greek text layer is real text,
+  // not a scan (the old Latin-only class sent such pages to English OCR, which replaced them).
+  const letters = trimmed.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+  // A Han/Kana/Hangul character carries about a word, so it counts three times.
+  const wide = trimmed.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu)?.length ?? 0;
   // Pure page numbers or tiny artifacts (< 38 chars) indicate an image-only scan
-  const alphaOnly = trimmed.replace(/[^a-zA-Z\u00C0-\u024F\u1E00-\u1EFF0-9]+/g, "");
-  return trimmed.length < SCANNED_PAGE_TEXT_THRESHOLD || alphaOnly.length < 24;
+  return trimmed.length + wide * 2 < SCANNED_PAGE_TEXT_THRESHOLD || letters + wide * 2 < 24;
 }
 
 /**
