@@ -23,6 +23,38 @@ let nextReqId = 1;
 const pending = new Map<number, PendingRequest>();
 let syncedBookKey = "";
 
+// Each page object gets a stable id the first time the sync key sees it. Pages are replaced, not
+// edited in place, when their text changes (OCR, late extraction), so a new id means new text.
+const pageIds = new WeakMap<object, number>();
+let nextPageId = 1;
+
+function objectId(obj: object | null | undefined): string {
+  if (!obj) return "-";
+  let id = pageIds.get(obj);
+  if (id === undefined) {
+    id = nextPageId++;
+    pageIds.set(obj, id);
+  }
+  return String(id);
+}
+
+/**
+ * Identifies what the worker holds for the active book. It changes whenever any page is swapped
+ * for a new object (OCR text, a page extracted on demand) even if the page count stays the same,
+ * so the worker never searches text that the reader has since replaced.
+ */
+export function bookSyncKey(
+  docId: string,
+  pages: IndexedPage[],
+  outline: OutlineItem[],
+  totalPages: number,
+  pageLabels?: string[]
+): string {
+  const ids = new Array<string>(pages.length);
+  for (let i = 0; i < pages.length; i++) ids[i] = objectId(pages[i]);
+  return `${docId}:${totalPages}:${objectId(outline)}:${objectId(pageLabels)}:${pages.length}:${ids.join(",")}`;
+}
+
 function rejectAllPending(reason: unknown): void {
   for (const [, req] of pending) req.reject(reason);
   pending.clear();
@@ -155,7 +187,7 @@ export async function syncBookToWorker(
   pageLabels?: string[],
   warm = true
 ): Promise<number> {
-  const key = `${docId}:${pages.length}:${outline.length}:${totalPages}`;
+  const key = bookSyncKey(docId, pages, outline, totalPages, pageLabels);
   if (key === syncedBookKey && getWorker()) return 0;
   if (getWorker()) {
     try {
