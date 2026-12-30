@@ -62,7 +62,7 @@ import {
   type UiFontScale,
 } from "./lib/uiScale";
 import { stepZoom } from "./lib/zoom";
-import { planLocalReopen } from "./lib/openFlow";
+import { persistOpenedPdf, planLocalReopen } from "./lib/openFlow";
 import { SinglePasswordPrompt } from "./lib/pdfPassword";
 import { shouldRetryPendingSearch, type PendingSearchReason } from "./lib/searchRetry";
 import { isFileDrag, leftDropArea } from "./lib/dragFiles";
@@ -859,21 +859,23 @@ export default function App({ initialAction = null }: AppProps = {}) {
           openedAt: Date.now(),
         };
 
-        if (persistNew) {
-          // Reading must not depend on browser storage: a PDF bigger than the free quota
-          // (or private browsing) still opens, it just isn't remembered for next time.
-          try {
-            const room = await pdfFitsInStorage(bytes.byteLength);
-            if (!room.fits) {
-              throw Object.assign(new Error("PDF larger than free storage"), {
-                name: "QuotaExceededError",
-                freeBytes: room.freeBytes,
-              });
-            }
-            await saveStoredPdf(normalizedMeta, bytes);
+        // Show the document first; remembering it for next time runs behind the reader. Closing
+        // the tab before it finishes loses only what closing during the old "Saving…" wait lost.
+        const persisted = persistOpenedPdf(normalizedMeta, bytes, persistNew, {
+          fitsInStorage: pdfFitsInStorage,
+          savePdf: saveStoredPdf,
+          updateMeta: updateStoredMeta,
+        }).then((outcome) => {
+          // Recent was listed while the write was still running; list it again with this PDF on top.
+          if (outcome.kind === "saved" || outcome.kind === "updated") refreshRecentList();
+          if (outcome.kind === "saved") {
+            // Highlights or a page turn made while the file was being written found no stored
+            // file to attach to; write the newest state now that it exists.
+            const latest = activeMetaRef.current;
+            if (latest && latest.id === normalizedMeta.id && latest !== normalizedMeta) void persistMeta(latest);
             // Ask once that the browser keep saved PDFs, highlights and notes when space runs low.
-            void requestPersistentStorage(navigator.storage).then((outcome) => {
-              if (outcome !== "denied") return;
+            void requestPersistentStorage(navigator.storage).then((answer) => {
+              if (answer !== "denied") return;
               try {
                 if (localStorage.getItem(PERSIST_WARNED_KEY)) return;
                 localStorage.setItem(PERSIST_WARNED_KEY, "1");
@@ -885,9 +887,9 @@ export default function App({ initialAction = null }: AppProps = {}) {
                 { durationMs: 8000 }
               );
             });
-          } catch (err) {
-            const problem = storageProblemOf(err);
-            const freeBytes = (err as { freeBytes?: number | null }).freeBytes;
+          } else if (outcome.kind === "saveFailed" && activeDocIdRef.current === normalizedMeta.id) {
+            const problem = storageProblemOf(outcome.error);
+            const freeBytes = outcome.freeBytes;
             const mb = (n: number) => `${Math.max(0.1, n / (1024 * 1024)).toFixed(n >= 10 * 1024 * 1024 ? 0 : 1)} MB`;
             showToast(
               problem === "quota" && typeof freeBytes === "number"
@@ -901,15 +903,13 @@ export default function App({ initialAction = null }: AppProps = {}) {
               { durationMs: 8000 }
             );
           }
-        } else {
-          await updateStoredMeta(normalizedMeta);
-        }
+          return outcome;
+        });
+        // Index, search and vector caches attach to the stored file, so they wait for it.
+        const afterStored = (write: () => unknown) => {
+          void persisted.then(write);
+        };
 
-        if (openGen !== openGenRef.current) {
-          // Cancelled, or another PDF was opened, while this one was being saved: keep what is on screen.
-          proxy.destroy().catch(() => undefined);
-          return;
-        }
         // Nothing from the previous document may survive: pending search, summary, outline.
         waitingForIndexRef.current = null;
         genSeqRef.current++;
@@ -1056,7 +1056,7 @@ export default function App({ initialAction = null }: AppProps = {}) {
           controller.signal,
           (partialPages) => {
             if (!controller.signal.aborted) {
-              saveStoredPageIndex(normalizedMeta.id, partialPages);
+              afterStored(() => saveStoredPageIndex(normalizedMeta.id, partialPages));
             }
           },
           normalizedMeta.lastPage,
@@ -1065,13 +1065,16 @@ export default function App({ initialAction = null }: AppProps = {}) {
           if (controller.signal.aborted || finalPages.length !== proxy.numPages) return;
           indexedPagesRef.current = finalPages;
           setIndexedPages([...finalPages]);
-          saveStoredPageIndex(normalizedMeta.id, finalPages);
+          afterStored(() => saveStoredPageIndex(normalizedMeta.id, finalPages));
           void buildSearchIndexInWorker(
             normalizedMeta.id,
             normalizedMeta.fileName,
             finalPages
           )
-            .then((idx) => saveStoredSearchIndex(idx))
+            .then(async (idx) => {
+              await persisted;
+              return saveStoredSearchIndex(idx);
+            })
             .catch(() => false);
           void outlinePromise.then((toc) => {
             if (!controller.signal.aborted) {
@@ -1132,13 +1135,13 @@ export default function App({ initialAction = null }: AppProps = {}) {
               {
                 priorityPage: normalizedMeta.lastPage,
                 onCheckpoint: (vecs) => {
-                  saveStoredVectors(normalizedMeta.id, vecs);
+                  afterStored(() => saveStoredVectors(normalizedMeta.id, vecs));
                 },
               }
             );
             if (!controller.signal.aborted && finalVectors.length > 0) {
               vectorsRef.current = finalVectors;
-              saveStoredVectors(normalizedMeta.id, finalVectors);
+              afterStored(() => saveStoredVectors(normalizedMeta.id, finalVectors));
               setLmState((prev) => ({
                 ...prev,
                 phase: "ready",
@@ -1216,7 +1219,7 @@ export default function App({ initialAction = null }: AppProps = {}) {
                     nextPages[ocrPage.page - 1] = ocrPage;
                     indexedPagesRef.current = nextPages;
                     setIndexedPages(nextPages);
-                    saveStoredPageIndex(normalizedMeta.id, nextPages);
+                    afterStored(() => saveStoredPageIndex(normalizedMeta.id, nextPages));
                   },
                 })
                 .then((recoveredCount) => {
@@ -1252,7 +1255,7 @@ export default function App({ initialAction = null }: AppProps = {}) {
         setDownloadProgress(null);
       }
     },
-    [refreshRecentList, showToast]
+    [persistMeta, refreshRecentList, showToast]
   );
 
   // Auto-reopen the last PDF right at the exact page the user left off
