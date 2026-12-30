@@ -5,7 +5,12 @@ import assert from "node:assert/strict";
 const items = (lines: string[]) =>
   lines.map((str, i) => ({ str, hasEOL: true, transform: [10, 0, 0, 10, 50, 800 - i * 14], width: str.length * 5 }));
 const fakePdf = (lines: string[]) =>
-  ({ getPage: async () => ({ getTextContent: async () => ({ items: items(lines) }) }) }) as any;
+  ({
+    getPage: async () => ({
+      getViewport: () => ({ width: 612, height: 792 }),
+      getTextContent: async () => ({ items: items(lines) }),
+    }),
+  }) as any;
 
 test("Vietnamese table and figure captions (Bảng, Hình) are detected like English ones", async () => {
   const { extractIndexedPage } = await import("../src/lib/pdfEngine.ts");
