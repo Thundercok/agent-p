@@ -15,8 +15,12 @@ import type { AppInitialAction } from "./App";
 import { deleteStoredPdf, listStoredPdfsChecked } from "./lib/pdfStorage";
 import { UNIFIED_FILE_ACCEPT } from "./lib/unifiedFileFilter";
 import { getLang, setLang, t, useLang } from "./lib/i18n";
+import { ReaderShellFallback } from "./components/ReaderShellFallback";
 
-const ReaderApp = lazy(() => import("./App"));
+// One import shared by lazy() and the sample button, so a sample's download and the reader's
+// code load at the same time instead of one after the other.
+const loadReaderApp = () => import("./App");
+const ReaderApp = lazy(loadReaderApp);
 const LibrarySearchModal = lazy(() =>
   import("./components/LibrarySearchModal").then((m) => ({ default: m.LibrarySearchModal }))
 );
@@ -142,6 +146,7 @@ export default function StartShell() {
   const openSample = useCallback(async (sample: ReadySamplePdf) => {
     setSampleError(null);
     setLoadingSampleId(sample.id);
+    void loadReaderApp().catch(() => undefined);
     try {
       const res = await fetch(sample.url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -166,15 +171,14 @@ export default function StartShell() {
   );
 
   if (readerActive) {
+    const openingName =
+      initialAction?.kind === "files"
+        ? initialAction.files[0]?.name
+        : initialAction?.kind === "recent"
+        ? recentFiles.find((f) => f.id === initialAction.id)?.fileName
+        : undefined;
     return (
-      <Suspense
-        fallback={
-          <div className="flex min-h-screen items-center justify-center bg-[#f4f4f4] text-sm text-[#52525b] dark:bg-[#111111] dark:text-[#a1a1aa]">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            {t("Loading reader…")}
-          </div>
-        }
-      >
+      <Suspense fallback={<ReaderShellFallback fileName={openingName} />}>
         <ReaderApp initialAction={initialAction} />
       </Suspense>
     );
