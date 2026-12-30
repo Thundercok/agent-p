@@ -869,6 +869,7 @@ export const SplitReferencePane: React.FC<SplitReferencePaneProps> = ({
                         void readSnipFormula(snip);
                       }}
                       onCancel={cancelFormula}
+                      onEditLatex={(nextLatex) => onSaveSnipLatex(snip.id, nextLatex)}
                     />
                   </article>
                 );

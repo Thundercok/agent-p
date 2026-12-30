@@ -3,11 +3,9 @@ import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { IndexedPage, OutlineItem } from "../types";
 import { pdfDocumentParams } from "./pdfAssets";
 import { indexPagesProgressively } from "./pageIndexer";
-import { joinPageLines } from "./pageText";
 import { openWithPassword, type AskPdfPassword, type PasswordTask } from "./pdfPassword";
-import { foldText } from "./documentCorpus";
-import { extractTablesFromSpans } from "./tableExtractor";
-import { computePageSignals, buildIndexedPageFromRawText } from "./pageSignals";
+import { buildIndexedPageFromRawText } from "./pageSignals";
+import { extractPageInWorker } from "./textIndexClient";
 import {
   reconstructLinesWithColumnOrder,
   type RawTextItem,
@@ -125,10 +123,6 @@ export async function extractPdfPageLabels(pdf: PDFDocumentProxy): Promise<strin
 
 // Line reconstruction & two-column reading order de-interleaving live in ./pdfColumnLayout.ts
 
-function normalizeAscii(s: string): string {
-  return foldText(s);
-}
-
 /** Lines and rotated text of one page, for the full-text export; the search index does not use it. */
 export async function readPageForExport(
   pdf: PDFDocumentProxy,
@@ -145,68 +139,9 @@ export async function extractIndexedPage(
   pageNumber: number
 ): Promise<IndexedPage> {
   const page = await pdf.getPage(pageNumber);
+  const viewport = page.getViewport({ scale: 1 });
   const content = await page.getTextContent();
-  const items = content.items as RawTextItem[];
-
-  const { lines, rawSpans, fontSizes } = reconstructLinesWithColumnOrder(items);
-
-  // Median body font size for accurate heading detection
-  let medianFont = 10;
-  if (fontSizes.length > 0) {
-    const sorted = [...fontSizes].sort((a, b) => a - b);
-    medianFont = sorted[Math.floor(sorted.length / 2)] || 10;
-  }
-
-  const headings: string[] = [];
-  const captions: string[] = [];
-
-  // "3 Results", "2.1 Setup", "Chapter 4", "Part II": the word after a number, and the label after
-  // a keyword, must be capitalised; "2 the result was…" and "Part of the data…" are body text.
-  const numberedHeadingRe = /^\d+(?:\.\d+){0,3}\.?\s+\p{Lu}/u;
-  const keywordHeadingRe =
-    /^(?:chapter|chuong|part|section|appendix|phan|muc)\s+(?:\d+(?:\.\d+)*|[A-Z]|[IVXLC]+)\.?(?:\s|:|$)/;
-  const looksLikeNumberedHeading = (t: string) =>
-    numberedHeadingRe.test(t) ||
-    keywordHeadingRe.test(
-      normalizeAscii(t.split(/\s+/)[0] || "") + t.slice((t.split(/\s+/)[0] || "").length)
-    );
-  const standaloneHeadingRe =
-    /^(?:abstract|introduction|background|related work|methodology|methods?|architecture|experiments?|results?|evaluation|discussion|limitations?|future work|conclusions?|acknowledg?ments?|references|bibliography|appendix|summary|ket luan|tong ket|mo dau|gioi thieu|phuong phap|ket qua|tai lieu tham khao|phu luc)\b/i;
-  const captionRe = /^(?:table|tab\.|figure|fig\.|algorithm|listing|bang|hinh)\s*\d+[\.:—–\-\s]/i;
-
-  for (const line of lines) {
-    const t = line.text;
-    if (captionRe.test(normalizeAscii(t)) && t.length <= 260) {
-      captions.push(t);
-    }
-
-    const isShort = t.length >= 3 && t.length <= 120;
-    const isLargerFont = line.fontSize >= medianFont * 1.14;
-    const looksNumbered = looksLikeNumberedHeading(t) && t.length <= 105;
-    const looksStandalone = standaloneHeadingRe.test(normalizeAscii(t)) && t.length <= 65;
-
-    if (isShort && (isLargerFont || looksNumbered || looksStandalone)) {
-      if (!/^\d+$/.test(t)) {
-        headings.push(t);
-      }
-    }
-  }
-
-  const text = joinPageLines(lines.map((l) => l.text));
-  const tables = extractTablesFromSpans(rawSpans, pageNumber);
-  const signals = computePageSignals(headings, captions, text);
-  if (tables.length > signals.tableCount) {
-    signals.tableCount = tables.length;
-  }
-
-  return {
-    page: pageNumber,
-    text,
-    headings: headings.slice(0, 14),
-    captions: captions.slice(0, 10),
-    signals,
-    ...(tables.length > 0 ? { tables } : {}),
-  };
+  return extractPageInWorker(pageNumber, content.items as RawTextItem[], viewport.height, viewport.width);
 }
 
 

@@ -440,22 +440,23 @@ export const ReaderLens: React.FC<ReaderLensProps> = ({
   const [followUp, setFollowUp] = useState("");
   const [copied, setCopied] = useState(false);
   const [savedNote, setSavedNote] = useState(false);
-  const [minimized, setMinimized] = useState(false);
+  const [minimized, setMinimized] = useState(true);
   const [viewDepth, setViewDepth] = useState<"summary" | "deep">("summary");
   const [activeClusterId, setActiveClusterId] = useState<string | null>(null);
   const [briefTab, setBriefTab] = useState<"takeaways" | "prereqs" | "quiz">("takeaways");
   const [revealedQuiz, setRevealedQuiz] = useState<Record<number, boolean>>({});
   const prevToggleSeqRef = useRef(toggleMinimizeSeq);
 
-  // Auto-expand whenever a new prompt or mode triggers
+  // Keep search hits slim and collapsed by default; expand automatically only when actively streaming or prompting for consent.
   useEffect(() => {
-    setMinimized(false);
+    const shouldExpand = Boolean(isStreaming || modelAsk);
+    setMinimized(!shouldExpand);
     setSavedNote(false);
     setBriefTab("takeaways");
     setRevealedQuiz({});
     setActiveClusterId(null);
     setViewDepth("summary");
-  }, [promptLabel, mode, visible, targetPage, microBrief]);
+  }, [promptLabel, mode, visible, targetPage, microBrief, isStreaming, modelAsk]);
 
   // Toggle minimize/expand when triggered via keyboard shortcut (M)
   useEffect(() => {

@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getLang, later, setLang, t, uiText } from "../src/lib/i18n";
+import { ensureLangLoaded, getLang, later, setLang, t, uiText } from "../src/lib/i18n";
 
-test("a stored message follows an English to Vietnamese switch", () => {
+test("a stored message follows an English to Vietnamese switch", async () => {
+  await ensureLangLoaded("vi");
   const start = getLang();
   try {
     setLang("en");
@@ -21,7 +22,8 @@ test("plain strings and nothing still work", () => {
   assert.equal(uiText(null), "");
 });
 
-test("study cards are labelled in the reader's language", () => {
+test("study cards are labelled in the reader's language", async () => {
+  await ensureLangLoaded("vi");
   const start = getLang();
   try {
     setLang("vi");

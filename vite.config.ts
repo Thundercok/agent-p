@@ -48,10 +48,11 @@ function pdfjsAssets(): Plugin {
  * every chunk and stylesheet they import), plus the pdf.js worker.
  */
 export const OFFLINE_ENTRY_MODULES = [
-  /\/src\/components\/(ContinuousPdfViewer|ReaderLens|SplitReferencePane|ExportModal|ShortcutsModal)\.tsx$/,
+  /\/src\/App\.tsx$/,
+  /\/src\/components\/(ContinuousPdfViewer|ReaderLens|SplitReferencePane|ContentsSidebar|ReadingStudioMenu|ExportModal|ShortcutsModal|LibrarySearchModal|StorageDiagnostics)\.tsx$/,
   /\/pdfjs-dist\/(legacy\/)?build\/pdf\.mjs$/,
 ];
-export const OFFLINE_ASSETS = [/^assets\/pdf\.worker[\w.-]*\.m?js$/];
+export const OFFLINE_ASSETS = [/^assets\/pdf\.worker[\w.-]*\.m?js$/, /^assets\/textIndexWorker[\w.-]*\.m?js$/];
 
 type BundleChunk = {
   type: "chunk";
@@ -129,6 +130,33 @@ export default defineConfig({
     port: 3000,
     allowedHosts: process.env.HOST ? true : undefined,
     hmr: false,
+  },
+  esbuild: {
+    drop: ["debugger"],
+    legalComments: "none",
+  },
+  build: {
+    target: "es2022",
+    minify: "esbuild",
+    rollupOptions: {
+      treeshake: {
+        moduleSideEffects: "no-external",
+        propertyReadSideEffects: false,
+        tryCatchDeoptimization: false,
+      },
+      output: {
+        manualChunks(id) {
+          if (
+            id.includes("node_modules/react/") ||
+            id.includes("node_modules/react-dom/") ||
+            id.includes("node_modules/scheduler/")
+          ) {
+            return "react-vendor";
+          }
+          return undefined;
+        },
+      },
+    },
   },
   worker: {
     format: "es",

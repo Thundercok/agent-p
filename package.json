@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build",
+    "build": "NODE_ENV=production vite build",
     "start": "node server.ts --production",
     "lint": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
-    "build:pages": "BASE_PATH=/agent-p/ VITE_PDF_PROXY=off vite build",
+    "build:pages": "NODE_ENV=production BASE_PATH=/agent-p/ VITE_PDF_PROXY=off vite build",
     "benchmark:validate": "node --import tsx --import ./benchmarks/adapters/node-register.mjs benchmarks/runners/validate-dataset.ts",
     "benchmark:retrieval": "node --import tsx --import ./benchmarks/adapters/node-register.mjs benchmarks/runners/run-ablation.ts",
     "benchmark:ablation": "node --import tsx --import ./benchmarks/adapters/node-register.mjs benchmarks/runners/run-ablation.ts",

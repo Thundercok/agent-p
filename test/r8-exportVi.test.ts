@@ -18,7 +18,9 @@ const meta = {
 } as unknown as StoredPdfMeta;
 const opts = { includePinned: true, includeHighlights: true, includeNotes: true, includePageExcerpts: false };
 
-test("a reader using the Vietnamese interface gets a Vietnamese study summary", () => {
+test("a reader using the Vietnamese interface gets a Vietnamese study summary", async () => {
+  const { ensureLangLoaded } = await import("../src/lib/i18n");
+  await ensureLangLoaded("vi");
   const start = getLang();
   setLang("vi");
   try {

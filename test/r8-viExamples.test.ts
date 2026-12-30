@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { locatePagesLocally } from "../src/lib/localPageLocator";
-import { t } from "../src/lib/i18n";
+import { registerViDict, t } from "../src/lib/i18n";
 import { VI } from "../src/lib/i18n.vi";
 import { filler, page, signals } from "./helpers";
 
@@ -19,6 +19,7 @@ function book() {
 }
 
 test("the Vietnamese 'where entropy is defined' example finds the definition page", () => {
+  registerViDict(VI);
   const pages = book();
   const q = t("where entropy is defined", undefined, "vi");
   assert.notEqual(q, "where entropy is defined");

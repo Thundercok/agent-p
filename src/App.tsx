@@ -9,6 +9,7 @@ import {
   Compass,
   Download,
   FileText,
+  Image as ImageIcon,
   Keyboard,
   Link2,
   Loader2,
@@ -44,10 +45,7 @@ import {
 } from "./lib/pdfEngine";
 import { isPageExtracted } from "./lib/pageIndexer";
 import { definitionQuery, lensQuestion } from "./lib/searchQueries";
-import {
-  isPageJumpQuery,
-  locatePagesLocally,
-} from "./lib/localPageLocator";
+import { isPageJumpQuery } from "./lib/localPageLocator";
 import {
   buildDocumentZoneGraph,
   classifyQueryZoneIntent,
@@ -123,15 +121,22 @@ import {
   listStoredPdfsChecked,
   loadStoredPdf,
   loadStoredPdfOrNull,
+  loadStoredSearchIndex,
   pdfFitsInStorage,
   storageProblemMessage,
   storageProblemOf,
   loadStoredVectors,
   saveStoredPageIndex,
   saveStoredPdf,
+  saveStoredSearchIndex,
   saveStoredVectors,
   updateStoredMeta,
 } from "./lib/pdfStorage";
+import {
+  buildSearchIndexInWorker,
+  locatePagesInWorker,
+  syncBookToWorker,
+} from "./lib/textIndexClient";
 import { MemoryPressureMonitor } from "./lib/memoryMonitor";
 import {
   MAX_LINK_PDF_BYTES,
@@ -141,14 +146,14 @@ import {
   readPdfBody,
 } from "./lib/remotePdf";
 import type { ContinuousPdfViewerHandle } from "./components/ContinuousPdfViewer";
-import {
-  ContentsSidebar,
-  type HighlightNoteRequest,
-  type NoteDraftRequest,
-} from "./components/ContentsSidebar";
-
+import type { HighlightNoteRequest, NoteDraftRequest } from "./components/ContentsSidebar";
 import { HeaderMoreMenu } from "./components/HeaderMoreMenu";
-import { ReadingStudioMenu } from "./components/ReadingStudioMenu";
+const ContentsSidebar = lazy(() =>
+  import("./components/ContentsSidebar").then((m) => ({ default: m.ContentsSidebar }))
+);
+const ReadingStudioMenu = lazy(() =>
+  import("./components/ReadingStudioMenu").then((m) => ({ default: m.ReadingStudioMenu }))
+);
 import type { SplitPaneTab } from "./components/SplitReferencePane";
 import { ModuleLoadStrip } from "./components/ModuleLoadStrip";
 import { DEFAULT_SPLIT_RATIO, MAX_SNIPS_PER_DOC, defaultSnipLabel } from "./lib/snipTools";
@@ -158,6 +163,24 @@ import { pushToast, removeToast, ToastTimers } from "./lib/toastQueue";
 import { exactFind, exactFindLabel, quotedPhrase } from "./lib/exactFind";
 import { initialAutoFit } from "./lib/viewerLayout";
 import { ReadingScrubber } from "./components/ReadingScrubber";
+import {
+  UNIFIED_FILE_ACCEPT,
+  UNIFIED_IMAGE_ACCEPT,
+  UNIFIED_TEXT_ACCEPT,
+  isMarkdownFile,
+  partitionFiles,
+} from "./lib/unifiedFileFilter";
+
+const UnifiedImageViewer = lazy(() =>
+  import("./components/UnifiedImageViewer").then((m) => ({ default: m.UnifiedImageViewer }))
+);
+const UnifiedTextViewer = lazy(() =>
+  import("./components/UnifiedTextViewer").then((m) => ({ default: m.UnifiedTextViewer }))
+);
+
+type UnifiedSession =
+  | { kind: "images"; files: File[]; seq: number }
+  | { kind: "text"; fileName: string; text: string; isMarkdown: boolean; seq: number };
 import { buildExtractiveAnswer } from "./lib/extractiveAnswer";
 
 // The reader's own views load with the first PDF, not with the start screen.
@@ -180,6 +203,12 @@ const ExportModal = lazy(() =>
 );
 const ShortcutsModal = lazy(() =>
   import("./components/ShortcutsModal").then((m) => ({ default: m.ShortcutsModal }))
+);
+const LibrarySearchModal = lazy(() =>
+  import("./components/LibrarySearchModal").then((m) => ({ default: m.LibrarySearchModal }))
+);
+const StorageDiagnostics = lazy(() =>
+  import("./components/StorageDiagnostics").then((m) => ({ default: m.StorageDiagnostics }))
 );
 import {
   buildSmartSuggestions,
@@ -225,7 +254,16 @@ interface ToastState {
   onUndo?: () => void;
 }
 
-export default function App() {
+export type AppInitialAction =
+  | { kind: "files"; files: File[] }
+  | { kind: "recent"; id: string; page?: number; query?: string }
+  | { kind: "librarySearch" };
+
+export interface AppProps {
+  initialAction?: AppInitialAction | null;
+}
+
+export default function App({ initialAction = null }: AppProps = {}) {
   const lang = useLang();
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     let stored: string | null = null;
@@ -279,6 +317,9 @@ export default function App() {
     fileName: string;
   } | null>(null);
   const [pdfError, setPdfError] = useState<UiText | null>(null);
+  const [unifiedSession, setUnifiedSession] = useState<UnifiedSession | null>(null);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const textInputRef = useRef<HTMLInputElement | null>(null);
 
   // Reading state
   const [currentPage, setCurrentPage] = useState(1);
@@ -320,7 +361,11 @@ export default function App() {
   const [splitPage, setSplitPage] = useState(1);
   const [splitRatio, setSplitRatio] = useState(DEFAULT_SPLIT_RATIO);
   const [snipMode, setSnipMode] = useState(false);
+  const [showLayoutBoxes, setShowLayoutBoxes] = useState(false);
   const [lensToggleSeq, setLensToggleSeq] = useState(0);
+  const [librarySearchOpen, setLibrarySearchOpen] = useState(false);
+  const [storageOpen, setStorageOpen] = useState(false);
+  const initialActionHandledRef = useRef(false);
   const [confirmStartDeleteId, setConfirmStartDeleteId] = useState<string | null>(null);
   const [lastHighlightColor, setLastHighlightColor] = useState<HighlightColor>(() => {
     try {
@@ -1021,6 +1066,25 @@ export default function App() {
           indexedPagesRef.current = finalPages;
           setIndexedPages([...finalPages]);
           saveStoredPageIndex(normalizedMeta.id, finalPages);
+          void buildSearchIndexInWorker(
+            normalizedMeta.id,
+            normalizedMeta.fileName,
+            finalPages
+          )
+            .then((idx) => saveStoredSearchIndex(idx))
+            .catch(() => false);
+          void outlinePromise.then((toc) => {
+            if (!controller.signal.aborted) {
+              void syncBookToWorker(
+                normalizedMeta.id,
+                finalPages,
+                toc,
+                proxy.numPages,
+                pageLabelsRef.current,
+                true
+              );
+            }
+          });
 
           // Page vectors for search by meaning: only with the reader's yes to the 2.2 MB model.
           const lm = tinyLmRef.current;
@@ -1390,9 +1454,10 @@ export default function App() {
   const handleOpenLocalFile = useCallback(
     async (file: File) => {
       if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
-        setPdfError(later(() => t("Please choose a valid .pdf file.")));
+        setPdfError(later(() => t("Please choose a valid .pdf, image, .txt, or .md file.")));
         return;
       }
+      setUnifiedSession(null);
       userOpenedRef.current = true;
       stopRunningDownload();
       setOpeningInfo({ name: file.name, bytes: file.size });
@@ -1436,8 +1501,44 @@ export default function App() {
     [recentFiles, mountPdf, stopRunningDownload]
   );
 
+  const handleOpenUnifiedFiles = useCallback(
+    async (files: FileList | File[]) => {
+      const { pdfs, images, texts } = partitionFiles(files);
+      if (pdfs.length > 0) {
+        setUnifiedSession(null);
+        await handleOpenLocalFile(pdfs[0]);
+        return;
+      }
+      if (images.length > 0) {
+        setPdfError(null);
+        setUnifiedSession({ kind: "images", files: images, seq: Date.now() });
+        return;
+      }
+      if (texts.length > 0) {
+        const file = texts[0];
+        try {
+          const text = await file.text();
+          setPdfError(null);
+          setUnifiedSession({
+            kind: "text",
+            fileName: file.name,
+            text,
+            isMarkdown: isMarkdownFile(file),
+            seq: Date.now(),
+          });
+        } catch (err) {
+          setPdfError(later(() => friendlyOpenError(err)));
+        }
+        return;
+      }
+      setPdfError(later(() => t("Please choose a valid .pdf, image, .txt, or .md file.")));
+    },
+    [handleOpenLocalFile]
+  );
+
   const handleOpenRecent = useCallback(
     async (id: string) => {
+      setUnifiedSession(null);
       userOpenedRef.current = true;
       stopRunningDownload();
       const listed = recentFiles.find((f) => f.id === id);
@@ -1460,9 +1561,40 @@ export default function App() {
         return;
       }
       await mountPdf(stored.meta, stored.bytes, stored.indexedPages, stored.vectors, false);
+      // Warm or lazily upgrade persisted search index (v1 -> v2) for instant reopen & phrase/table search
+      void loadStoredSearchIndex(stored.meta.id).then((existing) => {
+        if ((!existing || existing.schemaVersion < 2) && stored.indexedPages && stored.indexedPages.length > 0) {
+          void buildSearchIndexInWorker(
+            stored.meta.id,
+            stored.meta.fileName,
+            stored.indexedPages
+          )
+            .then((idx) => saveStoredSearchIndex(idx))
+            .catch(() => false);
+        }
+      });
     },
     [mountPdf, showToast, refreshRecentList, recentFiles, stopRunningDownload]
   );
+
+  useEffect(() => {
+    if (!initialAction || initialActionHandledRef.current) return;
+    initialActionHandledRef.current = true;
+    if (initialAction.kind === "files") {
+      void handleOpenUnifiedFiles(initialAction.files);
+    } else if (initialAction.kind === "librarySearch") {
+      setLibrarySearchOpen(true);
+    } else if (initialAction.kind === "recent") {
+      void handleOpenRecent(initialAction.id).then(() => {
+        if (initialAction.page && initialAction.page > 0) {
+          setCurrentPage(initialAction.page);
+        }
+        if (initialAction.query) {
+          setQuery(initialAction.query);
+        }
+      });
+    }
+  }, [initialAction, handleOpenRecent, handleOpenUnifiedFiles]);
 
   const handleOpenRemoteUrl = async (rawUrl: string, customFileName?: string) => {
     const trimmed = normalizeLinkInput(rawUrl);
@@ -2679,12 +2811,28 @@ export default function App() {
       if (isTypingTarget(target) || shortcutsOpen || exportOpen || passwordAsk) return;
       const items = e.clipboardData?.files;
       if (items && items.length > 0) {
-        const pdfFile = Array.from(items).find(
-          (f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")
-        );
-        if (pdfFile) {
+        const { pdfs, images, texts } = partitionFiles(items);
+        if (pdfs.length > 0) {
           e.preventDefault();
-          void handleOpenLocalFile(pdfFile);
+          void handleOpenLocalFile(pdfs[0]);
+          return;
+        }
+        if (images.length > 0) {
+          e.preventDefault();
+          setUnifiedSession({ kind: "images", files: images, seq: Date.now() });
+          return;
+        }
+        if (texts.length > 0) {
+          e.preventDefault();
+          void texts[0].text().then((content) => {
+            setUnifiedSession({
+              kind: "text",
+              fileName: texts[0].name,
+              text: content,
+              isMarkdown: isMarkdownFile(texts[0]),
+              seq: Date.now(),
+            });
+          });
           return;
         }
       }
@@ -2972,31 +3120,35 @@ export default function App() {
     if (indexDone && pdfProxy && partialSearchRef.current && lensOpen) {
       const prev = partialSearchRef.current;
       partialSearchRef.current = null;
-      const rechecked = locatePagesLocally(
+      const docId = activeMetaRef.current?.id || "active";
+      const totalP = pdfProxy.numPages;
+      void locatePagesInWorker(
+        docId,
         prev.query,
         indexedPagesRef.current,
         outlineRef.current,
-        pdfProxy.numPages,
+        totalP,
         pageLabelsRef.current
-      );
-      if (
-        rechecked.length > 0 &&
-        rechecked[0].page !== prev.topPage &&
-        (rechecked[0].role === "answer" || rechecked[0].score > prev.topScore * 1.18)
-      ) {
-        const best = rechecked[0];
-        const printed = pageLabelsRef.current[best.page - 1];
-        const label =
-          printed && printed !== String(best.page)
-            ? `${printed} (${t("p. {n}", { n: best.page })})`
-            : t("p. {n}", { n: best.page });
-        setBetterMatch({
-          page: best.page,
-          label,
-          reason: best.reason,
-          matches: rechecked,
-        });
-      }
+      ).then((rechecked) => {
+        if (
+          rechecked.length > 0 &&
+          rechecked[0].page !== prev.topPage &&
+          (rechecked[0].role === "answer" || rechecked[0].score > prev.topScore * 1.18)
+        ) {
+          const best = rechecked[0];
+          const printed = pageLabelsRef.current[best.page - 1];
+          const label =
+            printed && printed !== String(best.page)
+              ? `${printed} (${t("p. {n}", { n: best.page })})`
+              : t("p. {n}", { n: best.page });
+          setBetterMatch({
+            page: best.page,
+            label,
+            reason: best.reason,
+            matches: rechecked,
+          });
+        }
+      });
     }
   }, [pdfProxy, indexedProgress.done, indexedProgress.total, lmState.phase, lensOpen, runNeuralLocate]);
 
@@ -3037,6 +3189,23 @@ export default function App() {
   }, [activeMeta?.highlights, activeMeta?.notes]);
   const viewerHighlightPage = focusHighlight?.page ?? activeMatch?.page ?? null;
   const viewerHighlightPhrase = focusHighlight?.phrase ?? activeMatch?.highlight ?? "";
+  const viewerGroundedRegion = useMemo(() => {
+    if (focusHighlight || !activeMatch?.bbox) return null;
+    return {
+      page: activeMatch.page,
+      bbox: activeMatch.bbox,
+      type: activeMatch.regionType,
+      seq: highlightSeq,
+    };
+  }, [focusHighlight, activeMatch, highlightSeq]);
+  const pageLayoutsMap = useMemo(() => {
+    if (!showLayoutBoxes) return undefined;
+    const map = new Map<number, NonNullable<IndexedPage["layout"]>>();
+    for (const p of indexedPages) {
+      if (p?.layout) map.set(p.page, p.layout);
+    }
+    return map;
+  }, [showLayoutBoxes, indexedPages]);
   const viewerFocusedHighlightId =
     focusHighlight && focusHighlight.page === viewerHighlightPage
       ? focusHighlight.highlightId ?? null
@@ -3319,18 +3488,38 @@ export default function App() {
       onDrop={(e) => {
         e.preventDefault();
         setDragOver(false);
-        const file = e.dataTransfer.files?.[0];
-        if (file) handleOpenLocalFile(file);
+        if (e.dataTransfer.files?.length) void handleOpenUnifiedFiles(e.dataTransfer.files);
       }}
     >
       <input
         ref={fileInputRef}
         type="file"
-        accept="application/pdf,.pdf"
+        multiple
+        accept={UNIFIED_FILE_ACCEPT}
         className="hidden"
         onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) handleOpenLocalFile(f);
+          if (e.target.files?.length) void handleOpenUnifiedFiles(e.target.files);
+          e.target.value = "";
+        }}
+      />
+      <input
+        ref={imageInputRef}
+        type="file"
+        multiple
+        accept={UNIFIED_IMAGE_ACCEPT}
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files?.length) void handleOpenUnifiedFiles(e.target.files);
+          e.target.value = "";
+        }}
+      />
+      <input
+        ref={textInputRef}
+        type="file"
+        accept={UNIFIED_TEXT_ACCEPT}
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files?.length) void handleOpenUnifiedFiles(e.target.files);
           e.target.value = "";
         }}
       />
@@ -3454,6 +3643,38 @@ export default function App() {
                   <span className="hidden sm:inline font-code text-[11px] text-[#525252] dark:text-[#a3a3a3]">
                     {t("Reading pages {done}/{total}", { done: lmState.embeddedPages, total: lmState.totalPages })}
                   </span>
+                ) : !searching &&
+                  matches.length > 0 &&
+                  lastSearchedQuery &&
+                  query.trim() === lastSearchedQuery ? (
+                  matches.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => selectMatchIndex(activeMatchIdx + 1)}
+                      title={t("{current} of {total} matches — click for next", {
+                        current: activeMatchIdx + 1,
+                        total: matches.length,
+                      })}
+                      aria-label={t("{current} of {total} matches — click for next", {
+                        current: activeMatchIdx + 1,
+                        total: matches.length,
+                      })}
+                      className="font-code inline-flex h-5 shrink-0 items-center rounded bg-[#eff6ff] px-1.5 text-[10.5px] font-semibold tabular-nums text-[#1d4ed8] transition-colors hover:bg-[#dbeafe] dark:bg-[#172554]/70 dark:text-[#93c5fd] dark:hover:bg-[#1e3a8a]/80"
+                    >
+                      {activeMatchIdx + 1}/{matches.length}
+                    </button>
+                  ) : (
+                    <span
+                      role="status"
+                      aria-label={t("{current} of {total} matches", {
+                        current: 1,
+                        total: matches.length,
+                      })}
+                      className="font-code inline-flex h-5 shrink-0 items-center rounded bg-[#eff6ff] px-1.5 text-[10.5px] font-semibold tabular-nums text-[#1d4ed8] dark:bg-[#172554]/70 dark:text-[#93c5fd]"
+                    >
+                      1/{matches.length}
+                    </span>
+                  )
                 ) : null}
                 {query && (
                   <button
@@ -3775,7 +3996,15 @@ export default function App() {
                   onSelect: handleToggleSnipMode,
                   hideClass: "sm:hidden",
                 },
+                {
+                  id: "layout-boxes",
+                  label: showLayoutBoxes ? t("Hide layout regions") : t("Layout regions"),
+                  onSelect: () => setShowLayoutBoxes((v) => !v),
+                  hideClass: "sm:hidden",
+                },
                 { id: "export", label: t("Export study summary"), onSelect: () => setExportOpen(true), hideClass: "sm:hidden" },
+                { id: "library-search", label: t("Search library"), onSelect: () => setLibrarySearchOpen(true), hideClass: "" },
+                { id: "storage", label: t("Storage diagnostics"), onSelect: () => setStorageOpen(true), hideClass: "" },
                 {
                   id: "ui-scale",
                   label: t("Text size ({size})", { size: t(getUiScaleOption(uiScale).labelKey) }),
@@ -3791,7 +4020,8 @@ export default function App() {
             />
           )}
 
-          <ReadingStudioMenu
+          <Suspense fallback={null}>
+            <ReadingStudioMenu
             hasDocument={Boolean(pdfProxy && activeMeta)}
             zoom={zoom}
             autoFit={autoFit}
@@ -3827,8 +4057,10 @@ export default function App() {
             splitOpen={splitOpen}
             snipMode={snipMode}
             snipCount={savedSnips.length}
+            showLayoutBoxes={showLayoutBoxes}
             onToggleSplitView={handleToggleSplitView}
             onToggleSnipMode={handleToggleSnipMode}
+            onToggleLayoutBoxes={() => setShowLayoutBoxes((v) => !v)}
             onSelectAppearance={(mode) => {
               themeChosenRef.current = true;
               if (mode === "light") {
@@ -3845,6 +4077,7 @@ export default function App() {
             onChangeLang={(nextLang) => setLang(nextLang)}
             className={pdfProxy && activeMeta ? "hidden sm:inline-flex" : "inline-flex"}
           />
+          </Suspense>
 
           <button
             type="button"
@@ -3917,7 +4150,9 @@ export default function App() {
 
       {/* Workspace Body */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
-        <ContentsSidebar
+        {sidebarOpen && (
+          <Suspense fallback={null}>
+            <ContentsSidebar
           open={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
           outline={outline}
@@ -3970,6 +4205,8 @@ export default function App() {
               : undefined
           }
         />
+          </Suspense>
+        )}
 
         {loadingPdf ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6">
@@ -4035,6 +4272,26 @@ export default function App() {
               </div>
             )}
           </div>
+        ) : unifiedSession ? (
+          <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
+            {unifiedSession.kind === "images" ? (
+              <UnifiedImageViewer
+                key={unifiedSession.seq}
+                initialFiles={unifiedSession.files}
+                onClose={() => setUnifiedSession(null)}
+                onToast={showToast}
+              />
+            ) : (
+              <UnifiedTextViewer
+                key={unifiedSession.seq}
+                fileName={unifiedSession.fileName}
+                initialText={unifiedSession.text}
+                isMarkdown={unifiedSession.isMarkdown}
+                onClose={() => setUnifiedSession(null)}
+                onToast={showToast}
+              />
+            )}
+          </Suspense>
         ) : pdfProxy && activeMeta ? (
           <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
             <ContinuousPdfViewer
@@ -4072,6 +4329,9 @@ export default function App() {
                 setQuery(text);
                 runNeuralLocate(text);
               }}
+              groundedRegion={viewerGroundedRegion}
+              showLayoutBoxes={showLayoutBoxes}
+              pageLayouts={pageLayoutsMap}
               snipMode={snipMode}
               onCaptureSnip={handleCaptureSnip}
               onCancelSnipMode={() => setSnipMode(false)}
@@ -4168,6 +4428,24 @@ export default function App() {
                     >
                       <Link2 className="h-3.5 w-3.5" />
                       {t("Open from URL")}
+                    </button>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      onClick={() => imageInputRef.current?.click()}
+                      className="inline-flex items-center gap-1 transition-colors hover:text-[#18181b] dark:hover:text-[#f4f4f5]"
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      {t("Image to text")}
+                    </button>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      onClick={() => textInputRef.current?.click()}
+                      className="inline-flex items-center gap-1 transition-colors hover:text-[#18181b] dark:hover:text-[#f4f4f5]"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      {t("Open Markdown / Text")}
                     </button>
                     {DEMO_BOOK_URL && (
                       <>
@@ -4561,6 +4839,29 @@ export default function App() {
             {t("Drop PDF to open")}
           </p>
         </div>
+      )}
+      {/* Library-wide search across all saved PDFs */}
+      {librarySearchOpen && (
+        <Suspense fallback={null}>
+          <LibrarySearchModal
+            open={librarySearchOpen}
+            savedPdfs={recentFiles}
+            onClose={() => setLibrarySearchOpen(false)}
+            onSelectHit={(pdfId, page, q) => {
+              void handleOpenRecent(pdfId).then(() => {
+                setCurrentPage(page);
+                if (q) setQuery(q);
+              });
+            }}
+          />
+        </Suspense>
+      )}
+
+      {/* Storage diagnostics cache inspector */}
+      {storageOpen && (
+        <Suspense fallback={null}>
+          <StorageDiagnostics open={storageOpen} onClose={() => setStorageOpen(false)} />
+        </Suspense>
       )}
     </div>
   );

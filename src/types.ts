@@ -32,6 +32,43 @@ export interface ExtractedPdfTable {
   surroundingText?: string;
 }
 
+export type NormalizedBBox = [number, number, number, number]; // [x0, y0, x1, y1] in 0..1 top-down page coords
+
+export type LayoutElementType =
+  | "text"
+  | "title"
+  | "table"
+  | "formula"
+  | "figure"
+  | "caption"
+  | "footnote"
+  | "header_footer"
+  | "code"
+  | "list"
+  | "reference"
+  | "chemical"
+  | "annotation";
+
+export interface LayoutRegion {
+  id: string;
+  type: LayoutElementType;
+  bbox: NormalizedBBox;
+  readingOrder: number;
+  text: string;
+  confidence: number;
+  /** Lazily populated by AgenticOCR on-demand deep parsing (Markdown/HTML table, formula, code). */
+  deepContent?: string;
+}
+
+export interface PageLayoutSnapshot {
+  page: number;
+  width: number;
+  height: number;
+  columnCount: number;
+  strippedHeaderFooterCount: number;
+  regions: LayoutRegion[];
+}
+
 export interface IndexedPage {
   page: number;
   text: string;
@@ -40,6 +77,8 @@ export interface IndexedPage {
   signals: PageSignals;
   /** Deterministically reconstructed native PDF tables (borderless, multi-level headers, math/units). */
   tables?: ExtractedPdfTable[];
+  /** OXR-inspired decoupled layout blocks with XY-Cut++ reading order and normalized bboxes. */
+  layout?: PageLayoutSnapshot;
   /** Set once the page's text was extracted (blank pages too), so a resumed index skips it. */
   extracted?: boolean;
   /** True when the page text was recovered locally via on-device OCR. */
@@ -191,6 +230,10 @@ export interface PageMatch {
   highlight: string;
   role?: MatchRole;
   section?: string;
+  /** Optional OXR-style source region grounding for hairline bbox highlight on the PDF canvas. */
+  regionId?: string;
+  regionType?: LayoutElementType;
+  bbox?: NormalizedBBox;
 }
 
 export type QueryIntent =

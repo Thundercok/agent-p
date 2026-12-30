@@ -108,8 +108,9 @@ test("menu labels and accessible names are not left as bare English text", () =>
 });
 
 test("switching the language changes the text and is remembered", async () => {
-  const { getLang, setLang } = await import("../src/lib/i18n.ts");
+  const { ensureLangLoaded, getLang, setLang } = await import("../src/lib/i18n.ts");
   const start = getLang();
+  await ensureLangLoaded("vi");
   setLang("vi");
   assert.equal(getLang(), "vi");
   assert.equal(t("Back"), "Quay lại");

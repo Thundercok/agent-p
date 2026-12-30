@@ -3,11 +3,9 @@ import { foldText } from "./documentCorpus";
 /**
  * Bidirectional EN <-> VI Academic & Technical Cross-Lingual Concept Bridge (Zero-Download).
  *
- * Bridges general academic, computer science, machine learning, mathematics, database,
- * networking, and legal/policy terminology in both directions so:
- *  - Vietnamese queries on English PDFs map cleanly to English search terms AND feed
- *    an English-bridged query into potion-base-2M MaxSim.
- *  - English queries on Vietnamese PDFs map cleanly to folded Vietnamese multi-word concepts.
+ * Pre-indexes every concept phrase by trigger token so lookup runs in O(query tokens) (<0.1 ms)
+ * instead of scanning hundreds of regexes per query, and disambiguates domain-overlapping terms
+ * (e.g. ML "KV cache" vs HTTP caching headers).
  */
 
 interface BilingualConcept {
@@ -15,6 +13,8 @@ interface BilingualConcept {
   vi: string[];
   /** English terms / phrases (lowercase). */
   en: string[];
+  /** Optional context keywords that must appear in the query before this concept fires. */
+  requireContext?: RegExp;
 }
 
 const BILINGUAL_CONCEPTS: BilingualConcept[] = [
@@ -29,6 +29,8 @@ const BILINGUAL_CONCEPTS: BilingualConcept[] = [
   { vi: ["thi nghiem", "thuc nghiem", "danh gia"], en: ["experiment", "experiments", "evaluation", "empirical"] },
   { vi: ["vi du", "minh hoa"], en: ["example", "illustration", "walkthrough"] },
   { vi: ["cong thuc", "phuong trinh"], en: ["formula", "equation", "expression"] },
+  { vi: ["bang ket qua", "bang so sanh", "bang so lieu"], en: ["table", "benchmark", "results", "comparison"] },
+  { vi: ["bieu do", "hinh minh hoa", "do thi ket qua"], en: ["figure", "chart", "plot", "diagram"] },
   { vi: ["do chinh xac"], en: ["accuracy", "precision", "exact"] },
   { vi: ["hieu nang", "hieu suat", "toc do"], en: ["performance", "efficiency", "latency", "speed", "throughput"] },
   { vi: ["do tre", "thoi gian tre"], en: ["latency", "delay", "inference", "overhead"] },
@@ -41,7 +43,7 @@ const BILINGUAL_CONCEPTS: BilingualConcept[] = [
   { vi: ["chuyen doi"], en: ["transfer", "conversion", "equivalence"] },
   { vi: ["tot nghiep"], en: ["graduation", "degree", "capstone"] },
 
-  // Machine learning, deep learning & NLP
+  // Machine learning, deep learning, LLMs & NLP
   { vi: ["hoc may"], en: ["machine learning", "ml"] },
   { vi: ["hoc sau"], en: ["deep learning", "neural network"] },
   { vi: ["hoc co giam sat", "giam sat"], en: ["supervised", "supervised learning", "labeled", "labels"] },
@@ -60,9 +62,19 @@ const BILINGUAL_CONCEPTS: BilingualConcept[] = [
   { vi: ["tinh chinh", "vi chinh"], en: ["fine-tuning", "finetuning", "adaptation", "adapt"] },
   { vi: ["tham so", "sieu tham so", "trong so"], en: ["parameter", "parameters", "hyperparameter", "weights", "trainable"] },
   { vi: ["co che chu y", "tu chu y", "chu y da dau", "chu y"], en: ["attention", "self-attention", "multi-head", "query", "key", "value"] },
+  { vi: ["chu y tiem an", "tiem an"], en: ["latent", "multi-head latent", "mla", "compression"] },
+  { vi: ["hon hop chuyen gia", "chuyen gia"], en: ["mixture-of-experts", "mixture", "experts", "moe", "routing", "router"] },
+  { vi: ["can bang tai", "mat can bang tai"], en: ["load balancing", "balancing", "auxiliary-loss-free", "auxiliary", "bias"] },
+  { vi: ["luong tu hoa", "do chinh xac hon hop"], en: ["quantization", "fp8", "mixed precision", "int8", "int4", "precision"] },
+  { vi: ["du doan da token", "da token"], en: ["multi-token prediction", "mtp", "prediction", "objective"] },
+  { vi: ["ngu canh dai", "cua so ngu canh"], en: ["long-context", "long context", "context window", "needle", "haystack"] },
+  { vi: ["chung cat", "chung cat tri thuc"], en: ["distillation", "distill", "teacher", "student", "reasoning"] },
+  { vi: ["lap luan", "suy luan"], en: ["reasoning", "inference", "chain-of-thought", "cot"] },
+  { vi: ["da phuong thuc"], en: ["multimodal", "vision", "audio", "video", "image"] },
+  { vi: ["bo nho dem kv", "dem kv"], en: ["kv cache", "key-value", "cache", "compression"] },
   { vi: ["ma hoa", "bo ma hoa"], en: ["encoder", "encoding", "positional"] },
   { vi: ["giai ma", "bo giai ma"], en: ["decoder", "decoding", "autoregressive"] },
-  { vi: ["ma hoa vi tri", "vi tri tu"], en: ["positional", "positional encoding", "position", "sinusoidal"] },
+  { vi: ["ma hoa vi tri", "vi tri tu"], en: ["positional", "positional encoding", "position", "sinusoidal", "rope"] },
   { vi: ["dich may", "dich thuat"], en: ["translation", "machine translation", "bleu", "wmt"] },
   { vi: ["hang thap", "ma tran hang thap", "bac thap"], en: ["low-rank", "rank", "lora", "intrinsic", "decomposition", "matrices"] },
   { vi: ["truy xuat", "truy hoi", "tang cuong truy xuat"], en: ["retrieval", "retriever", "retrieval-augmented", "rag", "dense", "dpr", "index"] },
@@ -124,10 +136,18 @@ const BILINGUAL_CONCEPTS: BilingualConcept[] = [
   { vi: ["du thua du lieu", "sao luu", "phuc hoi"], en: ["redundancy", "backup", "recovery", "replication"] },
   { vi: ["phi quan he", "co so du lieu do thi", "khoa gia tri"], en: ["nosql", "non-relational", "document", "key-value"] },
 
-  // Networking, HTTP & Technical Specs
+  // Networking, HTTP & Technical Specs (disambiguated so ML KV cache never pulls HTTP terms)
   { vi: ["giao thuc", "may khach", "may chu"], en: ["protocol", "client", "server", "http", "uri"] },
   { vi: ["ma trang thai", "trang thai"], en: ["status code", "status", "200", "301", "304", "404", "500"] },
-  { vi: ["bo nho dem", "luu dem", "cache"], en: ["cache", "caching", "etag", "conditional", "freshness", "304"] },
+  {
+    vi: ["bo nho dem", "luu dem", "cache"],
+    en: ["cache", "caching"],
+  },
+  {
+    vi: ["bo nho dem", "luu dem", "cache"],
+    en: ["etag", "conditional", "freshness", "304"],
+    requireContext: /\b(?:http|web|header|status|uri|client|server|browser|giao thuc|phan hoi|tieu de|may chu|may khach)\b/i,
+  },
   { vi: ["phuong thuc", "yeu cau", "phan hoi", "tieu de"], en: ["method", "request", "response", "header", "get", "post", "put", "delete"] },
   { vi: ["xac thuc", "uy quyen", "bao mat"], en: ["authentication", "authorization", "security", "credentials", "401", "403"] },
   { vi: ["chuyen huong", "tuong duong", "bat bien", "an toan"], en: ["redirect", "redirection", "idempotent", "safe", "methods"] },
@@ -147,7 +167,15 @@ const VI_CHAR_RE =
   /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
 
 const VI_FUNCTION_WORD_RE =
-  /\b(?:la\s+gi|nhu\s+the\s+nao|tai\s+sao|o\s+dau|bao\s+nhieu|cua|trong|nhung|dinh\s+nghia|so\s+sanh|co\s+che|thuat\s+toan|co\s+so\s+du\s+lieu|hoc\s+may|dao\s+ham|khoa\s+chinh|khoa\s+ngoai|chuan\s+hoa|giao\s+thuc|nhan\s+quyen)\b/i;
+  /\b(?:la\s+gi|nhu\s+the\s+nao|tai\s+sao|o\s+dau|bao\s+nhieu|cua|trong|nhung|dinh\s+nghia|so\s+sanh|co\s+che|thuat\s+toan|co\s+so\s+du\s+lieu|hoc\s+may|dao\s+ham|khoa\s+chinh|khoa\s+ngoai|chuan\s+hoa|giao\s+thuc|nhan\s+quyen|chuyen\s+gia|can\s+bang\s+tai|luong\s+tu\s+hoa|ngu\s+canh\s+dai|chung\s+cat|da\s+token)\b/i;
+
+const VI_GLUE_WORDS = new Set([
+  "la", "gi", "cua", "trong", "cho", "voi", "va", "nhu", "the", "nao", "tai", "sao",
+  "bao", "nhieu", "mot", "cac", "nhung", "duoc", "khong", "de", "tu", "den", "ve",
+  "noi", "trang", "phan", "muc", "chuong", "bang", "hinh", "hay", "hoac", "khi",
+  "thi", "sau", "truoc", "giua", "tren", "duoi", "ra", "vao", "co", "bi", "da", "se",
+  "dang", "rat", "it", "hon", "nhat", "dau", "ai",
+]);
 
 function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -158,13 +186,76 @@ function buildPhraseRegex(phrase: string): RegExp {
   return new RegExp(`(?:^|[^a-z0-9])${parts.join("[\\s\\-]+")}(?:$|[^a-z0-9])`, "i");
 }
 
-// Precompile bidirectional matchers once at module load (<0.3ms)
-const COMPILED_CONCEPTS = BILINGUAL_CONCEPTS.map((c) => ({
-  vi: c.vi,
-  en: c.en,
-  viRes: c.vi.map(buildPhraseRegex),
-  enRes: c.en.map(buildPhraseRegex),
-}));
+interface CompiledConcept {
+  vi: string[];
+  en: string[];
+  viRes: RegExp[];
+  enRes: RegExp[];
+  requireContext?: RegExp;
+}
+
+// Lazy-build token-inverted concept index on first use so module import is instant (~0 ms).
+let _compiled: CompiledConcept[] | null = null;
+let _viTokenIndex: Map<string, number[]> | null = null;
+let _enTokenIndex: Map<string, number[]> | null = null;
+
+function ensureCompiled(): {
+  concepts: CompiledConcept[];
+  viIndex: Map<string, number[]>;
+  enIndex: Map<string, number[]>;
+} {
+  if (_compiled && _viTokenIndex && _enTokenIndex) {
+    return { concepts: _compiled, viIndex: _viTokenIndex, enIndex: _enTokenIndex };
+  }
+  const viIndex = new Map<string, number[]>();
+  const enIndex = new Map<string, number[]>();
+  const addToken = (map: Map<string, number[]>, phrase: string, conceptIdx: number) => {
+    // Anchor on the first word (or longest word) so every matching query shares that token
+    const words = phrase.split(/[^a-z0-9]+/).filter(Boolean);
+    if (words.length === 0) return;
+    const anchor = words[0];
+    let arr = map.get(anchor);
+    if (!arr) {
+      arr = [];
+      map.set(anchor, arr);
+    }
+    if (arr[arr.length - 1] !== conceptIdx) arr.push(conceptIdx);
+  };
+
+  _compiled = BILINGUAL_CONCEPTS.map((c, idx) => {
+    for (const p of c.vi) addToken(viIndex, p, idx);
+    for (const p of c.en) addToken(enIndex, p, idx);
+    return {
+      vi: c.vi,
+      en: c.en,
+      viRes: c.vi.map(buildPhraseRegex),
+      enRes: c.en.map(buildPhraseRegex),
+      requireContext: c.requireContext,
+    };
+  });
+  _viTokenIndex = viIndex;
+  _enTokenIndex = enIndex;
+  return { concepts: _compiled, viIndex, enIndex };
+}
+
+function collectCandidateIndices(folded: string, index: Map<string, number[]>): number[] {
+  const seen = new Set<number>();
+  const out: number[] = [];
+  const tokens = folded.split(/[^a-z0-9]+/);
+  for (let i = 0; i < tokens.length; i++) {
+    const list = index.get(tokens[i]);
+    if (!list) continue;
+    for (let j = 0; j < list.length; j++) {
+      const idx = list[j];
+      if (!seen.has(idx)) {
+        seen.add(idx);
+        out.push(idx);
+      }
+    }
+  }
+  out.sort((a, b) => a - b);
+  return out;
+}
 
 /** True when a query appears to be written in Vietnamese (accented or unaccented). */
 export function queryLooksVietnamese(query: string): boolean {
@@ -184,10 +275,8 @@ export interface CrossLingualExpansion {
 }
 
 /**
- * Expands a query across English <-> Vietnamese boundaries based on document language.
- * - On an English document with a Vietnamese query: bridges VI concepts -> EN terms & builds `englishBridgedQuery`.
- * - On a Vietnamese document with an English query: bridges EN concepts -> folded VI terms & phrases.
- * - On same-language queries: returns empty expansion (zero noise added to monolingual search).
+ * Expands a query across English <-> Vietnamese boundaries in O(query tokens) using
+ * a lazy token-inverted concept index and context-gated disambiguation.
  */
 export function expandCrossLingualQuery(
   rawQuery: string,
@@ -198,6 +287,7 @@ export function expandCrossLingualQuery(
     return { terms: [], phrases: [], englishBridgedQuery: "", isCrossLingual: false };
   }
 
+  const { concepts, viIndex, enIndex } = ensureCompiled();
   const qIsVi = queryLooksVietnamese(rawQuery);
   const terms: string[] = [];
   const phrases: string[] = [];
@@ -220,48 +310,41 @@ export function expandCrossLingualQuery(
   };
 
   if (qIsVi && !docIsVietnamese) {
-    // Vietnamese query -> English document
-    for (const c of COMPILED_CONCEPTS) {
+    const cands = collectCandidateIndices(folded, viIndex);
+    for (let i = 0; i < cands.length; i++) {
+      const c = concepts[cands[i]];
+      if (c.requireContext && !c.requireContext.test(folded)) continue;
       if (c.viRes.some((re) => re.test(folded))) {
         for (const enPhrase of c.en) pushPhrase(enPhrase);
       }
     }
 
-    // Preserve literal technical acronyms, numbers, and ASCII loanwords (e.g. "LoRA", "BERT", "HTTP", "304", "RAG")
+    // Preserve literal technical acronyms, numbers, and ASCII loanwords (e.g. "LoRA", "FP8", "KV", "MLA")
     const asciiKeep: string[] = [];
     for (const rawTok of rawQuery.normalize("NFC").split(/[^\p{L}\p{N}\-/.]+/u)) {
       if (!rawTok || rawTok.length < 2) continue;
       if (VI_CHAR_RE.test(rawTok)) continue;
       const f = foldText(rawTok);
-      // Skip common unaccented Vietnamese glue words
-      if (
-        /^(?:la|gi|cua|trong|cho|voi|va|nhu|the|nao|tai|sao|bao|nhieu|mot|cac|nhung|duoc|khong|de|tu|den|ve|noi|trang|phan|muc|chuong|bang|hinh|hay|hoac|khi|thi|sau|truoc|giua|tren|duoi|ra|vao|co|bi|da|se|dang|rat|nhieu|it|hon|nhat|nao|dau|ai)$/.test(
-          f
-        )
-      ) {
-        continue;
-      }
-      if (/[A-Z0-9]/.test(rawTok) || !seenTerms.has(f)) {
-        // Keep proper acronyms, numbers, and any English loanword already present in the Vietnamese query
-        if (/[A-Z]/.test(rawTok) || /\d/.test(rawTok)) {
-          asciiKeep.push(rawTok);
-        }
+      if (VI_GLUE_WORDS.has(f)) continue;
+      if (/[A-Z0-9]/.test(rawTok)) {
+        asciiKeep.push(rawTok);
       }
     }
 
     const bridgedParts = Array.from(new Set([...asciiKeep, ...terms.slice(0, 14)]));
-    const englishBridgedQuery = bridgedParts.join(" ").trim();
     return {
       terms: terms.slice(0, 18),
       phrases: phrases.slice(0, 6),
-      englishBridgedQuery,
+      englishBridgedQuery: bridgedParts.join(" ").trim(),
       isCrossLingual: true,
     };
   }
 
   if (!qIsVi && docIsVietnamese) {
-    // English query -> Vietnamese document
-    for (const c of COMPILED_CONCEPTS) {
+    const cands = collectCandidateIndices(folded, enIndex);
+    for (let i = 0; i < cands.length; i++) {
+      const c = concepts[cands[i]];
+      if (c.requireContext && !c.requireContext.test(folded)) continue;
       if (c.enRes.some((re) => re.test(folded))) {
         for (const viPhrase of c.vi) pushPhrase(viPhrase);
       }
@@ -274,9 +357,12 @@ export function expandCrossLingualQuery(
     };
   }
 
-  // Monolingual query: still allow legacy unaccented VI domain shorthand on English docs if any matched
+  // Monolingual query: still allow unaccented VI domain shorthand on English docs if any matched
   if (!docIsVietnamese) {
-    for (const c of COMPILED_CONCEPTS) {
+    const cands = collectCandidateIndices(folded, viIndex);
+    for (let i = 0; i < cands.length; i++) {
+      const c = concepts[cands[i]];
+      if (c.requireContext && !c.requireContext.test(folded)) continue;
       if (c.viRes.some((re) => re.test(folded))) {
         for (const enPhrase of c.en) pushPhrase(enPhrase);
       }

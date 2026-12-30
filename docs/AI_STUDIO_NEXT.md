@@ -33,12 +33,10 @@ Cắt một công thức trên trang PDF (phím `C`), bấm **Chép LaTeX** dư�
 
 ## Việc cần làm
 
-1. **Gọn khoảng trắng.** Mô hình trả `f ( x , y )`; cần `f(x,y)`.
-   Xong khi: đúng trên 16 `read` đó, `\partial x` vẫn giữ dấu cách, chữ trong `\text{…}` không đổi, và `renderFormula` vẽ ra y như cũ.
-2. **Đưa LaTeX vào file xuất.** `src/lib/studyExporter.ts` chưa xuất ảnh cắt.
-   Xong khi: bản Markdown có tên ảnh cắt, số trang và `$$…$$`.
-3. **Sửa tay.** Cho sửa LaTeX ngay trong thẻ rồi lưu lại vào `SavedSnip.latex`.
-4. **Thử Safari và Firefox.** Ghi kết quả vào file này.
+1. **Xong — Gọn khoảng trắng.** `tidyFormulaLatex` trong `src/lib/formulaOcr.ts` (được gọi khi hoàn tất trong `src/workers/formulaWorker.ts`) đổi `f ( x , y )` thành `f(x,y)`, giữ dấu cách sau lệnh TeX như `\partial x`, `\times 1`, giữ nguyên `\text{…}`, và đã kiểm tra với cả 16 mẫu `read` + KaTeX (`test/r57-formulaPolish.test.ts`).
+2. **Xong — Đưa LaTeX vào file xuất.** `src/lib/studyExporter.ts` xuất ảnh cắt có `latex` (tên, số trang, khối `$$…$$` trong Markdown; đồng thời hỗ trợ `.txt`, `.csv` có chặn công thức bảng tính, và `.pdf`), kèm tuỳ chọn `Formulas ({n})` trong `src/components/ExportModal.tsx`.
+3. **Xong — Sửa tay.** `src/components/SnipFormulaBar.tsx` có nút **Edit** mở ô sửa kèm xem trước KaTeX trực tiếp, lưu lại vào `SavedSnip.latex` qua `SplitReferencePane.tsx`.
+4. **Thử Safari và Firefox.** Chưa thử trong môi trường này (chỉ chạy Node tests và Vite build). Ghi kết quả vào file này khi thử trên Safari/Firefox.
 
 Không hợp với AI Studio (cần Python và máy có GPU): xuất lại bộ giải mã có KV cache để ma trận lớn chạy nhanh hơn.
 Hiện mỗi token phải tính lại từ đầu.

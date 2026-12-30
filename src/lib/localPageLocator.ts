@@ -83,114 +83,131 @@ function isStopword(raw: string, folded: string): boolean {
   return raw === folded ? STOPWORDS.has(folded) : VI_ACCENTED_STOPWORDS.has(raw);
 }
 
+const STEM_IRREGULARS: Record<string, string> = {
+  concludes: "conclud",
+  concluding: "conclud",
+  concluded: "conclud",
+  conclusion: "conclud",
+  conclusions: "conclud",
+  summarizes: "summar",
+  summarizing: "summar",
+  summarized: "summar",
+  summary: "summar",
+  summaries: "summar",
+  introduces: "introduc",
+  introducing: "introduc",
+  introduced: "introduc",
+  introduction: "introduc",
+  compares: "compar",
+  comparing: "compar",
+  compared: "compar",
+  comparison: "compar",
+  comparisons: "compar",
+  evaluates: "evaluat",
+  evaluating: "evaluat",
+  evaluated: "evaluat",
+  evaluation: "evaluat",
+  discusses: "discuss",
+  discussing: "discuss",
+  discussed: "discuss",
+  discussion: "discuss",
+  analyzes: "analy",
+  analyses: "analy",
+  analysis: "analy",
+  analyzing: "analy",
+  experiments: "experim",
+  experimental: "experim",
+  experimentation: "experim",
+  equations: "equat",
+  equation: "equat",
+  formulas: "formul",
+  formula: "formul",
+  formulae: "formul",
+  limitations: "limit",
+  limitation: "limit",
+  limited: "limit",
+  references: "refer",
+  reference: "refer",
+  referenced: "refer",
+  citations: "citat",
+  citation: "citat",
+  training: "train",
+  trained: "train",
+  trains: "train",
+  architectures: "architect",
+  architecture: "architect",
+  attention: "attent",
+  attending: "attent",
+  encoding: "encod",
+  encoder: "encod",
+  encoded: "encod",
+  decoding: "decod",
+  decoder: "decod",
+  decoded: "decod",
+  complexity: "complex",
+  complexities: "complex",
+  deadlocks: "deadlock",
+  scheduling: "schedul",
+  scheduler: "schedul",
+  scheduled: "schedul",
+  paging: "pag",
+  transferring: "transfer",
+  transferred: "transfer",
+  graduation: "graduat",
+  graduating: "graduat",
+  requirements: "requir",
+  requirement: "requir",
+  required: "requir",
+  requires: "requir",
+};
+
+const STEM_SUFFIXES = [
+  "ational", "tional", "ization", "ations", "ation", "ments", "ment",
+  "ities", "ity", "iveness", "ness", "ingly", "ising", "izing",
+  "ated", "ates", "ating", "ions", "ion", "ing", "ied", "ies", "ed", "es", "s",
+];
+
+const STEM_ES_RE = /(?:s|x|z|ch|sh)es$/;
+const STEM_FINAL_S_RE = /(?:ss|us|is)$/;
+const STEM_FINAL_Y_RE = /[^aeiou]y$/;
+const stemCache = new Map<string, string>();
+
 /** Lightweight Porter-inspired stemmer tailored for academic & technical English */
 function stemToken(raw: string): string {
+  if (raw.length <= 3) return raw;
+  const cached = stemCache.get(raw);
+  if (cached !== undefined) return cached;
+
+  const irr = STEM_IRREGULARS[raw];
+  if (irr !== undefined) {
+    if (stemCache.size < 8192) stemCache.set(raw, irr);
+    return irr;
+  }
+
   let w = raw;
-  if (w.length <= 3) return w;
-
-  // Irregular / high-frequency academic verb-to-noun roots
-  const irregulars: Record<string, string> = {
-    concludes: "conclud",
-    concluding: "conclud",
-    concluded: "conclud",
-    conclusion: "conclud",
-    conclusions: "conclud",
-    summarizes: "summar",
-    summarizing: "summar",
-    summarized: "summar",
-    summary: "summar",
-    summaries: "summar",
-    introduces: "introduc",
-    introducing: "introduc",
-    introduced: "introduc",
-    introduction: "introduc",
-    compares: "compar",
-    comparing: "compar",
-    compared: "compar",
-    comparison: "compar",
-    comparisons: "compar",
-    evaluates: "evaluat",
-    evaluating: "evaluat",
-    evaluated: "evaluat",
-    evaluation: "evaluat",
-    discusses: "discuss",
-    discussing: "discuss",
-    discussed: "discuss",
-    discussion: "discuss",
-    analyzes: "analy",
-    analyses: "analy",
-    analysis: "analy",
-    analyzing: "analy",
-    experiments: "experim",
-    experimental: "experim",
-    experimentation: "experim",
-    equations: "equat",
-    equation: "equat",
-    formulas: "formul",
-    formula: "formul",
-    formulae: "formul",
-    limitations: "limit",
-    limitation: "limit",
-    limited: "limit",
-    references: "refer",
-    reference: "refer",
-    referenced: "refer",
-    citations: "citat",
-    citation: "citat",
-    training: "train",
-    trained: "train",
-    trains: "train",
-    architectures: "architect",
-    architecture: "architect",
-    attention: "attent",
-    attending: "attent",
-    encoding: "encod",
-    encoder: "encod",
-    encoded: "encod",
-    decoding: "decod",
-    decoder: "decod",
-    decoded: "decod",
-    complexity: "complex",
-    complexities: "complex",
-    deadlocks: "deadlock",
-    scheduling: "schedul",
-    scheduler: "schedul",
-    scheduled: "schedul",
-    paging: "pag",
-    transferring: "transfer",
-    transferred: "transfer",
-    graduation: "graduat",
-    graduating: "graduat",
-    requirements: "requir",
-    requirement: "requir",
-    required: "requir",
-    requires: "requir",
-  };
-  if (irregulars[w]) return irregulars[w];
-
-  const suffixes = [
-    "ational", "tional", "ization", "ations", "ation", "ments", "ment",
-    "ities", "ity", "iveness", "ness", "ingly", "ising", "izing",
-    "ated", "ates", "ating", "ions", "ion", "ing", "ied", "ies", "ed", "es", "s",
-  ];
-  for (const suf of suffixes) {
+  for (let i = 0; i < STEM_SUFFIXES.length; i++) {
+    const suf = STEM_SUFFIXES[i];
     if (!w.endsWith(suf) || w.length - suf.length < 3) continue;
     // Plural -es only after s, x, z, ch, sh ("classes", "boxes"); elsewhere drop the "s" alone
     // so "types" / "type" and "rules" / "rule" meet at the same stem.
-    if (suf === "es" && !/(?:s|x|z|ch|sh)es$/.test(w)) continue;
+    if (suf === "es" && !STEM_ES_RE.test(w)) continue;
     // A final "s" that belongs to the word stays ("class", "process", "loss", "status", "basis").
-    if (suf === "s" && /(?:ss|us|is)$/.test(w)) break;
+    if (suf === "s" && STEM_FINAL_S_RE.test(w)) break;
     w = w.slice(0, -suf.length);
     if (suf === "ied" || suf === "ies") w += "i";
     break;
   }
   // Singular and plural, -y and -ies / -ied ("policy" / "policies", "study" / "studied"), and a
   // silent final "e" ("rule" / "rules") end on the same stem.
-  if (w.length > 3 && /[^aeiou]y$/.test(w)) w = w.slice(0, -1) + "i";
+  if (w.length > 3 && STEM_FINAL_Y_RE.test(w)) w = w.slice(0, -1) + "i";
   if (w.length > 3 && w.endsWith("e") && !w.endsWith("ee")) w = w.slice(0, -1);
+  if (stemCache.size < 8192) stemCache.set(raw, w);
   return w;
 }
 
+const NON_ASCII_LOC_RE = /[^\x00-\x7f]/;
+const ASCII_SPLIT_LOC_RE = /[^a-z0-9]+/;
+const UNICODE_SPLIT_LOC_RE = /[^\p{L}\p{M}\p{N}]+/u;
 const CJK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 const CJK_RUNS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu;
 
@@ -200,11 +217,21 @@ const CJK_RUNS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[^\p{S
  */
 function tokenize(text: string): string[] {
   const out: string[] = [];
-  for (const raw of text.normalize("NFC").toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u)) {
+  if (!NON_ASCII_LOC_RE.test(text)) {
+    const parts = text.toLowerCase().split(ASCII_SPLIT_LOC_RE);
+    for (let i = 0; i < parts.length; i++) {
+      const w = parts[i];
+      if (w.length >= 2 && !isStopword(w, w)) out.push(w);
+    }
+    return out;
+  }
+  const parts = text.normalize("NFC").toLowerCase().split(UNICODE_SPLIT_LOC_RE);
+  for (let i = 0; i < parts.length; i++) {
+    const raw = parts[i];
     if (!raw) continue;
-    const word = normalize(raw).normalize("NFC");
+    const word = NON_ASCII_LOC_RE.test(raw) ? normalize(raw).normalize("NFC") : raw;
     if (!word) continue;
-    if (!CJK_CHAR.test(word)) {
+    if (!NON_ASCII_LOC_RE.test(word) || !CJK_CHAR.test(word)) {
       if (word.length >= 2 && !isStopword(raw, word)) out.push(word);
       continue;
     }
@@ -213,7 +240,7 @@ function tokenize(text: string): string[] {
         // Single characters too, so a one-character query (树, 猫) can match inside a longer word.
         const chars = Array.from(run);
         for (const ch of chars) out.push(ch);
-        for (let i = 0; i + 1 < chars.length; i++) out.push(chars[i] + chars[i + 1]);
+        for (let k = 0; k + 1 < chars.length; k++) out.push(chars[k] + chars[k + 1]);
       } else if (run.length >= 2 && !STOPWORDS.has(run)) {
         out.push(run);
       }
@@ -223,7 +250,9 @@ function tokenize(text: string): string[] {
 }
 
 export function stemmedTokens(text: string): string[] {
-  return tokenize(text).map(stemToken);
+  const toks = tokenize(text);
+  for (let i = 0; i < toks.length; i++) toks[i] = stemToken(toks[i]);
+  return toks;
 }
 
 interface IntentRule {
@@ -909,7 +938,10 @@ function locatePagesCore(
     expandedTokens.push(...aliasResolution.expandedTerms);
   }
   const graphNeighbors =
-    exactPhrases.length === 0 && !options?.lightweight && (queryIntel.isVagueOrConversational || rawTokens.length <= 3)
+    exactPhrases.length === 0 &&
+    !options?.lightweight &&
+    workingPages.length <= 80 &&
+    (queryIntel.isVagueOrConversational || (rawTokens.length > 0 && rawTokens.length <= 2))
       ? expandViaDocumentGraph(
           [...rawTokens, ...aliasResolution.expandedTerms],
           workingPages,

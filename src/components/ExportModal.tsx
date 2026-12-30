@@ -65,6 +65,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     includeHighlights: true,
     includeNotes: true,
     includePageExcerpts: true,
+    includeSnips: true,
   });
   const [copied, setCopied] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -103,7 +104,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     };
   }, [options, scope, activeChapterRange, rangeFrom, rangeTo, meta.pageCount, colorFilter]);
 
-  const { pinCount, hlCount, noteCount } = useMemo(() => {
+  const hasFormulaSnips = useMemo(
+    () => (meta.snips || []).some((s) => Boolean(s.latex?.trim())),
+    [meta.snips]
+  );
+
+  const { pinCount, hlCount, noteCount, snipCount } = useMemo(() => {
     const minP = effectiveOptions.pageFrom ?? 1;
     const maxP = effectiveOptions.pageTo ?? meta.pageCount;
     const inRange = (p: number) => p >= minP && p <= maxP;
@@ -113,13 +119,15 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         (h) => highlightInPageRange(h, minP, maxP) && (colorFilter === "all" || h.color === colorFilter)
       ).length,
       noteCount: (meta.notes || []).filter((n) => inRange(n.page)).length,
+      snipCount: (meta.snips || []).filter((s) => inRange(s.page) && Boolean(s.latex?.trim())).length,
     };
-  }, [meta.pinnedPages, meta.highlights, meta.notes, meta.pageCount, effectiveOptions.pageFrom, effectiveOptions.pageTo, colorFilter]);
+  }, [meta.pinnedPages, meta.highlights, meta.notes, meta.snips, meta.pageCount, effectiveOptions.pageFrom, effectiveOptions.pageTo, colorFilter]);
 
   const selectedItemCount =
     (options.includePinned ? pinCount : 0) +
     (options.includeHighlights ? hlCount : 0) +
-    (options.includeNotes ? noteCount : 0);
+    (options.includeNotes ? noteCount : 0) +
+    (options.includeSnips !== false ? snipCount : 0);
 
   const previewText = useMemo(() => {
     if (!open) return "";
@@ -261,6 +269,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 { key: "includeHighlights" as const, label: t("Highlights ({n})", { n: hlCount }) },
                 { key: "includeNotes" as const, label: t("Notes ({n})", { n: noteCount }) },
                 { key: "includePageExcerpts" as const, label: t("Excerpts for pinned pages") },
+                ...(hasFormulaSnips
+                  ? [{ key: "includeSnips" as const, label: t("Formulas ({n})", { n: snipCount }) }]
+                  : []),
               ] as const
             ).map((item) => (
               <label
@@ -269,7 +280,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               >
                 <input
                   type="checkbox"
-                  checked={options[item.key]}
+                  checked={item.key === "includeSnips" ? options.includeSnips !== false : Boolean(options[item.key])}
                   onChange={(e) =>
                     setOptions((prev) => ({ ...prev, [item.key]: e.target.checked }))
                   }

@@ -10,7 +10,15 @@ import React, {
   useState,
 } from "react";
 import type { PDFDocumentProxy, RenderTask, TextLayer } from "pdfjs-dist";
-import type { HighlightColor, PageMatch, SavedHighlight } from "../types";
+import type {
+  HighlightColor,
+  LayoutElementType,
+  LayoutRegion,
+  NormalizedBBox,
+  PageLayoutSnapshot,
+  PageMatch,
+  SavedHighlight,
+} from "../types";
 import { loadPdfjs, resolveDestPage } from "../lib/pdfEngine";
 import { findAllHighlightSpans, findHighlightSpans, normalizeForMatch, type SpanRange } from "../lib/spanMatch";
 import { ZOOM_MIN } from "../lib/zoom";
@@ -72,6 +80,17 @@ interface ContinuousPdfViewerProps {
   onExplainSelection?: (page: number, selectedText: string) => void;
   onFindDefinition?: (page: number, selectedText: string) => void;
   onSearchSelection?: (selectedText: string) => void;
+  /** Optional OXR bounding-box grounding target highlighted as a hairline frame on its source page. */
+  groundedRegion?: {
+    page: number;
+    bbox: NormalizedBBox;
+    type?: LayoutElementType;
+    seq: number;
+  } | null;
+  /** When true, displays subtle hairline borders for all detected layout regions on visible pages. */
+  showLayoutBoxes?: boolean;
+  /** Pre-extracted page layout snapshots indexed by 1-based page number (only read when showLayoutBoxes is true). */
+  pageLayouts?: Map<number, PageLayoutSnapshot>;
   /** When true, dragging over any rendered PDF page snips that figure/equation directly from the canvas. */
   snipMode?: boolean;
   onCaptureSnip?: (page: number, dataUrl: string, width: number, height: number) => void;
@@ -117,6 +136,10 @@ interface PdfPageSlotProps {
   searchQueryFallback: string;
   cascadeBaseIndex: number;
   hasMultiPageMatches: boolean;
+  groundedBbox: NormalizedBBox | null;
+  groundedType?: LayoutElementType;
+  groundedSeq: number;
+  layoutRegions: LayoutRegion[] | null;
   snipMode: boolean;
   pageHighlights: SavedHighlight[];
   registerNode: (page: number, el: HTMLDivElement | null) => void;
@@ -126,6 +149,28 @@ interface PdfPageSlotProps {
 
 const EMPTY_HIGHLIGHTS: SavedHighlight[] = [];
 const EMPTY_PHRASES: string[] = [];
+
+function rotateNormalizedBBox(bbox: NormalizedBBox, rotationDeg: number): NormalizedBBox {
+  const norm = ((rotationDeg % 360) + 360) % 360;
+  const [x0, y0, x1, y1] = bbox;
+  if (norm === 90) return [1 - y1, x0, 1 - y0, x1];
+  if (norm === 180) return [1 - x1, 1 - y1, 1 - x0, 1 - y0];
+  if (norm === 270) return [y0, 1 - x1, y1, 1 - x0];
+  return bbox;
+}
+
+function layoutRegionStyleClass(type: LayoutElementType): string {
+  if (type === "table" || type === "formula") {
+    return "border border-[#2563eb]/45 bg-[#2563eb]/[0.03] dark:border-[#60a5fa]/45 dark:bg-[#60a5fa]/[0.05]";
+  }
+  if (type === "header_footer") {
+    return "border border-dashed border-[#a1a1aa]/50 dark:border-[#52525b]/50";
+  }
+  if (type === "code") {
+    return "border border-[#52525b]/55 bg-[#71717a]/[0.04] dark:border-[#a1a1aa]/45";
+  }
+  return "border border-[#71717a]/40 dark:border-[#a1a1aa]/35";
+}
 const ALL_HL_CLASSES = [
   "pdf-match-span",
   "pdf-match-span-secondary",
@@ -393,6 +438,10 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
     searchQueryFallback,
     cascadeBaseIndex,
     hasMultiPageMatches,
+    groundedBbox,
+    groundedType,
+    groundedSeq,
+    layoutRegions,
     snipMode,
     pageHighlights,
     registerNode,
@@ -404,6 +453,8 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
     const slotRef = useRef<HTMLDivElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const textLayerRef = useRef<HTMLDivElement | null>(null);
+    const groundedBoxRef = useRef<HTMLDivElement | null>(null);
+    const groundedScrolledSeqRef = useRef<number | null>(null);
     const [links, setLinks] = useState<PdfLinkBox[]>([]);
     const [snipDragRect, setSnipDragRect] = useState<CssRect | null>(null);
     const snipOriginRef = useRef<{ x: number; y: number } | null>(null);
@@ -727,6 +778,20 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
       takeCascadeToMatches,
     ]);
 
+    useEffect(() => {
+      if (!inView || !groundedBbox || groundedScrolledSeqRef.current === groundedSeq) return;
+      const el = groundedBoxRef.current;
+      if (!el) return;
+      groundedScrolledSeqRef.current = groundedSeq;
+      const rect = el.getBoundingClientRect();
+      const outOfView = rect.top < 72 || rect.bottom > window.innerHeight - 160;
+      if (outOfView) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, [inView, groundedBbox, groundedSeq]);
+
+    const rotatedGrounded = groundedBbox ? rotateNormalizedBBox(groundedBbox, rotation) : null;
+
     return (
       <div
         ref={slotRef}
@@ -747,6 +812,50 @@ const PdfPageSlot: React.FC<PdfPageSlotProps> = React.memo(
               className={`block ${nightPaper ? "pdf-night-canvas" : ""}`}
             />
             <div ref={textLayerRef} className="textLayer" />
+            {layoutRegions && layoutRegions.length > 0 && (
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2]">
+                {layoutRegions.map((reg) => {
+                  const [x0, y0, x1, y1] = rotateNormalizedBBox(reg.bbox, rotation);
+                  const w = Math.max(0.005, x1 - x0);
+                  const h = Math.max(0.005, y1 - y0);
+                  return (
+                    <div
+                      key={reg.id}
+                      style={{
+                        left: `${x0 * 100}%`,
+                        top: `${y0 * 100}%`,
+                        width: `${w * 100}%`,
+                        height: `${h * 100}%`,
+                      }}
+                      className={`absolute rounded-[2px] ${layoutRegionStyleClass(reg.type)}`}
+                    >
+                      <span className="absolute -top-3.5 left-0 rounded-[2px] bg-white/90 px-1 font-code text-[9px] leading-tight tracking-tight text-[#52525b] dark:bg-[#141416]/90 dark:text-[#a1a1aa]">
+                        {reg.type}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {rotatedGrounded && (
+              <div
+                ref={groundedBoxRef}
+                aria-hidden="true"
+                style={{
+                  left: `${rotatedGrounded[0] * 100}%`,
+                  top: `${rotatedGrounded[1] * 100}%`,
+                  width: `${Math.max(0.01, rotatedGrounded[2] - rotatedGrounded[0]) * 100}%`,
+                  height: `${Math.max(0.01, rotatedGrounded[3] - rotatedGrounded[1]) * 100}%`,
+                }}
+                className="pointer-events-none absolute z-[2] rounded-[2px] border-[1.5px] border-[#2563eb]/85 bg-[#2563eb]/[0.06] transition-opacity duration-200 dark:border-[#60a5fa]/85 dark:bg-[#60a5fa]/[0.09]"
+              >
+                {groundedType && (
+                  <span className="absolute -top-4 left-0 rounded-[2px] bg-[#2563eb] px-1 font-code text-[9px] leading-tight text-white dark:bg-[#60a5fa] dark:text-[#0b0b0c]">
+                    {groundedType}
+                  </span>
+                )}
+              </div>
+            )}
             {renderFailed && (
               <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center gap-2 bg-white/90 p-4 text-center text-[13px] text-[#525252] dark:bg-[#171717]/90 dark:text-[#a3a3a3]">
                 <span>{t("Page {n} couldn't be drawn. This browser may be low on memory.", { n: pageNumber })}</span>
@@ -919,6 +1028,9 @@ export const ContinuousPdfViewer = forwardRef<
       onExplainSelection,
       onFindDefinition,
       onSearchSelection,
+      groundedRegion = null,
+      showLayoutBoxes = false,
+      pageLayouts,
       snipMode = false,
       onCaptureSnip,
       onCancelSnipMode,
@@ -1636,6 +1748,20 @@ export const ContinuousPdfViewer = forwardRef<
                     searchQueryFallback={pageQueryFallback}
                     cascadeBaseIndex={cascadeOffsetByPage.get(pageNum) ?? 0}
                     hasMultiPageMatches={hasMultiPageMatches}
+                    groundedBbox={
+                      groundedRegion && groundedRegion.page === pageNum
+                        ? groundedRegion.bbox
+                        : null
+                    }
+                    groundedType={
+                      groundedRegion && groundedRegion.page === pageNum
+                        ? groundedRegion.type
+                        : undefined
+                    }
+                    groundedSeq={groundedRegion?.seq ?? 0}
+                    layoutRegions={
+                      showLayoutBoxes ? pageLayouts?.get(pageNum)?.regions ?? null : null
+                    }
                     snipMode={snipMode}
                     pageHighlights={highlightsByPage.get(pageNum) || EMPTY_HIGHLIGHTS}
                     registerNode={registerNode}

@@ -6,9 +6,13 @@ import type {
   StoredPdfRecord,
 } from "../types";
 import { t } from "./i18n";
+import type { PersistedSearchIndex } from "./searchIndexCache";
+
+const SEARCH_INDEX_SCHEMA_VERSION = 2;
+const DEFAULT_SEARCH_INDEX_MAX_BYTES = 50 * 1024 * 1024;
 
 const DB_NAME = "pdf_reader_hnh_v2";
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 const STORE_META = "meta";
 const STORE_FILES = "files";
 const STORE_INDEX = "page_index_v2";
@@ -19,6 +23,11 @@ const STORE_VECTORS_V2 = "page_vectors_v2";
  * every page turn and read whole by the Recent list. Keyed by PDF id; the value is SavedSnip[].
  */
 const STORE_SNIPS = "snips_v1";
+/**
+ * Compact per-book BM25 & inverted postings index for instant reopen and library-wide search
+ * without loading raw PDF bytes. Keyed by `id` (`PersistedSearchIndex`).
+ */
+const STORE_SEARCH_INDEX = "search_index_v1";
 
 /**
  * Increment whenever vector quantization, chunking format, or model embedding space changes
@@ -218,6 +227,9 @@ function openDb(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(STORE_SNIPS)) {
         db.createObjectStore(STORE_SNIPS);
+      }
+      if (!db.objectStoreNames.contains(STORE_SEARCH_INDEX)) {
+        db.createObjectStore(STORE_SEARCH_INDEX, { keyPath: "id" });
       }
     };
     req.onsuccess = () => {
@@ -770,7 +782,7 @@ export async function deleteStoredPdf(id: string): Promise<void> {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(
-        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS_LEGACY, STORE_VECTORS_V2, STORE_SNIPS],
+        [STORE_META, STORE_FILES, STORE_INDEX, STORE_VECTORS_LEGACY, STORE_VECTORS_V2, STORE_SNIPS, STORE_SEARCH_INDEX],
         "readwrite"
       );
       tx.objectStore(STORE_META).delete(id);
@@ -780,6 +792,198 @@ export async function deleteStoredPdf(id: string): Promise<void> {
       tx.objectStore(STORE_INDEX).delete(id);
       tx.objectStore(STORE_VECTORS_LEGACY).delete(id);
       tx.objectStore(STORE_VECTORS_V2).delete(id);
+      tx.objectStore(STORE_SEARCH_INDEX).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
+    });
+  } catch {
+    // ignore
+  }
+}
+
+function isValidPersistedSearchIndex(raw: unknown): raw is PersistedSearchIndex {
+  if (!raw || typeof raw !== "object") return false;
+  const rec = raw as Partial<PersistedSearchIndex>;
+  return (
+    typeof rec.id === "string" &&
+    rec.schemaVersion === SEARCH_INDEX_SCHEMA_VERSION &&
+    typeof rec.pageCount === "number" &&
+    Array.isArray(rec.pageLens) &&
+    !!rec.postings &&
+    typeof rec.postings === "object"
+  );
+}
+
+async function enforceSearchIndexLru(
+  db: IDBDatabase,
+  protectedId: string,
+  maxBytes: number
+): Promise<string[]> {
+  const all = await new Promise<PersistedSearchIndex[]>((resolve, reject) => {
+    const tx = db.transaction(STORE_SEARCH_INDEX, "readonly");
+    const req = tx.objectStore(STORE_SEARCH_INDEX).getAll();
+    req.onsuccess = () => resolve((req.result as PersistedSearchIndex[]) || []);
+    req.onerror = () => reject(req.error);
+    tx.onabort = () => reject(tx.error ?? abortError());
+  });
+  let total = all.reduce((s, r) => s + (typeof r?.byteSize === "number" ? r.byteSize : 0), 0);
+  if (total <= maxBytes) return [];
+  const candidates = all
+    .filter((r) => r && r.id !== protectedId)
+    .sort((a, b) => (a.lastAccessedAt || 0) - (b.lastAccessedAt || 0));
+  const evicted: string[] = [];
+  for (const rec of candidates) {
+    if (total <= maxBytes) break;
+    evicted.push(rec.id);
+    total -= typeof rec.byteSize === "number" ? rec.byteSize : 0;
+  }
+  if (evicted.length === 0) return [];
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_SEARCH_INDEX, "readwrite");
+    const store = tx.objectStore(STORE_SEARCH_INDEX);
+    for (const id of evicted) store.delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? abortError());
+  });
+  return evicted;
+}
+
+/**
+ * Persists a compact BM25 search index snapshot for `index.id` only if its PDF bytes still exist,
+ * enforcing the soft LRU byte cap automatically.
+ */
+export async function saveStoredSearchIndex(
+  index: PersistedSearchIndex,
+  maxBytes: number = DEFAULT_SEARCH_INDEX_MAX_BYTES
+): Promise<boolean> {
+  if (!isValidPersistedSearchIndex(index)) return false;
+  try {
+    const wrote = await putForStoredFile(STORE_SEARCH_INDEX, index.id, index, false);
+    if (!wrote) return false;
+    const db = await openDb();
+    await enforceSearchIndexLru(db, index.id, maxBytes).catch(() => []);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Loads a persisted BM25 search index for instant reopen (returns null if missing or outdated). */
+export async function loadStoredSearchIndex(id: string): Promise<PersistedSearchIndex | null> {
+  try {
+    const db = await openDb();
+    const raw = await new Promise<unknown>((resolve, reject) => {
+      const tx = db.transaction(STORE_SEARCH_INDEX, "readonly");
+      const req = tx.objectStore(STORE_SEARCH_INDEX).get(id);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
+    });
+    if (!isValidPersistedSearchIndex(raw)) return null;
+    // Best-effort LRU timestamp refresh
+    const touched: PersistedSearchIndex = { ...raw, lastAccessedAt: Date.now() };
+    void putForStoredFile(STORE_SEARCH_INDEX, id, touched, false).catch(() => false);
+    return raw;
+  } catch {
+    return null;
+  }
+}
+
+/** Lists all valid persisted search indexes for cross-library search without loading PDF bytes. */
+export async function listStoredSearchIndexes(): Promise<PersistedSearchIndex[]> {
+  try {
+    const db = await openDb();
+    const raw = await new Promise<unknown[]>((resolve, reject) => {
+      const tx = db.transaction(STORE_SEARCH_INDEX, "readonly");
+      const req = tx.objectStore(STORE_SEARCH_INDEX).getAll();
+      req.onsuccess = () => resolve((req.result as unknown[]) || []);
+      req.onerror = () => reject(req.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
+    });
+    return raw.filter(isValidPersistedSearchIndex);
+  } catch {
+    return [];
+  }
+}
+
+/** Lists IDs of PDFs that have a valid persisted search index in IndexedDB. */
+export async function listStoredSearchIndexIds(): Promise<Set<string>> {
+  const all = await listStoredSearchIndexes();
+  return new Set(all.map((r) => r.id));
+}
+
+export interface SearchIndexCacheStats {
+  docCount: number;
+  totalBytes: number;
+  maxBytes: number;
+  schemaVersion: number;
+  entries: Array<{
+    id: string;
+    fileName: string;
+    pageCount: number;
+    byteSize: number;
+    lastAccessedAt: number;
+  }>;
+}
+
+/** Returns compact size and document statistics for the persisted BM25 search index cache. */
+export async function getSearchIndexCacheStats(): Promise<SearchIndexCacheStats> {
+  try {
+    const all = await listStoredSearchIndexes();
+    const entries = all
+      .map((r) => ({
+        id: r.id,
+        fileName: r.fileName,
+        pageCount: r.pageCount,
+        byteSize: typeof r.byteSize === "number" ? r.byteSize : 0,
+        lastAccessedAt: r.lastAccessedAt || 0,
+      }))
+      .sort((a, b) => b.lastAccessedAt - a.lastAccessedAt);
+    const totalBytes = entries.reduce((sum, e) => sum + e.byteSize, 0);
+    return {
+      docCount: entries.length,
+      totalBytes,
+      maxBytes: DEFAULT_SEARCH_INDEX_MAX_BYTES,
+      schemaVersion: SEARCH_INDEX_SCHEMA_VERSION,
+      entries,
+    };
+  } catch {
+    return {
+      docCount: 0,
+      totalBytes: 0,
+      maxBytes: DEFAULT_SEARCH_INDEX_MAX_BYTES,
+      schemaVersion: SEARCH_INDEX_SCHEMA_VERSION,
+      entries: [],
+    };
+  }
+}
+
+/** Clears all cached BM25 search index snapshots (saved PDFs remain intact and re-index on reopen). */
+export async function clearSearchIndexCache(): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_SEARCH_INDEX, "readwrite");
+      tx.objectStore(STORE_SEARCH_INDEX).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? abortError());
+    });
+  } catch {
+    // ignore
+  }
+}
+
+/** Clears all cached Int8 page embedding vectors (saved PDFs and highlights remain intact). */
+export async function clearVectorCache(): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction([STORE_VECTORS_V2, STORE_VECTORS_LEGACY], "readwrite");
+      tx.objectStore(STORE_VECTORS_V2).clear();
+      tx.objectStore(STORE_VECTORS_LEGACY).clear();
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error ?? abortError());

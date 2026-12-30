@@ -15,6 +15,8 @@ test("an unreachable site (DNS, TLS) is not blamed on the site's download rules"
 });
 
 test("the download helper's English errors reach the reader translated, by code", async () => {
+  const { ensureLangLoaded } = await import("../src/lib/i18n");
+  await ensureLangLoaded("vi");
   const start = getLang();
   setLang("vi");
   try {

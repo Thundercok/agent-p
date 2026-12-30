@@ -3,11 +3,14 @@
  * Vietnamese entry shows in English, and test/r6-i18n.test.ts fails for any such literal.
  */
 import { useSyncExternalStore } from "react";
-import { VI } from "./i18n.vi";
 
 export type Lang = "en" | "vi";
 
 export const LANG_KEY = "agentp-lang";
+
+/** Dynamically loaded Vietnamese dictionary; null until Vietnamese is requested. */
+let viDict: Record<string, string> | null = null;
+let viLoadPromise: Promise<Record<string, string>> | null = null;
 
 /** The reader's own pick wins; otherwise Vietnamese when the browser lists it first among en/vi. */
 export function pickLang(stored: string | null | undefined, browserLangs: readonly string[] | undefined): Lang {
@@ -32,16 +35,54 @@ function detect(): Lang {
 }
 
 let current: Lang = detect();
+let snapshotVersion = 0;
 const listeners = new Set<() => void>();
 
+function emitChange(): void {
+  snapshotVersion += 1;
+  listeners.forEach((fn) => fn());
+}
+
+/** Registers a pre-loaded Vietnamese dictionary synchronously (used by tests or SSR). */
+export function registerViDict(dict: Record<string, string>): void {
+  viDict = dict;
+  if (current === "vi") emitChange();
+}
+
+/** Whether the Vietnamese dictionary chunk is already loaded in memory. */
+export function isViDictLoaded(): boolean {
+  return viDict !== null;
+}
+
 if (typeof document !== "undefined") document.documentElement.lang = current;
+
+/** Loads the Vietnamese dictionary chunk on demand and notifies subscribers once ready. */
+export function ensureLangLoaded(lang: Lang = current): Promise<void> {
+  if (lang !== "vi" || viDict) return Promise.resolve();
+  if (!viLoadPromise) {
+    viLoadPromise = import("./i18n.vi")
+      .then((m) => {
+        viDict = m.VI;
+        emitChange();
+        return m.VI;
+      })
+      .catch(() => {
+        viLoadPromise = null;
+        return {} as Record<string, string>;
+      });
+  }
+  return viLoadPromise.then(() => undefined);
+}
 
 export function getLang(): Lang {
   return current;
 }
 
 export function setLang(next: Lang): void {
-  if (next === current) return;
+  if (next === current) {
+    if (next === "vi" && !viDict) void ensureLangLoaded("vi");
+    return;
+  }
   current = next;
   try {
     localStorage.setItem(LANG_KEY, next);
@@ -49,7 +90,10 @@ export function setLang(next: Lang): void {
     // The choice then lasts for this visit only.
   }
   if (typeof document !== "undefined") document.documentElement.lang = next;
-  listeners.forEach((fn) => fn());
+  if (next === "vi" && !viDict) {
+    void ensureLangLoaded("vi");
+  }
+  emitChange();
 }
 
 /** Another tab of this app changed the language: follow it without saving again. */
@@ -57,7 +101,10 @@ export function followOtherTab(key: string | null, value: string | null): void {
   if (key !== LANG_KEY || (value !== "vi" && value !== "en") || value === current) return;
   current = value;
   if (typeof document !== "undefined") document.documentElement.lang = value;
-  listeners.forEach((fn) => fn());
+  if (value === "vi" && !viDict) {
+    void ensureLangLoaded("vi");
+  }
+  emitChange();
 }
 
 if (typeof window !== "undefined") {
@@ -69,9 +116,14 @@ function subscribe(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
-/** Re-renders the calling component when the language changes. */
+/** Re-renders the calling component when the language changes (or when vi dictionary finishes loading). */
 export function useLang(): Lang {
-  return useSyncExternalStore(subscribe, getLang, () => "en" as Lang);
+  useSyncExternalStore(
+    subscribe,
+    () => snapshotVersion,
+    () => 0
+  );
+  return current;
 }
 
 /** Fills {name} slots. */
@@ -82,7 +134,7 @@ export function fill(text: string, vars?: Record<string, string | number>): stri
 
 /** Translate English UI text into the current language. */
 export function t(en: string, vars?: Record<string, string | number>, lang: Lang = current): string {
-  const text = lang === "vi" ? VI[en] ?? en : en;
+  const text = lang === "vi" ? (viDict?.[en] ?? en) : en;
   return fill(text, vars);
 }
 

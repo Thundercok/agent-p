@@ -403,6 +403,41 @@ export class LocalOcrClient {
   }
 
   /**
+   * Reads a standalone image canvas (screenshot, photo, slide) using local Tesseract OCR
+   * while preserving reading order and paragraph breaks. Caller owns and releases the canvas.
+   */
+  async recognizeCanvas(
+    canvas: HTMLCanvasElement,
+    lang: OcrLangCode = "eng"
+  ): Promise<{ text: string; confidence: number }> {
+    const worker = await this.preload(lang);
+    this.emit({ phase: "scanning", currentOcrPage: null });
+    const result = await worker.recognize(canvas, {}, { blocks: true });
+    this.touchIdleTimer();
+
+    const blocks = result?.data?.blocks ?? [];
+    const paragraphs: string[] = [];
+    for (const block of blocks) {
+      for (const para of block.paragraphs ?? []) {
+        const lines: string[] = [];
+        for (const line of para.lines ?? []) {
+          const text = (line.words ?? [])
+            .map((w) => (typeof w.text === "string" ? w.text.trim() : ""))
+            .filter(Boolean)
+            .join(" ");
+          if (text) lines.push(text);
+        }
+        if (lines.length > 0) paragraphs.push(lines.join("\n"));
+      }
+    }
+
+    const fallback = (result?.data?.text || "").replace(/\r\n?/g, "\n").trim();
+    const text = paragraphs.length > 0 ? paragraphs.join("\n\n").trim() : fallback;
+    const confidence = Math.round(Number(result?.data?.confidence) || 0);
+    return { text, confidence };
+  }
+
+  /**
    * Scans a prioritized queue of scanned/image-only pages in the background while reading,
    * calling `onPageOcrd` immediately after each page so search & Q&A update live.
    */

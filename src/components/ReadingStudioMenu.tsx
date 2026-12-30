@@ -9,6 +9,7 @@ import {
   PanelRight,
   Plus,
   RotateCw,
+  Scan,
   Scissors,
   SlidersHorizontal,
   Sun,
@@ -41,8 +42,10 @@ interface ReadingStudioMenuProps {
   splitOpen?: boolean;
   snipMode?: boolean;
   snipCount?: number;
+  showLayoutBoxes?: boolean;
   onToggleSplitView?: () => void;
   onToggleSnipMode?: () => void;
+  onToggleLayoutBoxes?: () => void;
   onSelectAppearance: (mode: "light" | "dark" | "night") => void;
   onChangeUiScale: (scale: UiFontScale) => void;
   onChangeLang: (lang: Lang) => void;
@@ -75,8 +78,10 @@ export const ReadingStudioMenu: React.FC<ReadingStudioMenuProps> = ({
   splitOpen = false,
   snipMode = false,
   snipCount = 0,
+  showLayoutBoxes = false,
   onToggleSplitView,
   onToggleSnipMode,
+  onToggleLayoutBoxes,
   onSelectAppearance,
   onChangeUiScale,
   onChangeLang,
@@ -96,7 +101,8 @@ export const ReadingStudioMenu: React.FC<ReadingStudioMenuProps> = ({
       : "dark";
 
   const hasCustomView =
-    uiScale !== "md" || (hasDocument && (twoPageSpread || rotation !== 0 || splitOpen || snipMode));
+    uiScale !== "md" ||
+    (hasDocument && (twoPageSpread || rotation !== 0 || splitOpen || snipMode || showLayoutBoxes));
 
   useEffect(() => {
     if (!open) return;
@@ -328,6 +334,22 @@ export const ReadingStudioMenu: React.FC<ReadingStudioMenuProps> = ({
                     </button>
                   )}
                 </div>
+              )}
+
+              {onToggleLayoutBoxes && (
+                <button
+                  type="button"
+                  onClick={onToggleLayoutBoxes}
+                  aria-pressed={showLayoutBoxes}
+                  className={`mt-1.5 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                    showLayoutBoxes
+                      ? "border-[#bfdbfe] bg-[#eff6ff] text-[#2563eb] dark:border-[#1e3a8a] dark:bg-[#1e3a8a]/35 dark:text-[#93c5fd]"
+                      : "border-[#e4e4e7] bg-[#fafafa] text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b] dark:border-[#2d3039] dark:bg-[#1f222b] dark:text-[#a1a1aa] dark:hover:text-[#f4f4f5]"
+                  }`}
+                >
+                  <Scan className="h-3.5 w-3.5 shrink-0" />
+                  <span>{showLayoutBoxes ? t("Hide layout regions") : t("Layout regions")}</span>
+                </button>
               )}
             </div>
           )}

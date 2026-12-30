@@ -1,13 +1,23 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App";
+import StartShell from "./StartShell";
+import { ensureLangLoaded, getLang } from "./lib/i18n";
 import "./index.css";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+const renderApp = () => {
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      <StartShell />
+    </React.StrictMode>
+  );
+};
+
+// Zero Vietnamese bytes for English readers; zero English flash for Vietnamese readers.
+if (getLang() === "vi") {
+  void ensureLangLoaded("vi").finally(renderApp);
+} else {
+  renderApp();
+}
 
 // After a deploy, an open tab may ask for a code chunk the new site no longer has: reload once
 // to pick up the new version instead of leaving a broken screen.

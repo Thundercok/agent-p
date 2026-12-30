@@ -7,6 +7,7 @@ import {
   formulaPixelValues,
   formulaTokenTable,
   greedyFormulaTokens,
+  tidyFormulaLatex,
   type FormulaFile,
 } from "../lib/formulaOcr";
 import type { FormulaProgress, FormulaRequest } from "../lib/formulaReader";
@@ -112,7 +113,7 @@ async function readFormula(dataUrl: string, report: (p: FormulaProgress) => void
     (soFar) => report({ phase: "read", text: decodeFormulaTokens(soFar, tokens) })
   );
   last_hidden_state.dispose();
-  return decodeFormulaTokens(ids, tokens);
+  return tidyFormulaLatex(decodeFormulaTokens(ids, tokens));
 }
 
 self.addEventListener("message", async (event: MessageEvent<FormulaRequest>) => {

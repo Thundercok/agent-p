@@ -7,6 +7,7 @@ import type {
   OutlineItem,
   PageNote,
   SavedHighlight,
+  SavedSnip,
   StoredPdfMeta,
 } from "../types";
 
@@ -15,6 +16,7 @@ export interface ExportOptions {
   includeHighlights: boolean;
   includeNotes: boolean;
   includePageExcerpts: boolean;
+  includeSnips?: boolean;
   pageFrom?: number;
   pageTo?: number;
   colorFilter?: HighlightColor | "all";
@@ -28,6 +30,7 @@ interface PageStudyBundle {
   excerpt: string;
   highlights: SavedHighlight[];
   notes: PageNote[];
+  snips: SavedSnip[];
 }
 
 const COLOR_LABELS: Record<HighlightColor, string> = {
@@ -81,6 +84,7 @@ function buildBundles(
   pinCount: number;
   hlCount: number;
   noteCount: number;
+  snipCount: number;
 } {
   const minP = Math.max(1, options.pageFrom ?? 1);
   const maxP = Math.min(meta.pageCount, options.pageTo ?? meta.pageCount);
@@ -101,11 +105,16 @@ function buildBundles(
       )
     : [];
   const allNotes = options.includeNotes ? (meta.notes || []).filter((n) => inRange(n.page)) : [];
+  const allSnips =
+    options.includeSnips !== false
+      ? (meta.snips || []).filter((s) => inRange(s.page) && Boolean(s.latex?.trim()))
+      : [];
 
   const pageNumbers = new Set<number>();
   pinnedSet.forEach((p) => pageNumbers.add(p));
   allHighlights.forEach((h) => pageNumbers.add(highlightPage(h)));
   allNotes.forEach((n) => pageNumbers.add(n.page));
+  allSnips.forEach((s) => pageNumbers.add(s.page));
 
   const sortedPages = Array.from(pageNumbers).sort((a, b) => a - b);
 
@@ -125,6 +134,9 @@ function buildBundles(
       notes: allNotes
         .filter((n) => n.page === page)
         .sort((a, b) => a.createdAt - b.createdAt),
+      snips: allSnips
+        .filter((s) => s.page === page)
+        .sort((a, b) => a.createdAt - b.createdAt),
     };
   });
 
@@ -133,6 +145,7 @@ function buildBundles(
     pinCount: filteredPins.length,
     hlCount: allHighlights.length,
     noteCount: allNotes.length,
+    snipCount: allSnips.length,
   };
 }
 
@@ -262,7 +275,7 @@ export function buildStudyMarkdown(
   pageLabels: string[],
   options: ExportOptions
 ): string {
-  const { bundles, pinCount, hlCount, noteCount } = buildBundles(
+  const { bundles, pinCount, hlCount, noteCount, snipCount } = buildBundles(
     meta,
     outline,
     indexedPages,
@@ -277,13 +290,14 @@ export function buildStudyMarkdown(
   const scopeNote = hasRange
     ? " · " + t("Pages {from}–{to}", { from: options.pageFrom ?? 1, to: options.pageTo ?? meta.pageCount })
     : "";
+  const formulaNote = snipCount > 0 ? ` · ${tn(snipCount, "{n} formula", "{n} formulas")}` : "";
 
   const lines: string[] = [
     `# ${title} — ${t("Study Summary")}`,
     "",
     `- **${t("Source:")}** ${meta.fileName} (${tn(meta.pageCount, "{n} page", "{n} pages")}${scopeNote})`,
     `- **${t("Exported:")}** ${dateStr}`,
-    `- **${t("Contents:")}** ${tn(pinCount, "{n} pinned page", "{n} pinned pages")} · ${tn(hlCount, "{n} highlight", "{n} highlights")} · ${tn(noteCount, "{n} note", "{n} notes")}`,
+    `- **${t("Contents:")}** ${tn(pinCount, "{n} pinned page", "{n} pinned pages")} · ${tn(hlCount, "{n} highlight", "{n} highlights")} · ${tn(noteCount, "{n} note", "{n} notes")}${formulaNote}`,
     "",
     "---",
     "",
@@ -333,6 +347,17 @@ export function buildStudyMarkdown(
         lines.push(`- ${prefix}${note.content.trim().replace(/\n+/g, "\n  ")}`);
       }
       lines.push("");
+    }
+
+    if (b.snips.length > 0) {
+      for (const snip of b.snips) {
+        lines.push(`- **${snip.label}**`);
+        lines.push("");
+        lines.push("$$");
+        lines.push(snip.latex!.trim());
+        lines.push("$$");
+        lines.push("");
+      }
     }
   }
 
@@ -433,6 +458,18 @@ export function buildStudyCsv(
         note.createdAt ? localDateStamp(new Date(note.createdAt)) : "",
       ]);
     }
+    for (const snip of b.snips) {
+      rows.push([
+        t("Formula"),
+        String(b.page),
+        b.printedLabel,
+        b.sectionTitle,
+        "",
+        snip.label,
+        snip.latex!.trim(),
+        snip.createdAt ? localDateStamp(new Date(snip.createdAt)) : "",
+      ]);
+    }
   }
 
   return "\uFEFF" + rows.map((r) => r.map(escapeCsvCell).join(",")).join("\r\n");
@@ -460,7 +497,7 @@ export function buildStudyPlainText(
   pageLabels: string[],
   options: ExportOptions
 ): string {
-  const { bundles, pinCount, hlCount, noteCount } = buildBundles(
+  const { bundles, pinCount, hlCount, noteCount, snipCount } = buildBundles(
     meta,
     outline,
     indexedPages,
@@ -475,13 +512,14 @@ export function buildStudyPlainText(
   const scopeNote = hasRange
     ? " | " + t("Pages {from}–{to}", { from: options.pageFrom ?? 1, to: options.pageTo ?? meta.pageCount })
     : "";
+  const formulaNote = snipCount > 0 ? ` | ${tn(snipCount, "{n} formula", "{n} formulas")}` : "";
 
   const lines: string[] = [
     `${title} — ${t("Study Summary")}`,
     "=".repeat(Math.min(72, Math.max(24, title.length + 16))),
     `${t("Source:")} ${meta.fileName} (${tn(meta.pageCount, "{n} page", "{n} pages")}${scopeNote})`,
     `${t("Exported:")} ${dateStr}`,
-    `${t("Contents:")} ${tn(pinCount, "{n} pinned page", "{n} pinned pages")} | ${tn(hlCount, "{n} highlight", "{n} highlights")} | ${tn(noteCount, "{n} note", "{n} notes")}`,
+    `${t("Contents:")} ${tn(pinCount, "{n} pinned page", "{n} pinned pages")} | ${tn(hlCount, "{n} highlight", "{n} highlights")} | ${tn(noteCount, "{n} note", "{n} notes")}${formulaNote}`,
     "",
   ];
 
@@ -516,6 +554,10 @@ export function buildStudyPlainText(
       const prefix = note.source === "lm" ? `[${t("On-device AI")}] ` : `${t("Note:")} `;
       lines.push(`  - ${prefix}${note.content.trim()}`);
     }
+    for (const snip of b.snips) {
+      lines.push(`  - ${snip.label}:`);
+      lines.push(`    ${snip.latex!.trim()}`);
+    }
     lines.push("");
   }
 
@@ -544,7 +586,7 @@ export function buildStudyPdf(
   pageLabels: string[],
   options: ExportOptions
 ): JsPdfDoc {
-  const { bundles, pinCount, hlCount, noteCount } = buildBundles(
+  const { bundles, pinCount, hlCount, noteCount, snipCount } = buildBundles(
     meta,
     outline,
     indexedPages,
@@ -600,9 +642,10 @@ export function buildStudyPdf(
   setFont("normal");
   doc.setFontSize(9.5);
   doc.setTextColor(110, 110, 110);
+  const formulaPart = snipCount > 0 ? `  |  ${tn(snipCount, "{n} formula", "{n} formulas")}` : "";
   doc.text(
     safe(
-      `${t("Study Summary")}  |  ${scopePart}${tn(pinCount, "{n} pinned", "{n} pinned")}  |  ${tn(hlCount, "{n} highlight", "{n} highlights")}  |  ${tn(noteCount, "{n} note", "{n} notes")}  |  ${dateStr}`
+      `${t("Study Summary")}  |  ${scopePart}${tn(pinCount, "{n} pinned", "{n} pinned")}  |  ${tn(hlCount, "{n} highlight", "{n} highlights")}  |  ${tn(noteCount, "{n} note", "{n} notes")}${formulaPart}  |  ${dateStr}`
     ),
     marginX,
     y
@@ -743,6 +786,34 @@ export function buildStudyPdf(
         doc.text(chunk, marginX + 10, y + 2);
         y += boxHeight + 6;
         nIdx += chunk.length;
+      }
+    }
+
+    // Formula snips saved with LaTeX
+    for (const snip of b.snips) {
+      const texLines = doc.splitTextToSize(
+        safe(`${snip.label}: ${snip.latex!.trim()}`),
+        maxWidth - 20
+      ) as string[];
+      let sIdx = 0;
+      while (sIdx < texLines.length) {
+        if (y + 30 > bottomLimit) {
+          doc.addPage();
+          y = 54;
+        }
+        const availLines = Math.max(1, Math.floor((bottomLimit - y - 14) / 13.5));
+        const chunk = texLines.slice(sIdx, sIdx + availLines);
+        const boxHeight = chunk.length * 13.5 + 12;
+
+        doc.setFillColor(246, 247, 249);
+        doc.roundedRect(marginX, y - 10, maxWidth, boxHeight, 3, 3, "F");
+
+        setFont("normal");
+        doc.setFontSize(9.4);
+        doc.setTextColor(35, 35, 35);
+        doc.text(chunk, marginX + 10, y + 2);
+        y += boxHeight + 6;
+        sIdx += chunk.length;
       }
     }
 

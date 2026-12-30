@@ -105,6 +105,116 @@ export function decodeFormulaTokens(ids: number[], table: string[]): string {
     .trim();
 }
 
+const VERBATIM_TEXT_CMDS = new Set([
+  "\\text",
+  "\\textbf",
+  "\\textit",
+  "\\textrm",
+  "\\textsf",
+  "\\texttt",
+  "\\hbox",
+  "\\mbox",
+]);
+
+function keepSpaceBetween(prev: string, next: string): boolean {
+  if (!prev || !next) return false;
+  // Control word followed by a letter or digit needs a separator (e.g. \partial x, \times 1).
+  if (/^\\[a-zA-Z]+$/.test(prev) && /^[a-zA-Z0-9]/.test(next)) return true;
+  // Avoid turning `\\ [` into LaTeX's optional row-spacing syntax `\\[...]`.
+  if (prev === "\\\\" && next === "[") return true;
+  return false;
+}
+
+/**
+ * Strips extra spaces emitted by pix2text-mfr (e.g. `f ( x , y )` -> `f(x,y)`) while keeping
+ * required TeX command spaces (e.g. `\partial x`, `\times 1`) and leaving `\text{...}` intact.
+ */
+export function tidyFormulaLatex(raw: string): string {
+  const input = raw.trim();
+  if (!input) return "";
+
+  const tokens: { text: string; spaceBefore: boolean; verbatim?: boolean }[] = [];
+  let i = 0;
+  let pendingSpace = false;
+
+  while (i < input.length) {
+    const ch = input[i];
+    if (/\s/.test(ch)) {
+      pendingSpace = true;
+      i++;
+      continue;
+    }
+
+    if (ch === "\\") {
+      // Explicit control space `\ ` must be kept as-is.
+      if (input[i + 1] === " ") {
+        tokens.push({ text: "\\ ", spaceBefore: pendingSpace, verbatim: true });
+        pendingSpace = false;
+        i += 2;
+        continue;
+      }
+      const wordMatch = input.slice(i).match(/^\\[a-zA-Z]+/);
+      if (wordMatch) {
+        const cmd = wordMatch[0];
+        tokens.push({ text: cmd, spaceBefore: pendingSpace });
+        pendingSpace = false;
+        i += cmd.length;
+
+        // Leave the contents inside `\text{...}` (and siblings) completely untouched.
+        if (VERBATIM_TEXT_CMDS.has(cmd)) {
+          let j = i;
+          while (j < input.length && /\s/.test(input[j])) j++;
+          if (input[j] === "{") {
+            let depth = 0;
+            let k = j;
+            while (k < input.length) {
+              if (input[k] === "\\" && k + 1 < input.length) {
+                k += 2;
+                continue;
+              }
+              if (input[k] === "{") depth++;
+              else if (input[k] === "}") {
+                depth--;
+                if (depth === 0) {
+                  k++;
+                  break;
+                }
+              }
+              k++;
+            }
+            tokens.push({ text: input.slice(j, k), spaceBefore: false, verbatim: true });
+            i = k;
+          }
+        }
+        continue;
+      }
+      // Control symbol (e.g. `\\`, `\{`, `\}`, `\,`, `\;`).
+      const sym = i + 1 < input.length ? input.slice(i, i + 2) : ch;
+      tokens.push({ text: sym, spaceBefore: pendingSpace });
+      pendingSpace = false;
+      i += sym.length;
+      continue;
+    }
+
+    tokens.push({ text: ch, spaceBefore: pendingSpace });
+    pendingSpace = false;
+    i++;
+  }
+
+  let out = "";
+  for (let t = 0; t < tokens.length; t++) {
+    const tok = tokens[t];
+    if (t > 0 && tok.spaceBefore) {
+      const prev = tokens[t - 1];
+      if (!tok.verbatim && !prev.verbatim && keepSpaceBetween(prev.text, tok.text)) {
+        out += " ";
+      }
+    }
+    out += tok.text;
+  }
+  return out;
+}
+
 /** Always takes the likeliest next token. `next` gets every token so far, start token first. */
 export async function greedyFormulaTokens(
   next: (input: number[]) => Promise<number>,
